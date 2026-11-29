@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linh's Trip to Her Hometown — A1 EFL Reading</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (Light & Dark Mode)
+       ========================================================================== */
+    :root {
+      --bg-page: #f7f8fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f0f2f5;
+      --bg-hover: #e8ecf2;
+      --text-primary: #1a202c;
+      --text-secondary: #4a5568;
+      --text-muted: #718096;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e0;
+
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+
+      --vi-accent: #0f766e;
+      --vi-soft: #f0fdfa;
+      --vi-border: #99f6e4;
+
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.12);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --header-height: 64px;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0f1419;
+      --bg-surface: #182028;
+      --bg-subtle: #202a35;
+      --bg-hover: #283442;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #2d3a48;
+      --border-strong: #3f4f63;
+
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.35);
+
+      --vi-accent: #2dd4bf;
+      --vi-soft: rgba(45, 212, 191, 0.12);
+      --vi-border: rgba(45, 212, 191, 0.35);
+
+      --success: #4ade80;
+      --success-bg: rgba(34, 197, 94, 0.12);
+      --success-border: rgba(74, 222, 128, 0.35);
+
+      --error: #f87171;
+      --error-bg: rgba(239, 68, 68, 0.12);
+      --error-border: rgba(248, 113, 113, 0.35);
+
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(251, 191, 36, 0.35);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       2. BASE & RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .student-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 3px 10px;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .student-badge:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-full);
+      padding: 3px 10px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      transition: background-color var(--transition), border-color var(--transition), transform 0.1s ease;
+    }
+
+    .btn-header:hover {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-header:active {
+      transform: scale(0.98);
+    }
+
+    .btn-story {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .btn-story:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-icon {
+      width: 44px;
+      padding: 0;
+    }
+
+    /* ==========================================================================
+       4. MAIN LAYOUT
+       ========================================================================== */
+    .main-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .section-heading h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    /* ==========================================================================
+       5. 3D FLIP-TO-TRANSLATE INSTRUCTION CARDS
+       ========================================================================== */
+    .flip-card {
+      perspective: 1200px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .flip-card-inner {
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .flip-card.is-flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flip-front {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .flip-back {
+      background-color: var(--vi-soft);
+      border: 1px solid var(--vi-border);
+      color: var(--text-primary);
+      transform: rotateY(180deg);
+    }
+
+    .flip-text {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    .flip-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .flip-front .flip-badge {
+      color: var(--accent);
+    }
+
+    .flip-back .flip-badge {
+      color: var(--vi-accent);
+    }
+
+    .flip-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    /* ==========================================================================
+       6. QUESTION CARDS (GENERAL)
+       ========================================================================== */
+    .question-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .question-card.is-correct {
+      border-color: var(--success-border);
+      background-color: var(--success-bg);
+    }
+
+    .question-card.is-incorrect {
+      border-color: var(--error-border);
+      background-color: var(--error-bg);
+    }
+
+    .question-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .q-num {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .q-text {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-top: 2px;
+    }
+
+    .feedback-line {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .question-card.is-correct .feedback-line {
+      display: flex;
+      color: var(--success);
+    }
+
+    .question-card.is-incorrect .feedback-line {
+      display: flex;
+      color: var(--error);
+    }
+
+    /* ==========================================================================
+       7. PART 1: MULTIPLE CHOICE
+       ========================================================================== */
+    .mc-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .mc-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      text-align: left;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: all var(--transition);
+    }
+
+    .mc-option:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .mc-option.selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .mc-letter {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .mc-option.selected .mc-letter {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       8. PART 2: FILL IN THE BLANK & WORD BANK
+       ========================================================================== */
+    .word-bank-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .word-bank-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .word-bank-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .word-chip {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--accent-border);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .word-chip:hover {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .word-chip.is-used {
+      opacity: 0.5;
+      background-color: var(--bg-subtle);
+      border-color: var(--border-color);
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+
+    .fib-sentence {
+      font-size: 1rem;
+      line-height: 2.1;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .fib-input {
+      display: inline-block;
+      width: 130px;
+      max-width: 100%;
+      min-height: 40px;
+      padding: 4px 12px;
+      margin: 0 4px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: center;
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .fib-input:focus {
+      border-color: var(--accent);
+      background-color: var(--bg-surface);
+    }
+
+    /* ==========================================================================
+       9. PART 3: DRAG & DROP / TAP-TO-MATCH
+       ========================================================================== */
+    .match-pool-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .match-pool-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .match-pool-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .match-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 52px;
+    }
+
+    .match-pool-empty {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 8px 0;
+    }
+
+    .draggable-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: grab;
+      user-select: none;
+      transition: all var(--transition);
+    }
+
+    .draggable-card:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .draggable-card.is-selected {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .draggable-card.is-dragging {
+      opacity: 0.45;
+    }
+
+    .match-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .match-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+    }
+
+    .match-prompt {
+      flex: 0 0 38%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .drop-zone {
+      flex: 1;
+      min-height: 52px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 2px dashed var(--border-strong);
+      background-color: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .drop-zone.drag-over,
+    .drop-zone.can-place {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .drop-zone.has-item {
+      border-style: solid;
+      border-color: var(--accent-border);
+      background-color: var(--accent-soft);
+    }
+
+    .drop-placeholder {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .placed-text {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .btn-remove-match {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .btn-remove-match:hover {
+      background-color: var(--error-bg);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+
+    /* ==========================================================================
+       10. SUBMIT SECTION & INLINE WARNING
+       ========================================================================== */
+    .submit-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 8px;
+    }
+
+    .inline-warning {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      background-color: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      color: var(--text-primary);
+    }
+
+    .inline-warning.is-visible {
+      display: flex;
+    }
+
+    .inline-warning-text {
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .inline-warning-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 0 24px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: background-color var(--transition), transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: background-color var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-success {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--success);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: opacity var(--transition);
+    }
+
+    .btn-success:hover {
+      opacity: 0.92;
+    }
+
+    /* ==========================================================================
+       11. RESULTS & EXPORT PANEL
+       ========================================================================== */
+    .results-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .results-panel.is-visible {
+      display: flex;
+    }
+
+    .results-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+    }
+
+    .score-big {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .score-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .breakdown-item {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .breakdown-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .breakdown-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .export-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .export-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .md-preview-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .md-preview-wrap.is-open {
+      display: flex;
+    }
+
+    .md-textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .copy-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--success);
+      min-height: 1.2em;
+    }
+
+    /* ==========================================================================
+       12. MODALS (NAME MODAL & READ STORY MODAL)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-card.story-modal {
+      max-width: 680px;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .story-paragraphs p {
+      margin-bottom: 14px;
+      font-size: 1rem;
+      line-height: 1.75;
+      color: var(--text-primary);
+    }
+
+    .story-paragraphs p:last-child {
+      margin-bottom: 0;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .input-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .input-helper {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      background-color: var(--bg-surface);
+    }
+
+    .input-error {
+      font-size: 0.84rem;
+      color: var(--error);
+      font-weight: 500;
+      display: none;
+    }
+
+    .input-error.is-visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STICKY HEADER
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="header-title">Linh's Trip to Her Hometown</div>
+        <div class="header-meta">
+          <button type="button" id="studentNameBadge" class="student-badge" title="Click to edit your name">
+            <span>👤</span>
+            <span id="studentNameDisplay">Student</span>
+          </button>
+          <span id="progressCounter" class="progress-pill">0 / 18</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="openStoryBtn" class="btn-header btn-story">
+          <span>📖</span>
+          <span>Read Story</span>
+        </button>
+        <button type="button" id="themeToggleBtn" class="btn-header btn-icon" aria-label="Toggle Light/Dark Mode" title="Toggle Light/Dark Mode">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main class="main-container">
+    <!-- Welcome Instruction Flip Card -->
+    <div class="flip-card" role="button" tabindex="0" aria-label="Welcome instructions. Tap to flip between English and Vietnamese.">
+      <div class="flip-card-inner">
+        <div class="flip-face flip-front">
+          <p class="flip-text">
+            <strong>Welcome!</strong> Complete all 18 questions about Linh's story. Tap <strong>'Read Story'</strong> at the top anytime if you need help. When you finish, click <strong>SUBMIT</strong>.
+          </p>
+          <div class="flip-footer">
+            <span>English</span>
+            <span class="flip-badge">🔄 Tap to flip &rarr; Tiếng Việt</span>
+          </div>
+        </div>
+        <div class="flip-face flip-back">
+          <p class="flip-text">
+            <strong>Chào mừng em!</strong> Hãy hoàn thành cả 18 câu hỏi về câu chuyện của Linh. Em có thể bấm <strong>'Read Story'</strong> ở phía trên bất cứ lúc nào để đọc lại bài. Khi làm xong, hãy bấm nút <strong>SUBMIT</strong>.
+          </p>
+          <div class="flip-footer">
+            <span>Tiếng Việt</span>
+            <span class="flip-badge">🔄 Chạm để lật &rarr; English</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         PART 1: MULTIPLE CHOICE (Questions 1-6)
+         ====================================================================== -->
+    <section class="section-block" aria-labelledby="part1-heading">
+      <div class="section-heading">
+        <h2 id="part1-heading">Part 1: Multiple Choice</h2>
+        <span class="section-tag">Questions 1–6</span>
+      </div>
+
+      <div class="flip-card" role="button" tabindex="0" aria-label="Part 1 instructions. Tap to flip between English and Vietnamese.">
+        <div class="flip-card-inner">
+          <div class="flip-face flip-front">
+            <p class="flip-text">
+              <strong>Part 1: Multiple Choice (6 questions).</strong> Read each question carefully. Click or tap <strong>ONE</strong> correct answer (A, B, C, or D).
+            </p>
+            <div class="flip-footer">
+              <span>English</span>
+              <span class="flip-badge">🔄 Tap to flip &rarr; Tiếng Việt</span>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <p class="flip-text">
+              <strong>Phần 1: Trắc nghiệm (6 câu hỏi).</strong> Đọc kỹ từng câu hỏi. Bấm hoặc chạm vào <strong>MỘT</strong> đáp án đúng (A, B, C hoặc D).
+            </p>
+            <div class="flip-footer">
+              <span>Tiếng Việt</span>
+              <span class="flip-badge">🔄 Chạm để lật &rarr; English</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="part1Container" class="section-block"></div>
+    </section>
+
+    <!-- ======================================================================
+         PART 2: FILL IN THE BLANK (Questions 7-12)
+         ====================================================================== -->
+    <section class="section-block" aria-labelledby="part2-heading">
+      <div class="section-heading">
+        <h2 id="part2-heading">Part 2: Fill in the Blank</h2>
+        <span class="section-tag">Questions 7–12</span>
+      </div>
+
+      <div class="flip-card" role="button" tabindex="0" aria-label="Part 2 instructions. Tap to flip between English and Vietnamese.">
+        <div class="flip-card-inner">
+          <div class="flip-face flip-front">
+            <p class="flip-text">
+              <strong>Part 2: Fill in the Blank (6 questions).</strong> Use the Word Bank below. Type <strong>ONE</strong> word into each empty box.
+            </p>
+            <div class="flip-footer">
+              <span>English</span>
+              <span class="flip-badge">🔄 Tap to flip &rarr; Tiếng Việt</span>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <p class="flip-text">
+              <strong>Phần 2: Điền vào chỗ trống (6 câu hỏi).</strong> Dùng Khung Từ Vựng bên dưới. Gõ <strong>MỘT</strong> từ vào mỗi ô trống.
+            </p>
+            <div class="flip-footer">
+              <span>Tiếng Việt</span>
+              <span class="flip-badge">🔄 Chạm để lật &rarr; English</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Word Bank -->
+      <div class="word-bank-box">
+        <div class="word-bank-label">Word Bank (Tap a word or type it below)</div>
+        <div id="wordBankChips" class="word-bank-chips"></div>
+      </div>
+
+      <div id="part2Container" class="section-block"></div>
+    </section>
+
+    <!-- ======================================================================
+         PART 3: DRAG AND DROP MATCHING (Questions 13-18)
+         ====================================================================== -->
+    <section class="section-block" aria-labelledby="part3-heading">
+      <div class="section-heading">
+        <h2 id="part3-heading">Part 3: Matching</h2>
+        <span class="section-tag">Questions 13–18</span>
+      </div>
+
+      <div class="flip-card" role="button" tabindex="0" aria-label="Part 3 instructions. Tap to flip between English and Vietnamese.">
+        <div class="flip-card-inner">
+          <div class="flip-face flip-front">
+            <p class="flip-text">
+              <strong>Part 3: Matching (6 questions).</strong> Drag each answer card into the matching box. On a phone, tap an answer card first, then tap a box to place it!
+            </p>
+            <div class="flip-footer">
+              <span>English</span>
+              <span class="flip-badge">🔄 Tap to flip &rarr; Tiếng Việt</span>
+            </div>
+          </div>
+          <div class="flip-face flip-back">
+            <p class="flip-text">
+              <strong>Phần 3: Nối câu (6 câu hỏi).</strong> Kéo từng thẻ đáp án vào ô phù hợp. Trên điện thoại, chạm vào một thẻ đáp án trước, sau đó chạm vào ô trống để đặt vào!
+            </p>
+            <div class="flip-footer">
+              <span>Tiếng Việt</span>
+              <span class="flip-badge">🔄 Chạm để lật &rarr; English</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Draggable / Tappable Answer Pool -->
+      <div class="match-pool-box">
+        <div class="match-pool-header">
+          <span class="match-pool-title">Answer Cards</span>
+          <span id="selectedMatchHint" class="section-tag" style="display:none;">Tap a box below to place</span>
+        </div>
+        <div id="matchPool" class="match-pool"></div>
+      </div>
+
+      <div id="part3Container" class="section-block"></div>
+    </section>
+
+    <!-- ======================================================================
+         SUBMIT SECTION & RESULTS PANEL
+         ====================================================================== -->
+    <section class="submit-section">
+      <!-- Inline Warning if Unanswered Questions Exist -->
+      <div id="unansweredWarning" class="inline-warning" role="alert">
+        <p id="unansweredWarningText" class="inline-warning-text"></p>
+        <div class="inline-warning-actions">
+          <button type="button" id="confirmSubmitAnywayBtn" class="btn-primary">Submit Anyway / Vẫn nộp bài</button>
+          <button type="button" id="cancelSubmitBtn" class="btn-secondary">Go Back &amp; Finish / Quay lại làm tiếp</button>
+        </div>
+      </div>
+
+      <button type="button" id="submitBtn" class="btn-primary">SUBMIT</button>
+
+      <!-- Results & Obsidian Markdown Export Panel -->
+      <div id="resultsPanel" class="results-panel" aria-live="polite">
+        <div class="results-header">
+          <div>
+            <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Activity Complete</div>
+            <div id="totalScoreDisplay" class="score-big">0 / 18 (0%)</div>
+          </div>
+          <div id="resultStudentMeta" style="font-size: 0.88rem; color: var(--text-secondary); text-align: right;"></div>
+        </div>
+
+        <div class="score-breakdown">
+          <div class="breakdown-item">
+            <div class="breakdown-label">Part 1 (MC)</div>
+            <div id="scorePart1" class="breakdown-val">0 / 6</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-label">Part 2 (Blank)</div>
+            <div id="scorePart2" class="breakdown-val">0 / 6</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-label">Part 3 (Match)</div>
+            <div id="scorePart3" class="breakdown-val">0 / 6</div>
+          </div>
+        </div>
+
+        <!-- Bilingual 2-Step Submission Instructions -->
+        <div class="flip-card" role="button" tabindex="0" aria-label="How to submit instructions. Tap to flip.">
+          <div class="flip-card-inner">
+            <div class="flip-face flip-front">
+              <p class="flip-text">
+                <strong>How to submit your work:</strong><br />
+                <strong>Step 1:</strong> Click <strong>'Download .md File'</strong> to save your work.<br />
+                <strong>Step 2:</strong> Click <strong>'Upload to OneDrive'</strong> and upload the file you just saved.
+              </p>
+              <div class="flip-footer">
+                <span>English</span>
+                <span class="flip-badge">🔄 Tap to flip &rarr; Tiếng Việt</span>
+              </div>
+            </div>
+            <div class="flip-face flip-back">
+              <p class="flip-text">
+                <strong>Cách nộp bài làm:</strong><br />
+                <strong>Bước 1:</strong> Bấm <strong>'Download .md File'</strong> để lưu bài làm.<br />
+                <strong>Bước 2:</strong> Bấm <strong>'Upload to OneDrive'</strong> và tải tệp vừa lưu lên.
+              </p>
+              <div class="flip-footer">
+                <span>Tiếng Việt</span>
+                <span class="flip-badge">🔄 Chạm để lật &rarr; English</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="export-actions">
+          <button type="button" id="downloadMdBtn" class="btn-primary">
+            <span>⬇️</span>
+            <span>Download .md File</span>
+          </button>
+          <a
+            id="uploadOneDriveLink"
+            href="https://anvilnexus-my.sharepoint.com/:f:/p/robert/IgCioTIXgv0dQbDd9_AB1Fr-Ae4YXBQC7xuGPd_gXOClNWs"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-success"
+          >
+            <span>☁️</span>
+            <span>Upload to OneDrive</span>
+          </a>
+        </div>
+
+        <div>
+          <button type="button" id="togglePreviewBtn" class="btn-secondary" style="width: 100%;">
+            <span>📄</span>
+            <span>Preview / Copy Obsidian Markdown</span>
+          </button>
+        </div>
+
+        <div id="mdPreviewWrap" class="md-preview-wrap">
+          <textarea id="mdPreviewText" class="md-textarea" readonly aria-label="Generated Obsidian Markdown"></textarea>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <button type="button" id="copyMdBtn" class="btn-secondary">📋 Copy Markdown</button>
+            <span id="copyStatus" class="copy-status"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODAL 1: REQUIRED STUDENT NAME MODAL
+       ======================================================================== -->
+  <div id="nameModal" class="modal-backdrop is-open" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="nameModalTitle" class="modal-title">Welcome! / Chào mừng em!</h2>
+      </div>
+      <form id="nameForm" class="modal-body" novalidate>
+        <div class="input-group">
+          <label for="studentNameInput" class="input-label">Enter your name / Nhập tên của em</label>
+          <p class="input-helper">Please type your full name before starting the reading activity.</p>
+          <input
+            type="text"
+            id="studentNameInput"
+            class="text-input"
+            placeholder="e.g. Nguyen Minh Anh"
+            autocomplete="name"
+            required
+          />
+          <span id="nameError" class="input-error">Please enter your name / Vui lòng nhập tên của em.</span>
+        </div>
+        <button type="submit" class="btn-primary">Start Activity / Bắt đầu</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: FULL REFERENCE STORY MODAL ("Read Story")
+       ======================================================================== -->
+  <div id="storyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+    <div class="modal-card story-modal">
+      <div class="modal-header">
+        <h2 id="storyModalTitle" class="modal-title">📖 Linh's Trip to Her Hometown</h2>
+        <button type="button" id="closeStoryBtn" class="btn-header btn-icon" aria-label="Close Story">✕</button>
+      </div>
+      <div class="modal-body story-paragraphs">
+        <p>On Saturday morning, Linh woke up early. She is thirteen years old. She lives in a noisy apartment in Ho Chi Minh City. She put her clothes into a blue bag. Then she got on a big bus with her mom and dad. They went to her mother's hometown in the countryside to visit her grandparents. Linh loves her grandparents, but she was a little worried. The small village has very slow Wi-Fi. She was afraid she would be bored without her city friends.</p>
+        <p>The bus ride was two hours long. Soon, there were no tall buildings or busy motorbikes. Linh looked out the window. She saw green rice fields and many tall coconut trees. The bus stopped near a small bridge. Her grandmother and grandfather were there with big smiles. Linh got off the bus and took a deep breath. The country air was fresh and clean. It was very different from the city.</p>
+        <p>They walked on a quiet dirt road to her grandparents' old house. The house was next to a big brown river. Behind the house, there was a nice garden. It had many mango trees, banana trees, and yellow flowers. Linh walked to the wooden gate. Suddenly, a small brown dog ran out to say hello. His name was Muc. He wagged his tail and jumped near her shoes. Linh laughed for the first time that day.</p>
+        <p>After lunch, Linh's cousin Nam came to the house on an old bike. He is twelve years old. "Come on, Linh! Let's see the village!" he said with a big smile. Linh took a bike from the yard and rode with him on the small road by the river. At first, she took out her phone, but there was no internet. She smiled, put her phone away, and rode faster with Nam.</p>
+        <p>They saw small wooden boats on the river. Friendly people waved hello from their gardens. Soon, Nam stopped at a small shop by the road. He bought two cold glasses of sweet sugarcane juice. They sat under a big tree and drank slowly in the warm wind. On the river, white ducks swam in a line. Linh forgot about her busy life in the city.</p>
+        <p>When they went back to the house, the evening sky was orange and pink. Linh went to the kitchen outside to help her grandmother. They washed green vegetables and made sour fish soup. The yard smelled good with garlic and hot white rice. When dinner was ready, the whole family sat on a big mat on the floor. They ate, talked, and laughed together.</p>
+        <p>After dinner, Linh sat outside on a wooden bench with her grandfather. The night air was cool. There were no bright street lights or tall buildings. The dark sky was full of shining stars. She heard frogs near the river and insects in the grass. Linh felt very calm and happy. She did not look at her phone all afternoon.</p>
+        <p>On Sunday afternoon, it was time to go back to Ho Chi Minh City. Linh packed her blue bag. Before they left, her grandmother gave her a big bag of sweet yellow mangoes and coconut candy for her friends at school. Linh gave her grandparents and Nam big hugs. She patted Muc on the head and said goodbye. On the bus, Linh looked out the window with a happy smile. She already wanted to visit again.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPT
+       ======================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. ACTIVITY DATA (18 A1 EFL Comprehension Questions)
+         ---------------------------------------------------------------------- */
+      const MC_QUESTIONS = [
+        {
+          id: 1,
+          question: "How old is Linh?",
+          options: [
+            { key: "A", text: "Twelve years old" },
+            { key: "B", text: "Thirteen years old" },
+            { key: "C", text: "Fourteen years old" },
+            { key: "D", text: "Ten years old" }
+          ],
+          correct: "B"
+        },
+        {
+          id: 2,
+          question: "Why was Linh a little worried before the trip?",
+          options: [
+            { key: "A", text: "She does not like buses." },
+            { key: "B", text: "The bus ride was too short." },
+            { key: "C", text: "The village has very slow Wi-Fi." },
+            { key: "D", text: "She was afraid of dogs." }
+          ],
+          correct: "C"
+        },
+        {
+          id: 3,
+          question: "What did Linh see from the bus window?",
+          options: [
+            { key: "A", text: "Tall buildings and busy motorbikes" },
+            { key: "B", text: "Green rice fields and tall coconut trees" },
+            { key: "C", text: "White ducks and wooden boats" },
+            { key: "D", text: "Bright street lights and big shops" }
+          ],
+          correct: "B"
+        },
+        {
+          id: 4,
+          question: "Who is Nam?",
+          options: [
+            { key: "A", text: "Linh's brother" },
+            { key: "B", text: "Linh's city friend" },
+            { key: "C", text: "Linh's twelve-year-old cousin" },
+            { key: "D", text: "Linh's grandfather" }
+          ],
+          correct: "C"
+        },
+        {
+          id: 5,
+          question: "What did Linh and Nam drink at the small shop?",
+          options: [
+            { key: "A", text: "Cold sugarcane juice" },
+            { key: "B", text: "Hot green tea" },
+            { key: "C", text: "Fresh coconut water" },
+            { key: "D", text: "Sweet mango juice" }
+          ],
+          correct: "A"
+        },
+        {
+          id: 6,
+          question: "What did Linh's grandmother give her for her school friends?",
+          options: [
+            { key: "A", text: "Green vegetables and garlic" },
+            { key: "B", text: "Yellow flowers and bananas" },
+            { key: "C", text: "Sweet yellow mangoes and coconut candy" },
+            { key: "D", text: "Sour fish soup and hot white rice" }
+          ],
+          correct: "C"
+        }
+      ];
+
+      const WORD_BANK = ["bridge", "stars", "blue", "mat", "two", "Muc"];
+
+      const FIB_QUESTIONS = [
+        { id: 7, before: "Linh put her clothes into a ", after: " bag.", accepted: ["blue"], displayAnswer: "blue" },
+        { id: 8, before: "The bus ride to the countryside was ", after: " hours long.", accepted: ["two", "2"], displayAnswer: "two" },
+        { id: 9, before: "The bus stopped near a small ", after: ".", accepted: ["bridge"], displayAnswer: "bridge" },
+        { id: 10, before: "The small brown dog's name was ", after: ".", accepted: ["muc"], displayAnswer: "Muc" },
+        { id: 11, before: "For dinner, the whole family sat on a big ", after: " on the floor.", accepted: ["mat"], displayAnswer: "mat" },
+        { id: 12, before: "At night, the dark sky was full of shining ", after: ".", accepted: ["stars"], displayAnswer: "stars" }
+      ];
+
+      const MATCH_QUESTIONS = [
+        { id: 13, prompt: "Ho Chi Minh City", answer: "Where Linh lives in a noisy apartment" },
+        { id: 14, prompt: "Behind the house", answer: "A nice garden with mango trees and yellow flowers" },
+        { id: 15, prompt: "On the river", answer: "Small wooden boats and white ducks" },
+        { id: 16, prompt: "In the outside kitchen", answer: "Linh helped make sour fish soup" },
+        { id: 17, prompt: "On a wooden bench", answer: "Linh sat with her grandfather at night" },
+        { id: 18, prompt: "On Sunday afternoon", answer: "Linh went back to the city on the bus" }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      const state = {
+        studentName: "",
+        mcAnswers: {},      // { 1: "B", ... }
+        fibAnswers: {},     // { 7: "blue", ... }
+        matchAnswers: {},   // { 13: "Where Linh lives...", ... }
+        selectedMatchItem: null,
+        activeFibInputId: null,
+        shuffledMatchPool: [],
+        lastGeneratedMd: "",
+        lastFilename: ""
+      };
+
+      /* ----------------------------------------------------------------------
+         3. UTILITY HELPERS
+         ---------------------------------------------------------------------- */
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function sanitizeForFilename(str) {
+        return str
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "") // Remove Vietnamese diacritics
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .trim()
+          .replace(/[^a-zA-Z0-9\s-]/g, "")
+          .replace(/\s+/g, "-")
+          .replace(/-+/g, "-") || "Student";
+      }
+
+      function getFormattedDateParts() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const hh = String(now.getHours()).padStart(2, "0");
+        const min = String(now.getMinutes()).padStart(2, "0");
+        return {
+          dateStr: `${yyyy}-${mm}-${dd}`,
+          dateTimeStr: `${yyyy}-${mm}-${dd} ${hh}:${min}`
+        };
+      }
+
+      function escapeMarkdownCell(text) {
+        return String(text || "(No answer)").replace(/\|/g, "\\|").replace(/\n/g, " ");
+      }
+
+      /* ----------------------------------------------------------------------
+         4. THEME MANAGEMENT (Light / Dark Mode saved in localStorage)
+         ---------------------------------------------------------------------- */
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        themeIcon.textContent = theme === "dark" ? "☀️" : "🌙";
+        try {
+          localStorage.setItem("linh_reading_theme", theme);
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("linh_reading_theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") {
+          applyTheme(saved);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          applyTheme(prefersDark ? "dark" : "light");
+        }
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      /* ----------------------------------------------------------------------
+         5. FLIP CARDS (Click & Keyboard Enter/Space)
+         ---------------------------------------------------------------------- */
+      function initFlipCards() {
+        document.querySelectorAll(".flip-card").forEach(card => {
+          const toggleFlip = () => card.classList.toggle("is-flipped");
+          card.addEventListener("click", toggleFlip);
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleFlip();
+            }
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. MODALS (Student Name Modal & Read Story Modal)
+         ---------------------------------------------------------------------- */
+      const nameModal = document.getElementById("nameModal");
+      const nameForm = document.getElementById("nameForm");
+      const studentNameInput = document.getElementById("studentNameInput");
+      const nameError = document.getElementById("nameError");
+      const studentNameDisplay = document.getElementById("studentNameDisplay");
+      const studentNameBadge = document.getElementById("studentNameBadge");
+
+      nameForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = studentNameInput.value.trim();
+        if (!val) {
+          nameError.classList.add("is-visible");
+          studentNameInput.focus();
+          return;
+        }
+        nameError.classList.remove("is-visible");
+        state.studentName = val;
+        studentNameDisplay.textContent = val;
+        nameModal.classList.remove("is-open");
+      });
+
+      studentNameBadge.addEventListener("click", () => {
+        studentNameInput.value = state.studentName;
+        nameError.classList.remove("is-visible");
+        nameModal.classList.add("is-open");
+        setTimeout(() => studentNameInput.focus(), 50);
+      });
+
+      const storyModal = document.getElementById("storyModal");
+      const openStoryBtn = document.getElementById("openStoryBtn");
+      const closeStoryBtn = document.getElementById("closeStoryBtn");
+
+      openStoryBtn.addEventListener("click", () => {
+        storyModal.classList.add("is-open");
+      });
+
+      closeStoryBtn.addEventListener("click", () => {
+        storyModal.classList.remove("is-open");
+      });
+
+      storyModal.addEventListener("click", (e) => {
+        if (e.target === storyModal) {
+          storyModal.classList.remove("is-open");
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && storyModal.classList.contains("is-open")) {
+          storyModal.classList.remove("is-open");
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         7. PROGRESS TRACKER
+         ---------------------------------------------------------------------- */
+      const progressCounter = document.getElementById("progressCounter");
+
+      function getAnsweredCount() {
+        let count = 0;
+        MC_QUESTIONS.forEach(q => {
+          if (state.mcAnswers[q.id]) count++;
+        });
+        FIB_QUESTIONS.forEach(q => {
+          if ((state.fibAnswers[q.id] || "").trim().length > 0) count++;
+        });
+        MATCH_QUESTIONS.forEach(q => {
+          if (state.matchAnswers[q.id]) count++;
+        });
+        return count;
+      }
+
+      function updateProgress() {
+        const count = getAnsweredCount();
+        progressCounter.textContent = `${count} / 18`;
+      }
+
+      /* ----------------------------------------------------------------------
+         8. RENDER PART 1: MULTIPLE CHOICE
+         ---------------------------------------------------------------------- */
+      function renderPart1() {
+        const container = document.getElementById("part1Container");
+        container.innerHTML = "";
+
+        MC_QUESTIONS.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+          card.id = `q-card-${q.id}`;
+
+          const optionsHtml = q.options.map(opt => `
+            <button type="button" class="mc-option" data-qid="${q.id}" data-key="${opt.key}">
+              <span class="mc-letter">${opt.key}</span>
+              <span>${opt.text}</span>
+            </button>
+          `).join("");
+
+          card.innerHTML = `
+            <div class="question-header">
+              <span class="q-num">${q.id}</span>
+              <div class="q-text">${q.question}</div>
+            </div>
+            <div class="mc-options">${optionsHtml}</div>
+            <div class="feedback-line" id="feedback-${q.id}"></div>
+          `;
+
+          card.querySelectorAll(".mc-option").forEach(btn => {
+            btn.addEventListener("click", () => {
+              state.mcAnswers[q.id] = btn.dataset.key;
+              card.querySelectorAll(".mc-option").forEach(b => b.classList.remove("selected"));
+              btn.classList.add("selected");
+              updateProgress();
+            });
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         9. RENDER PART 2: FILL IN THE BLANK & WORD BANK
+         ---------------------------------------------------------------------- */
+      function updateWordBankStatus() {
+        const typedWords = Object.values(state.fibAnswers)
+          .map(v => (v || "").trim().toLowerCase())
+          .filter(Boolean);
+
+        document.querySelectorAll(".word-chip").forEach(chip => {
+          const word = chip.dataset.word.toLowerCase();
+          const isUsed = typedWords.includes(word) || (word === "two" && typedWords.includes("2"));
+          chip.classList.toggle("is-used", isUsed);
+        });
+      }
+
+      function renderPart2() {
+        const bankContainer = document.getElementById("wordBankChips");
+        bankContainer.innerHTML = "";
+
+        WORD_BANK.forEach(word => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "word-chip";
+          chip.dataset.word = word;
+          chip.textContent = word;
+
+          chip.addEventListener("click", () => {
+            // Fill the currently focused FIB input, or the first empty one
+            let targetId = state.activeFibInputId;
+            if (!targetId) {
+              const firstEmpty = FIB_QUESTIONS.find(q => !(state.fibAnswers[q.id] || "").trim());
+              targetId = firstEmpty ? firstEmpty.id : FIB_QUESTIONS[0].id;
+            }
+            const inputEl = document.getElementById(`fib-input-${targetId}`);
+            if (inputEl) {
+              inputEl.value = word;
+              state.fibAnswers[targetId] = word;
+              updateWordBankStatus();
+              updateProgress();
+              // Move focus to next empty input for smooth mobile flow
+              const nextEmpty = FIB_QUESTIONS.find(q => !(state.fibAnswers[q.id] || "").trim());
+              state.activeFibInputId = nextEmpty ? nextEmpty.id : null;
+            }
+          });
+
+          bankContainer.appendChild(chip);
+        });
+
+        const container = document.getElementById("part2Container");
+        container.innerHTML = "";
+
+        FIB_QUESTIONS.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+          card.id = `q-card-${q.id}`;
+
+          card.innerHTML = `
+            <div class="question-header" style="margin-bottom: 0; align-items: baseline;">
+              <span class="q-num">${q.id}</span>
+              <div class="fib-sentence">
+                ${q.before}<input type="text" id="fib-input-${q.id}" class="fib-input" autocomplete="off" spellcheck="false" aria-label="Question ${q.id} blank" />${q.after}
+              </div>
+            </div>
+            <div class="feedback-line" id="feedback-${q.id}"></div>
+          `;
+
+          const input = card.querySelector("input");
+          input.addEventListener("focus", () => {
+            state.activeFibInputId = q.id;
+          });
+          input.addEventListener("input", (e) => {
+            state.fibAnswers[q.id] = e.target.value;
+            updateWordBankStatus();
+            updateProgress();
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         10. RENDER PART 3: DRAG & DROP + TAP-TO-MATCH
+         ---------------------------------------------------------------------- */
+      function renderMatchPool() {
+        const poolEl = document.getElementById("matchPool");
+        const hintEl = document.getElementById("selectedMatchHint");
+        poolEl.innerHTML = "";
+
+        const placedValues = Object.values(state.matchAnswers);
+        const availableItems = state.shuffledMatchPool.filter(item => !placedValues.includes(item));
+
+        hintEl.style.display = state.selectedMatchItem ? "inline-block" : "none";
+
+        if (availableItems.length === 0) {
+          poolEl.innerHTML = `<span class="match-pool-empty">All answer cards have been placed!</span>`;
+          return;
+        }
+
+        availableItems.forEach(text => {
+          const card = document.createElement("div");
+          card.className = "draggable-card";
+          if (state.selectedMatchItem === text) {
+            card.classList.add("is-selected");
+          }
+          card.draggable = true;
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.textContent = text;
+
+          // Desktop Drag events
+          card.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/plain", text);
+            card.classList.add("is-dragging");
+            state.selectedMatchItem = text;
+          });
+          card.addEventListener("dragend", () => {
+            card.classList.remove("is-dragging");
+          });
+
+          // Tap / Click to select (Mobile & Accessibility)
+          const selectCard = () => {
+            state.selectedMatchItem = state.selectedMatchItem === text ? null : text;
+            renderMatchPool();
+            updateDropZoneHighlights();
+          };
+          card.addEventListener("click", selectCard);
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectCard();
+            }
+          });
+
+          poolEl.appendChild(card);
+        });
+      }
+
+      function updateDropZoneHighlights() {
+        document.querySelectorAll(".drop-zone").forEach(zone => {
+          const qid = Number(zone.dataset.qid);
+          const hasItem = Boolean(state.matchAnswers[qid]);
+          zone.classList.toggle("can-place", Boolean(state.selectedMatchItem) && !hasItem);
+        });
+      }
+
+      function placeMatchItem(qid, text) {
+        if (!text) return;
+        // Remove from any other slot if it was somehow already placed
+        Object.keys(state.matchAnswers).forEach(k => {
+          if (state.matchAnswers[k] === text) {
+            delete state.matchAnswers[k];
+          }
+        });
+        state.matchAnswers[qid] = text;
+        state.selectedMatchItem = null;
+        renderMatchPool();
+        renderMatchZones();
+        updateProgress();
+      }
+
+      function removeMatchItem(qid) {
+        delete state.matchAnswers[qid];
+        renderMatchPool();
+        renderMatchZones();
+        updateProgress();
+      }
+
+      function renderMatchZones() {
+        const container = document.getElementById("part3Container");
+        container.innerHTML = "";
+
+        MATCH_QUESTIONS.forEach(q => {
+          const card = document.createElement("div");
+          card.className = "question-card";
+          card.id = `q-card-${q.id}`;
+
+          const placed = state.matchAnswers[q.id];
+
+          card.innerHTML = `
+            <div class="match-row">
+              <div class="match-prompt">
+                <span class="q-num">${q.id}</span>
+                <span>${q.prompt}</span>
+              </div>
+              <div class="drop-zone ${placed ? "has-item" : ""}" data-qid="${q.id}" tabindex="0" role="button" aria-label="Drop zone for ${q.prompt}">
+                ${
+                  placed
+                    ? `<span class="placed-text">${placed}</span>
+                       <button type="button" class="btn-remove-match" aria-label="Remove answer" title="Remove">×</button>`
+                    : `<span class="drop-placeholder">Drop or tap to place answer...</span>`
+                }
+              </div>
+            </div>
+            <div class="feedback-line" id="feedback-${q.id}"></div>
+          `;
+
+          const zone = card.querySelector(".drop-zone");
+
+          // Drag over & Drop
+          zone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            zone.classList.add("drag-over");
+          });
+          zone.addEventListener("dragleave", () => {
+            zone.classList.remove("drag-over");
+          });
+          zone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zone.classList.remove("drag-over");
+            const droppedText = e.dataTransfer.getData("text/plain");
+            if (droppedText) {
+              placeMatchItem(q.id, droppedText);
+            }
+          });
+
+          // Tap to place
+          zone.addEventListener("click", (e) => {
+            if (e.target.closest(".btn-remove-match")) {
+              removeMatchItem(q.id);
+              return;
+            }
+            if (state.selectedMatchItem) {
+              placeMatchItem(q.id, state.selectedMatchItem);
+            }
+          });
+
+          zone.addEventListener("keydown", (e) => {
+            if ((e.key === "Enter" || e.key === " ") && state.selectedMatchItem) {
+              e.preventDefault();
+              placeMatchItem(q.id, state.selectedMatchItem);
+            }
+          });
+
+          container.appendChild(card);
+        });
+
+        updateDropZoneHighlights();
+      }
+
+      /* ----------------------------------------------------------------------
+         11. GRADING & OBSIDIAN MARKDOWN GENERATION
+         ---------------------------------------------------------------------- */
+      const submitBtn = document.getElementById("submitBtn");
+      const unansweredWarning = document.getElementById("unansweredWarning");
+      const unansweredWarningText = document.getElementById("unansweredWarningText");
+      const confirmSubmitAnywayBtn = document.getElementById("confirmSubmitAnywayBtn");
+      const cancelSubmitBtn = document.getElementById("cancelSubmitBtn");
+      const resultsPanel = document.getElementById("resultsPanel");
+
+      function gradeAndExport() {
+        unansweredWarning.classList.remove("is-visible");
+
+        let p1Score = 0;
+        let p2Score = 0;
+        let p3Score = 0;
+
+        const p1Rows = [];
+        const p2Rows = [];
+        const p3Rows = [];
+
+        // Grade Part 1
+        MC_QUESTIONS.forEach(q => {
+          const userKey = state.mcAnswers[q.id] || "";
+          const userOpt = q.options.find(o => o.key === userKey);
+          const correctOpt = q.options.find(o => o.key === q.correct);
+          const isCorrect = userKey === q.correct;
+          if (isCorrect) p1Score++;
+
+          const card = document.getElementById(`q-card-${q.id}`);
+          const fb = document.getElementById(`feedback-${q.id}`);
+          card.classList.remove("is-correct", "is-incorrect");
+          card.classList.add(isCorrect ? "is-correct" : "is-incorrect");
+          fb.textContent = isCorrect
+            ? "✅ Correct!"
+            : `❌ Incorrect. Correct answer: ${correctOpt.key}) ${correctOpt.text}`;
+
+          p1Rows.push({
+            id: q.id,
+            prompt: q.question,
+            student: userOpt ? `${userOpt.key}) ${userOpt.text}` : "(No answer)",
+            correct: `${correctOpt.key}) ${correctOpt.text}`,
+            status: isCorrect ? "✅ Correct" : "❌ Incorrect"
+          });
+        });
+
+        // Grade Part 2
+        FIB_QUESTIONS.forEach(q => {
+          const rawVal = (state.fibAnswers[q.id] || "").trim();
+          const isCorrect = q.accepted.includes(rawVal.toLowerCase());
+          if (isCorrect) p2Score++;
+
+          const card = document.getElementById(`q-card-${q.id}`);
+          const fb = document.getElementById(`feedback-${q.id}`);
+          card.classList.remove("is-correct", "is-incorrect");
+          card.classList.add(isCorrect ? "is-correct" : "is-incorrect");
+          fb.textContent = isCorrect
+            ? "✅ Correct!"
+            : `❌ Incorrect. Correct answer: ${q.displayAnswer}`;
+
+          p2Rows.push({
+            id: q.id,
+            prompt: `${q.before}_____${q.after}`,
+            student: rawVal || "(No answer)",
+            correct: q.displayAnswer,
+            status: isCorrect ? "✅ Correct" : "❌ Incorrect"
+          });
+        });
+
+        // Grade Part 3
+        MATCH_QUESTIONS.forEach(q => {
+          const userVal = state.matchAnswers[q.id] || "";
+          const isCorrect = userVal === q.answer;
+          if (isCorrect) p3Score++;
+
+          const card = document.getElementById(`q-card-${q.id}`);
+          const fb = document.getElementById(`feedback-${q.id}`);
+          card.classList.remove("is-correct", "is-incorrect");
+          card.classList.add(isCorrect ? "is-correct" : "is-incorrect");
+          fb.textContent = isCorrect
+            ? "✅ Correct!"
+            : `❌ Incorrect. Correct match: ${q.answer}`;
+
+          p3Rows.push({
+            id: q.id,
+            prompt: q.prompt,
+            student: userVal || "(No answer)",
+            correct: q.answer,
+            status: isCorrect ? "✅ Correct" : "❌ Incorrect"
+          });
+        });
+
+        const totalScore = p1Score + p2Score + p3Score;
+        const percentage = Math.round((totalScore / 18) * 100);
+        const { dateStr, dateTimeStr } = getFormattedDateParts();
+        const studentName = state.studentName || "Student";
+
+        // Build Obsidian Markdown
+        const mdLines = [
+          "---",
+          `title: "Linh's Trip to Her Hometown - Comprehension"`,
+          `activity: "Linh's Trip to Her Hometown (A1 EFL Reading)"`,
+          `student: "${studentName.replace(/"/g, '\\"')}"`,
+          `date: "${dateStr}"`,
+          `submitted_at: "${dateTimeStr}"`,
+          `level: "A1"`,
+          `score: "${totalScore}/18"`,
+          `percentage: "${percentage}%"`,
+          "tags:",
+          "  - efl",
+          "  - a1",
+          "  - reading-comprehension",
+          "  - student-submission",
+          "---",
+          "",
+          "# Linh's Trip to Her Hometown — Comprehension Responses",
+          "",
+          "> [!summary] Results Summary",
+          `> - **Student:** ${studentName}`,
+          `> - **Date:** ${dateTimeStr}`,
+          `> - **Total Score:** ${totalScore} / 18 (${percentage}%)`,
+          `> - **Part 1 (Multiple Choice):** ${p1Score} / 6`,
+          `> - **Part 2 (Fill in the Blank):** ${p2Score} / 6`,
+          `> - **Part 3 (Matching):** ${p3Score} / 6`,
+          "",
+          "## Part 1: Multiple Choice (Questions 1–6)",
+          "",
+          "| # | Question | Student Answer | Correct Answer | Status |",
+          "| :-: | :--- | :--- | :--- | :--- |",
+          ...p1Rows.map(r => `| ${r.id} | ${escapeMarkdownCell(r.prompt)} | ${escapeMarkdownCell(r.student)} | ${escapeMarkdownCell(r.correct)} | ${r.status} |`),
+          "",
+          "## Part 2: Fill in the Blank (Questions 7–12)",
+          "",
+          "| # | Sentence | Student Answer | Correct Answer | Status |",
+          "| :-: | :--- | :--- | :--- | :--- |",
+          ...p2Rows.map(r => `| ${r.id} | ${escapeMarkdownCell(r.prompt)} | ${escapeMarkdownCell(r.student)} | ${escapeMarkdownCell(r.correct)} | ${r.status} |`),
+          "",
+          "## Part 3: Matching (Questions 13–18)",
+          "",
+          "| # | Prompt | Student Match | Correct Match | Status |",
+          "| :-: | :--- | :--- | :--- | :--- |",
+          ...p3Rows.map(r => `| ${r.id} | ${escapeMarkdownCell(r.prompt)} | ${escapeMarkdownCell(r.student)} | ${escapeMarkdownCell(r.correct)} | ${r.status} |`),
+          ""
+        ];
+
+        state.lastGeneratedMd = mdLines.join("\n");
+        state.lastFilename = `Linhs-Trip-to-Her-Hometown_${dateStr}_${sanitizeForFilename(studentName)}.md`;
+
+        // Update Results UI
+        document.getElementById("totalScoreDisplay").textContent = `${totalScore} / 18 (${percentage}%)`;
+        document.getElementById("resultStudentMeta").innerHTML = `<strong>${studentName}</strong><br />${dateTimeStr}`;
+        document.getElementById("scorePart1").textContent = `${p1Score} / 6`;
+        document.getElementById("scorePart2").textContent = `${p2Score} / 6`;
+        document.getElementById("scorePart3").textContent = `${p3Score} / 6`;
+        document.getElementById("mdPreviewText").value = state.lastGeneratedMd;
+
+        resultsPanel.classList.add("is-visible");
+        resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      submitBtn.addEventListener("click", () => {
+        const answered = getAnsweredCount();
+        if (answered < 18) {
+          const remaining = 18 - answered;
+          unansweredWarningText.textContent = `You have ${remaining} unanswered question${remaining > 1 ? "s" : ""} (${answered} / 18 completed). Do you want to submit anyway or go back and finish? / Em còn ${remaining} câu chưa làm. Em có muốn nộp bài ngay hay quay lại làm tiếp?`;
+          unansweredWarning.classList.add("is-visible");
+          unansweredWarning.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        gradeAndExport();
+      });
+
+      confirmSubmitAnywayBtn.addEventListener("click", gradeAndExport);
+      cancelSubmitBtn.addEventListener("click", () => {
+        unansweredWarning.classList.remove("is-visible");
+      });
+
+      /* ----------------------------------------------------------------------
+         12. DOWNLOAD & COPY MARKDOWN ACTIONS
+         ---------------------------------------------------------------------- */
+      document.getElementById("downloadMdBtn").addEventListener("click", () => {
+        if (!state.lastGeneratedMd) return;
+        try {
+          const blob = new Blob([state.lastGeneratedMd], { type: "text/markdown;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = state.lastFilename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          console.error("Download failed:", err);
+        }
+      });
+
+      const togglePreviewBtn = document.getElementById("togglePreviewBtn");
+      const mdPreviewWrap = document.getElementById("mdPreviewWrap");
+      togglePreviewBtn.addEventListener("click", () => {
+        mdPreviewWrap.classList.toggle("is-open");
+      });
+
+      document.getElementById("copyMdBtn").addEventListener("click", () => {
+        const textarea = document.getElementById("mdPreviewText");
+        const statusEl = document.getElementById("copyStatus");
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          statusEl.textContent = "✅ Copied to clipboard!";
+        } catch (e) {
+          statusEl.textContent = "Please select and copy the text manually.";
+        }
+        setTimeout(() => {
+          statusEl.textContent = "";
+        }, 3000);
+      });
+
+      /* ----------------------------------------------------------------------
+         13. INITIALIZATION
+         ---------------------------------------------------------------------- */
+      initTheme();
+      initFlipCards();
+      renderPart1();
+      renderPart2();
+      state.shuffledMatchPool = shuffleArray(MATCH_QUESTIONS.map(q => q.answer));
+      renderMatchPool();
+      renderMatchZones();
+      updateProgress();
+      setTimeout(() => studentNameInput.focus(), 100);
+    })();
+  </script>
+</body>
+</html>
