@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Frame &amp; Write — Photo Analysis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ==========================================================================
+       Design Tokens & Theme Variables (Light Default / Dark Toggle)
+       ========================================================================== */
+    :root {
+      --bg-page: #F7F3EA;
+      --bg-card: #FFFDF8;
+      --bg-subtle: #F0EADF;
+      --bg-input: #FFFFFF;
+      --text-main: #1E2220;
+      --text-muted: #5C635E;
+      --border-color: #E5DEC9;
+      --accent-primary: #B4533C;
+      --accent-primary-hover: #99422E;
+      --accent-primary-soft: rgba(180, 83, 60, 0.11);
+      --accent-secondary: #3D6B5E;
+      --accent-secondary-soft: rgba(61, 107, 94, 0.12);
+      --shadow-card: 0 2px 10px rgba(30, 34, 32, 0.04), 0 1px 2px rgba(30, 34, 32, 0.03);
+      --shadow-modal: 0 24px 48px rgba(18, 21, 24, 0.22);
+      --base-font-size: 16px;
+    }
+
+    html.dark {
+      --bg-page: #121518;
+      --bg-card: #1A1F24;
+      --bg-subtle: #22282F;
+      --bg-input: #15191D;
+      --text-main: #ECE8DF;
+      --text-muted: #9AA3AC;
+      --border-color: #2A3138;
+      --accent-primary: #D98268;
+      --accent-primary-hover: #E5967E;
+      --accent-primary-soft: rgba(217, 130, 104, 0.16);
+      --accent-secondary: #5FA08F;
+      --accent-secondary-soft: rgba(95, 160, 143, 0.16);
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.2s ease, color 0.2s ease;
+      overflow-x: hidden;
+    }
+
+    .font-serif-display {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    /* Surface utilities using CSS variables */
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-card);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    .border-theme {
+      border-color: var(--border-color);
+    }
+
+    /* Interactive Choice Chips */
+    .chip-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+      min-height: 40px;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .chip-btn.selected {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFDF8;
+      font-weight: 500;
+    }
+
+    html.dark .chip-btn.selected {
+      color: #121518;
+    }
+
+    /* Inputs & Textareas */
+    .field-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent-secondary);
+      box-shadow: 0 0 0 3px var(--accent-secondary-soft);
+    }
+
+    .field-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    /* Subtle Info Icon Button */
+    .info-btn {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      background-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-style: italic;
+      font-family: 'Newsreader', Georgia, serif;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .info-btn:hover,
+    .info-btn:focus-visible {
+      border-color: var(--accent-secondary);
+      color: var(--accent-secondary);
+      background-color: var(--accent-secondary-soft);
+      outline: none;
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .btn-primary {
+      background-color: var(--accent-primary);
+      color: #FFFDF8;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    html.dark .btn-primary {
+      color: #121518;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+    }
+
+    /* Custom Scrollbar for subtle polish */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 9999px;
+    }
+
+    /* Modal Backdrop Animation */
+    .modal-backdrop {
+      animation: fadeIn 0.16s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* Desktop 2-Column Sticky Layout */
+    @media (min-width: 1024px) {
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 2rem;
+        align-items: start;
+      }
+      .photo-sticky {
+        position: sticky;
+        top: 4.5rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#B4533C]/20">
+
+  <!-- ========================================================================
+       Top Utility Bar (Minimal)
+       ======================================================================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b border-theme" style="background-color: color-mix(in srgb, var(--bg-page) 88%, transparent);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <!-- Left: App Title + Subtle Photo Switcher -->
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="font-serif-display font-semibold text-lg tracking-tight whitespace-nowrap">Frame &amp; Write</span>
+        <div id="headerSwitcher" class="flex items-center gap-1 pl-2 border-l border-theme">
+          <button id="prevPhotoBtn" type="button" aria-label="Previous photo"
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <span id="photoCounter" class="text-xs font-medium text-muted tabular-nums px-1 select-none">1 / 3</span>
+          <button id="nextPhotoBtn" type="button" aria-label="Next photo"
+            class="w-8 h-8 rounded-lg flex items-center justify-center text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Font Size, Theme Toggle, Settings -->
+      <div class="flex items-center gap-1 sm:gap-1.5">
+        <div class="flex items-center rounded-lg border border-theme overflow-hidden" role="group" aria-label="Text size">
+          <button id="fontDownBtn" type="button" title="Decrease text size"
+            class="px-2.5 h-9 text-xs font-semibold text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition">A-</button>
+          <button id="fontUpBtn" type="button" title="Increase text size"
+            class="px-2.5 h-9 text-xs font-semibold text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] border-l border-theme transition">A+</button>
+        </div>
+
+        <button id="themeToggleBtn" type="button" aria-label="Toggle dark mode" title="Toggle light/dark mode"
+          class="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+
+        <button id="settingsBtn" type="button" aria-label="Settings and image uploads" title="Settings & Upload Photos"
+          class="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Main Workspace (Sticky Photo Card Left + Questions Right)
+       ======================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div class="workspace-grid space-y-6 lg:space-y-0">
+
+      <!-- LEFT COLUMN: Photo Card (Pinned Top-Left on Desktop) -->
+      <aside class="photo-sticky">
+        <div class="surface-card rounded-2xl overflow-hidden">
+          <!-- Clickable Photo Trigger -->
+          <button id="photoCardTrigger" type="button" aria-label="Open photo in full screen"
+            class="group relative block w-full aspect-[3/2] bg-black/5 overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]">
+            <img id="activePhotoImg" src="" alt="Photograph to analyze"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]" />
+            <!-- Subtle Zoom Hint Pill -->
+            <span class="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-full bg-black/60 backdrop-blur-sm text-white text-xs font-medium flex items-center gap-1.5 opacity-90 group-hover:opacity-100 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zm0-11v6m-3-3h6"/>
+              </svg>
+              Zoom
+            </span>
+          </button>
+
+          <!-- Photo Title & Compact Progress Bar -->
+          <div class="p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h1 id="activePhotoTitle" class="font-serif-display text-lg font-medium truncate">Rainy Night Noodle Alley</h1>
+              <span id="progressText" class="text-xs font-medium text-muted tabular-nums shrink-0">0 / 10</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+              <div id="progressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent-secondary);"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: Guided Question Flow -->
+      <section class="space-y-6 pb-12">
+        <form id="analysisForm" class="space-y-6" novalidate>
+
+          <!-- SECTION 1: Quick Parameters -->
+          <div class="space-y-4">
+            <div class="flex items-center gap-2 px-1">
+              <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-secondary);">Part 1</span>
+              <span class="text-xs text-muted">·</span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Quick Parameters</h2>
+            </div>
+            <div id="section1Container" class="space-y-4"></div>
+          </div>
+
+          <!-- SECTION 2: Look Closer & Write -->
+          <div class="space-y-4 pt-2">
+            <div class="flex items-center gap-2 px-1">
+              <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-primary);">Part 2</span>
+              <span class="text-xs text-muted">·</span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-muted">Look Closer &amp; Write</h2>
+            </div>
+            <div id="section2Container" class="space-y-4"></div>
+          </div>
+
+          <!-- SUBMIT BAR -->
+          <div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <span id="saveStatus" class="text-xs text-muted text-center sm:text-left">Saved locally</span>
+            <button id="submitBtn" type="submit"
+              class="btn-primary rounded-xl px-7 py-3.5 text-sm font-semibold tracking-wide shadow-sm flex items-center justify-center gap-2 min-h-[48px]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+              </svg>
+              SUBMIT
+            </button>
+          </div>
+
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       Full-Screen Photo Lightbox Modal
+       ======================================================================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/95 modal-backdrop flex items-center justify-center p-2 sm:p-6" role="dialog" aria-modal="true" aria-label="Full screen photograph">
+    <button id="closeLightboxBtn" type="button" aria-label="Close full screen photo"
+      class="fixed top-4 right-4 z-10 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-sm transition">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <img id="lightboxImg" src="" alt="Full screen photograph" class="max-w-full max-h-full w-auto h-auto object-contain rounded-lg select-none" />
+  </div>
+
+  <!-- ========================================================================
+       Question Info / Vocabulary Modal
+       ======================================================================== -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="surface-card w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4" style="box-shadow: var(--shadow-modal);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-secondary);">Guide &amp; Vocabulary</span>
+          <h3 id="infoModalTitle" class="font-serif-display text-xl font-semibold mt-0.5"></h3>
+        </div>
+        <button id="closeInfoBtn" type="button" aria-label="Close guide"
+          class="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="infoModalBody" class="space-y-4 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Settings & Image Upload Modal
+       ======================================================================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="surface-card w-full sm:max-w-xl rounded-t-2xl sm:rounded-2xl max-h-[88vh] overflow-y-auto p-5 sm:p-6 space-y-6" style="box-shadow: var(--shadow-modal);">
+      <div class="flex items-center justify-between">
+        <h3 id="settingsModalTitle" class="font-serif-display text-xl font-semibold">Settings &amp; Photos</h3>
+        <button id="closeSettingsBtn" type="button" aria-label="Close settings"
+          class="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Student Name -->
+      <div class="space-y-1.5">
+        <label for="studentNameInput" class="block text-sm font-medium">Student Name / Nickname</label>
+        <input id="studentNameInput" type="text" placeholder="e.g., Linh Nguyen (optional)"
+          class="field-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+      </div>
+
+      <!-- Upload Custom Photos -->
+      <div class="space-y-2">
+        <span class="block text-sm font-medium">Add Your Own Photos</span>
+        <label id="dropZone" for="photoUploadInput"
+          class="block border-2 border-dashed border-theme rounded-xl p-5 text-center cursor-pointer hover:border-[var(--accent-secondary)] transition">
+          <input id="photoUploadInput" type="file" accept="image/*" multiple class="hidden" />
+          <svg class="w-7 h-7 mx-auto mb-2 text-muted" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <p class="text-sm font-medium">Tap to upload or drag &amp; drop images</p>
+          <p class="text-xs text-muted mt-1">JPG, PNG, WebP · Multiple photos supported</p>
+        </label>
+        <p id="uploadFeedback" class="text-xs text-muted hidden"></p>
+      </div>
+
+      <!-- Photo Gallery Switcher -->
+      <div class="space-y-2">
+        <span class="block text-sm font-medium">Select Photo</span>
+        <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Clear Current Responses -->
+      <div class="pt-3 border-t border-theme flex items-center justify-between gap-3">
+        <span class="text-xs text-muted">Reset answers for the current photo</span>
+        <div id="clearConfirmWrap" class="flex items-center gap-2">
+          <button id="clearResponsesBtn" type="button" class="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium">
+            Clear Responses
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Export Ready Modal (Obsidian Markdown + Image Download Fallbacks)
+       ======================================================================== -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="surface-card w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-5" style="box-shadow: var(--shadow-modal);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-secondary);">Export Ready</span>
+          <h3 id="exportModalTitle" class="font-serif-display text-xl font-semibold mt-0.5">Files Prepared</h3>
+        </div>
+        <button id="closeExportBtn" type="button" aria-label="Close export dialog"
+          class="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:text-[var(--text-main)] hover:bg-[var(--bg-subtle)] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p class="text-sm text-muted leading-relaxed">
+        Your Obsidian Markdown note and matching photo have been prepared. If your browser blocked automatic downloads (common on iPhone), use the buttons below.
+      </p>
+
+      <div class="surface-subtle rounded-xl p-3 text-xs space-y-1 font-mono break-all">
+        <div id="exportMdName" class="font-medium"></div>
+        <div id="exportImgName" class="text-muted"></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="dlMdBtn" type="button" class="btn-primary w-full rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2 min-h-[44px]">
+          Download Markdown (.md)
+        </button>
+        <button id="dlImgBtn" type="button" class="btn-secondary w-full rounded-xl py-3 text-sm font-medium flex items-center justify-center gap-2 min-h-[44px]">
+          Download Image
+        </button>
+        <button id="copyMdBtn" type="button" class="btn-secondary w-full rounded-xl py-2.5 text-sm font-medium flex items-center justify-center gap-2 min-h-[44px]">
+          Copy Markdown to Clipboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Application Logic (100% Standalone)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. Built-in Offline-Ready Artistic SVG Photographs (1200x800)
+         ---------------------------------------------------------------------- */
+      const BUILTIN_PHOTOS = [
+        {
+          id: 'builtin-noodle-alley',
+          title: 'Rainy Night Noodle Alley',
+          isBuiltin: true,
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+            <defs>
+              <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0B101D"/>
+                <stop offset="55%" stop-color="#172033"/>
+                <stop offset="100%" stop-color="#272434"/>
+              </linearGradient>
+              <linearGradient id="wetRoad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#151924"/>
+                <stop offset="100%" stop-color="#0B0E14"/>
+              </linearGradient>
+              <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFB85C" stop-opacity="0.85"/>
+                <stop offset="55%" stop-color="#E66432" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#E66432" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="neonTeal" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#5CE1E6" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#5CE1E6" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="headlight" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFF9DC" stop-opacity="1"/>
+                <stop offset="35%" stop-color="#FFE082" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#FFE082" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="steamGrad" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stop-color="#FFF5E6" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#FFF5E6" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Sky & Alley Background -->
+            <rect width="1200" height="800" fill="url(#sky1)"/>
+            <!-- Distant Alley Buildings -->
+            <rect x="0" y="40" width="350" height="520" fill="#131926"/>
+            <rect x="830" y="20" width="370" height="540" fill="#111622"/>
+            <rect x="350" y="130" width="160" height="410" fill="#182030"/>
+            <rect x="690" y="110" width="150" height="430" fill="#161D2C"/>
+            <!-- Distant lit apartment windows -->
+            <g fill="#F4C97A" opacity="0.55">
+              <rect x="40" y="120" width="34" height="48" rx="2"/>
+              <rect x="96" y="120" width="34" height="48" rx="2" opacity="0.35"/>
+              <rect x="210" y="190" width="38" height="52" rx="2"/>
+              <rect x="920" y="140" width="42" height="56" rx="2"/>
+              <rect x="1030" y="220" width="36" height="48" rx="2" opacity="0.4"/>
+              <rect x="385" y="210" width="26" height="36" rx="2" opacity="0.45"/>
+            </g>
+
+            <!-- Wet Alley Ground -->
+            <polygon points="0,540 1200,540 1200,800 0,800" fill="url(#wetRoad)"/>
+            <!-- Wet Reflections on Pavement -->
+            <ellipse cx="260" cy="670" rx="140" ry="38" fill="#E66432" opacity="0.22"/>
+            <ellipse cx="940" cy="650" rx="130" ry="32" fill="#5CE1E6" opacity="0.18"/>
+            <ellipse cx="590" cy="610" rx="90" ry="22" fill="#FFE082" opacity="0.18"/>
+            <ellipse cx="695" cy="705" rx="60" ry="18" fill="#F7C948" opacity="0.24"/>
+
+            <!-- Distant Scooter Headlight in the Rain -->
+            <circle cx="585" cy="510" r="85" fill="url(#headlight)"/>
+            <rect x="572" y="485" width="26" height="42" rx="6" fill="#0E121B"/>
+            <circle cx="585" cy="510" r="9" fill="#FFFDF0"/>
+
+            <!-- Overhead Wires & Warm Hanging Lanterns -->
+            <path d="M 0 150 Q 600 230 1200 130" stroke="#090C12" stroke-width="3" fill="none"/>
+            <path d="M 0 210 Q 580 285 1200 195" stroke="#090C12" stroke-width="2" fill="none"/>
+            <!-- Lanterns -->
+            <g>
+              <circle cx="240" cy="195" r="85" fill="url(#lanternGlow)"/>
+              <ellipse cx="240" cy="195" rx="22" ry="28" fill="#E85A2A"/>
+              <ellipse cx="240" cy="195" rx="12" ry="22" fill="#FFC86B" opacity="0.7"/>
+              <rect x="232" y="165" width="16" height="5" fill="#1C1410"/>
+              <rect x="232" y="221" width="16" height="5" fill="#1C1410"/>
+
+              <circle cx="480" cy="235" r="70" fill="url(#lanternGlow)"/>
+              <ellipse cx="480" cy="235" rx="17" ry="22" fill="#E85A2A"/>
+              <ellipse cx="480" cy="235" rx="9" ry="16" fill="#FFC86B" opacity="0.7"/>
+
+              <circle cx="760" cy="215" r="75" fill="url(#lanternGlow)"/>
+              <ellipse cx="760" cy="215" rx="19" ry="25" fill="#E85A2A"/>
+              <ellipse cx="760" cy="215" rx="10" ry="18" fill="#FFC86B" opacity="0.7"/>
+            </g>
+
+            <!-- Left Side: Steaming Street-Food Noodle Cart -->
+            <g>
+              <!-- Warm interior glow -->
+              <rect x="50" y="340" width="310" height="230" fill="#2A1D18"/>
+              <rect x="70" y="370" width="265" height="115" fill="#FFCA7A" opacity="0.22"/>
+              <!-- Awning -->
+              <polygon points="30,350 385,350 365,295 55,295" fill="#9E3324"/>
+              <line x1="95" y1="295" x2="85" y2="350" stroke="#752217" stroke-width="5"/>
+              <line x1="165" y1="295" x2="160" y2="350" stroke="#752217" stroke-width="5"/>
+              <line x1="235" y1="295" x2="240" y2="350" stroke="#752217" stroke-width="5"/>
+              <line x1="305" y1="295" x2="315" y2="350" stroke="#752217" stroke-width="5"/>
+              <!-- Cart counter & soup pot -->
+              <rect x="60" y="475" width="290" height="105" rx="4" fill="#3B2B23" stroke="#5A4235" stroke-width="2"/>
+              <rect x="115" y="438" width="76" height="38" rx="4" fill="#A6B0B8"/>
+              <ellipse cx="153" cy="438" rx="38" ry="8" fill="#CFD8DF"/>
+              <!-- Rising Steam -->
+              <path d="M135 432 C120 390, 165 370, 148 330 C175 360, 185 400, 168 432 Z" fill="url(#steamGrad)"/>
+              <path d="M160 432 C180 395, 145 365, 175 320 C195 360, 200 395, 178 432 Z" fill="url(#steamGrad)"/>
+              <!-- Plastic stools -->
+              <rect x="110" y="575" width="38" height="8" rx="2" fill="#C44536"/>
+              <line x1="116" y1="583" x2="112" y2="618" stroke="#9E3324" stroke-width="4"/>
+              <line x1="142" y1="583" x2="146" y2="618" stroke="#9E3324" stroke-width="4"/>
+              <rect x="210" y="575" width="38" height="8" rx="2" fill="#3C7A89"/>
+              <line x1="216" y1="583" x2="212" y2="618" stroke="#295763" stroke-width="4"/>
+              <line x1="242" y1="583" x2="246" y2="618" stroke="#295763" stroke-width="4"/>
+            </g>
+
+            <!-- Right Side: Glowing Shop Sign & Small Orange Cat Sheltering Underneath -->
+            <g>
+              <circle cx="965" cy="370" r="130" fill="url(#neonTeal)"/>
+              <rect x="885" y="315" width="160" height="92" rx="8" fill="#132A33" stroke="#5CE1E6" stroke-width="4"/>
+              <text x="965" y="356" text-anchor="middle" fill="#DDF9FA" font-family="Inter, sans-serif" font-weight="700" font-size="24" letter-spacing="3">OPEN 24H</text>
+              <line x1="910" y1="378" x2="1020" y2="378" stroke="#5CE1E6" stroke-width="2" opacity="0.7"/>
+              <!-- Small wooden step / shelter -->
+              <rect x="860" y="520" width="220" height="36" fill="#212733"/>
+              <!-- Hidden Detail: Small Orange Cat curled up dry beneath the sign -->
+              <g transform="translate(930, 502)">
+                <ellipse cx="26" cy="24" rx="22" ry="15" fill="#E68A3E"/>
+                <circle cx="14" cy="14" r="11" fill="#F09B4F"/>
+                <polygon points="6,7 10,-2 15,6" fill="#E68A3E"/>
+                <polygon points="15,6 21,-2 23,8" fill="#E68A3E"/>
+                <!-- Glowing little eyes -->
+                <circle cx="10" cy="14" r="1.8" fill="#FFF7C2"/>
+                <circle cx="17" cy="14" r="1.8" fill="#FFF7C2"/>
+                <!-- Tail curled -->
+                <path d="M46 26 Q58 22 50 12" stroke="#D9782C" stroke-width="5" stroke-linecap="round" fill="none"/>
+              </g>
+            </g>
+
+            <!-- Foreground Figure with Bright Yellow Umbrella -->
+            <g transform="translate(620, 395)">
+              <!-- Coat & legs -->
+              <path d="M55 115 L95 115 L108 225 L42 225 Z" fill="#1B2432"/>
+              <line x1="63" y1="225" x2="55" y2="295" stroke="#10151F" stroke-width="11" stroke-linecap="round"/>
+              <line x1="87" y1="225" x2="98" y2="292" stroke="#10151F" stroke-width="11" stroke-linecap="round"/>
+              <!-- Umbrella handle -->
+              <line x1="76" y1="45" x2="76" y2="145" stroke="#C9D1D9" stroke-width="3"/>
+              <!-- Bright Yellow Umbrella Dome -->
+              <path d="M-18 68 Q76 -22 170 68 Q125 56 76 68 Q28 56 -18 68 Z" fill="#F7C948"/>
+              <path d="M-18 68 Q76 -22 170 68" stroke="#FFE699" stroke-width="3" fill="none"/>
+              <path d="M76 8 Q52 38 30 62" stroke="#D4A324" stroke-width="2" fill="none"/>
+              <path d="M76 8 Q102 38 122 62" stroke="#D4A324" stroke-width="2" fill="none"/>
+            </g>
+
+            <!-- Diagonal Rain Streaks -->
+            <g stroke="#DCE8F5" stroke-width="1.3" opacity="0.28">
+              <line x1="120" y1="20" x2="95" y2="120"/><line x1="260" y1="60" x2="235" y2="160"/>
+              <line x1="410" y1="10" x2="385" y2="110"/><line x1="590" y1="40" x2="565" y2="140"/>
+              <line x1="780" y1="20" x2="755" y2="120"/><line x1="990" y1="50" x2="965" y2="150"/>
+              <line x1="1120" y1="90" x2="1095" y2="190"/><line x1="180" y1="260" x2="155" y2="360"/>
+              <line x1="520" y1="240" x2="495" y2="340"/><line x1="840" y1="260" x2="815" y2="360"/>
+              <line x1="1060" y1="300" x2="1035" y2="400"/><line x1="430" y1="440" x2="405" y2="540"/>
+              <line x1="790" y1="460" x2="765" y2="560"/><line x1="310" y1="580" x2="285" y2="680"/>
+              <line x1="650" y1="620" x2="625" y2="720"/><line x1="910" y1="610" x2="885" y2="710"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: 'builtin-sunset-rooftop',
+          title: 'Sunset Rooftop Overlook',
+          isBuiltin: true,
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+            <defs>
+              <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2D2347"/>
+                <stop offset="32%" stop-color="#7B3E5E"/>
+                <stop offset="62%" stop-color="#D96B43"/>
+                <stop offset="88%" stop-color="#F6B45B"/>
+                <stop offset="100%" stop-color="#FCE09B"/>
+              </linearGradient>
+              <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFF7D6" stop-opacity="1"/>
+                <stop offset="35%" stop-color="#FFD166" stop-opacity="0.7"/>
+                <stop offset="100%" stop-color="#F4845F" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="roofFloor" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2E2633"/>
+                <stop offset="100%" stop-color="#19151E"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Golden-Hour Sky -->
+            <rect width="1200" height="800" fill="url(#sunsetSky)"/>
+
+            <!-- Soft Clouds -->
+            <g fill="#F4A261" opacity="0.32">
+              <ellipse cx="280" cy="190" rx="180" ry="22"/>
+              <ellipse cx="890" cy="150" rx="220" ry="26"/>
+              <ellipse cx="640" cy="260" rx="150" ry="16"/>
+            </g>
+
+            <!-- Setting Sun -->
+            <circle cx="770" cy="400" r="190" fill="url(#sunGlow)"/>
+            <circle cx="770" cy="400" r="56" fill="#FFF4C2"/>
+
+            <!-- Distant City Skyline Silhouettes -->
+            <g fill="#3E2A40" opacity="0.72">
+              <rect x="0" y="390" width="90" height="220"/>
+              <rect x="105" y="340" width="75" height="270"/>
+              <rect x="195" y="420" width="110" height="190"/>
+              <rect x="330" y="365" width="65" height="245"/>
+              <rect x="420" y="405" width="95" height="205"/>
+              <rect x="540" y="330" width="70" height="280"/>
+              <rect x="635" y="415" width="80" height="195"/>
+              <rect x="845" y="355" width="85" height="255"/>
+              <rect x="955" y="310" width="75" height="300"/>
+              <rect x="1050" y="385" width="150" height="225"/>
+            </g>
+            <!-- Closer Darker Buildings with tiny warm lights -->
+            <g fill="#261C2C">
+              <rect x="40" y="450" width="120" height="170"/>
+              <rect x="230" y="470" width="140" height="150"/>
+              <rect x="480" y="440" width="130" height="180"/>
+              <rect x="890" y="425" width="140" height="195"/>
+            </g>
+            <g fill="#FFE29A" opacity="0.65">
+              <rect x="65" y="480" width="10" height="14"/><rect x="85" y="480" width="10" height="14"/>
+              <rect x="510" y="470" width="10" height="14"/><rect x="530" y="495" width="10" height="14"/>
+              <rect x="920" y="460" width="12" height="16"/><rect x="950" y="460" width="12" height="16"/>
+            </g>
+
+            <!-- Birds Flying Across the Sky -->
+            <g stroke="#24192B" stroke-width="3" fill="none" stroke-linecap="round">
+              <path d="M510 190 Q522 178 534 190 Q546 178 558 190"/>
+              <path d="M585 225 Q594 216 603 225 Q612 216 621 225"/>
+              <path d="M460 235 Q468 227 476 235 Q484 227 492 235"/>
+              <path d="M655 170 Q663 163 671 170 Q679 163 687 170"/>
+            </g>
+
+            <!-- Rooftop Concrete Ledge & Floor -->
+            <polygon points="0,560 1200,560 1200,800 0,800" fill="url(#roofFloor)"/>
+            <rect x="0" y="535" width="1200" height="32" fill="#3D3242"/>
+            <rect x="0" y="535" width="1200" height="6" fill="#F4A261" opacity="0.55"/>
+
+            <!-- Long Dramatic Shadows on Rooftop -->
+            <polygon points="350,567 510,567 310,800 100,800" fill="#0F0C14" opacity="0.55"/>
+            <polygon points="620,567 740,567 590,800 450,800" fill="#0F0C14" opacity="0.45"/>
+
+            <!-- Teen Silhouette Sitting on Ledge with Headphones -->
+            <g transform="translate(360, 355)">
+              <!-- Head & Headphones -->
+              <circle cx="82" cy="48" r="24" fill="#17131D"/>
+              <path d="M58 46 A25 25 0 0 1 106 46" stroke="#D96B43" stroke-width="5" fill="none"/>
+              <rect x="54" y="40" width="9" height="18" rx="4" fill="#E9C46A"/>
+              <rect x="101" y="40" width="9" height="18" rx="4" fill="#E9C46A"/>
+              <!-- Torso (hoodie) -->
+              <path d="M50 74 Q82 65 112 78 L120 185 L44 185 Z" fill="#17131D"/>
+              <!-- Arms resting on knees -->
+              <path d="M104 95 L138 145 L112 162" stroke="#17131D" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <!-- Legs dangling / bent -->
+              <path d="M55 182 L42 252" stroke="#120E17" stroke-width="24" stroke-linecap="round"/>
+              <path d="M95 182 L126 238 L108 278" stroke="#120E17" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </g>
+
+            <!-- Skateboard Resting Beside Teen -->
+            <g transform="translate(215, 522) rotate(-8)">
+              <rect x="0" y="0" width="135" height="12" rx="6" fill="#C8553D"/>
+              <circle cx="28" cy="18" r="8" fill="#F4D35E"/>
+              <circle cx="106" cy="18" r="8" fill="#F4D35E"/>
+            </g>
+
+            <!-- Hidden Detail: Backpack & Water Bottle on the Right -->
+            <g transform="translate(615, 468)">
+              <rect x="0" y="14" width="66" height="78" rx="16" fill="#231D2B" stroke="#4A3B52" stroke-width="2"/>
+              <rect x="12" y="44" width="42" height="34" rx="8" fill="#2E2638"/>
+              <path d="M20 14 Q33 -4 46 14" stroke="#4A3B52" stroke-width="4" fill="none"/>
+              <!-- Reusable Water Bottle -->
+              <rect x="82" y="42" width="22" height="50" rx="6" fill="#5FA08F"/>
+              <rect x="87" y="34" width="12" height="9" rx="2" fill="#E9C46A"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: 'builtin-train-window',
+          title: 'Morning Train Window',
+          isBuiltin: true,
+          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+            <defs>
+              <linearGradient id="morningSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#87B5C9"/>
+                <stop offset="55%" stop-color="#CFE3DF"/>
+                <stop offset="100%" stop-color="#F7EBD2"/>
+              </linearGradient>
+              <linearGradient id="woodWall" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#4A3222"/>
+                <stop offset="50%" stop-color="#5E402C"/>
+                <stop offset="100%" stop-color="#3E291B"/>
+              </linearGradient>
+              <linearGradient id="tableTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9A6F49"/>
+                <stop offset="100%" stop-color="#6B4A2E"/>
+              </linearGradient>
+              <linearGradient id="sunbeam" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFF7D6" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#FFF7D6" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Outside Landscape (Seen Through Window) -->
+            <rect x="110" y="60" width="980" height="470" fill="url(#morningSky)"/>
+
+            <!-- Distant Misty Mountains -->
+            <path d="M110 350 L290 195 L470 325 L670 165 L880 310 L1090 215 L1090 530 L110 530 Z" fill="#6F948D" opacity="0.65"/>
+            <path d="M110 400 L240 270 L430 375 L610 250 L820 385 L1090 290 L1090 530 L110 530 Z" fill="#4C736B"/>
+            <!-- Valley Mist Layer -->
+            <rect x="110" y="340" width="980" height="65" fill="#EFF6F2" opacity="0.38"/>
+
+            <!-- Green Valley & Curving River -->
+            <rect x="110" y="405" width="980" height="125" fill="#5D8462"/>
+            <path d="M620 405 C560 440, 740 465, 510 530 L640 530 C810 470, 640 440, 690 405 Z" fill="#8CC0CE"/>
+
+            <!-- Small Stone Bridge Over the River -->
+            <g transform="translate(595, 435)">
+              <rect x="0" y="0" width="110" height="14" rx="2" fill="#D4C7B4"/>
+              <path d="M18 14 Q38 -2 58 14" fill="#8CC0CE"/>
+              <path d="M62 14 Q80 0 96 14" fill="#8CC0CE"/>
+            </g>
+
+            <!-- Train Interior Wooden Wall Frame -->
+            <path d="M0 0 H1200 V800 H0 Z M125 75 V515 H1075 V75 Z" fill="url(#woodWall)" fill-rule="evenodd"/>
+            <!-- Window Inner Metallic Trim -->
+            <rect x="125" y="75" width="950" height="440" rx="18" fill="none" stroke="#2B1D14" stroke-width="14"/>
+            <rect x="132" y="82" width="936" height="426" rx="14" fill="none" stroke="#8C6B4F" stroke-width="3"/>
+
+            <!-- Diagonal Morning Sunbeams Across Compartment -->
+            <polygon points="180,82 470,82 880,800 450,800" fill="url(#sunbeam)"/>
+            <polygon points="560,82 740,82 1150,800 920,800" fill="url(#sunbeam)"/>
+
+            <!-- Wooden Window Table -->
+            <polygon points="70,565 1130,565 1200,800 0,800" fill="url(#tableTop)"/>
+            <rect x="70" y="555" width="1060" height="16" rx="4" fill="#B5875E"/>
+
+            <!-- Open Notebook & Pencil -->
+            <g transform="translate(240, 600) rotate(-4)">
+              <!-- Left & Right Pages -->
+              <rect x="0" y="0" width="145" height="150" rx="4" fill="#FBF8F1" stroke="#D8CEBE" stroke-width="2"/>
+              <rect x="145" y="0" width="145" height="150" rx="4" fill="#F5EFE3" stroke="#D8CEBE" stroke-width="2"/>
+              <!-- Faint ruled lines -->
+              <g stroke="#C9BFA9" stroke-width="1.5">
+                <line x1="18" y1="30" x2="126" y2="30"/><line x1="18" y1="52" x2="126" y2="52"/>
+                <line x1="18" y1="74" x2="110" y2="74"/><line x1="18" y1="96" x2="120" y2="96"/>
+                <line x1="163" y1="30" x2="270" y2="30"/><line x1="163" y1="52" x2="250" y2="52"/>
+              </g>
+              <!-- Yellow Pencil -->
+              <g transform="translate(230, 88) rotate(28)">
+                <rect x="0" y="0" width="115" height="9" rx="2" fill="#E9B44C"/>
+                <polygon points="115,0 130,4.5 115,9" fill="#E8D2B5"/>
+                <polygon points="126,3.2 130,4.5 126,5.8" fill="#2B2B2B"/>
+                <rect x="-12" y="0" width="12" height="9" rx="2" fill="#D97B7B"/>
+              </g>
+            </g>
+
+            <!-- Steaming Ceramic Mug -->
+            <g transform="translate(770, 585)">
+              <ellipse cx="44" cy="112" rx="48" ry="12" fill="#4A3222" opacity="0.45"/>
+              <path d="M84 32 C112 32, 112 82, 84 82" stroke="#DCE3DF" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <rect x="0" y="14" width="88" height="98" rx="14" fill="#E8ECEA"/>
+              <ellipse cx="44" cy="16" rx="44" ry="11" fill="#4E342E"/>
+              <!-- Delicate Steam -->
+              <path d="M32 4 Q22 -24 38 -48" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.55"/>
+              <path d="M54 2 Q66 -26 50 -54" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.45"/>
+            </g>
+
+            <!-- Hidden Detail: Folded Paper Crane in the Sunbeam -->
+            <g transform="translate(605, 648)">
+              <polygon points="36,36 0,10 42,20" fill="#F2E9DA"/>
+              <polygon points="36,36 86,6 52,26" fill="#FFFDF8"/>
+              <polygon points="24,42 54,42 39,20" fill="#E2D5C0"/>
+              <!-- Crane Neck & Head -->
+              <polygon points="26,36 10,8 20,6 32,30" fill="#F7F1E5"/>
+              <polygon points="10,8 2,12 12,13" fill="#D9CBB5"/>
+              <!-- Tail -->
+              <polygon points="52,38 74,16 58,42" fill="#E6DAC6"/>
+            </g>
+          </svg>`
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. Pedagogical Question Definitions (Edutopia + Great Big Photography)
+         ---------------------------------------------------------------------- */
+      const SECTION_1_QUESTIONS = [
+        {
+          id: 'subject',
+          number: 1,
+          label: 'Main Subject',
+          hint: 'Select one or more',
+          maxSelect: null,
+          options: ['Person / People', 'City & Street Life', 'Nature & Landscape', 'Animal', 'Everyday Objects', 'Action / Movement'],
+          info: {
+            title: 'Main Subject (Focal Point)',
+            explanation: 'The focal point is the first thing your eyes notice in a photograph. Identifying it helps you start your IELTS description clearly.',
+            vocab: ['foreground', 'background', 'central figure', 'silhouette', 'in the middle'],
+            starters: [
+              'The main subject of this photograph is...',
+              'In the foreground, we can clearly see...'
+            ]
+          }
+        },
+        {
+          id: 'framing',
+          number: 2,
+          label: 'Framing & Camera Angle',
+          hint: 'How close or angled is the shot?',
+          maxSelect: null,
+          options: ['Close-up', 'Medium shot', 'Wide view', 'Eye-level', 'Looking up (low angle)', 'Looking down (high angle)'],
+          info: {
+            title: 'Framing & Camera Angle',
+            explanation: 'Close-ups highlight emotion or small details, while wide views show the whole setting. Low angles make subjects look tall or powerful; high angles show patterns or make subjects look small.',
+            vocab: ['close-up', 'wide-angle', 'perspective', 'eye-level', 'from above'],
+            starters: [
+              'The photo is taken from a wide view, showing...',
+              'Because it is an eye-level shot, the viewer feels...'
+            ]
+          }
+        },
+        {
+          id: 'light',
+          number: 3,
+          label: 'Light & Color',
+          hint: 'Choose the best matches',
+          maxSelect: null,
+          options: ['Warm / Golden', 'Cool / Blue tones', 'Bright & Sunny', 'Dark & Moody', 'Neon / Night lights', 'Soft & Misty', 'Strong shadows'],
+          info: {
+            title: 'Light & Color Temperature',
+            explanation: 'Light creates atmosphere. Warm colors (orange, gold) often feel cozy or nostalgic, while cool tones (blue, grey) can feel calm, fresh, or lonely.',
+            vocab: ['glowing', 'dramatic', 'vivid', 'faded', 'overcast', 'sunlit', 'reflections'],
+            starters: [
+              'The warm golden light makes the scene look...',
+              'There is a strong contrast between the dark shadows and...'
+            ]
+          }
+        },
+        {
+          id: 'mood',
+          number: 4,
+          label: 'Mood & Feeling',
+          hint: 'Pick up to 3',
+          maxSelect: 3,
+          options: ['Peaceful', 'Busy / Energetic', 'Mysterious', 'Lonely', 'Hopeful', 'Cozy', 'Tense / Dramatic', 'Nostalgic'],
+          info: {
+            title: 'Mood & Emotional Atmosphere',
+            explanation: 'Good writing connects feelings to visual evidence. Always ask yourself: what specific detail in the photo creates this mood?',
+            vocab: ['atmosphere', 'calm', 'lively', 'quiet', 'inviting', 'thoughtful'],
+            starters: [
+              'The scene feels peaceful because of the...',
+              'Overall, the mood is slightly mysterious due to...'
+            ]
+          }
+        },
+        {
+          id: 'timePlace',
+          number: 5,
+          label: 'Time & Place',
+          hint: 'Use visual clues',
+          maxSelect: null,
+          options: ['Indoors', 'City / Town', 'Nature / Rural', 'Travel / On the move', 'Morning', 'Afternoon', 'Sunset', 'Night'],
+          info: {
+            title: 'Time & Setting Clues',
+            explanation: 'Look at the sky, shadows, lights, weather, and clothing to figure out where and when the photo was taken.',
+            vocab: ['urban', 'rural', 'at dusk', 'early morning', 'indoors', 'in transit'],
+            starters: [
+              'Judging by the sky and shadows, it seems to be...',
+              'This scene takes place in a quiet part of...'
+            ]
+          }
+        }
+      ];
+
+      const SECTION_2_QUESTIONS = [
+        {
+          id: 'literal',
+          number: 6,
+          label: 'Literal Description (What do you see?)',
+          prompt: 'Imagine your friend cannot see this picture. Describe what is actually in front of you in 2–3 sentences.',
+          placeholder: 'In the foreground, there is...',
+          rows: 3,
+          info: {
+            title: 'Observation vs. Guessing',
+            explanation: 'Stick to clear facts first—describe people, objects, colors, and where they are placed before you guess the story.',
+            vocab: ['foreground', 'background', 'on the left', 'on the right', 'beside', 'in the distance'],
+            starters: [
+              'In the foreground, there is...',
+              'In the background, I can see...',
+              'On the left side of the frame...'
+            ]
+          }
+        },
+        {
+          id: 'detail',
+          number: 7,
+          label: 'Zoom In: The Hidden Detail',
+          prompt: 'Click the photo to zoom in. Mention one small detail most people might miss and say why it stands out.',
+          placeholder: 'If you look closely at...',
+          rows: 3,
+          info: {
+            title: 'Visual Close-Reading',
+            explanation: 'Noticing small details shows strong observation skills and gives you specific examples to write about—just like strong IELTS paragraphs.',
+            vocab: ['noticeable', 'tucked away', 'subtle', 'catches my eye', 'stands out'],
+            starters: [
+              'If you look closely at..., you can spot...',
+              'A small detail that caught my eye is...',
+              'It makes the photo more interesting because...'
+            ]
+          }
+        },
+        {
+          id: 'beforeAfter',
+          number: 8,
+          label: 'Before & After (Tell the Story)',
+          prompt: 'What might have happened just BEFORE this moment, or what could happen NEXT?',
+          placeholder: 'It looks like... Perhaps next...',
+          rows: 3,
+          info: {
+            title: 'Speculation & Hedging (IELTS Skill)',
+            explanation: 'When you are not 100% sure, use hedging language ("might", "perhaps", "it looks like"). This is a key skill for IELTS Writing and Speaking.',
+            vocab: ['perhaps', 'probably', 'might be about to', 'judging by', 'it seems that'],
+            starters: [
+              'It looks like they have just...',
+              'Perhaps a few minutes earlier...',
+              'Next, they might be about to...'
+            ]
+          }
+        },
+        {
+          id: 'questionFrame',
+          number: 9,
+          label: 'One Question for the Frame',
+          prompt: 'If you could step inside this photo and ask one question to someone—or something—in it, what would you ask and why?',
+          placeholder: 'I would ask...',
+          rows: 3,
+          info: {
+            title: 'The "I Wonder" Technique',
+            explanation: 'Asking curious questions helps you think deeply about a topic and generate ideas when you feel stuck in an essay.',
+            vocab: ['curious', 'wonder', 'reason', 'destination', 'story behind'],
+            starters: [
+              'If I could speak to..., I would ask "..." because...',
+              'I wonder why... and I would love to know...'
+            ]
+          }
+        },
+        {
+          id: 'bigIdea',
+          number: 10,
+          label: 'Title & Big Idea (Mini-Paragraph)',
+          prompt: 'Write 3–5 sentences connecting this photo to real life, your own experience, or a bigger topic (such as city life, nature, travel, solitude, or daily routines).',
+          placeholder: 'This photograph reminds me of...',
+          rows: 5,
+          hasTitleInput: true,
+          info: {
+            title: 'Connecting to IELTS Topics',
+            explanation: 'In IELTS, you often connect a specific example to a bigger idea about modern life. Use linking words to make your paragraph flow smoothly.',
+            vocab: ['Furthermore,', 'In my opinion,', 'In everyday life,', 'For example,', 'However,'],
+            starters: [
+              'This reminds me of how people in modern cities...',
+              'In my opinion, taking a quiet moment is important because...',
+              'Furthermore, scenes like this show that...'
+            ]
+          }
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         3. State & Storage Management
+         ---------------------------------------------------------------------- */
+      const STORAGE_KEY_SETTINGS = 'frameWrite_settings_v1';
+      const STORAGE_KEY_RESPONSES = 'frameWrite_responses_v1';
+      const STORAGE_KEY_CUSTOM_PHOTOS = 'frameWrite_customPhotos_v1';
+
+      let photos = [];
+      let activeIndex = 0;
+      let responsesByPhoto = {};
+      let settings = {
+        theme: 'light',
+        fontSize: 16,
+        studentName: ''
+      };
+
+      // Holds the latest generated export artifacts for fallback buttons
+      let lastExport = {
+        mdFilename: '',
+        mdContent: '',
+        imgFilename: '',
+        imgBlob: null
+      };
+
+      function svgToDataUrl(svgString) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgString.trim());
+      }
+
+      function loadState() {
+        try {
+          const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || 'null');
+          if (savedSettings) settings = { ...settings, ...savedSettings };
+        } catch (e) { /* ignore */ }
+
+        try {
+          const savedResponses = JSON.parse(localStorage.getItem(STORAGE_KEY_RESPONSES) || 'null');
+          if (savedResponses && typeof savedResponses === 'object') responsesByPhoto = savedResponses;
+        } catch (e) { /* ignore */ }
+
+        const builtinList = BUILTIN_PHOTOS.map(p => ({
+          id: p.id,
+          title: p.title,
+          isBuiltin: true,
+          src: svgToDataUrl(p.svg),
+          svg: p.svg
+        }));
+
+        let customList = [];
+        try {
+          const savedCustom = JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM_PHOTOS) || '[]');
+          if (Array.isArray(savedCustom)) customList = savedCustom;
+        } catch (e) { /* ignore */ }
+
+        photos = [...builtinList, ...customList];
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+        } catch (e) { /* ignore */ }
+      }
+
+      function saveResponses() {
+        try {
+          localStorage.setItem(STORAGE_KEY_RESPONSES, JSON.stringify(responsesByPhoto));
+          const statusEl = document.getElementById('saveStatus');
+          if (statusEl) {
+            statusEl.textContent = 'Saved locally';
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      function saveCustomPhotos() {
+        const customOnly = photos.filter(p => !p.isBuiltin);
+        try {
+          localStorage.setItem(STORAGE_KEY_CUSTOM_PHOTOS, JSON.stringify(customOnly));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getCurrentPhoto() {
+        return photos[activeIndex] || photos[0];
+      }
+
+      function getEmptyResponse() {
+        return {
+          chips: { subject: [], framing: [], light: [], mood: [], timePlace: [] },
+          custom: { subject: '', framing: '', light: '', mood: '', timePlace: '' },
+          text: { literal: '', detail: '', beforeAfter: '', questionFrame: '', creativeTitle: '', bigIdea: '' }
+        };
+      }
+
+      function getCurrentResponse() {
+        const photo = getCurrentPhoto();
+        if (!responsesByPhoto[photo.id]) {
+          responsesByPhoto[photo.id] = getEmptyResponse();
+        }
+        return responsesByPhoto[photo.id];
+      }
+
+      /* ----------------------------------------------------------------------
+         4. Rendering UI
+         ---------------------------------------------------------------------- */
+      function applyThemeAndFont() {
+        document.documentElement.classList.toggle('dark', settings.theme === 'dark');
+        document.getElementById('sunIcon').classList.toggle('hidden', settings.theme !== 'dark');
+        document.getElementById('moonIcon').classList.toggle('hidden', settings.theme === 'dark');
+        document.documentElement.style.setProperty('--base-font-size', settings.fontSize + 'px');
+      }
+
+      function renderPhotoCard() {
+        const photo = getCurrentPhoto();
+        document.getElementById('activePhotoImg').src = photo.src;
+        document.getElementById('activePhotoImg').alt = photo.title;
+        document.getElementById('activePhotoTitle').textContent = photo.title;
+        document.getElementById('photoCounter').textContent = `${activeIndex + 1} / ${photos.length}`;
+        document.getElementById('lightboxImg').src = photo.src;
+      }
+
+      function updateProgress() {
+        const resp = getCurrentResponse();
+        let completed = 0;
+
+        SECTION_1_QUESTIONS.forEach(q => {
+          const hasChip = (resp.chips[q.id] && resp.chips[q.id].length > 0);
+          const hasCustom = (resp.custom[q.id] && resp.custom[q.id].trim().length > 0);
+          if (hasChip || hasCustom) completed++;
+        });
+
+        SECTION_2_QUESTIONS.forEach(q => {
+          const val = (resp.text[q.id] || '').trim();
+          if (val.length > 0) completed++;
+        });
+
+        document.getElementById('progressText').textContent = `${completed} / 10`;
+        document.getElementById('progressBar').style.width = `${(completed / 10) * 100}%`;
+      }
+
+      function countWords(str) {
+        const trimmed = (str || '').trim();
+        if (!trimmed) return 0;
+        return trimmed.split(/\s+/).length;
+      }
+
+      function buildQuestionsUI() {
+        const s1 = document.getElementById('section1Container');
+        const s2 = document.getElementById('section2Container');
+        s1.innerHTML = '';
+        s2.innerHTML = '';
+
+        // Section 1 Cards
+        SECTION_1_QUESTIONS.forEach(q => {
+          const card = document.createElement('div');
+          card.className = 'surface-card rounded-2xl p-4 sm:p-5 space-y-3';
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-semibold text-muted tabular-nums">${q.number}.</span>
+                <label class="text-sm font-semibold">${q.label}</label>
+                <button type="button" class="info-btn" data-info-id="${q.id}" aria-label="Guide for ${q.label}" title="Tips & Vocabulary">i</button>
+              </div>
+              <span class="text-xs text-muted shrink-0">${q.hint}</span>
+            </div>
+            <div class="flex flex-wrap gap-2" data-chip-group="${q.id}">
+              ${q.options.map(opt => `
+                <button type="button" class="chip-btn rounded-xl px-3.5 py-2 text-xs sm:text-sm" data-qid="${q.id}" data-val="${opt.replace(/"/g, '&quot;')}">${opt}</button>
+              `).join('')}
+            </div>
+            <input type="text" data-custom-id="${q.id}" placeholder="Other / your own words..."
+              class="field-input w-full rounded-xl px-3.5 py-2.5 text-sm" />
+          `;
+          s1.appendChild(card);
+        });
+
+        // Section 2 Cards
+        SECTION_2_QUESTIONS.forEach(q => {
+          const card = document.createElement('div');
+          card.className = 'surface-card rounded-2xl p-4 sm:p-5 space-y-3';
+          const titleFieldHtml = q.hasTitleInput ? `
+            <input type="text" data-text-id="creativeTitle" placeholder="Creative Title for this photo..."
+              class="field-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium" />
+          ` : '';
+
+          const wordCountHtml = q.hasTitleInput ? `
+            <div class="flex justify-end">
+              <span id="bigIdeaWordCount" class="text-xs text-muted tabular-nums">0 words</span>
+            </div>
+          ` : '';
+
+          card.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-muted tabular-nums">${q.number}.</span>
+                <label class="text-sm font-semibold">${q.label}</label>
+                <button type="button" class="info-btn" data-info-id="${q.id}" aria-label="Guide for ${q.label}" title="Tips & Vocabulary">i</button>
+              </div>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">${q.prompt}</p>
+            </div>
+            ${titleFieldHtml}
+            <textarea data-text-id="${q.id}" rows="${q.rows}" placeholder="${q.placeholder}"
+              class="field-input w-full rounded-xl px-3.5 py-3 text-sm leading-relaxed resize-y"></textarea>
+            ${wordCountHtml}
+          `;
+          s2.appendChild(card);
+        });
+
+        bindQuestionEvents();
+      }
+
+      function populateFormFromState() {
+        const resp = getCurrentResponse();
+
+        // Populate chips
+        document.querySelectorAll('.chip-btn').forEach(btn => {
+          const qid = btn.dataset.qid;
+          const val = btn.dataset.val;
+          const list = resp.chips[qid] || [];
+          btn.classList.toggle('selected', list.includes(val));
+        });
+
+        // Populate custom inputs
+        document.querySelectorAll('[data-custom-id]').forEach(input => {
+          input.value = resp.custom[input.dataset.customId] || '';
+        });
+
+        // Populate textareas & creative title
+        document.querySelectorAll('[data-text-id]').forEach(el => {
+          el.value = resp.text[el.dataset.textId] || '';
+        });
+
+        const wcEl = document.getElementById('bigIdeaWordCount');
+        if (wcEl) {
+          const count = countWords(resp.text.bigIdea);
+          wcEl.textContent = `${count} ${count === 1 ? 'word' : 'words'}`;
+        }
+
+        updateProgress();
+      }
+
+      function bindQuestionEvents() {
+        // Chip selection
+        document.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qid = btn.dataset.qid;
+            const val = btn.dataset.val;
+            const qDef = SECTION_1_QUESTIONS.find(q => q.id === qid);
+            const resp = getCurrentResponse();
+            const list = resp.chips[qid] || [];
+            const idx = list.indexOf(val);
+
+            if (idx > -1) {
+              list.splice(idx, 1);
+            } else {
+              if (qDef.maxSelect && list.length >= qDef.maxSelect) {
+                list.shift(); // keep most recent up to maxSelect
+              }
+              list.push(val);
+            }
+            resp.chips[qid] = list;
+            saveResponses();
+            populateFormFromState();
+          });
+        });
+
+        // Custom text inputs
+        document.querySelectorAll('[data-custom-id]').forEach(input => {
+          input.addEventListener('input', () => {
+            const resp = getCurrentResponse();
+            resp.custom[input.dataset.customId] = input.value;
+            saveResponses();
+            updateProgress();
+          });
+        });
+
+        // Textareas & Creative Title
+        document.querySelectorAll('[data-text-id]').forEach(el => {
+          el.addEventListener('input', () => {
+            const resp = getCurrentResponse();
+            resp.text[el.dataset.textId] = el.value;
+            if (el.dataset.textId === 'bigIdea') {
+              const count = countWords(el.value);
+              document.getElementById('bigIdeaWordCount').textContent = `${count} ${count === 1 ? 'word' : 'words'}`;
+            }
+            saveResponses();
+            updateProgress();
+          });
+        });
+
+        // Info buttons
+        document.querySelectorAll('.info-btn').forEach(btn => {
+          btn.addEventListener('click', () => openInfoModal(btn.dataset.infoId));
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         5. Modals (Lightbox, Info, Settings, Export)
+         ---------------------------------------------------------------------- */
+      function openInfoModal(qid) {
+        const allQ = [...SECTION_1_QUESTIONS, ...SECTION_2_QUESTIONS];
+        const q = allQ.find(item => item.id === qid);
+        if (!q || !q.info) return;
+
+        document.getElementById('infoModalTitle').textContent = q.info.title;
+        const body = document.getElementById('infoModalBody');
+        body.innerHTML = `
+          <p>${q.info.explanation}</p>
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-muted">Useful Words</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${q.info.vocab.map(w => `<span class="surface-subtle rounded-lg px-2.5 py-1 text-xs font-medium">${w}</span>`).join('')}
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="text-xs font-semibold uppercase tracking-wider text-muted">Sentence Starters</div>
+            <ul class="space-y-1.5 list-disc pl-4 text-muted">
+              ${q.info.starters.map(s => `<li class="text-[var(--text-main)]">${s}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+        document.getElementById('infoModal').classList.remove('hidden');
+      }
+
+      function renderSettingsGallery() {
+        const grid = document.getElementById('galleryGrid');
+        grid.innerHTML = '';
+
+        photos.forEach((p, index) => {
+          const isActive = index === activeIndex;
+          const item = document.createElement('div');
+          item.className = `rounded-xl overflow-hidden border transition ${isActive ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/25' : 'border-theme'}`;
+          item.innerHTML = `
+            <button type="button" class="block w-full aspect-[3/2] bg-black/5 overflow-hidden relative" data-select-idx="${index}">
+              <img src="${p.src}" alt="${p.title}" class="w-full h-full object-cover" />
+              ${isActive ? '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--accent-primary)] text-white">Active</span>' : ''}
+            </button>
+            <div class="p-2 flex items-center justify-between gap-1" style="background-color: var(--bg-subtle);">
+              <span class="text-xs font-medium truncate" title="${p.title}">${p.title}</span>
+              ${!p.isBuiltin ? `
+                <button type="button" data-delete-idx="${index}" aria-label="Delete photo"
+                  class="text-xs text-muted hover:text-red-500 px-1 shrink-0" title="Remove">×</button>
+              ` : ''}
+            </div>
+          `;
+          grid.appendChild(item);
+        });
+
+        grid.querySelectorAll('[data-select-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeIndex = Number(btn.dataset.selectIdx);
+            renderPhotoCard();
+            populateFormFromState();
+            renderSettingsGallery();
+          });
+        });
+
+        grid.querySelectorAll('[data-delete-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.deleteIdx);
+            photos.splice(idx, 1);
+            if (activeIndex >= photos.length) activeIndex = Math.max(0, photos.length - 1);
+            saveCustomPhotos();
+            renderPhotoCard();
+            populateFormFromState();
+            renderSettingsGallery();
+          });
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         6. Custom Image Upload (Compress for Smooth LocalStorage & Export)
+         ---------------------------------------------------------------------- */
+      function handleImageFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return;
+
+        const feedback = document.getElementById('uploadFeedback');
+        feedback.classList.remove('hidden');
+        feedback.textContent = `Processing ${files.length} image(s)...`;
+
+        let processed = 0;
+        files.forEach(file => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              // Resize gently if huge so localStorage & mobile memory stay fast
+              const maxDim = 1400;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+
+              const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Uploaded Photo';
+              photos.push({
+                id: 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                title: cleanName,
+                isBuiltin: false,
+                src: compressedDataUrl
+              });
+
+              processed++;
+              if (processed === files.length) {
+                activeIndex = photos.length - 1;
+                const savedOk = saveCustomPhotos();
+                feedback.textContent = savedOk
+                  ? `Added ${files.length} photo(s).`
+                  : `Added ${files.length} photo(s) for this session (browser storage full).`;
+                renderPhotoCard();
+                populateFormFromState();
+                renderSettingsGallery();
+              }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         7. Obsidian Markdown + Matching Image Export
+         ---------------------------------------------------------------------- */
+      function slugify(str) {
+        return (str || 'photo')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 40) || 'photo';
+      }
+
+      function getDateStamp() {
+        const now = new Date();
+        const yy = String(now.getFullYear()).slice(-2);
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return { compact: `${yy}${mm}${dd}`, iso: `${now.getFullYear()}-${mm}-${dd}` };
+      }
+
+      function renderPhotoToBlob(photo) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = photo.isBuiltin ? 1200 : img.naturalWidth || 1200;
+            canvas.height = photo.isBuiltin ? 800 : img.naturalHeight || 800;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob((blob) => resolve(blob), 'image/png');
+          };
+          img.onerror = () => resolve(null);
+          img.src = photo.src;
+        });
+      }
+
+      function buildObsidianMarkdown(photo, resp, imgFilename, dateIso) {
+        const student = (settings.studentName || '').trim() || 'Anonymous';
+        const totalWords = countWords(
+          [resp.text.literal, resp.text.detail, resp.text.beforeAfter, resp.text.questionFrame, resp.text.bigIdea].join(' ')
+        );
+
+        const paramLines = SECTION_1_QUESTIONS.map(q => {
+          const selected = [...(resp.chips[q.id] || [])];
+          const custom = (resp.custom[q.id] || '').trim();
+          if (custom) selected.push(custom);
+          const val = selected.length ? selected.join(', ') : '_Not specified_';
+          return `> - **${q.label}:** ${val}`;
+        }).join('\n');
+
+        const creativeTitle = (resp.text.creativeTitle || '').trim();
+        const titleCallout = creativeTitle ? `> [!quote] ${creativeTitle}\n\n` : '';
+
+        return `---
+type: ielts-photo-analysis
+date: ${dateIso}
+student: "${student.replace(/"/g, '\\"')}"
+image: "${imgFilename}"
+photo_title: "${photo.title.replace(/"/g, '\\"')}"
+word_count: ${totalWords}
+tags:
+  - ielts-writing
+  - photo-analysis
+  - efl
+---
+
+# ${creativeTitle || photo.title}
+
+![[${imgFilename}]]
+
+> [!abstract] Visual Parameters
+${paramLines}
+
+## 1. Literal Description
+${(resp.text.literal || '').trim() || '_No response entered._'}
+
+## 2. Hidden Detail
+${(resp.text.detail || '').trim() || '_No response entered._'}
+
+## 3. Before & After
+${(resp.text.beforeAfter || '').trim() || '_No response entered._'}
+
+## 4. Question for the Frame
+${(resp.text.questionFrame || '').trim() || '_No response entered._'}
+
+## 5. Mini-Paragraph
+${titleCallout}${(resp.text.bigIdea || '').trim() || '_No response entered._'}
+`;
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      async function handleSubmit(e) {
+        e.preventDefault();
+        const photo = getCurrentPhoto();
+        const resp = getCurrentResponse();
+        const { compact, iso } = getDateStamp();
+        const slug = slugify(resp.text.creativeTitle || photo.title);
+        const studentSlug = settings.studentName.trim() ? '-' + slugify(settings.studentName) : '';
+
+        const mdFilename = `${compact}-photo-analysis-${slug}${studentSlug}.md`;
+        const imgFilename = `${compact}-photo-${slug}${studentSlug}.png`;
+
+        const mdContent = buildObsidianMarkdown(photo, resp, imgFilename, iso);
+        const imgBlob = await renderPhotoToBlob(photo);
+        const mdBlob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+
+        lastExport = { mdFilename, mdContent, imgFilename, imgBlob, mdBlob };
+
+        // Trigger automatic downloads with 450ms spacing for mobile reliability
+        triggerBlobDownload(mdBlob, mdFilename);
+        setTimeout(() => {
+          if (imgBlob) triggerBlobDownload(imgBlob, imgFilename);
+        }, 450);
+
+        // Open Export Ready Modal with fallback buttons
+        document.getElementById('exportMdName').textContent = mdFilename;
+        document.getElementById('exportImgName').textContent = imgFilename;
+        document.getElementById('copyMdBtn').textContent = 'Copy Markdown to Clipboard';
+        document.getElementById('exportModal').classList.remove('hidden');
+      }
+
+      /* ----------------------------------------------------------------------
+         8. Wire Up Global Controls & Initialization
+         ---------------------------------------------------------------------- */
+      function init() {
+        loadState();
+        applyThemeAndFont();
+        buildQuestionsUI();
+        renderPhotoCard();
+        populateFormFromState();
+
+        // Header photo switcher
+        document.getElementById('prevPhotoBtn').addEventListener('click', () => {
+          activeIndex = (activeIndex - 1 + photos.length) % photos.length;
+          renderPhotoCard();
+          populateFormFromState();
+        });
+
+        document.getElementById('nextPhotoBtn').addEventListener('click', () => {
+          activeIndex = (activeIndex + 1) % photos.length;
+          renderPhotoCard();
+          populateFormFromState();
+        });
+
+        // Font size controls
+        document.getElementById('fontDownBtn').addEventListener('click', () => {
+          settings.fontSize = Math.max(13, settings.fontSize - 1);
+          applyThemeAndFont();
+          saveSettings();
+        });
+
+        document.getElementById('fontUpBtn').addEventListener('click', () => {
+          settings.fontSize = Math.min(20, settings.fontSize + 1);
+          applyThemeAndFont();
+          saveSettings();
+        });
+
+        // Theme toggle
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+          applyThemeAndFont();
+          saveSettings();
+        });
+
+        // Lightbox open / close
+        const lightbox = document.getElementById('lightboxModal');
+        document.getElementById('photoCardTrigger').addEventListener('click', () => {
+          lightbox.classList.remove('hidden');
+        });
+        document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+          lightbox.classList.add('hidden');
+        });
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox) lightbox.classList.add('hidden');
+        });
+
+        // Info modal close
+        const infoModal = document.getElementById('infoModal');
+        document.getElementById('closeInfoBtn').addEventListener('click', () => infoModal.classList.add('hidden'));
+        infoModal.addEventListener('click', (e) => {
+          if (e.target === infoModal) infoModal.classList.add('hidden');
+        });
+
+        // Settings modal open / close
+        const settingsModal = document.getElementById('settingsModal');
+        const studentInput = document.getElementById('studentNameInput');
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+          studentInput.value = settings.studentName || '';
+          document.getElementById('uploadFeedback').classList.add('hidden');
+          renderSettingsGallery();
+          settingsModal.classList.remove('hidden');
+        });
+        document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) settingsModal.classList.add('hidden');
+        });
+
+        studentInput.addEventListener('input', () => {
+          settings.studentName = studentInput.value;
+          saveSettings();
+        });
+
+        // File upload & drag/drop
+        const uploadInput = document.getElementById('photoUploadInput');
+        const dropZone = document.getElementById('dropZone');
+        uploadInput.addEventListener('change', (e) => {
+          handleImageFiles(e.target.files);
+          uploadInput.value = '';
+        });
+        ['dragenter', 'dragover'].forEach(evt => {
+          dropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = 'var(--accent-secondary)';
+          });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+          dropZone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            dropZone.style.borderColor = '';
+          });
+        });
+        dropZone.addEventListener('drop', (e) => {
+          handleImageFiles(e.dataTransfer.files);
+        });
+
+        // Inline confirmation for Clear Responses (no native confirm())
+        let clearArmed = false;
+        const clearBtn = document.getElementById('clearResponsesBtn');
+        clearBtn.addEventListener('click', () => {
+          if (!clearArmed) {
+            clearArmed = true;
+            clearBtn.textContent = 'Tap again to confirm';
+            clearBtn.style.borderColor = 'var(--accent-primary)';
+            setTimeout(() => {
+              clearArmed = false;
+              clearBtn.textContent = 'Clear Responses';
+              clearBtn.style.borderColor = '';
+            }, 3500);
+          } else {
+            clearArmed = false;
+            clearBtn.textContent = 'Clear Responses';
+            clearBtn.style.borderColor = '';
+            const photo = getCurrentPhoto();
+            responsesByPhoto[photo.id] = getEmptyResponse();
+            saveResponses();
+            populateFormFromState();
+          }
+        });
+
+        // Form submit & Export modal buttons
+        document.getElementById('analysisForm').addEventListener('submit', handleSubmit);
+
+        const exportModal = document.getElementById('exportModal');
+        document.getElementById('closeExportBtn').addEventListener('click', () => exportModal.classList.add('hidden'));
+        exportModal.addEventListener('click', (e) => {
+          if (e.target === exportModal) exportModal.classList.add('hidden');
+        });
+
+        document.getElementById('dlMdBtn').addEventListener('click', () => {
+          triggerBlobDownload(lastExport.mdBlob, lastExport.mdFilename);
+        });
+        document.getElementById('dlImgBtn').addEventListener('click', () => {
+          triggerBlobDownload(lastExport.imgBlob, lastExport.imgFilename);
+        });
+        document.getElementById('copyMdBtn').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = lastExport.mdContent;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            document.getElementById('copyMdBtn').textContent = 'Copied!';
+          } catch (e) {
+            document.getElementById('copyMdBtn').textContent = 'Copy failed';
+          }
+          document.body.removeChild(ta);
+        });
+
+        // Global Escape key handler for all modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            lightbox.classList.add('hidden');
+            infoModal.classList.add('hidden');
+            settingsModal.classList.add('hidden');
+            exportModal.classList.add('hidden');
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
