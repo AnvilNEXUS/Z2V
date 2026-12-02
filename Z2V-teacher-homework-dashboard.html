@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Homework Review Dashboard</title>
+
+  <!--
+    SHAREPOINT LIVEDATA MANIFEST (Server-side prefetch before iframe loads)
+    Edit via the Gear icon (Settings -> Export Wired HTML) or replace placeholders directly.
+    spItemUrl MUST use format: list:{webUrl}/{listId}
+  -->
+  <script id="ka-livedata-manifest" type="application/json">
+[
+  {
+    "kind": "list",
+    "spItemUrl": "list:https://yourtenant.sharepoint.com/sites/YourClassSite/00000000-0000-0000-0000-000000000000",
+    "webUrl": "https://yourtenant.sharepoint.com/sites/YourClassSite",
+    "listId": "00000000-0000-0000-0000-000000000000",
+    "select": [
+      "Title",
+      "StudentName",
+      "Cohort",
+      "SkillArea",
+      "Status",
+      "DueDate",
+      "SubmittedDate",
+      "Score",
+      "MaxScore",
+      "TeacherNotes"
+    ],
+    "label": "HomeworkAssignments"
+  }
+]
+  </script>
+
+  <!--
+    SHAREPOINT BUILT-IN LIBRARIES MANIFEST
+    Verify the exact manifest element ID on https://<your-tenant>.sharepoint.com/_html/llms.txt
+    Supported built-ins include: "chart.js", "d3", "mermaid" (up to 6 per page).
+    If unavailable or opened locally, interactive SVG fallbacks render automatically.
+  -->
+  <script id="ka-library-manifest" type="application/json">
+["chart.js", "d3", "mermaid"]
+  </script>
+
+  <!-- DASHBOARD CONFIGURATION & FIELD MAPPING (Updated via Gear Icon -> Export) -->
+  <script id="dashboard-config" type="application/json">
+{
+  "dashboardTitle": "Teacher Homework Review Dashboard",
+  "siteName": "Your Class Site",
+  "webUrl": "https://yourtenant.sharepoint.com/sites/YourClassSite",
+  "listName": "HomeworkAssignments",
+  "listId": "00000000-0000-0000-0000-000000000000",
+  "libraryManifestId": "ka-library-manifest",
+  "fields": {
+    "title": "Title",
+    "student": "StudentName",
+    "cohort": "Cohort",
+    "skill": "SkillArea",
+    "status": "Status",
+    "dueDate": "DueDate",
+    "submittedDate": "SubmittedDate",
+    "score": "Score",
+    "maxScore": "MaxScore",
+    "notes": "TeacherNotes"
+  }
+}
+  </script>
+
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+      --font: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .brand-block h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-live { background: var(--emerald-soft); color: var(--emerald); border-color: #a7f3d0; }
+    .pill-demo { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .pill-err { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
+    .pill-lib { background: var(--surface-alt); color: var(--muted); border-color: var(--border); font-weight: 500; }
+    .pill-lib.active { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; font-weight: 600; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+    .btn-icon { padding: 8px 10px; }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Banner */
+    .notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      border: 1px solid #fde68a;
+      background: var(--amber-soft);
+      color: #92400e;
+    }
+    .notice-bar.error {
+      border-color: #fecdd3;
+      background: var(--rose-soft);
+      color: #9f1239;
+    }
+    .notice-bar.hidden { display: none; }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    select, input[type="text"], input[type="search"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card:hover { border-color: #94a3b8; box-shadow: var(--shadow-md); }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--kpi-accent, var(--primary));
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-val { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .mini-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .mini-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--kpi-accent, var(--primary));
+    }
+
+    /* Panels & Charts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 1.3fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1080px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .card-desc { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 245px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chart-box canvas { max-height: 255px; width: 100% !important; }
+
+    /* Heatmap */
+    .heatmap-wrap { overflow-x: auto; width: 100%; }
+    .heatmap-table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 12px; }
+    .heatmap-table th {
+      text-align: center;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+    .heatmap-table th:first-child { text-align: left; }
+    .hm-student {
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 6px 8px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .hm-student:hover { background: var(--primary-soft); color: var(--primary); }
+    .hm-cell {
+      text-align: center;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 6px;
+      min-width: 58px;
+      transition: transform 0.1s;
+    }
+    .hm-cell:hover { transform: scale(1.04); }
+
+    /* Mermaid / Workflow Pipeline */
+    .pipeline-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+
+    /* Table & Queue Tabs */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    table.data-table th:hover { color: var(--ink); }
+    table.data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.data-table tbody tr { cursor: pointer; transition: background 0.1s; }
+    table.data-table tbody tr:hover { background: #f8fafc; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .st-graded { background: var(--emerald-soft); color: var(--emerald); }
+    .st-review { background: var(--amber-soft); color: var(--amber); }
+    .st-submitted { background: var(--primary-soft); color: var(--primary); }
+    .st-late { background: #fff7ed; color: #c2410c; }
+    .st-missing { background: var(--rose-soft); color: var(--rose); }
+    .st-assigned { background: #f1f5f9; color: #475569; }
+
+    .score-inline { display: flex; align-items: center; gap: 8px; min-width: 105px; }
+    .score-track { flex: 1; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 999px; }
+
+    /* Drawer / Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 90;
+    }
+    .backdrop.open { display: flex; }
+    .drawer {
+      width: min(640px, 100%);
+      height: 100%;
+      background: var(--surface);
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .drawer-head h2 { margin: 0; font-size: 17px; }
+    .drawer-body {
+      padding: 18px 22px 28px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .drawer-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cfg-section {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-alt);
+    }
+    .cfg-section h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .cfg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .help-box {
+      font-size: 12px;
+      color: #334155;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .help-box code {
+      background: rgba(255,255,255,0.8);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .code-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      min-height: 120px;
+      resize: vertical;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #1e293b;
+    }
+
+    /* Detail Modal (smaller) */
+    .detail-drawer { width: min(440px, 100%); }
+    .kv-list { display: grid; grid-template-columns: 125px 1fr; gap: 8px 12px; font-size: 13px; }
+    .kv-k { color: var(--muted); font-weight: 600; }
+    .note-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .svg-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .svg-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-block">
+        <h1>
+          <span id="ui-title">Teacher Homework Review Dashboard</span>
+          <span id="ui-mode-pill" class="pill pill-demo"><span class="dot"></span> Demo Data</span>
+        </h1>
+        <div class="subtitle">
+          <span id="ui-source-meta">Site: Your Class Site • List: HomeworkAssignments</span>
+          <span id="ui-lib-badges" style="display:inline-flex;gap:6px;flex-wrap:wrap;"></span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-refresh" class="btn" type="button" title="Request fresh SharePoint LiveData snapshot">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span id="btn-refresh-label">Refresh Data</span>
+        </button>
+        <button id="btn-settings" class="btn btn-primary" type="button" title="Configure SharePoint Site, List & Field Mappings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Status / Info Notice -->
+    <div id="ui-notice" class="notice-bar hidden">
+      <span id="ui-notice-text"></span>
+      <button id="btn-open-cfg-inline" class="btn" type="button" style="padding:5px 10px;font-size:12px;">Wire SharePoint List</button>
+    </div>
+
+    <!-- Filters -->
+    <section class="filter-bar" aria-label="Dashboard Filters">
+      <div class="field-group">
+        <label for="flt-cohort">Class / Cohort</label>
+        <select id="flt-cohort"><option value="">All Cohorts</option></select>
+      </div>
+      <div class="field-group">
+        <label for="flt-skill">Skill / Subject</label>
+        <select id="flt-skill"><option value="">All Skills</option></select>
+      </div>
+      <div class="field-group">
+        <label for="flt-status">Status</label>
+        <select id="flt-status"><option value="">All Statuses</option></select>
+      </div>
+      <div class="field-group">
+        <label for="flt-student">Student</label>
+        <select id="flt-student"><option value="">All Students</option></select>
+      </div>
+      <div class="field-group">
+        <label for="flt-search">Search Assignment / Notes</label>
+        <input id="flt-search" type="search" placeholder="Type to filter..." />
+      </div>
+      <div class="field-group" style="justify-content:flex-end;">
+        <button id="btn-reset" class="btn" type="button" style="justify-content:center;">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Key Metrics">
+      <div class="kpi-card" id="kpi-total-card" style="--kpi-accent:#2563eb;">
+        <div class="kpi-label">Total Assignments</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+        <div class="kpi-sub" id="kpi-total-sub">0 students tracked</div>
+      </div>
+      <div class="kpi-card" id="kpi-ontime-card" style="--kpi-accent:#0d9488;">
+        <div class="kpi-label">On-Time Submission Rate</div>
+        <div class="kpi-val" id="kpi-ontime">0%</div>
+        <div class="kpi-sub" id="kpi-ontime-sub">0 of 0 submitted on time</div>
+        <div class="mini-bar"><span id="kpi-ontime-bar" style="width:0%"></span></div>
+      </div>
+      <div class="kpi-card" id="kpi-avg-card" style="--kpi-accent:#7c3aed;">
+        <div class="kpi-label">Class Average Score</div>
+        <div class="kpi-val" id="kpi-avg">--</div>
+        <div class="kpi-sub" id="kpi-avg-sub">0 graded items</div>
+        <div class="mini-bar"><span id="kpi-avg-bar" style="width:0%"></span></div>
+      </div>
+      <div class="kpi-card" id="kpi-review-card" style="--kpi-accent:#d97706;">
+        <div class="kpi-label">Needs Teacher Review</div>
+        <div class="kpi-val" id="kpi-review">0</div>
+        <div class="kpi-sub">Click to filter review queue</div>
+      </div>
+      <div class="kpi-card" id="kpi-risk-card" style="--kpi-accent:#e11d48;">
+        <div class="kpi-label">Late / Missing Attention</div>
+        <div class="kpi-val" id="kpi-risk">0</div>
+        <div class="kpi-sub">Click to filter at-risk work</div>
+      </div>
+    </section>
+
+    <!-- Primary Charts Row (Chart.js + SVG Fallbacks) -->
+    <section class="grid-3">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Status Breakdown</h2>
+            <p class="card-desc">Submission &amp; grading distribution</p>
+          </div>
+          <span id="eng-status" class="pill pill-lib">Chart.js</span>
+        </div>
+        <div id="chart-status" class="chart-box"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Average Score by Skill</h2>
+            <p class="card-desc">Graded performance across subjects</p>
+          </div>
+          <span id="eng-skill" class="pill pill-lib">Chart.js</span>
+        </div>
+        <div id="chart-skill" class="chart-box"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Weekly Score &amp; On-Time Trend</h2>
+            <p class="card-desc">Progress grouped by assignment due date</p>
+          </div>
+          <span id="eng-trend" class="pill pill-lib">Chart.js</span>
+        </div>
+        <div id="chart-trend" class="chart-box"></div>
+      </article>
+    </section>
+
+    <!-- Secondary Analytics Row (D3 Heatmap + Mermaid Pipeline) -->
+    <section class="grid-2">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Student × Skill Mastery Heatmap</h2>
+            <p class="card-desc">Click any student name to filter the entire dashboard</p>
+          </div>
+          <span id="eng-heatmap" class="pill pill-lib">D3.js</span>
+        </div>
+        <div id="viz-heatmap" class="heatmap-wrap"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Homework Review Pipeline</h2>
+            <p class="card-desc">Live count flow from assignment to grading</p>
+          </div>
+          <span id="eng-pipeline" class="pill pill-lib">Mermaid</span>
+        </div>
+        <div id="viz-pipeline" class="pipeline-wrap"></div>
+      </article>
+    </section>
+
+    <!-- Interactive Assignments Table -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Homework Review Queue</h2>
+          <p class="card-desc" id="ui-table-count">Showing 0 assignments • Click a row to inspect teacher notes</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="all" type="button">All Items</button>
+          <button class="tab" data-tab="review" type="button">Needs Review</button>
+          <button class="tab" data-tab="risk" type="button">Late / Missing</button>
+          <button class="tab" data-tab="graded" type="button">Graded</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th data-sort="student">Student</th>
+              <th data-sort="title">Assignment</th>
+              <th data-sort="cohort">Cohort</th>
+              <th data-sort="skill">Skill</th>
+              <th data-sort="dueDate">Due Date</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="pct">Score</th>
+              <th>Teacher Notes</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Row Detail Side Drawer -->
+  <div id="detail-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="drawer detail-drawer">
+      <div class="drawer-head">
+        <h2 id="detail-title">Assignment Detail</h2>
+        <button id="btn-close-detail" class="btn btn-icon" type="button" aria-label="Close detail">✕</button>
+      </div>
+      <div class="drawer-body" id="detail-body"></div>
+      <div class="drawer-foot">
+        <span style="font-size:12px;color:var(--muted);">Read-only view. Update grades in the SharePoint List, then click Refresh.</span>
+        <button id="btn-detail-filter-student" class="btn btn-primary" type="button">Filter This Student</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Gear Drawer -->
+  <div id="settings-backdrop" class="backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="settings-title">SharePoint Connection &amp; Field Mapping</h2>
+        <button id="btn-close-settings" class="btn btn-icon" type="button" aria-label="Close settings">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="help-box">
+          <strong>How wiring works in SharePoint HTML Pages:</strong> Because SharePoint prefetches your list on the server via <code>ka-livedata-manifest</code> and blocks browser storage inside its sandbox, click <strong>Apply to Current View</strong> to test column mappings live, then click <strong>Download Wired HTML</strong> (or copy the config blocks) and upload the file to <strong>Site Pages</strong>.
+        </div>
+
+        <div class="cfg-section">
+          <h3>1. SharePoint Site &amp; List Identity</h3>
+          <div class="cfg-grid">
+            <div class="field-group">
+              <label for="cfg-title">Dashboard Title</label>
+              <input id="cfg-title" type="text" />
+            </div>
+            <div class="field-group">
+              <label for="cfg-sitename">SharePoint Site Display Name</label>
+              <input id="cfg-sitename" type="text" placeholder="e.g., ESL Academy" />
+            </div>
+            <div class="field-group" style="grid-column:1 / -1;">
+              <label for="cfg-weburl">SharePoint Site URL (webUrl)</label>
+              <input id="cfg-weburl" type="text" placeholder="https://yourtenant.sharepoint.com/sites/YourClassSite" />
+            </div>
+            <div class="field-group">
+              <label for="cfg-listname">SharePoint List Name (label)</label>
+              <input id="cfg-listname" type="text" placeholder="HomeworkAssignments" />
+            </div>
+            <div class="field-group">
+              <label for="cfg-listid">SharePoint List GUID (listId)</label>
+              <input id="cfg-listid" type="text" placeholder="db98a398-3fdc-4e3f-be3f-f22fa27f287e" />
+            </div>
+          </div>
+          <p style="margin:10px 0 0;font-size:11.5px;color:var(--muted);">
+            <strong>Quick tip to find List GUID:</strong> Open your list → Settings gear → <em>List settings</em> → copy the GUID after <code>List=</code> in the URL (decode <code>%7B</code>/<code>%7D</code> and remove curly braces).
+          </p>
+        </div>
+
+        <div class="cfg-section">
+          <h3>2. Column Internal Name Mapping</h3>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">
+            Match each dashboard field to your SharePoint List's <strong>InternalName</strong> (check via <code>/_api/web/lists(guid'...')/fields?$select=InternalName,Title</code>).
+          </p>
+          <div class="cfg-grid">
+            <div class="field-group"><label for="map-title">Assignment Title</label><input id="map-title" type="text" /></div>
+            <div class="field-group"><label for="map-student">Student Name</label><input id="map-student" type="text" /></div>
+            <div class="field-group"><label for="map-cohort">Class / Cohort</label><input id="map-cohort" type="text" /></div>
+            <div class="field-group"><label for="map-skill">Skill / Subject</label><input id="map-skill" type="text" /></div>
+            <div class="field-group"><label for="map-status">Status</label><input id="map-status" type="text" /></div>
+            <div class="field-group"><label for="map-dueDate">Due Date</label><input id="map-dueDate" type="text" /></div>
+            <div class="field-group"><label for="map-submittedDate">Submitted Date</label><input id="map-submittedDate" type="text" /></div>
+            <div class="field-group"><label for="map-score">Score</label><input id="map-score" type="text" /></div>
+            <div class="field-group"><label for="map-maxScore">Max Score</label><input id="map-maxScore" type="text" /></div>
+            <div class="field-group"><label for="map-notes">Teacher Notes</label><input id="map-notes" type="text" /></div>
+          </div>
+          <div id="cfg-detected-headers" style="margin-top:10px;font-size:11.5px;color:var(--muted);"></div>
+        </div>
+
+        <div class="cfg-section">
+          <h3>3. Built-In Libraries &amp; Generated Manifest</h3>
+          <div class="field-group" style="margin-bottom:10px;">
+            <label for="cfg-libid">Built-in Library Manifest Tag ID (verify at /_html/llms.txt)</label>
+            <input id="cfg-libid" type="text" />
+          </div>
+          <div class="field-group">
+            <label for="cfg-manifest-preview">Generated ka-livedata-manifest JSON</label>
+            <textarea id="cfg-manifest-preview" class="code-area" readonly></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button id="btn-copy-manifest" class="btn" type="button">Copy Manifest JSON</button>
+            <button id="btn-copy-full-html" class="btn" type="button">Copy Full Wired HTML</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-foot">
+        <button id="btn-apply-live" class="btn" type="button">Apply to Current View</button>
+        <button id="btn-download-html" class="btn btn-primary" type="button">Download Wired HTML</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Capture pristine initial HTML snapshot BEFORE dynamic DOM/chart rendering
+      var CLEAN_HTML_SNAPSHOT = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+      // Read baked-in dashboard config
+      function readJsonScript(id, fallback) {
+        try {
+          var el = document.getElementById(id);
+          return el ? JSON.parse(el.textContent) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      var CONFIG = readJsonScript("dashboard-config", {
+        dashboardTitle: "Teacher Homework Review Dashboard",
+        siteName: "Your Class Site",
+        webUrl: "https://yourtenant.sharepoint.com/sites/YourClassSite",
+        listName: "HomeworkAssignments",
+        listId: "00000000-0000-0000-0000-000000000000",
+        libraryManifestId: "ka-library-manifest",
+        fields: {
+          title: "Title",
+          student: "StudentName",
+          cohort: "Cohort",
+          skill: "SkillArea",
+          status: "Status",
+          dueDate: "DueDate",
+          submittedDate: "SubmittedDate",
+          score: "Score",
+          maxScore: "MaxScore",
+          notes: "TeacherNotes"
+        }
+      });
+
+      // Built-in rich demo dataset (used when opened locally or before LiveData returns rows)
+      var DEMO_RECORDS = [
+        { Title: "Unit 1: Everyday Dialogues", StudentName: "Minh Anh", Cohort: "Cohort A - Pre-Teen", SkillArea: "Listening", Status: "Graded", DueDate: "2026-11-06", SubmittedDate: "2026-11-05", Score: 92, MaxScore: 100, TeacherNotes: "Strong comprehension on natural speech speed." },
+        { Title: "Unit 1: Everyday Dialogues", StudentName: "Gia Bao", Cohort: "Cohort A - Pre-Teen", SkillArea: "Listening", Status: "Graded", DueDate: "2026-11-06", SubmittedDate: "2026-11-06", Score: 78, MaxScore: 100, TeacherNotes: "Good effort; review numbers and dates audio clip." },
+        { Title: "Unit 1: Everyday Dialogues", StudentName: "Khanh Linh", Cohort: "Cohort A - Pre-Teen", SkillArea: "Listening", Status: "Late", DueDate: "2026-11-06", SubmittedDate: "2026-11-08", Score: 84, MaxScore: 100, TeacherNotes: "Submitted two days late but answers are accurate." },
+        { Title: "Unit 2: Short Story Summary", StudentName: "Minh Anh", Cohort: "Cohort A - Pre-Teen", SkillArea: "Reading", Status: "Graded", DueDate: "2026-11-13", SubmittedDate: "2026-11-12", Score: 95, MaxScore: 100, TeacherNotes: "Clear main idea extraction and vocabulary recall." },
+        { Title: "Unit 2: Short Story Summary", StudentName: "Gia Bao", Cohort: "Cohort A - Pre-Teen", SkillArea: "Reading", Status: "Needs Review", DueDate: "2026-11-13", SubmittedDate: "2026-11-13", Score: "", MaxScore: 100, TeacherNotes: "Audio reflection attached; awaiting rubric score." },
+        { Title: "Unit 2: Short Story Summary", StudentName: "Khanh Linh", Cohort: "Cohort A - Pre-Teen", SkillArea: "Reading", Status: "Missing", DueDate: "2026-11-13", SubmittedDate: "", Score: "", MaxScore: 100, TeacherNotes: "Follow up with parent during Thursday check-in." },
+        { Title: "Unit 3: Past Tense Practice", StudentName: "Minh Anh", Cohort: "Cohort A - Pre-Teen", SkillArea: "Grammar", Status: "Graded", DueDate: "2026-11-20", SubmittedDate: "2026-11-19", Score: 89, MaxScore: 100, TeacherNotes: "Irregular verbs mastered except 2 edge cases." },
+        { Title: "Unit 3: Past Tense Practice", StudentName: "Gia Bao", Cohort: "Cohort A - Pre-Teen", SkillArea: "Grammar", Status: "Graded", DueDate: "2026-11-20", SubmittedDate: "2026-11-20", Score: 74, MaxScore: 100, TeacherNotes: "Practice question forms with did + base verb." },
+
+        { Title: "IELTS Task 2: Urban Mobility", StudentName: "Thanh Tung", Cohort: "Cohort B - IELTS", SkillArea: "Writing", Status: "Graded", DueDate: "2026-11-06", SubmittedDate: "2026-11-05", Score: 82, MaxScore: 100, TeacherNotes: "Cohesive thesis; tighten conclusion paragraph." },
+        { Title: "IELTS Task 2: Urban Mobility", StudentName: "Ngoc Han", Cohort: "Cohort B - IELTS", SkillArea: "Writing", Status: "Graded", DueDate: "2026-11-06", SubmittedDate: "2026-11-06", Score: 91, MaxScore: 100, TeacherNotes: "Band 7.5 lexical resource and clean signposting." },
+        { Title: "IELTS Task 2: Urban Mobility", StudentName: "Duc Huy", Cohort: "Cohort B - IELTS", SkillArea: "Writing", Status: "Late", DueDate: "2026-11-06", SubmittedDate: "2026-11-09", Score: 66, MaxScore: 100, TeacherNotes: "Under word count (218 words); expand body 2." },
+        { Title: "IELTS Cue Card Recording", StudentName: "Thanh Tung", Cohort: "Cohort B - IELTS", SkillArea: "Speaking", Status: "Graded", DueDate: "2026-11-13", SubmittedDate: "2026-11-13", Score: 86, MaxScore: 100, TeacherNotes: "Confident pacing and natural self-correction." },
+        { Title: "IELTS Cue Card Recording", StudentName: "Ngoc Han", Cohort: "Cohort B - IELTS", SkillArea: "Speaking", Status: "Needs Review", DueDate: "2026-11-13", SubmittedDate: "2026-11-12", Score: "", MaxScore: 100, TeacherNotes: "2-minute voice clip uploaded; check pronunciation." },
+        { Title: "IELTS Cue Card Recording", StudentName: "Duc Huy", Cohort: "Cohort B - IELTS", SkillArea: "Speaking", Status: "Missing", DueDate: "2026-11-13", SubmittedDate: "", Score: "", MaxScore: 100, TeacherNotes: "Reminder sent for audio submission." },
+        { Title: "Academic Passage 3 Drill", StudentName: "Thanh Tung", Cohort: "Cohort B - IELTS", SkillArea: "Reading", Status: "Graded", DueDate: "2026-11-20", SubmittedDate: "2026-11-19", Score: 88, MaxScore: 100, TeacherNotes: "True/False/Not Given accuracy up by 18%." },
+        { Title: "Academic Passage 3 Drill", StudentName: "Ngoc Han", Cohort: "Cohort B - IELTS", SkillArea: "Reading", Status: "Submitted", DueDate: "2026-11-20", SubmittedDate: "2026-11-20", Score: "", MaxScore: 100, TeacherNotes: "Ready for answer key verification." },
+        { Title: "Complex Clauses Lab", StudentName: "Duc Huy", Cohort: "Cohort B - IELTS", SkillArea: "Grammar", Status: "Needs Review", DueDate: "2026-11-27", SubmittedDate: "2026-11-26", Score: "", MaxScore: 100, TeacherNotes: "Completed relative clause rewrite set." },
+        { Title: "Complex Clauses Lab", StudentName: "Thanh Tung", Cohort: "Cohort B - IELTS", SkillArea: "Grammar", Status: "Assigned", DueDate: "2026-11-27", SubmittedDate: "", Score: "", MaxScore: 100, TeacherNotes: "Due end of week." },
+
+        { Title: "Travel Roleplay Audio", StudentName: "Co Lan", Cohort: "Cohort C - Adult A2", SkillArea: "Speaking", Status: "Graded", DueDate: "2026-11-13", SubmittedDate: "2026-11-12", Score: 90, MaxScore: 100, TeacherNotes: "Warm intonation and polite hotel requests!" },
+        { Title: "Travel Roleplay Audio", StudentName: "Chu Hung", Cohort: "Cohort C - Adult A2", SkillArea: "Speaking", Status: "Graded", DueDate: "2026-11-13", SubmittedDate: "2026-11-13", Score: 81, MaxScore: 100, TeacherNotes: "Clear phrasing; slow down on consonant endings." },
+        { Title: "Cafe Menu Listening", StudentName: "Co Lan", Cohort: "Cohort C - Adult A2", SkillArea: "Listening", Status: "Graded", DueDate: "2026-11-20", SubmittedDate: "2026-11-19", Score: 94, MaxScore: 100, TeacherNotes: "Caught all price and dietary details on first try." },
+        { Title: "Cafe Menu Listening", StudentName: "Chu Hung", Cohort: "Cohort C - Adult A2", SkillArea: "Listening", Status: "Needs Review", DueDate: "2026-11-20", SubmittedDate: "2026-11-20", Score: "", MaxScore: 100, TeacherNotes: "Worksheet uploaded; review item 7." },
+        { Title: "Weekly Journal Paragraph", StudentName: "Co Lan", Cohort: "Cohort C - Adult A2", SkillArea: "Writing", Status: "Submitted", DueDate: "2026-11-27", SubmittedDate: "2026-11-26", Score: "", MaxScore: 100, TeacherNotes: "Great effort writing 120 words independently." },
+        { Title: "Weekly Journal Paragraph", StudentName: "Chu Hung", Cohort: "Cohort C - Adult A2", SkillArea: "Writing", Status: "Assigned", DueDate: "2026-11-27", SubmittedDate: "", Score: "", MaxScore: 100, TeacherNotes: "Scheduled for Friday workshop review." }
+      ];
+
+      var STATE = {
+        mode: "demo",       // "live" | "demo" | "error"
+        errorMsg: "",
+        rawHeaders: [],
+        rawRows: [],
+        records: [],
+        tab: "all",
+        sortKey: "dueDate",
+        sortDir: "desc",
+        filters: { cohort: "", skill: "", status: "", student: "", search: "" },
+        charts: {},
+        refreshCooldown: false,
+        selectedRecord: null
+      };
+
+      var STATUS_COLORS = {
+        "Graded": "#059669",
+        "Needs Review": "#d97706",
+        "Submitted": "#2563eb",
+        "Late": "#ea580c",
+        "Missing": "#e11d48",
+        "Assigned": "#64748b"
+      };
+
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { el.classList.remove("show"); }, 3200);
+      }
+
+      // Parse SharePoint LiveData or fall back to Demo Data
+      function loadSourceData() {
+        var ld = window.__LD_RESULTS__;
+        if (ld && typeof ld === "object" && Object.keys(ld).length > 0) {
+          var key = Object.keys(ld)[0];
+          var entry = ld[key];
+          if (entry && entry.error) {
+            STATE.mode = "error";
+            STATE.errorMsg = "SharePoint LiveData error: " + String(entry.error) + " — showing demo data so you can inspect or re-wire via Settings.";
+            loadDemoIntoRaw();
+            return;
+          }
+          if (entry && entry.content) {
+            try {
+              var parsed = JSON.parse(entry.content);
+              if (parsed && Array.isArray(parsed.headers) && Array.isArray(parsed.rows)) {
+                STATE.mode = "live";
+                STATE.errorMsg = "";
+                STATE.rawHeaders = parsed.headers;
+                STATE.rawRows = parsed.rows;
+                return;
+              }
+            } catch (err) {
+              STATE.mode = "error";
+              STATE.errorMsg = "Could not parse LiveData JSON payload — verify listId and format in Settings.";
+              loadDemoIntoRaw();
+              return;
+            }
+          }
+        }
+        STATE.mode = "demo";
+        STATE.errorMsg = "";
+        loadDemoIntoRaw();
+      }
+
+      function loadDemoIntoRaw() {
+        STATE.rawHeaders = ["Title", "StudentName", "Cohort", "SkillArea", "Status", "DueDate", "SubmittedDate", "Score", "MaxScore", "TeacherNotes"];
+        STATE.rawRows = DEMO_RECORDS.map(function (r) {
+          return STATE.rawHeaders.map(function (h) { return r[h] == null ? "" : String(r[h]); });
+        });
+      }
+
+      // Normalize raw rows using current CONFIG.fields mapping
+      function buildRecordsFromRaw() {
+        var headerIndex = {};
+        var headerLower = {};
+        STATE.rawHeaders.forEach(function (h, idx) {
+          headerIndex[h] = idx;
+          headerLower[String(h).toLowerCase()] = idx;
+        });
+
+        function colVal(row, fieldName) {
+          if (!fieldName) return "";
+          if (headerIndex[fieldName] !== undefined) return row[headerIndex[fieldName]] || "";
+          var lc = String(fieldName).toLowerCase();
+          if (headerLower[lc] !== undefined) return row[headerLower[lc]] || "";
+          return "";
+        }
+
+        function parseNum(v) {
+          if (v === "" || v === null || v === undefined) return null;
+          var n = Number(String(v).replace(/[^0-9.\-]/g, ""));
+          return isFinite(n) ? n : null;
+        }
+
+        function parseIsoDate(v) {
+          if (!v) return "";
+          var s = String(v).trim();
+          var d = new Date(s);
+          if (isNaN(d.getTime())) return s.slice(0, 10);
+          var y = d.getFullYear();
+          var m = String(d.getMonth() + 1).padStart(2, "0");
+          var day = String(d.getDate()).padStart(2, "0");
+          return y + "-" + m + "-" + day;
+        }
+
+        var f = CONFIG.fields;
+        STATE.records = STATE.rawRows.map(function (row, idx) {
+          var score = parseNum(colVal(row, f.score));
+          var maxScore = parseNum(colVal(row, f.maxScore));
+          if (maxScore === null || maxScore <= 0) maxScore = 100;
+          var pct = score !== null ? Math.round((score / maxScore) * 1000) / 10 : null;
+          var due = parseIsoDate(colVal(row, f.dueDate));
+          var sub = parseIsoDate(colVal(row, f.submittedDate));
+          var statusRaw = String(colVal(row, f.status) || "Assigned").trim();
+          var isOnTime = false;
+          if (sub && due) {
+            isOnTime = sub <= due && statusRaw.toLowerCase() !== "late";
+          } else if (statusRaw.toLowerCase() === "graded" || statusRaw.toLowerCase() === "submitted" || statusRaw.toLowerCase() === "needs review") {
+            isOnTime = true;
+          }
+
+          return {
+            _id: idx,
+            title: String(colVal(row, f.title) || "Untitled Assignment").trim(),
+            student: String(colVal(row, f.student) || "Unknown Student").trim(),
+            cohort: String(colVal(row, f.cohort) || "General").trim(),
+            skill: String(colVal(row, f.skill) || "General").trim(),
+            status: statusRaw,
+            dueDate: due,
+            submittedDate: sub,
+            score: score,
+            maxScore: maxScore,
+            pct: pct,
+            isOnTime: isOnTime,
+            notes: String(colVal(row, f.notes) || "").trim()
+          };
+        });
+      }
+
+      function getFilteredRecords(ignoreTab) {
+        var flt = STATE.filters;
+        var q = flt.search.toLowerCase();
+        return STATE.records.filter(function (r) {
+          if (flt.cohort && r.cohort !== flt.cohort) return false;
+          if (flt.skill && r.skill !== flt.skill) return false;
+          if (flt.status && r.status !== flt.status) return false;
+          if (flt.student && r.student !== flt.student) return false;
+          if (q && (r.title.toLowerCase().indexOf(q) === -1 && r.student.toLowerCase().indexOf(q) === -1 && r.notes.toLowerCase().indexOf(q) === -1)) return false;
+          if (!ignoreTab) {
+            var st = r.status.toLowerCase();
+            if (STATE.tab === "review" && st !== "needs review" && st !== "submitted") return false;
+            if (STATE.tab === "risk" && st !== "late" && st !== "missing") return false;
+            if (STATE.tab === "graded" && st !== "graded") return false;
+          }
+          return true;
+        });
+      }
+
+      // Populate filter dropdowns cleanly
+      function populateFilters() {
+        function fillSelect(id, values, label) {
+          var sel = document.getElementById(id);
+          var cur = sel.value;
+          sel.textContent = "";
+          var optAll = document.createElement("option");
+          optAll.value = "";
+          optAll.textContent = label;
+          sel.appendChild(optAll);
+          values.forEach(function (v) {
+            var o = document.createElement("option");
+            o.value = v;
+            o.textContent = v;
+            sel.appendChild(o);
+          });
+          if (values.indexOf(cur) !== -1) sel.value = cur;
+        }
+        function uniqueSorted(key) {
+          var set = {};
+          STATE.records.forEach(function (r) { if (r[key]) set[r[key]] = true; });
+          return Object.keys(set).sort();
+        }
+        fillSelect("flt-cohort", uniqueSorted("cohort"), "All Cohorts");
+        fillSelect("flt-skill", uniqueSorted("skill"), "All Skills");
+        fillSelect("flt-status", uniqueSorted("status"), "All Statuses");
+        fillSelect("flt-student", uniqueSorted("student"), "All Students");
+      }
+
+      // Header & Library Engine Badges
+      function renderHeaderAndBadges() {
+        document.getElementById("ui-title").textContent = CONFIG.dashboardTitle || "Teacher Homework Review Dashboard";
+        document.getElementById("ui-source-meta").textContent = "Site: " + (CONFIG.siteName || "SharePoint") + " • List: " + (CONFIG.listName || "HomeworkAssignments");
+
+        var pill = document.getElementById("ui-mode-pill");
+        pill.textContent = "";
+        var dot = document.createElement("span");
+        dot.className = "dot";
+        pill.appendChild(dot);
+
+        var notice = document.getElementById("ui-notice");
+        var noticeText = document.getElementById("ui-notice-text");
+        notice.classList.remove("hidden", "error");
+
+        if (STATE.mode === "live") {
+          pill.className = "pill pill-live";
+          pill.appendChild(document.createTextNode(" Live SharePoint List"));
+          notice.classList.add("hidden");
+        } else if (STATE.mode === "error") {
+          pill.className = "pill pill-err";
+          pill.appendChild(document.createTextNode(" LiveData Error (Demo Fallback)"));
+          notice.classList.add("error");
+          noticeText.textContent = STATE.errorMsg;
+        } else {
+          pill.className = "pill pill-demo";
+          pill.appendChild(document.createTextNode(" Interactive Demo Mode"));
+          noticeText.textContent = "Showing 24 sample homework records. Open Settings (gear icon) to wire your SharePoint Site URL, List GUID, and column mappings, then export your ready-to-upload HTML file.";
+        }
+
+        var hasChart = typeof window.Chart === "function";
+        var hasD3 = typeof window.d3 === "object" && window.d3 !== null;
+        var hasMermaid = typeof window.mermaid === "object" && window.mermaid !== null;
+
+        var badgeHost = document.getElementById("ui-lib-badges");
+        badgeHost.textContent = "";
+        [
+          { name: "Chart.js", on: hasChart },
+          { name: "D3.js", on: hasD3 },
+          { name: "Mermaid", on: hasMermaid }
+        ].forEach(function (lib) {
+          var b = document.createElement("span");
+          b.className = "pill pill-lib" + (lib.on ? " active" : "");
+          b.textContent = lib.name + (lib.on ? " ✓" : " (SVG fallback)");
+          badgeHost.appendChild(b);
+        });
+
+        document.getElementById("eng-status").textContent = hasChart ? "Chart.js" : "SVG Fallback";
+        document.getElementById("eng-skill").textContent = hasChart ? "Chart.js" : "SVG Fallback";
+        document.getElementById("eng-trend").textContent = hasChart ? "Chart.js" : "SVG Fallback";
+        document.getElementById("eng-heatmap").textContent = hasD3 ? "D3.js" : "SVG Grid";
+        document.getElementById("eng-pipeline").textContent = hasMermaid ? "Mermaid" : "SVG Pipeline";
+      }
+
+      // KPI Cards
+      function renderKPIs(items) {
+        var students = {};
+        var submittedCount = 0;
+        var onTimeCount = 0;
+        var gradedSum = 0;
+        var gradedCount = 0;
+        var reviewCount = 0;
+        var riskCount = 0;
+
+        items.forEach(function (r) {
+          students[r.student] = true;
+          var st = r.status.toLowerCase();
+          if (st !== "assigned" && st !== "missing") {
+            submittedCount++;
+            if (r.isOnTime) onTimeCount++;
+          }
+          if (r.pct !== null) {
+            gradedSum += r.pct;
+            gradedCount++;
+          }
+          if (st === "needs review" || st === "submitted") reviewCount++;
+          if (st === "late" || st === "missing") riskCount++;
+        });
+
+        var expectedForOnTime = items.filter(function (r) { return r.status.toLowerCase() !== "assigned"; }).length;
+        var onTimePct = expectedForOnTime ? Math.round((onTimeCount / expectedForOnTime) * 100) : 0;
+        var avgPct = gradedCount ? Math.round((gradedSum / gradedCount) * 10) / 10 : null;
+
+        document.getElementById("kpi-total").textContent = String(items.length);
+        document.getElementById("kpi-total-sub").textContent = Object.keys(students).length + " students tracked";
+
+        document.getElementById("kpi-ontime").textContent = onTimePct + "%";
+        document.getElementById("kpi-ontime-sub").textContent = onTimeCount + " of " + expectedForOnTime + " due items on time";
+        document.getElementById("kpi-ontime-bar").style.width = onTimePct + "%";
+
+        document.getElementById("kpi-avg").textContent = avgPct !== null ? avgPct + "%" : "--";
+        document.getElementById("kpi-avg-sub").textContent = gradedCount + " graded submissions";
+        document.getElementById("kpi-avg-bar").style.width = (avgPct || 0) + "%";
+
+        document.getElementById("kpi-review").textContent = String(reviewCount);
+        document.getElementById("kpi-risk").textContent = String(riskCount);
+      }
+
+      function destroyChart(key) {
+        if (STATE.charts[key] && typeof STATE.charts[key].destroy === "function") {
+          STATE.charts[key].destroy();
+        }
+        STATE.charts[key] = null;
+      }
+
+      function svgEl(tag, attrs) {
+        var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+        }
+        return el;
+      }
+
+      // 1. Status Breakdown Chart (Chart.js or SVG Doughnut Fallback)
+      function renderStatusChart(items) {
+        destroyChart("status");
+        var host = document.getElementById("chart-status");
+        host.textContent = "";
+
+        var counts = {};
+        items.forEach(function (r) { counts[r.status] = (counts[r.status] || 0) + 1; });
+        var labels = Object.keys(counts);
+        var values = labels.map(function (l) { return counts[l]; });
+        var colors = labels.map(function (l) { return STATUS_COLORS[l] || "#6366f1"; });
+
+        if (!labels.length) {
+          host.textContent = "No matching assignments.";
+          return;
+        }
+
+        if (typeof window.Chart === "function") {
+          try {
+            var canvas = document.createElement("canvas");
+            host.appendChild(canvas);
+            STATE.charts.status = new window.Chart(canvas.getContext("2d"), {
+              type: "doughnut",
+              data: { labels: labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: "#ffffff" }] },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "62%",
+                plugins: { legend: { position: "bottom", labels: { boxWidth: 11, font: { size: 11 } } } }
+              }
+            });
+            return;
+          } catch (e) { /* fall through to SVG */ }
+        }
+
+        // SVG Doughnut Fallback
+        var wrap = document.createElement("div");
+        wrap.style.width = "100%";
+        wrap.style.textAlign = "center";
+        var total = values.reduce(function (a, b) { return a + b; }, 0);
+        var svg = svgEl("svg", { viewBox: "0 0 220 180", width: "220", height: "180" });
+        var cx = 110, cy = 90, r = 64, circ = 2 * Math.PI * r, offset = 0;
+
+        values.forEach(function (v, i) {
+          var seg = (v / total) * circ;
+          var circle = svgEl("circle", {
+            cx: cx, cy: cy, r: r, fill: "none", stroke: colors[i], "stroke-width": 24,
+            "stroke-dasharray": seg + " " + (circ - seg),
+            "stroke-dashoffset": -offset,
+            transform: "rotate(-90 " + cx + " " + cy + ")"
+          });
+          var title = svgEl("title");
+          title.textContent = labels[i] + ": " + v;
+          circle.appendChild(title);
+          svg.appendChild(circle);
+          offset += seg;
+        });
+
+        var txtBig = svgEl("text", { x: cx, y: cy + 2, "text-anchor": "middle", "font-size": "24", "font-weight": "800", fill: "#0f172a" });
+        txtBig.textContent = String(total);
+        var txtSub = svgEl("text", { x: cx, y: cy + 19, "text-anchor": "middle", "font-size": "10", fill: "#64748b" });
+        txtSub.textContent = "ITEMS";
+        svg.appendChild(txtBig);
+        svg.appendChild(txtSub);
+        wrap.appendChild(svg);
+
+        var leg = document.createElement("div");
+        leg.className = "svg-legend";
+        labels.forEach(function (l, i) {
+          var item = document.createElement("span");
+          item.className = "svg-legend-item";
+          var sw = document.createElement("span");
+          sw.className = "swatch";
+          sw.style.background = colors[i];
+          item.appendChild(sw);
+          item.appendChild(document.createTextNode(l + " (" + values[i] + ")"));
+          leg.appendChild(item);
+        });
+        wrap.appendChild(leg);
+        host.appendChild(wrap);
+      }
+
+      // 2. Average Score by Skill Chart (Chart.js or SVG Bar Fallback)
+      function renderSkillChart(items) {
+        destroyChart("skill");
+        var host = document.getElementById("chart-skill");
+        host.textContent = "";
+
+        var map = {};
+        items.forEach(function (r) {
+          if (r.pct === null) return;
+          if (!map[r.skill]) map[r.skill] = { sum: 0, n: 0 };
+          map[r.skill].sum += r.pct;
+          map[r.skill].n++;
+        });
+        var labels = Object.keys(map).sort();
+        var avgs = labels.map(function (k) { return Math.round((map[k].sum / map[k].n) * 10) / 10; });
+
+        if (!labels.length) {
+          host.textContent = "No graded scores in current filter.";
+          return;
+        }
+
+        var palette = ["#2563eb", "#0d9488", "#7c3aed", "#d97706", "#059669", "#0284c7"];
+        if (typeof window.Chart === "function") {
+          try {
+            var canvas = document.createElement("canvas");
+            host.appendChild(canvas);
+            STATE.charts.skill = new window.Chart(canvas.getContext("2d"), {
+              type: "bar",
+              data: {
+                labels: labels,
+                datasets: [{
+                  label: "Avg Score %",
+                  data: avgs,
+                  backgroundColor: labels.map(function (_, i) { return palette[i % palette.length]; }),
+                  borderRadius: 6
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { min: 0, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
+              }
+            });
+            return;
+          } catch (e) { /* fall through */ }
+        }
+
+        // SVG Vertical Bar Chart Fallback
+        var w = 360, h = 225, padL = 34, padB = 34, padT = 18, padR = 12;
+        var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, width: "100%", height: "225" });
+        [0, 25, 50, 75, 100].forEach(function (tick) {
+          var y = padT + (1 - tick / 100) * (h - padT - padB);
+          svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: w - padR, y2: y, stroke: "#e2e8f0", "stroke-width": 1 }));
+          var tl = svgEl("text", { x: padL - 6, y: y + 3, "text-anchor": "end", "font-size": "9.5", fill: "#64748b" });
+          tl.textContent = tick + "%";
+          svg.appendChild(tl);
+        });
+        var plotW = w - padL - padR;
+        var bw = Math.min(40, (plotW / labels.length) * 0.6);
+        labels.forEach(function (lab, i) {
+          var cx = padL + (i + 0.5) * (plotW / labels.length);
+          var bh = (avgs[i] / 100) * (h - padT - padB);
+          var y = h - padB - bh;
+          var rect = svgEl("rect", { x: cx - bw / 2, y: y, width: bw, height: bh, rx: 5, fill: palette[i % palette.length] });
+          svg.appendChild(rect);
+          var valT = svgEl("text", { x: cx, y: y - 5, "text-anchor": "middle", "font-size": "10", "font-weight": "700", fill: "#0f172a" });
+          valT.textContent = avgs[i] + "%";
+          svg.appendChild(valT);
+          var xT = svgEl("text", { x: cx, y: h - 12, "text-anchor": "middle", "font-size": "10", fill: "#475569" });
+          xT.textContent = lab.length > 10 ? lab.slice(0, 9) + "…" : lab;
+          svg.appendChild(xT);
+        });
+        host.appendChild(svg);
+      }
+
+      // 3. Weekly Score & On-Time Trend Chart (Chart.js or SVG Line Fallback)
+      function renderTrendChart(items) {
+        destroyChart("trend");
+        var host = document.getElementById("chart-trend");
+        host.textContent = "";
+
+        var byDate = {};
+        items.forEach(function (r) {
+          var d = r.dueDate || "No Date";
+          if (!byDate[d]) byDate[d] = { scoreSum: 0, scoreN: 0, dueN: 0, onTimeN: 0 };
+          if (r.pct !== null) { byDate[d].scoreSum += r.pct; byDate[d].scoreN++; }
+          if (r.status.toLowerCase() !== "assigned") {
+            byDate[d].dueN++;
+            if (r.isOnTime) byDate[d].onTimeN++;
+          }
+        });
+        var dates = Object.keys(byDate).sort();
+        if (!dates.length) {
+          host.textContent = "No dated assignments.";
+          return;
+        }
+        var avgSeries = dates.map(function (d) { return byDate[d].scoreN ? Math.round(byDate[d].scoreSum / byDate[d].scoreN) : null; });
+        var onTimeSeries = dates.map(function (d) { return byDate[d].dueN ? Math.round((byDate[d].onTimeN / byDate[d].dueN) * 100) : null; });
+
+        if (typeof window.Chart === "function") {
+          try {
+            var canvas = document.createElement("canvas");
+            host.appendChild(canvas);
+            STATE.charts.trend = new window.Chart(canvas.getContext("2d"), {
+              type: "line",
+              data: {
+                labels: dates,
+                datasets: [
+                  { label: "Avg Score %", data: avgSeries, borderColor: "#7c3aed", backgroundColor: "rgba(124,58,237,0.12)", fill: true, tension: 0.3, spanGaps: true },
+                  { label: "On-Time %", data: onTimeSeries, borderColor: "#0d9488", backgroundColor: "rgba(13,148,136,0.08)", fill: false, tension: 0.3, borderDash: [5, 4], spanGaps: true }
+                ]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom", labels: { boxWidth: 11, font: { size: 11 } } } },
+                scales: { y: { min: 0, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
+              }
+            });
+            return;
+          } catch (e) { /* fall through */ }
+        }
+
+        // SVG Dual-Line Fallback
+        var wrap = document.createElement("div");
+        wrap.style.width = "100%";
+        var w = 400, h = 205, padL = 36, padR = 18, padT = 16, padB = 28;
+        var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, width: "100%", height: "205" });
+        [0, 50, 100].forEach(function (tick) {
+          var y = padT + (1 - tick / 100) * (h - padT - padB);
+          svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: w - padR, y2: y, stroke: "#e2e8f0" }));
+          var tl = svgEl("text", { x: padL - 6, y: y + 3, "text-anchor": "end", "font-size": "9.5", fill: "#64748b" });
+          tl.textContent = tick + "%";
+          svg.appendChild(tl);
+        });
+        function xFor(i) {
+          return dates.length === 1 ? (padL + w - padR) / 2 : padL + (i / (dates.length - 1)) * (w - padL - padR);
+        }
+        function yFor(v) { return padT + (1 - v / 100) * (h - padT - padB); }
+        function drawSeries(arr, color, dashed) {
+          var pts = [];
+          arr.forEach(function (v, i) { if (v !== null) pts.push({ x: xFor(i), y: yFor(v), v: v }); });
+          if (pts.length > 1) {
+            var dAttr = pts.map(function (p, i) { return (i ? "L" : "M") + p.x + "," + p.y; }).join(" ");
+            svg.appendChild(svgEl("path", { d: dAttr, fill: "none", stroke: color, "stroke-width": 2.4, "stroke-dasharray": dashed ? "5,4" : "" }));
+          }
+          pts.forEach(function (p) {
+            var c = svgEl("circle", { cx: p.x, cy: p.y, r: 4, fill: color, stroke: "#fff", "stroke-width": 1.5 });
+            var t = svgEl("title"); t.textContent = p.v + "%"; c.appendChild(t);
+            svg.appendChild(c);
+          });
+        }
+        drawSeries(avgSeries, "#7c3aed", false);
+        drawSeries(onTimeSeries, "#0d9488", true);
+        dates.forEach(function (d, i) {
+          var xl = svgEl("text", { x: xFor(i), y: h - 8, "text-anchor": "middle", "font-size": "9.5", fill: "#475569" });
+          xl.textContent = d.slice(5);
+          svg.appendChild(xl);
+        });
+        wrap.appendChild(svg);
+
+        var leg = document.createElement("div");
+        leg.className = "svg-legend";
+        [["Avg Score %", "#7c3aed"], ["On-Time %", "#0d9488"]].forEach(function (pair) {
+          var s = document.createElement("span");
+          s.className = "svg-legend-item";
+          var sw = document.createElement("span");
+          sw.className = "swatch";
+          sw.style.background = pair[1];
+          s.appendChild(sw);
+          s.appendChild(document.createTextNode(pair[0]));
+          leg.appendChild(s);
+        });
+        wrap.appendChild(leg);
+        host.appendChild(wrap);
+      }
+
+      // 4. Student x Skill Mastery Heatmap (D3-enhanced or Clean Table Grid)
+      function renderHeatmap(items) {
+        var host = document.getElementById("viz-heatmap");
+        host.textContent = "";
+
+        var students = {}, skills = {}, grid = {};
+        items.forEach(function (r) {
+          students[r.student] = true;
+          skills[r.skill] = true;
+          var key = r.student + "||" + r.skill;
+          if (!grid[key]) grid[key] = { sum: 0, n: 0, pending: 0, risk: 0 };
+          if (r.pct !== null) { grid[key].sum += r.pct; grid[key].n++; }
+          var st = r.status.toLowerCase();
+          if (st === "needs review" || st === "submitted") grid[key].pending++;
+          if (st === "missing" || st === "late") grid[key].risk++;
+        });
+
+        var studentList = Object.keys(students).sort();
+        var skillList = Object.keys(skills).sort();
+        if (!studentList.length) {
+          host.textContent = "No student data in current filter.";
+          return;
+        }
+
+        function cellStyle(cell) {
+          if (!cell) return { bg: "#f8fafc", fg: "#94a3b8", text: "—" };
+          if (cell.n > 0) {
+            var avg = Math.round(cell.sum / cell.n);
+            if (avg >= 90) return { bg: "#d1fae5", fg: "#065f46", text: avg + "%" };
+            if (avg >= 80) return { bg: "#e0f2fe", fg: "#075985", text: avg + "%" };
+            if (avg >= 70) return { bg: "#fef3c7", fg: "#92400e", text: avg + "%" };
+            return { bg: "#ffe4e6", fg: "#9f1239", text: avg + "%" };
+          }
+          if (cell.risk > 0) return { bg: "#ffe4e6", fg: "#be123c", text: "Missing" };
+          if (cell.pending > 0) return { bg: "#fef9c3", fg: "#854d0e", text: "Review" };
+          return { bg: "#f1f5f9", fg: "#64748b", text: "Open" };
+        }
+
+        // If D3 is injected by SharePoint, render a D3-driven SVG matrix
+        if (typeof window.d3 === "object" && window.d3 && typeof window.d3.select === "function") {
+          try {
+            var rowH = 34, colW = 78, leftW = 110, topH = 28;
+            var svgW = leftW + skillList.length * colW + 12;
+            var svgH = topH + studentList.length * rowH + 10;
+            var svg = window.d3.select(host).append("svg")
+              .attr("viewBox", "0 0 " + svgW + " " + svgH)
+              .style("width", "100%")
+              .style("min-width", Math.min(svgW, 440) + "px");
+
+            svg.selectAll("text.col-h").data(skillList).enter().append("text")
+              .attr("x", function (_, i) { return leftW + i * colW + colW / 2; })
+              .attr("y", 18).attr("text-anchor", "middle").attr("font-size", "11px")
+              .attr("font-weight", "700").attr("fill", "#64748b")
+              .text(function (d) { return d; });
+
+            studentList.forEach(function (stName, rIdx) {
+              var y = topH + rIdx * rowH;
+              svg.append("text")
+                .attr("x", 4).attr("y", y + 20).attr("font-size", "12px")
+                .attr("font-weight", "600").attr("fill", "#0f172a").style("cursor", "pointer")
+                .text(stName)
+                .on("click", function () { filterByStudent(stName); });
+
+              skillList.forEach(function (sk, cIdx) {
+                var info = cellStyle(grid[stName + "||" + sk]);
+                var x = leftW + cIdx * colW + 3;
+                svg.append("rect")
+                  .attr("x", x).attr("y", y + 3).attr("width", colW - 6).attr("height", rowH - 6)
+                  .attr("rx", 6).attr("fill", info.bg).style("cursor", "pointer")
+                  .on("click", function () { filterByStudent(stName); });
+                svg.append("text")
+                  .attr("x", x + (colW - 6) / 2).attr("y", y + 20)
+                  .attr("text-anchor", "middle").attr("font-size", "11px")
+                  .attr("font-weight", "700").attr("fill", info.fg).style("pointer-events", "none")
+                  .text(info.text);
+              });
+            });
+            return;
+          } catch (e) { /* fall through */ }
+        }
+
+        // Clean HTML Table Heatmap Fallback
+        var tbl = document.createElement("table");
+        tbl.className = "heatmap-table";
+        var thead = document.createElement("thead");
+        var htr = document.createElement("tr");
+        var th0 = document.createElement("th");
+        th0.textContent = "Student";
+        htr.appendChild(th0);
+        skillList.forEach(function (sk) {
+          var th = document.createElement("th");
+          th.textContent = sk;
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        studentList.forEach(function (stName) {
+          var tr = document.createElement("tr");
+          var tdName = document.createElement("td");
+          tdName.className = "hm-student";
+          tdName.textContent = stName;
+          tdName.addEventListener("click", function () { filterByStudent(stName); });
+          tr.appendChild(tdName);
+
+          skillList.forEach(function (sk) {
+            var info = cellStyle(grid[stName + "||" + sk]);
+            var td = document.createElement("td");
+            td.className = "hm-cell";
+            td.style.background = info.bg;
+            td.style.color = info.fg;
+            td.textContent = info.text;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        host.appendChild(tbl);
+      }
+
+      // 5. Homework Review Pipeline (Mermaid or SVG Flowchart Fallback)
+      function renderPipeline(items) {
+        var host = document.getElementById("viz-pipeline");
+        host.textContent = "";
+
+        var c = { assigned: 0, submitted: 0, review: 0, graded: 0, late: 0, missing: 0 };
+        items.forEach(function (r) {
+          var st = r.status.toLowerCase();
+          if (st === "assigned") c.assigned++;
+          else if (st === "submitted") c.submitted++;
+          else if (st === "needs review") c.review++;
+          else if (st === "graded") c.graded++;
+          else if (st === "late") c.late++;
+          else if (st === "missing") c.missing++;
+        });
+
+        if (typeof window.mermaid === "object" && window.mermaid && typeof window.mermaid.render === "function") {
+          try {
+            if (!renderPipeline._init) {
+              window.mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" });
+              renderPipeline._init = true;
+            }
+            var graphDef = [
+              "flowchart LR",
+              "  A[\"Assigned: " + c.assigned + "\"] --> B[\"Submitted: " + c.submitted + "\"]",
+              "  B --> C[\"Needs Review: " + c.review + "\"]",
+              "  C --> D[\"Graded: " + c.graded + "\"]",
+              "  A -.-> E[\"Late: " + c.late + " | Missing: " + c.missing + "\"]",
+              "  style D fill:#ecfdf5,stroke:#059669,color:#065f46",
+              "  style C fill:#fffbeb,stroke:#d97706,color:#92400e",
+              "  style E fill:#fff1f2,stroke:#e11d48,color:#9f1239"
+            ].join("\n");
+            var res = window.mermaid.render("hw-mermaid-" + Date.now(), graphDef);
+            if (res && typeof res.then === "function") {
+              res.then(function (out) {
+                var box = document.createElement("div");
+                box.innerHTML = out.svg;
+                host.textContent = "";
+                host.appendChild(box);
+              }).catch(function () { renderSvgPipeline(host, c); });
+              return;
+            }
+          } catch (e) { /* fall through */ }
+        }
+
+        renderSvgPipeline(host, c);
+      }
+
+      function renderSvgPipeline(host, c) {
+        var svg = svgEl("svg", { viewBox: "0 0 560 195", width: "100%", height: "195" });
+        var defs = svgEl("defs");
+        var marker = svgEl("marker", { id: "arrow", viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" });
+        marker.appendChild(svgEl("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#94a3b8" }));
+        defs.appendChild(marker);
+        svg.appendChild(defs);
+
+        function node(x, y, w, h, title, count, bg, border, fg) {
+          svg.appendChild(svgEl("rect", { x: x, y: y, width: w, height: h, rx: 10, fill: bg, stroke: border, "stroke-width": 1.6 }));
+          var t1 = svgEl("text", { x: x + w / 2, y: y + 24, "text-anchor": "middle", "font-size": "11", "font-weight": "700", fill: fg });
+          t1.textContent = title;
+          var t2 = svgEl("text", { x: x + w / 2, y: y + 48, "text-anchor": "middle", "font-size": "20", "font-weight": "800", fill: fg });
+          t2.textContent = String(count);
+          svg.appendChild(t1);
+          svg.appendChild(t2);
+        }
+        function arrow(x1, y1, x2, y2, dashed) {
+          svg.appendChild(svgEl("line", {
+            x1: x1, y1: y1, x2: x2, y2: y2, stroke: "#94a3b8", "stroke-width": 1.8,
+            "stroke-dasharray": dashed ? "5,4" : "", "marker-end": "url(#arrow)"
+          }));
+        }
+
+        node(12, 22, 112, 64, "Assigned", c.assigned, "#f1f5f9", "#94a3b8", "#334155");
+        node(152, 22, 112, 64, "Submitted", c.submitted, "#eff6ff", "#2563eb", "#1d4ed8");
+        node(292, 22, 116, 64, "Needs Review", c.review, "#fffbeb", "#d97706", "#b45309");
+        node(436, 22, 112, 64, "Graded", c.graded, "#ecfdf5", "#059669", "#065f46");
+
+        arrow(124, 54, 150, 54, false);
+        arrow(264, 54, 290, 54, false);
+        arrow(408, 54, 434, 54, false);
+
+        node(152, 120, 140, 58, "Late Submissions", c.late, "#fff7ed", "#ea580c", "#c2410c");
+        node(328, 120, 140, 58, "Missing Work", c.missing, "#fff1f2", "#e11d48", "#be123c");
+        arrow(68, 86, 150, 148, true);
+        arrow(68, 86, 326, 148, true);
+
+        host.appendChild(svg);
+      }
+
+      // 6. Data Table (strictly textContent for XSS safety)
+      function renderTable(items) {
+        var sorted = items.slice().sort(function (a, b) {
+          var k = STATE.sortKey;
+          var va = a[k] == null ? "" : a[k];
+          var vb = b[k] == null ? "" : b[k];
+          if (typeof va === "number" && typeof vb === "number") {
+            return STATE.sortDir === "asc" ? va - vb : vb - va;
+          }
+          return STATE.sortDir === "asc" ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+        });
+
+        document.getElementById("ui-table-count").textContent = "Showing " + sorted.length + " assignment" + (sorted.length === 1 ? "" : "s") + " • Click a row to inspect teacher notes";
+        var tbody = document.getElementById("table-body");
+        tbody.textContent = "";
+
+        if (!sorted.length) {
+          var trE = document.createElement("tr");
+          var tdE = document.createElement("td");
+          tdE.colSpan = 8;
+          tdE.style.textAlign = "center";
+          tdE.style.padding = "28px";
+          tdE.style.color = "#64748b";
+          tdE.textContent = "No homework records match your current filters.";
+          trE.appendChild(tdE);
+          tbody.appendChild(trE);
+          return;
+        }
+
+        function badgeClass(st) {
+          var l = st.toLowerCase();
+          if (l === "graded") return "status-badge st-graded";
+          if (l === "needs review") return "status-badge st-review";
+          if (l === "submitted") return "status-badge st-submitted";
+          if (l === "late") return "status-badge st-late";
+          if (l === "missing") return "status-badge st-missing";
+          return "status-badge st-assigned";
+        }
+
+        sorted.forEach(function (r) {
+          var tr = document.createElement("tr");
+          tr.addEventListener("click", function () { openDetailDrawer(r); });
+
+          var tdStudent = document.createElement("td");
+          tdStudent.style.fontWeight = "600";
+          tdStudent.textContent = r.student;
+
+          var tdTitle = document.createElement("td");
+          tdTitle.textContent = r.title;
+
+          var tdCohort = document.createElement("td");
+          tdCohort.textContent = r.cohort;
+
+          var tdSkill = document.createElement("td");
+          tdSkill.textContent = r.skill;
+
+          var tdDue = document.createElement("td");
+          tdDue.style.whiteSpace = "nowrap";
+          tdDue.textContent = r.dueDate || "—";
+
+          var tdStatus = document.createElement("td");
+          var sp = document.createElement("span");
+          sp.className = badgeClass(r.status);
+          sp.textContent = r.status;
+          tdStatus.appendChild(sp);
+
+          var tdScore = document.createElement("td");
+          if (r.pct !== null) {
+            var wrap = document.createElement("div");
+            wrap.className = "score-inline";
+            var val = document.createElement("strong");
+            val.textContent = r.pct + "%";
+            var trk = document.createElement("div");
+            trk.className = "score-track";
+            var fl = document.createElement("div");
+            fl.className = "score-fill";
+            fl.style.width = Math.min(100, Math.max(0, r.pct)) + "%";
+            fl.style.background = r.pct >= 85 ? "#059669" : r.pct >= 70 ? "#d97706" : "#e11d48";
+            trk.appendChild(fl);
+            wrap.appendChild(val);
+            wrap.appendChild(trk);
+            tdScore.appendChild(wrap);
+          } else {
+            tdScore.style.color = "#94a3b8";
+            tdScore.textContent = "—";
+          }
+
+          var tdNotes = document.createElement("td");
+          tdNotes.style.maxWidth = "260px";
+          tdNotes.style.color = "#475569";
+          tdNotes.textContent = r.notes.length > 68 ? r.notes.slice(0, 68) + "…" : (r.notes || "—");
+
+          tr.appendChild(tdStudent);
+          tr.appendChild(tdTitle);
+          tr.appendChild(tdCohort);
+          tr.appendChild(tdSkill);
+          tr.appendChild(tdDue);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdScore);
+          tr.appendChild(tdNotes);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function filterByStudent(studentName) {
+        STATE.filters.student = (STATE.filters.student === studentName) ? "" : studentName;
+        document.getElementById("flt-student").value = STATE.filters.student;
+        renderAll();
+      }
+
+      function openDetailDrawer(r) {
+        STATE.selectedRecord = r;
+        document.getElementById("detail-title").textContent = r.title;
+        var body = document.getElementById("detail-body");
+        body.textContent = "";
+
+        var kv = document.createElement("div");
+        kv.className = "kv-list";
+        [
+          ["Student", r.student],
+          ["Cohort", r.cohort],
+          ["Skill / Subject", r.skill],
+          ["Status", r.status],
+          ["Due Date", r.dueDate || "—"],
+          ["Submitted Date", r.submittedDate || "Not submitted"],
+          ["Score", r.pct !== null ? (r.score + " / " + r.maxScore + " (" + r.pct + "%)") : "Not graded yet"]
+        ].forEach(function (pair) {
+          var k = document.createElement("div"); k.className = "kv-k"; k.textContent = pair[0];
+          var v = document.createElement("div"); v.textContent = pair[1];
+          kv.appendChild(k); kv.appendChild(v);
+        });
+        body.appendChild(kv);
+
+        var lbl = document.createElement("div");
+        lbl.style.fontWeight = "700";
+        lbl.style.fontSize = "12px";
+        lbl.style.color = "#64748b";
+        lbl.style.textTransform = "uppercase";
+        lbl.textContent = "Teacher Feedback / Notes";
+        body.appendChild(lbl);
+
+        var nb = document.createElement("div");
+        nb.className = "note-box";
+        nb.textContent = r.notes || "No teacher notes recorded for this submission.";
+        body.appendChild(nb);
+
+        document.getElementById("detail-backdrop").classList.add("open");
+      }
+
+      // Settings Drawer Logic
+      function buildManifestObjectFromForm() {
+        var webUrl = document.getElementById("cfg-weburl").value.trim().replace(/\/+$/, "");
+        var listId = document.getElementById("cfg-listid").value.trim().replace(/^\{|\}$/g, "");
+        var listName = document.getElementById("cfg-listname").value.trim() || "HomeworkAssignments";
+        var fieldIds = ["title", "student", "cohort", "skill", "status", "dueDate", "submittedDate", "score", "maxScore", "notes"];
+        var selectCols = [];
+        var fields = {};
+        fieldIds.forEach(function (k) {
+          var val = document.getElementById("map-" + k).value.trim();
+          fields[k] = val;
+          if (val && selectCols.indexOf(val) === -1) selectCols.push(val);
+        });
+
+        var manifest = [
+          {
+            kind: "list",
+            spItemUrl: "list:" + webUrl + "/" + listId,
+            webUrl: webUrl,
+            listId: listId,
+            select: selectCols,
+            label: listName
+          }
+        ];
+
+        var nextCfg = {
+          dashboardTitle: document.getElementById("cfg-title").value.trim() || "Teacher Homework Review Dashboard",
+          siteName: document.getElementById("cfg-sitename").value.trim() || "SharePoint Site",
+          webUrl: webUrl,
+          listName: listName,
+          listId: listId,
+          libraryManifestId: document.getElementById("cfg-libid").value.trim() || "ka-library-manifest",
+          fields: fields
+        };
+        return { manifest: manifest, config: nextCfg };
+      }
+
+      function refreshManifestPreview() {
+        var built = buildManifestObjectFromForm();
+        document.getElementById("cfg-manifest-preview").value = JSON.stringify(built.manifest, null, 2);
+      }
+
+      function openSettingsDrawer() {
+        document.getElementById("cfg-title").value = CONFIG.dashboardTitle || "";
+        document.getElementById("cfg-sitename").value = CONFIG.siteName || "";
+        document.getElementById("cfg-weburl").value = CONFIG.webUrl || "";
+        document.getElementById("cfg-listname").value = CONFIG.listName || "";
+        document.getElementById("cfg-listid").value = CONFIG.listId || "";
+        document.getElementById("cfg-libid").value = CONFIG.libraryManifestId || "ka-library-manifest";
+
+        Object.keys(CONFIG.fields).forEach(function (k) {
+          var el = document.getElementById("map-" + k);
+          if (el) el.value = CONFIG.fields[k] || "";
+        });
+
+        var det = document.getElementById("cfg-detected-headers");
+        det.textContent = STATE.rawHeaders.length
+          ? "Detected columns in current dataset: " + STATE.rawHeaders.join(", ")
+          : "";
+
+        refreshManifestPreview();
+        document.getElementById("settings-backdrop").classList.add("open");
+      }
+
+      function buildExportableHtml() {
+        var built = buildManifestObjectFromForm();
+        var html = CLEAN_HTML_SNAPSHOT;
+
+        // Strip any host-injected CSP meta tags or LiveData injection scripts if exported from inside SharePoint
+        html = html.replace(/<meta[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/gi, "");
+        html = html.replace(/<script[^>]*>[\s\S]*?window\.__LD_RESULTS__[\s\S]*?<\/script>/gi, function (match) {
+          return match.indexOf("CLEAN_HTML_SNAPSHOT") !== -1 ? match : "";
+        });
+
+        // Replace ka-livedata-manifest
+        var manifestJson = JSON.stringify(built.manifest, null, 2);
+        html = html.replace(
+          /(<script\s+id="ka-livedata-manifest"\s+type="application\/json">)[\s\S]*?(<\/script>)/i,
+          "$1\n" + manifestJson + "\n  $2"
+        );
+
+        // Update built-in library manifest tag ID if customized
+        var targetLibId = built.config.libraryManifestId.replace(/[^a-zA-Z0-9_\-]/g, "") || "ka-library-manifest";
+        html = html.replace(
+          /<script\s+id="[a-zA-Z0-9_\-]*library-manifest"\s+type="application\/json">/i,
+          '<script id="' + targetLibId + '" type="application/json">'
+        );
+
+        // Replace dashboard-config
+        var cfgJson = JSON.stringify(built.config, null, 2);
+        html = html.replace(
+          /(<script\s+id="dashboard-config"\s+type="application\/json">)[\s\S]*?(<\/script>)/i,
+          "$1\n" + cfgJson + "\n  $2"
+        );
+
+        return { html: html, config: built.config };
+      }
+
+      function copyTextSafe(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg);
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (e) {
+          showToast("Select and copy the text from the preview box.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Main Render Cycle
+      function renderAll() {
+        renderHeaderAndBadges();
+        var chartItems = getFilteredRecords(true);
+        var tableItems = getFilteredRecords(false);
+        renderKPIs(chartItems);
+        renderStatusChart(chartItems);
+        renderSkillChart(chartItems);
+        renderTrendChart(chartItems);
+        renderHeatmap(chartItems);
+        renderPipeline(chartItems);
+        renderTable(tableItems);
+      }
+
+      // Wire UI Events
+      ["cohort", "skill", "status", "student"].forEach(function (k) {
+        document.getElementById("flt-" + k).addEventListener("change", function (e) {
+          STATE.filters[k] = e.target.value;
+          renderAll();
+        });
+      });
+      document.getElementById("flt-search").addEventListener("input", function (e) {
+        STATE.filters.search = e.target.value;
+        renderAll();
+      });
+      document.getElementById("btn-reset").addEventListener("click", function () {
+        STATE.filters = { cohort: "", skill: "", status: "", student: "", search: "" };
+        STATE.tab = "all";
+        ["flt-cohort", "flt-skill", "flt-status", "flt-student", "flt-search"].forEach(function (id) {
+          document.getElementById(id).value = "";
+        });
+        document.querySelectorAll(".tab").forEach(function (t) {
+          t.classList.toggle("active", t.getAttribute("data-tab") === "all");
+        });
+        renderAll();
+      });
+
+      document.querySelectorAll(".tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          STATE.tab = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t === btn); });
+          renderAll();
+        });
+      });
+
+      document.getElementById("kpi-review-card").addEventListener("click", function () {
+        STATE.tab = "review";
+        document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === "review"); });
+        renderAll();
+      });
+      document.getElementById("kpi-risk-card").addEventListener("click", function () {
+        STATE.tab = "risk";
+        document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === "risk"); });
+        renderAll();
+      });
+      document.getElementById("kpi-total-card").addEventListener("click", function () {
+        STATE.tab = "all";
+        document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === "all"); });
+        renderAll();
+      });
+
+      document.querySelectorAll("table.data-table th[data-sort]").forEach(function (th) {
+        th.addEventListener("click", function () {
+          var key = th.getAttribute("data-sort");
+          if (STATE.sortKey === key) STATE.sortDir = STATE.sortDir === "asc" ? "desc" : "asc";
+          else { STATE.sortKey = key; STATE.sortDir = "asc"; }
+          renderAll();
+        });
+      });
+
+      // SharePoint Refresh Bridge (debounced to 5s per SharePoint contract)
+      document.getElementById("btn-refresh").addEventListener("click", function () {
+        if (STATE.refreshCooldown) return;
+        STATE.refreshCooldown = true;
+        var btn = document.getElementById("btn-refresh");
+        var lbl = document.getElementById("btn-refresh-label");
+        btn.disabled = true;
+        lbl.textContent = "Refreshing...";
+        try {
+          parent.postMessage({ type: "ka-html-viewer-refresh" }, "*");
+          showToast(STATE.mode === "live" ? "Requested live refresh from SharePoint..." : "Refresh signal sent (active when hosted in SharePoint).");
+        } catch (e) {
+          showToast("Reload page in SharePoint to fetch fresh list items.");
+        }
+        setTimeout(function () {
+          STATE.refreshCooldown = false;
+          btn.disabled = false;
+          lbl.textContent = "Refresh Data";
+        }, 5000);
+      });
+
+      // Drawers
+      document.getElementById("btn-settings").addEventListener("click", openSettingsDrawer);
+      document.getElementById("btn-open-cfg-inline").addEventListener("click", openSettingsDrawer);
+      document.getElementById("btn-close-settings").addEventListener("click", function () {
+        document.getElementById("settings-backdrop").classList.remove("open");
+      });
+      document.getElementById("settings-backdrop").addEventListener("click", function (e) {
+        if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+      });
+
+      document.getElementById("btn-close-detail").addEventListener("click", function () {
+        document.getElementById("detail-backdrop").classList.remove("open");
+      });
+      document.getElementById("detail-backdrop").addEventListener("click", function (e) {
+        if (e.target === e.currentTarget) e.currentTarget.classList.remove("open");
+      });
+      document.getElementById("btn-detail-filter-student").addEventListener("click", function () {
+        if (STATE.selectedRecord) {
+          filterByStudent(STATE.selectedRecord.student);
+          document.getElementById("detail-backdrop").classList.remove("open");
+        }
+      });
+
+      // Live preview update inside settings drawer
+      document.querySelectorAll("#settings-backdrop input").forEach(function (inp) {
+        inp.addEventListener("input", refreshManifestPreview);
+      });
+
+      document.getElementById("btn-apply-live").addEventListener("click", function () {
+        var built = buildManifestObjectFromForm();
+        CONFIG = built.config;
+        buildRecordsFromRaw();
+        populateFilters();
+        renderAll();
+        document.getElementById("settings-backdrop").classList.remove("open");
+        showToast("Applied mapping to current view. Export HTML to make it permanent in SharePoint.");
+      });
+
+      document.getElementById("btn-copy-manifest").addEventListener("click", function () {
+        refreshManifestPreview();
+        copyTextSafe(document.getElementById("cfg-manifest-preview").value, "Manifest JSON copied to clipboard.");
+      });
+
+      document.getElementById("btn-copy-full-html").addEventListener("click", function () {
+        var exp = buildExportableHtml();
+        copyTextSafe(exp.html, "Full wired HTML copied! Paste into a .html file and upload to Site Pages.");
+      });
+
+      document.getElementById("btn-download-html").addEventListener("click", function () {
+        var exp = buildExportableHtml();
+        CONFIG = exp.config;
+        var slug = (exp.config.listName || "homework-dashboard").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        var blob = new Blob([exp.html], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = slug + "-dashboard.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast("Downloaded wired HTML file — ready to upload to SharePoint Site Pages.");
+      });
+
+      // Boot
+      loadSourceData();
+      buildRecordsFromRaw();
+      populateFilters();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
