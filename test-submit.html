@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Z2V Pipeline Test</title>
+  <script src="./shared/hw-submit.js" defer></script>
+</head>
+<body style="font-family:system-ui;max-width:480px;margin:40px auto;padding:0 16px;">
+  <h2>Z2V Pipeline Smoke Test</h2>
+  <div id="sovraeg-submit-mount"></div>
+  <button id="go" style="padding:12px 20px;font-size:16px;cursor:pointer;">Send Test Submission</button>
+  <script>
+    document.getElementById("go").addEventListener("click", async () => {
+      const dummyAudio = new Blob(["test-audio-bytes"], { type: "audio/mp4" });
+      await window.SovraegSubmit.send({
+        config: { courseId: "S7", activityId: "pipeline-test" },
+        studentName: "Minh-Test",
+        baseName: "2026-12-02_Minh-Test_pipeline-test_abc123",
+        mdText: "---\nstudent: Minh Test\nactivity: Pipeline Test\n---\n\nIt works!\n",
+        files: [{ filename: "2026-12-02_Minh-Test_pipeline-test_abc123_p01.m4a", blob: dummyAudio }]
+      });
+    });
+  </script>
+</body>
+</html>
