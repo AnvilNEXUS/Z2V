@@ -1,0 +1,4071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPT University HCMC • Statistical Analysis Interactive Lab (MAS291)</title>
+  <script src="https://anvilnexus.github.io/Z2V/shared/hw-submit.js" defer></script>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & BASE STYLES (Zero External Dependencies)
+       ========================================================= */
+    :root {
+      --fpt-orange: #F37021;
+      --fpt-orange-dark: #D95B10;
+      --fpt-orange-light: #FFF7ED;
+      --fpt-orange-border: #FDBA74;
+      --slate-900: #0F172A;
+      --slate-800: #1E293B;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --slate-400: #94A3B8;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --slate-50: #F8FAFC;
+      --emerald: #10B981;
+      --emerald-bg: #ECFDF5;
+      --emerald-border: #6EE7B7;
+      --emerald-dark: #065F46;
+      --rose: #EF4444;
+      --rose-bg: #FEF2F2;
+      --rose-border: #FCA5A5;
+      --rose-dark: #991B1B;
+      --indigo: #4F46E5;
+      --indigo-bg: #EEF2FF;
+      --indigo-border: #A5B4FC;
+      --white: #FFFFFF;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--slate-50);
+      color: var(--slate-900);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       HEADER & DASHBOARD BAR
+       ========================================================= */
+    .app-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--fpt-orange), #FF8A3D);
+      color: var(--white);
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+      box-shadow: 0 3px 8px rgba(243, 112, 33, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--slate-500);
+      font-weight: 500;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+    }
+
+    .stat-pill.score-pill {
+      background: var(--fpt-orange-light);
+      color: var(--fpt-orange-dark);
+      border-color: var(--fpt-orange-border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--slate-100);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--fpt-orange), #FB923C);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Step Navigator Pill Bar */
+    .step-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .step-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--slate-200);
+      background: var(--white);
+      color: var(--slate-600);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .step-pill:hover {
+      border-color: var(--fpt-orange);
+      color: var(--fpt-orange-dark);
+    }
+
+    .step-pill.active {
+      background: var(--slate-900);
+      border-color: var(--slate-900);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+    }
+
+    .step-pill.graph-lab {
+      border-color: var(--indigo-border);
+      color: var(--indigo);
+      background: var(--indigo-bg);
+    }
+
+    .step-pill.graph-lab.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: var(--white);
+    }
+
+    .step-pill.correct {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald-dark);
+    }
+
+    .step-pill.correct.active {
+      background: var(--emerald);
+      color: var(--white);
+    }
+
+    .step-pill.incorrect {
+      background: var(--rose-bg);
+      border-color: var(--rose);
+      color: var(--rose-dark);
+    }
+
+    .step-pill.incorrect.active {
+      background: var(--rose);
+      color: var(--white);
+    }
+
+    /* =========================================================
+       MAIN CONTAINER & QUESTION CARD
+       ========================================================= */
+    .main-container {
+      max-width: 960px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 28px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .tag-module {
+      background: var(--slate-100);
+      color: var(--slate-700);
+    }
+
+    .tag-topic {
+      background: var(--fpt-orange-light);
+      color: var(--fpt-orange-dark);
+    }
+
+    .tag-lab {
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .q-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .q-scenario {
+      font-size: 0.98rem;
+      color: var(--slate-700);
+      margin-bottom: 20px;
+      background: var(--slate-50);
+      border-left: 4px solid var(--fpt-orange);
+      padding: 14px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .q-scenario strong {
+      color: var(--slate-900);
+    }
+
+    /* =========================================================
+       INTERACTIVE CONTROLS, INPUTS & OPTIONS
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--fpt-orange);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(243, 112, 33, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--fpt-orange-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-indigo:hover:not(:disabled) {
+      background: #4338CA;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--slate-700);
+      border-color: var(--slate-200);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--slate-50);
+      border-color: var(--slate-400);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--slate-600);
+      padding: 6px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-ghost:hover {
+      background: var(--slate-100);
+      color: var(--slate-900);
+    }
+
+    .hint-box {
+      margin-top: 12px;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius-sm);
+      color: #92400E;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .hint-box.visible {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Radio / MCQ Option Cards */
+    .options-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      background: var(--white);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--slate-800);
+    }
+
+    .option-card:hover {
+      border-color: var(--fpt-orange);
+      background: var(--fpt-orange-light);
+    }
+
+    .option-card.selected {
+      border-color: var(--fpt-orange);
+      background: var(--fpt-orange-light);
+      box-shadow: 0 0 0 2px rgba(243, 112, 33, 0.15);
+    }
+
+    .option-card.correct-choice {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: var(--emerald-dark);
+    }
+
+    .option-card.wrong-choice {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+      color: var(--rose-dark);
+    }
+
+    .option-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-card.selected .option-letter {
+      background: var(--fpt-orange);
+      color: var(--white);
+    }
+
+    /* Classify Table (Q1) */
+    .classify-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .classify-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      background: var(--white);
+    }
+
+    .classify-row.row-correct {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .classify-row.row-wrong {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .classify-label {
+      font-weight: 600;
+      color: var(--slate-800);
+      font-size: 0.94rem;
+      flex: 1 1 240px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .choice-pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-pill:hover {
+      border-color: var(--fpt-orange);
+    }
+
+    .choice-pill.selected {
+      background: var(--fpt-orange);
+      border-color: var(--fpt-orange);
+      color: var(--white);
+    }
+
+    /* Numeric Inputs */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-family: var(--font-mono);
+      color: var(--slate-900);
+      transition: border-color 0.15s;
+    }
+
+    .num-input:focus {
+      outline: none;
+      border-color: var(--fpt-orange);
+      box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.15);
+    }
+
+    /* Data Chips */
+    .data-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 20px;
+      justify-content: center;
+    }
+
+    .data-chip {
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: var(--slate-100);
+      border: 1.5px solid var(--slate-200);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .data-chip.outlier {
+      background: var(--fpt-orange-light);
+      border-color: var(--fpt-orange-border);
+      color: var(--fpt-orange-dark);
+    }
+
+    /* =========================================================
+       GRAPH LABS (HTML5 CANVAS + SLIDERS)
+       ========================================================= */
+    .lab-wrapper {
+      background: var(--slate-50);
+      border: 1.5px solid var(--indigo-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .canvas-container {
+      width: 100%;
+      height: 310px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .lab-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--slate-500);
+      letter-spacing: 0.03em;
+    }
+
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--indigo);
+      margin-top: 2px;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .slider-control {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .slider-val-badge {
+      font-family: var(--font-mono);
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* Fit Meter for Q10 */
+    .fit-meter-wrap {
+      margin-top: 12px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+
+    .fit-meter-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--slate-700);
+    }
+
+    .fit-meter-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fit-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.15s ease, background-color 0.2s ease;
+    }
+
+    /* =========================================================
+       TABLES, SVG & MINI VISUALS
+       ========================================================= */
+    .svg-box {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+
+    .stat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .stat-table th, .stat-table td {
+      padding: 11px 14px;
+      border: 1px solid var(--slate-200);
+      text-align: center;
+    }
+
+    .stat-table th {
+      background: var(--slate-100);
+      color: var(--slate-800);
+      font-weight: 700;
+    }
+
+    .stat-table .highlight-col {
+      background: var(--fpt-orange-light);
+      font-weight: 700;
+      color: var(--fpt-orange-dark);
+    }
+
+    .cue-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .cue-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--slate-200);
+      background: var(--slate-50);
+    }
+
+    .cue-r {
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .cue-r.pos { color: var(--emerald-dark); }
+    .cue-r.neg { color: var(--indigo); }
+
+    /* =========================================================
+       FEEDBACK & FOOTER ACTIONS
+       ========================================================= */
+    .feedback-box {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-box.correct {
+      background: var(--emerald-bg);
+      border: 1.5px solid var(--emerald-border);
+      color: var(--emerald-dark);
+    }
+
+    .feedback-box.incorrect {
+      background: var(--rose-bg);
+      border: 1.5px solid var(--rose-border);
+      color: var(--rose-dark);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       FINAL REPORT / MASTERY SUMMARY
+       ========================================================= */
+    .report-hero {
+      text-align: center;
+      padding: 20px 10px 26px;
+      border-bottom: 1px solid var(--slate-200);
+      margin-bottom: 24px;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: conic-gradient(var(--fpt-orange) var(--pct, 0%), var(--slate-200) 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-circle-inner {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-pct {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      line-height: 1;
+    }
+
+    .score-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .module-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--slate-200);
+      background: var(--slate-50);
+    }
+
+    .module-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      margin-bottom: 8px;
+    }
+
+    .module-bar {
+      height: 8px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .module-bar-fill {
+      height: 100%;
+      background: var(--fpt-orange);
+      border-radius: 999px;
+    }
+
+    .module-stat {
+      font-size: 0.8rem;
+      color: var(--slate-600);
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 18px; }
+      .q-title { font-size: 1.15rem; }
+      .canvas-container { height: 250px; }
+    }
+  </style>
+
+  <!-- =========================================================
+       SOVRAEG HOMEWORK SUBMISSION RAILS — ISOLATED CSS (hw-*)
+       ========================================================= -->
+  <style id="hw-rails-styles">
+    .hw-hidden {
+      display: none !important;
+    }
+
+    /* Header Learner Pill */
+    .hw-learner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1.5px solid var(--indigo-border);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      max-width: 220px;
+    }
+
+    .hw-learner-pill:hover {
+      background: var(--indigo);
+      color: var(--white);
+      border-color: var(--indigo);
+    }
+
+    .hw-learner-pill-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Sign-In Modal */
+    .hw-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .hw-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 26px 24px 22px;
+      color: var(--slate-900);
+    }
+
+    .hw-modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--fpt-orange-light);
+      color: var(--fpt-orange-dark);
+      border: 1px solid var(--fpt-orange-border);
+      margin-bottom: 10px;
+    }
+
+    .hw-modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .hw-modal-sub {
+      font-size: 0.88rem;
+      color: var(--slate-600);
+      margin-bottom: 16px;
+    }
+
+    .hw-input-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      margin-bottom: 6px;
+    }
+
+    .hw-text-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--slate-300, #CBD5E1);
+      border-radius: var(--radius-sm);
+      font-size: 0.98rem;
+      font-family: inherit;
+      color: var(--slate-900);
+      background: var(--white);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .hw-text-input:focus {
+      outline: none;
+      border-color: var(--fpt-orange);
+      box-shadow: 0 0 0 3px rgba(243, 112, 33, 0.18);
+    }
+
+    .hw-error-msg {
+      margin-top: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--rose-dark);
+      background: var(--rose-bg);
+      border: 1px solid var(--rose-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .hw-modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .hw-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: var(--fpt-orange);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(243, 112, 33, 0.25);
+      transition: all 0.16s ease;
+    }
+
+    .hw-btn-primary:hover:not(:disabled) {
+      background: var(--fpt-orange-dark);
+      transform: translateY(-1px);
+    }
+
+    .hw-btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hw-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--white);
+      color: var(--slate-700);
+      border: 1.5px solid var(--slate-200);
+      transition: all 0.16s ease;
+    }
+
+    .hw-btn-secondary:hover {
+      background: var(--slate-50);
+      border-color: var(--slate-400);
+    }
+
+    /* Persistent Submission Panel below #activityMount */
+    .hw-submit-section {
+      margin-top: 22px;
+      background: var(--white);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 26px 28px;
+    }
+
+    .hw-section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .hw-section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      line-height: 1.3;
+    }
+
+    .hw-section-sub {
+      font-size: 0.84rem;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .hw-course-tag {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+    }
+
+    /* Readiness Checklist */
+    .hw-checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .hw-check-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--slate-200);
+      background: var(--slate-50);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hw-check-card.hw-ready {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .hw-check-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .hw-check-sub {
+      font-size: 0.76rem;
+      color: var(--slate-500);
+    }
+
+    .hw-check-count {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--indigo);
+      white-space: nowrap;
+    }
+
+    .hw-check-card.hw-ready .hw-check-count {
+      color: var(--emerald-dark);
+    }
+
+    /* Missing Work Warning + Override */
+    .hw-warning-box {
+      background: #FFFBEB;
+      border: 1.5px solid #FCD34D;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      color: #92400E;
+      font-size: 0.87rem;
+    }
+
+    .hw-warning-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hw-missing-list {
+      margin: 6px 0 10px 18px;
+      line-height: 1.5;
+    }
+
+    .hw-override-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px dashed #F59E0B;
+      cursor: pointer;
+      font-weight: 600;
+      color: #78350F;
+      user-select: none;
+    }
+
+    .hw-override-label input[type="checkbox"] {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--fpt-orange);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hw-prepare-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .hw-btn-prepare {
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--indigo);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+      transition: all 0.16s ease;
+    }
+
+    .hw-btn-prepare:hover:not(:disabled) {
+      background: #4338CA;
+      transform: translateY(-1px);
+    }
+
+    .hw-btn-prepare:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Packaged Summary & Submit-to-Teacher Card */
+    .hw-submit-card {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--emerald-border);
+      background: var(--slate-50);
+    }
+
+    .hw-pkg-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .hw-pkg-stat {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .hw-pkg-stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--slate-500);
+    }
+
+    .hw-pkg-stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-top: 2px;
+    }
+
+    .hw-mount-wrap {
+      margin-bottom: 14px;
+    }
+
+    /* High-Contrast Class Code Input (Light & Dark Mode) */
+    #sovraeg-submit-mount input,
+    .class-code-input {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      caret-color: #0F172A !important;
+      border: 1.5px solid #94A3B8 !important;
+      border-radius: 8px !important;
+      padding: 10px 12px !important;
+      font-size: 0.95rem !important;
+      font-weight: 600 !important;
+    }
+
+    #sovraeg-submit-mount input::placeholder,
+    .class-code-input::placeholder {
+      color: #64748B !important;
+      opacity: 1 !important;
+    }
+
+    #sovraeg-submit-mount input:focus,
+    .class-code-input:focus {
+      outline: none !important;
+      border-color: #10B981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+    }
+
+    [data-theme="dark"] #sovraeg-submit-mount input,
+    [data-theme="dark"] .class-code-input {
+      background-color: #0F172A !important;
+      color: #F8FAFC !important;
+      caret-color: #F8FAFC !important;
+      border: 1.5px solid #475569 !important;
+    }
+
+    [data-theme="dark"] #sovraeg-submit-mount input::placeholder,
+    [data-theme="dark"] .class-code-input::placeholder {
+      color: #94A3B8 !important;
+      opacity: 1 !important;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      [data-theme="dark"] #sovraeg-submit-mount input,
+      [data-theme="dark"] .class-code-input {
+        background-color: #0F172A !important;
+        color: #F8FAFC !important;
+        caret-color: #F8FAFC !important;
+        border: 1.5px solid #475569 !important;
+      }
+    }
+
+    /* Primary Submit Row + Discreet Gear Popover */
+    .hw-action-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      position: relative;
+    }
+
+    .hw-btn-submit-teacher {
+      flex: 1 1 auto;
+      padding: 13px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: #059669;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+      transition: all 0.16s ease;
+    }
+
+    .hw-btn-submit-teacher:hover:not(:disabled) {
+      background: #047857;
+      transform: translateY(-1px);
+    }
+
+    .hw-btn-submit-teacher:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .hw-gear-wrap {
+      position: relative;
+      display: flex;
+    }
+
+    .hw-gear-btn {
+      width: 46px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--slate-200);
+      background: var(--white);
+      color: var(--slate-600);
+      font-size: 1.2rem;
+      cursor: pointer;
+      opacity: 0.48;
+      transition: opacity 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hw-gear-btn:hover,
+    .hw-gear-btn:focus-visible,
+    .hw-gear-btn[aria-expanded="true"] {
+      opacity: 1;
+      border-color: var(--slate-400);
+      color: var(--slate-900);
+    }
+
+    .hw-gear-popover {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      min-width: 220px;
+      background: var(--white);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 8px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hw-popover-header {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      padding: 4px 8px 6px;
+      border-bottom: 1px solid var(--slate-100);
+      margin-bottom: 2px;
+    }
+
+    .hw-popover-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--slate-800);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.14s ease;
+    }
+
+    .hw-popover-item:hover {
+      background: var(--slate-100);
+      color: var(--slate-900);
+    }
+
+    .hw-status-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--slate-500);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .hw-submit-section { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       STICKY ACADEMIC DASHBOARD HEADER
+       ========================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge">FPT</div>
+          <div class="brand-text">
+            <h1>FPT University HCMC • Statistical Analysis Interactive Lab</h1>
+            <p>MAS291 First-Year Lab • Offline Self-Contained Edition</p>
+          </div>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-pill" id="progressText">0 / 12 Completed</div>
+          <div class="stat-pill score-pill" id="scoreText">Score: 0 / 12</div>
+          <button class="btn btn-secondary" id="openReportBtn" style="padding: 6px 12px; font-size: 0.8rem;">
+            Final Report
+          </button>
+          <button type="button" class="hw-learner-pill" id="hwLearnerPill" title="Click to edit your name / Nhấn để đổi tên">
+            <span aria-hidden="true">👤</span>
+            <span class="hw-learner-pill-name" id="hwLearnerPillName">Sign In / Đăng nhập</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- 12-Question Step Navigator -->
+      <nav class="step-nav" id="stepNav" aria-label="Question Navigator"></nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN ACTIVITY AREA
+       ========================================================= -->
+  <main class="main-container">
+    <div id="activityMount"></div>
+
+    <!-- =========================================================
+         STATIC PERSISTENT SUBMISSION PANEL (SOVRAEG RAILS)
+         Never destroyed or recreated by #activityMount innerHTML
+         ========================================================= -->
+    <section id="hwSubmitPanel" class="hw-submit-section hw-hidden" aria-label="Homework Submission Panel">
+      <div class="hw-section-header">
+        <div>
+          <h2 class="hw-section-title">Homework Submission / Nộp bài thực hành</h2>
+          <p class="hw-section-sub">Verify your completion checklist, package your report + Graph Lab snapshots, and submit to your teacher.</p>
+        </div>
+        <span class="hw-course-tag">S7 • fpt-stats-lab</span>
+      </div>
+
+      <!-- Live Readiness Checklist -->
+      <div class="hw-checklist-grid">
+        <div class="hw-check-card" id="hwCheckQuestionsCard">
+          <div>
+            <div class="hw-check-label">Questions Completed</div>
+            <div class="hw-check-sub">Câu hỏi đã kiểm tra</div>
+          </div>
+          <div class="hw-check-count" id="hwCheckQuestionsCount">0 / 12</div>
+        </div>
+        <div class="hw-check-card" id="hwCheckLabsCard">
+          <div>
+            <div class="hw-check-label">Graph Lab Snapshots (PNG)</div>
+            <div class="hw-check-sub">Ảnh chụp biểu đồ (Q3, Q6, Q10)</div>
+          </div>
+          <div class="hw-check-count" id="hwCheckLabsCount">0 / 3</div>
+        </div>
+      </div>
+
+      <!-- Missing Work Warning + Explicit Override -->
+      <div id="hwWarningBox" class="hw-warning-box hw-hidden">
+        <div class="hw-warning-title">⚠️ Incomplete Items Detected / Phát hiện mục chưa hoàn thành</div>
+        <div id="hwWarningText"></div>
+        <ul class="hw-missing-list" id="hwMissingList"></ul>
+        <label class="hw-override-label">
+          <input type="checkbox" id="hwOverrideCheck" />
+          <span>I understand some items or Graph Lab snapshots are incomplete and still want to submit partial work. / Tôi hiểu bài làm chưa đủ và vẫn muốn nộp một phần.</span>
+        </label>
+      </div>
+
+      <!-- Prepare / Package Action -->
+      <div class="hw-prepare-row">
+        <button type="button" class="hw-btn-prepare" id="hwPrepareBtn" disabled>
+          📦 PREPARE / PACKAGE SUBMISSION — CHUẨN BỊ GÓI BÀI NỘP
+        </button>
+      </div>
+
+      <!-- Submit-to-Teacher Card (Static DOM; visibility toggled via .hw-hidden) -->
+      <div id="hwSubmitCard" class="hw-submit-card hw-hidden">
+        <div class="hw-pkg-stats">
+          <div class="hw-pkg-stat">
+            <div class="hw-pkg-stat-label">Objective Score / Điểm</div>
+            <div class="hw-pkg-stat-val" id="hwPkgScore">0 / 12</div>
+          </div>
+          <div class="hw-pkg-stat">
+            <div class="hw-pkg-stat-label">Artifacts / Tệp đính kèm</div>
+            <div class="hw-pkg-stat-val" id="hwPkgArtifacts">0 PNG</div>
+          </div>
+          <div class="hw-pkg-stat">
+            <div class="hw-pkg-stat-label">ZIP Size / Dung lượng</div>
+            <div class="hw-pkg-stat-val" id="hwPkgSize">0 KB</div>
+          </div>
+        </div>
+
+        <!-- Static mount for hw-submit.js (NEVER destroy or recreate) -->
+        <div class="hw-mount-wrap">
+          <div id="sovraeg-submit-mount"></div>
+        </div>
+
+        <!-- Primary Action Row + Discreet Gear Popover -->
+        <div class="hw-action-row">
+          <button type="button" class="hw-btn-submit-teacher" id="hwSendTeacherBtn">
+            SUBMIT TO TEACHER / NỘP BÀI CHO GIẢNG VIÊN
+          </button>
+          <div class="hw-gear-wrap">
+            <button
+              type="button"
+              class="hw-gear-btn"
+              id="hwGearBtn"
+              aria-label="Alternate download options / Tùy chọn tải xuống"
+              aria-haspopup="true"
+              aria-expanded="false"
+              title="Alternate Downloads / Tải xuống dự phòng"
+            >⚙</button>
+            <div id="hwGearPopover" class="hw-gear-popover hw-hidden" role="menu">
+              <div class="hw-popover-header">Offline Backup / Tải dự phòng</div>
+              <button type="button" class="hw-popover-item" id="hwDownloadZipBtn" role="menuitem">
+                <span>📦</span>
+                <span>ZIP PACKAGE (.zip)</span>
+              </button>
+              <button type="button" class="hw-popover-item" id="hwDownloadMdBtn" role="menuitem">
+                <span>📄</span>
+                <span>MD ONLY (.md)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hw-status-note">
+          <span id="hwPkgFilename">Package ready</span>
+          <span>Obsidian Markdown + PKZIP</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       LEARNER SIGN-IN MODAL (SOVRAEG RAIL #1)
+       ========================================================= -->
+  <div id="hwSignInModal" class="hw-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hwSignInTitle">
+    <div class="hw-modal-card">
+      <div class="hw-modal-badge">MAS291 • S7 • Learner Sign-In</div>
+      <h2 class="hw-modal-title" id="hwSignInTitle">Enter Your Full Name / Nhập họ và tên</h2>
+      <p class="hw-modal-sub">
+        Your name will be attached to your lab submission report and Graph Lab artifacts. / Tên của bạn sẽ được ghi vào báo cáo nộp bài.
+      </p>
+      <form id="hwSignInForm" novalidate>
+        <label class="hw-input-label" for="hwStudentNameInput">Full Name / Họ và tên sinh viên</label>
+        <input
+          type="text"
+          id="hwStudentNameInput"
+          class="hw-text-input"
+          placeholder="e.g., Nguyễn Minh Anh"
+          autocomplete="name"
+          required
+        />
+        <div id="hwSignInError" class="hw-error-msg hw-hidden">
+          Please enter your full name before continuing. / Vui lòng nhập họ và tên trước khi tiếp tục.
+        </div>
+        <div class="hw-modal-actions">
+          <button type="button" class="hw-btn-secondary hw-hidden" id="hwSignInCancelBtn">Cancel / Hủy</button>
+          <button type="submit" class="hw-btn-primary" id="hwSignInSubmitBtn">Continue / Tiếp tục →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       STATE & CONFIGURATION
+       ========================================================= */
+    const MODULES = [
+      { id: 'desc', name: 'Descriptive Statistics', questions: [1, 2, 4, 5] },
+      { id: 'prob', name: 'Probability & Distributions', questions: [3, 6, 7, 8] },
+      { id: 'corr', name: 'Correlation & Regression', questions: [9, 10] },
+      { id: 'hypo', name: 'Hypothesis Testing', questions: [11, 12] }
+    ];
+
+    const GRAPH_LAB_IDS = new Set([3, 6, 10]);
+
+    // Precompute exact OLS for Q10
+    const Q10_DATA = [
+      { x: 1, y: 48 }, { x: 2, y: 53 }, { x: 3, y: 60 }, { x: 4, y: 62 },
+      { x: 5, y: 70 }, { x: 6, y: 74 }, { x: 8, y: 85 }, { x: 9, y: 90 }
+    ];
+
+    const Q10_OLS = (() => {
+      const n = Q10_DATA.length;
+      const meanX = Q10_DATA.reduce((s, p) => s + p.x, 0) / n;
+      const meanY = Q10_DATA.reduce((s, p) => s + p.y, 0) / n;
+      let num = 0, den = 0, sst = 0;
+      for (const p of Q10_DATA) {
+        num += (p.x - meanX) * (p.y - meanY);
+        den += (p.x - meanX) ** 2;
+        sst += (p.y - meanY) ** 2;
+      }
+      const m = num / den;
+      const b = meanY - m * meanX;
+      let minSSE = 0;
+      for (const p of Q10_DATA) {
+        const pred = m * p.x + b;
+        minSSE += (p.y - pred) ** 2;
+      }
+      return { m, b, minSSE, sst, r2: 1 - minSSE / sst };
+    })();
+
+    const state = {
+      currentView: 'question', // 'question' | 'report'
+      currentQ: 1,
+      answers: {},     // keyed by qId -> user input state
+      results: {},     // keyed by qId -> { correct: bool, feedback: string }
+      hintsOpen: {},   // keyed by qId -> bool
+      // Live slider states for the 3 Graph Labs
+      lab3: { mu: 65, sigma: 12 },
+      lab6: { n: 10, p: 0.50 },
+      lab10: { m: 1.5, b: 65, showOLS: false }
+    };
+
+    /* =========================================================
+       MATHEMATICAL HELPERS
+       ========================================================= */
+    // Abramowitz & Stegun approximation for erf(x)
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      const ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741;
+      const a4 = -1.453152027, a5 = 1.061405429;
+      const poly = ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t;
+      return sign * (1 - poly * Math.exp(-ax * ax));
+    }
+
+    function normalCDF(x, mu, sigma) {
+      return 0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2)));
+    }
+
+    function normalPDF(x, mu, sigma) {
+      const z = (x - mu) / sigma;
+      return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+    }
+
+    function nCr(n, k) {
+      if (k < 0 || k > n) return 0;
+      if (k === 0 || k === n) return 1;
+      let res = 1;
+      for (let i = 1; i <= Math.min(k, n - k); i++) {
+        res = (res * (n - i + 1)) / i;
+      }
+      return res;
+    }
+
+    function binomialPMF(n, k, p) {
+      return nCr(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k);
+    }
+
+    function computeQ10Metrics(m, b) {
+      let sse = 0;
+      for (const pt of Q10_DATA) {
+        const pred = m * pt.x + b;
+        sse += (pt.y - pred) ** 2;
+      }
+      const r2 = 1 - sse / Q10_OLS.sst;
+      return { sse, r2 };
+    }
+
+    /* =========================================================
+       HIGH-DPI CANVAS SETUP HELPER
+       ========================================================= */
+    function setupHiDPICanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const width = Math.max(280, Math.floor(rect.width));
+      const height = Math.max(200, Math.floor(rect.height));
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width, height };
+    }
+
+    /* =========================================================
+       QUESTION METADATA
+       ========================================================= */
+    const QUESTIONS = [
+      { id: 1, module: 'Descriptive Statistics', topic: 'Scales of Measurement', title: 'Classify FPT HCMC Campus Variables', hint: 'Nominal = categories with no order; Ordinal = ranked order; Interval = equal intervals but no true zero (°C); Ratio = true zero exists (0 VND means no money spent).' },
+      { id: 2, module: 'Descriptive Statistics', topic: 'Mean vs. Median', title: 'HCMC Tech Internship Stipends & Outliers', hint: 'Mean = sum of all 5 values divided by 5. Median = the middle value when sorted in ascending order.' },
+      { id: 3, module: 'Probability & Distributions', topic: 'Normal Distribution', isLab: true, title: 'Graph Lab #1: Normal Distribution Explorer', hint: 'By the Empirical Rule (68–95–99.7), about 95.4% of data falls within μ ± 2σ. If μ = 75 and the interval is [65, 85], then 2σ = 10.' },
+      { id: 4, module: 'Descriptive Statistics', topic: 'Boxplot & Skewness', title: 'Thu Duc Campus Commute Time Boxplot', hint: 'IQR = Q3 − Q1. Compare the length of the right whisker/box (Median to Max) versus the left side (Min to Median) to determine skew.' },
+      { id: 5, module: 'Descriptive Statistics', topic: 'Sampling Bias', title: 'The 8:00 AM Library Survey', hint: 'Think about who is already sitting inside the FPT library at 8:00 AM compared to the entire student population.' },
+      { id: 6, module: 'Probability & Distributions', topic: 'Binomial Distribution', isLab: true, title: 'Graph Lab #2: Binomial Distribution Histogram', hint: 'Expected value of a Binomial distribution is E(X) = n · p. Set n = 20 and solve 20 · p = 6 for p.' },
+      { id: 7, module: 'Probability & Distributions', topic: 'Conditional Probability', title: 'Automated Code Linter Contingency Table', hint: 'Restrict your denominator ONLY to the "Flagged" column (total = 60). Then divide the "Has Bug & Flagged" count (36) by 60.' },
+      { id: 8, module: 'Probability & Distributions', topic: 'Central Limit Theorem', title: 'Bubble Tea Spending & Sample Means', hint: 'The Central Limit Theorem states that for sufficiently large n (typically n ≥ 30), the distribution of sample means becomes approximately normal regardless of population skew.' },
+      { id: 9, module: 'Correlation & Regression', topic: 'Correlation vs. Causation', title: 'Saigon Umbrellas, Phở & Study Distractions', hint: 'A negative r close to -1 indicates a strong negative linear relationship. Always watch for a third confounding variable (like rainy weather) before claiming causation.' },
+      { id: 10, module: 'Correlation & Regression', topic: 'Linear Regression & OLS', isLab: true, title: 'Graph Lab #3: Least Squares Regression Fitter', hint: 'Watch the red dashed residual lines shrink! Try a slope near 5.3 and an intercept near 43 to minimize SSE.' },
+      { id: 11, module: 'Hypothesis Testing', topic: 'Type I & Type II Errors', title: 'AI Proctoring Decision Matrix', hint: 'Type I Error (α) = rejecting a true H0 (false alarm on an honest student). Type II Error (β) = failing to reject a false H0 (missing an actual cheater).' },
+      { id: 12, module: 'Hypothesis Testing', topic: 'P-Value Verdict', title: 'Cà Phê Sữa Đá Wait Time Test', hint: 'When p-value < α (0.018 < 0.05), we reject H0. Remember: a p-value is calculated ASSUMING H0 is true, not the probability that H0 is true.' }
+    ];
+
+    /* =========================================================
+       RENDER HEADER & NAVIGATOR
+       ========================================================= */
+    function renderHeader() {
+      const completedCount = Object.keys(state.results).length;
+      const correctCount = Object.values(state.results).filter(r => r.correct).length;
+
+      document.getElementById('progressText').textContent = `${completedCount} / 12 Completed`;
+      document.getElementById('scoreText').textContent = `Score: ${correctCount} / 12`;
+      document.getElementById('progressFill').style.width = `${(completedCount / 12) * 100}%`;
+
+      const nav = document.getElementById('stepNav');
+      nav.innerHTML = '';
+
+      QUESTIONS.forEach(q => {
+        const btn = document.createElement('button');
+        const res = state.results[q.id];
+        let cls = 'step-pill';
+        if (q.isLab) cls += ' graph-lab';
+        if (res) cls += res.correct ? ' correct' : ' incorrect';
+        if (state.currentView === 'question' && state.currentQ === q.id) cls += ' active';
+
+        btn.className = cls;
+        btn.innerHTML = `${q.isLab ? '📊 ' : ''}Q${q.id}`;
+        btn.title = `Q${q.id}: ${q.topic}`;
+        btn.addEventListener('click', () => {
+          state.currentView = 'question';
+          state.currentQ = q.id;
+          render();
+        });
+        nav.appendChild(btn);
+      });
+    }
+
+    /* =========================================================
+       RENDER MAIN VIEW
+       ========================================================= */
+    function render() {
+      renderHeader();
+      const mount = document.getElementById('activityMount');
+      if (state.currentView === 'report') {
+        mount.innerHTML = renderReportHTML();
+        bindReportEvents();
+        return;
+      }
+
+      const q = QUESTIONS.find(item => item.id === state.currentQ);
+      const res = state.results[q.id];
+      const hintOpen = !!state.hintsOpen[q.id];
+
+      mount.innerHTML = `
+        <section class="card">
+          <div class="q-meta">
+            <div class="tag-group">
+              <span class="tag tag-module">${q.module}</span>
+              <span class="tag tag-topic">${q.topic}</span>
+              ${q.isLab ? '<span class="tag tag-lab">📊 Interactive Graph Lab</span>' : ''}
+            </div>
+            <button class="btn btn-ghost" id="toggleHintBtn">
+              💡 ${hintOpen ? 'Hide Hint' : 'Show Hint'}
+            </button>
+          </div>
+
+          <h2 class="q-title">Question ${q.id}: ${q.title}</h2>
+
+          <div class="hint-box ${hintOpen ? 'visible' : ''}" id="hintBox">
+            <strong>Hint:</strong> ${q.hint}
+          </div>
+
+          <div id="questionBody">${renderQuestionBody(q.id)}</div>
+
+          <div class="feedback-box ${res ? 'visible ' + (res.correct ? 'correct' : 'incorrect') : ''}" id="feedbackBox">
+            ${res ? `
+              <div class="feedback-title">${res.correct ? '✅ Excellent Work!' : '❌ Not Quite — Review the Reasoning'}</div>
+              <div>${res.feedback}</div>
+            ` : ''}
+          </div>
+
+          <div class="card-actions">
+            <button class="btn ${q.isLab ? 'btn-indigo' : 'btn-primary'}" id="submitBtn">
+              ${q.isLab ? 'Check Graph Model' : 'Check Answer'}
+            </button>
+            <div class="nav-btns">
+              <button class="btn btn-secondary" id="prevBtn" ${q.id === 1 ? 'disabled' : ''}>← Previous</button>
+              ${q.id < 12
+                ? `<button class="btn btn-secondary" id="nextBtn">Next →</button>`
+                : `<button class="btn btn-primary" id="finishBtn">View Final Report →</button>`
+              }
+            </div>
+          </div>
+        </section>
+      `;
+
+      bindQuestionEvents(q.id);
+    }
+
+    /* =========================================================
+       QUESTION BODY TEMPLATES (Q1 – Q12)
+       ========================================================= */
+    function renderQuestionBody(qId) {
+      const ans = state.answers[qId] || {};
+      const res = state.results[qId];
+
+      switch (qId) {
+        /* ---------- Q1: Scales of Measurement ---------- */
+        case 1: {
+          const items = [
+            { key: 'a', label: '(a) FPT Student Major (SE, AI, IB)', correct: 'Nominal' },
+            { key: 'b', label: '(b) Canteen Satisfaction Rating (1–5 stars)', correct: 'Ordinal' },
+            { key: 'c', label: '(c) Saigon Noon Temperature in °C', correct: 'Interval' },
+            { key: 'd', label: '(d) Monthly GrabFood Spend in VND', correct: 'Ratio' }
+          ];
+          const scales = ['Nominal', 'Ordinal', 'Interval', 'Ratio'];
+          return `
+            <div class="q-scenario">
+              Click to classify each FPT University HCMC campus variable into its correct <strong>Scale of Measurement</strong>, then verify all four at once.
+            </div>
+            <div class="classify-grid">
+              ${items.map(it => {
+                let rowCls = 'classify-row';
+                if (res) rowCls += ans[it.key] === it.correct ? ' row-correct' : ' row-wrong';
+                return `
+                  <div class="${rowCls}">
+                    <div class="classify-label">${it.label}</div>
+                    <div class="pill-group">
+                      ${scales.map(sc => `
+                        <button type="button" class="choice-pill ${ans[it.key] === sc ? 'selected' : ''}" data-key="${it.key}" data-val="${sc}">
+                          ${sc}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        /* ---------- Q2: Mean vs. Median ---------- */
+        case 2: {
+          return `
+            <div class="q-scenario">
+              Five FPT HCMC software engineering students reported their monthly tech internship stipends in Ho Chi Minh City (in <strong>million VND</strong>):
+            </div>
+            <div class="data-chips">
+              <span class="data-chip">6</span>
+              <span class="data-chip">7</span>
+              <span class="data-chip">7</span>
+              <span class="data-chip">8</span>
+              <span class="data-chip outlier">22</span>
+            </div>
+            <div class="input-grid">
+              <div class="field-group">
+                <label for="q2Mean">1. Sample Mean (million VND)</label>
+                <input type="number" step="any" id="q2Mean" class="num-input" placeholder="e.g. 10" value="${ans.mean ?? ''}" />
+              </div>
+              <div class="field-group">
+                <label for="q2Median">2. Sample Median (million VND)</label>
+                <input type="number" step="any" id="q2Median" class="num-input" placeholder="e.g. 7" value="${ans.median ?? ''}" />
+              </div>
+            </div>
+            <div style="font-weight:700; font-size:0.88rem; color:var(--slate-700); margin-bottom:8px;">
+              3. Which measure better represents the typical intern's stipend?
+            </div>
+            <div class="options-list">
+              ${[
+                { id: 'mean', text: 'Mean — because it uses every single data point equally.' },
+                { id: 'median', text: 'Median — because the 22M VND outlier pulls the mean upward.' }
+              ].map((opt, idx) => `
+                <button type="button" class="option-card ${ans.choice === opt.id ? 'selected' : ''}" data-q2choice="${opt.id}">
+                  <span class="option-letter">${idx === 0 ? 'A' : 'B'}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        /* ---------- Q3: Graph Lab #1 - Normal Distribution ---------- */
+        case 3: {
+          const { mu, sigma } = state.lab3;
+          const prob = (normalCDF(85, mu, sigma) - normalCDF(65, mu, sigma)) * 100;
+          return `
+            <div class="q-scenario">
+              <strong>Challenge:</strong> FPT HCMC coding exam scores follow a Normal distribution. Adjust the <strong>Mean (μ)</strong> and <strong>Standard Deviation (σ)</strong> sliders so the distribution is centered at <strong>μ = 75</strong> and roughly <strong>95.4%</strong> of students score between <strong>65 and 85</strong> (shaded region).
+            </div>
+            <div class="lab-wrapper">
+              <div class="canvas-container">
+                <canvas id="canvasQ3"></canvas>
+              </div>
+              <div class="lab-metrics">
+                <div class="metric-box">
+                  <div class="metric-label">Mean (μ)</div>
+                  <div class="metric-val" id="q3MuStat">${mu}</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Std Dev (σ)</div>
+                  <div class="metric-val" id="q3SigmaStat">${sigma.toFixed(1)}</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">P(65 ≤ X ≤ 85)</div>
+                  <div class="metric-val" id="q3ProbStat" style="color:var(--fpt-orange);">${prob.toFixed(1)}%</div>
+                </div>
+              </div>
+              <div class="sliders-grid">
+                <div class="slider-control">
+                  <div class="slider-header">
+                    <span>Mean (μ)</span>
+                    <span class="slider-val-badge" id="q3MuBadge">${mu}</span>
+                  </div>
+                  <input type="range" id="q3MuSlider" min="50" max="90" step="1" value="${mu}" />
+                </div>
+                <div class="slider-control">
+                  <div class="slider-header">
+                    <span>Standard Deviation (σ)</span>
+                    <span class="slider-val-badge" id="q3SigmaBadge">${sigma.toFixed(1)}</span>
+                  </div>
+                  <input type="range" id="q3SigmaSlider" min="2" max="15" step="0.5" value="${sigma}" />
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        /* ---------- Q4: Visual SVG Boxplot Analysis ---------- */
+        case 4: {
+          return `
+            <div class="q-scenario">
+              The boxplot below summarizes daily commute times (in minutes) for FPT students traveling to the <strong>Thu Duc / District 9 Hi-Tech Park campus</strong>. Calculate the <strong>Interquartile Range (IQR)</strong> and identify the distribution's skewness.
+            </div>
+            <div class="svg-box">
+              <svg viewBox="0 0 640 165" width="100%" height="auto" role="img" aria-label="Boxplot of commute times: Min 15, Q1 25, Median 35, Q3 50, Max 75">
+                <!-- Axis Line -->
+                <line x1="50" y1="125" x2="590" y2="125" stroke="#94A3B8" stroke-width="2" />
+                <!-- Ticks every 10 mins from 10 to 80 -->
+                ${[10, 20, 30, 40, 50, 60, 70, 80].map(val => {
+                  const x = 50 + ((val - 10) / 70) * 540;
+                  return `
+                    <line x1="${x}" y1="125" x2="${x}" y2="133" stroke="#64748B" stroke-width="1.5" />
+                    <text x="${x}" y="150" text-anchor="middle" font-size="12" fill="#475569" font-family="monospace">${val}</text>
+                  `;
+                }).join('')}
+                <text x="320" y="163" text-anchor="middle" font-size="11" fill="#64748B" font-weight="600">Commute Time (Minutes)</text>
+
+                <!-- Coordinates: x(v) = 50 + ((v-10)/70)*540 -->
+                <!-- Min=15 -> 88.6, Q1=25 -> 165.7, Med=35 -> 242.9, Q3=50 -> 358.6, Max=75 -> 551.4 -->
+                <!-- Left Whisker -->
+                <line x1="88.6" y1="68" x2="165.7" y2="68" stroke="#0F172A" stroke-width="2.5" />
+                <line x1="88.6" y1="52" x2="88.6" y2="84" stroke="#0F172A" stroke-width="2.5" />
+                <!-- Right Whisker -->
+                <line x1="358.6" y1="68" x2="551.4" y2="68" stroke="#0F172A" stroke-width="2.5" />
+                <line x1="551.4" y1="52" x2="551.4" y2="84" stroke="#0F172A" stroke-width="2.5" />
+                <!-- Box Q1 to Q3 -->
+                <rect x="165.7" y="42" width="192.9" height="52" rx="4" fill="#FFF7ED" stroke="#F37021" stroke-width="2.5" />
+                <!-- Median Line -->
+                <line x1="242.9" y1="42" x2="242.9" y2="94" stroke="#4F46E5" stroke-width="3.5" />
+
+                <!-- Labels -->
+                <text x="88.6" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Min: 15</text>
+                <text x="165.7" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#D95B10">Q1: 25</text>
+                <text x="242.9" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">Median: 35</text>
+                <text x="358.6" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#D95B10">Q3: 50</text>
+                <text x="551.4" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Max: 75</text>
+              </svg>
+            </div>
+            <div class="input-grid">
+              <div class="field-group">
+                <label for="q4Iqr">1. Interquartile Range (IQR = Q3 − Q1)</label>
+                <input type="number" step="any" id="q4Iqr" class="num-input" placeholder="Enter minutes" value="${ans.iqr ?? ''}" />
+              </div>
+            </div>
+            <div style="font-weight:700; font-size:0.88rem; color:var(--slate-700); margin-bottom:8px;">
+              2. What is the shape of this distribution?
+            </div>
+            <div class="options-list">
+              ${[
+                { id: 'left', text: 'Left-skewed (Negatively skewed)' },
+                { id: 'sym', text: 'Symmetric (Normal-like)' },
+                { id: 'right', text: 'Right-skewed (Positively skewed)' }
+              ].map((opt, idx) => `
+                <button type="button" class="option-card ${ans.skew === opt.id ? 'selected' : ''}" data-q4skew="${opt.id}">
+                  <span class="option-letter">${['A','B','C'][idx]}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        /* ---------- Q5: Sampling Bias ---------- */
+        case 5: {
+          const opts = [
+            { id: 'a', text: 'Measurement Bias — students cannot accurately recall how many hours they study.' },
+            { id: 'b', text: 'Convenience / Selection Bias — likely overestimates the true mean because 8:00 AM library visitors tend to study more than average.' },
+            { id: 'c', text: 'Non-Response Bias — likely underestimates the true mean because library students are too busy to answer.' },
+            { id: 'd', text: 'Simple Random Sampling — unbiased because anyone at FPT is allowed to enter the library.' }
+          ];
+          return `
+            <div class="q-scenario">
+              To estimate the average daily study hours for all FPT University HCMC students, a freshman surveys only the students sitting inside the <strong>FPT library at 8:00 AM</strong>. Which type of bias is most prominent, and how does it affect the estimate?
+            </div>
+            <div class="options-list">
+              ${opts.map((opt, idx) => `
+                <button type="button" class="option-card ${ans.choice === opt.id ? 'selected' : ''}" data-mcq="5" data-val="${opt.id}">
+                  <span class="option-letter">${['A','B','C','D'][idx]}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        /* ---------- Q6: Graph Lab #2 - Binomial Histogram ---------- */
+        case 6: {
+          const { n, p } = state.lab6;
+          const ex = n * p;
+          const sd = Math.sqrt(n * p * (1 - p));
+          const skewLabel = p < 0.48 ? 'Right-skewed' : (p > 0.52 ? 'Left-skewed' : 'Symmetric');
+          return `
+            <div class="q-scenario">
+              <strong>Challenge:</strong> An HCMC tech startup tests a new app push notification on <strong>n = 20</strong> users. Adjust the <strong>Trials (n)</strong> and <strong>Success Probability (p)</strong> sliders so that <strong>n = 20</strong> and the expected number of clicks is exactly <strong>E(X) = 6</strong> (p = 0.30).
+            </div>
+            <div class="lab-wrapper">
+              <div class="canvas-container">
+                <canvas id="canvasQ6"></canvas>
+              </div>
+              <div class="lab-metrics">
+                <div class="metric-box">
+                  <div class="metric-label">Expected E(X) = n·p</div>
+                  <div class="metric-val" id="q6ExStat" style="color:var(--fpt-orange);">${ex.toFixed(2)}</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Std Dev √(np(1−p))</div>
+                  <div class="metric-val" id="q6SdStat">${sd.toFixed(2)}</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Distribution Shape</div>
+                  <div class="metric-val" id="q6SkewStat" style="font-size:0.95rem;">${skewLabel}</div>
+                </div>
+              </div>
+              <div class="sliders-grid">
+                <div class="slider-control">
+                  <div class="slider-header">
+                    <span>Number of Trials (n)</span>
+                    <span class="slider-val-badge" id="q6NBadge">${n}</span>
+                  </div>
+                  <input type="range" id="q6NSlider" min="5" max="25" step="1" value="${n}" />
+                </div>
+                <div class="slider-control">
+                  <div class="slider-header">
+                    <span>Success Probability (p)</span>
+                    <span class="slider-val-badge" id="q6PBadge">${p.toFixed(2)}</span>
+                  </div>
+                  <input type="range" id="q6PSlider" min="0.05" max="0.95" step="0.05" value="${p}" />
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        /* ---------- Q7: 2x2 Contingency Table ---------- */
+        case 7: {
+          const opts = [
+            { id: '18', text: '18% (36 / 200)' },
+            { id: '60', text: '60% (36 / 60)' },
+            { id: '90', text: '90% (36 / 40)' },
+            { id: '30', text: '30% (60 / 200)' }
+          ];
+          return `
+            <div class="q-scenario">
+              An automated code linter reviewed <strong>200 student code commits</strong> at FPT HCMC. Given that a commit was <strong>FLAGGED</strong> by the linter, what is the probability it actually has a bug — i.e., <strong>P(Has Bug | Flagged)</strong>?
+            </div>
+            <div class="data-table-wrap">
+              <table class="stat-table">
+                <thead>
+                  <tr>
+                    <th>Commit Status</th>
+                    <th class="highlight-col">Flagged</th>
+                    <th>Not Flagged</th>
+                    <th>Row Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Has Bug</th>
+                    <td class="highlight-col">36</td>
+                    <td>4</td>
+                    <td>40</td>
+                  </tr>
+                  <tr>
+                    <th>No Bug</th>
+                    <td class="highlight-col">24</td>
+                    <td>136</td>
+                    <td>160</td>
+                  </tr>
+                  <tr>
+                    <th>Column Total</th>
+                    <td class="highlight-col">60</td>
+                    <td>140</td>
+                    <td><strong>200</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="options-list">
+              ${opts.map((opt, idx) => `
+                <button type="button" class="option-card ${ans.choice === opt.id ? 'selected' : ''}" data-mcq="7" data-val="${opt.id}">
+                  <span class="option-letter">${['A','B','C','D'][idx]}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        /* ---------- Q8: Central Limit Theorem ---------- */
+        case 8: {
+          const opts = [
+            { id: 'a', text: 'It remains strongly right-skewed with the exact same standard deviation σ.' },
+            { id: 'b', text: 'It becomes approximately normal with a smaller standard error of σ / √n.' },
+            { id: 'c', text: 'It becomes uniform across all possible spending values with mean 0.' },
+            { id: 'd', text: 'It becomes left-skewed because the sample size n = 50 is larger than 30.' }
+          ];
+          return `
+            <div class="q-scenario">
+              Monthly bubble tea (trà sữa) spending among university students in HCMC is <strong>strongly right-skewed</strong>. If you repeatedly take random samples of size <strong>n = 50</strong> and plot the distribution of the <strong>sample means (x̄)</strong>, what happens to the shape and spread?
+            </div>
+            <div class="options-list">
+              ${opts.map((opt, idx) => `
+                <button type="button" class="option-card ${ans.choice === opt.id ? 'selected' : ''}" data-mcq="8" data-val="${opt.id}">
+                  <span class="option-letter">${['A','B','C','D'][idx]}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        /* ---------- Q9: Correlation & Causation ---------- */
+        case 9: {
+          const opts = [
+            { id: 'a', text: 'Buying more umbrellas causes HCMC residents to crave hot phở.' },
+            { id: 'b', text: 'Because r = -0.78 is negative, study distraction time has almost no relationship with GPA.' },
+            { id: 'c', text: 'There is a strong negative linear relationship between distraction time and GPA; for umbrellas & phở, rainfall is likely a confounding variable (correlation does not prove causation).' },
+            { id: 'd', text: 'Umbrella sales and phở orders have a weaker relationship than distraction time and GPA.' }
+          ];
+          return `
+            <div class="q-scenario">
+              Across 12 months in Ho Chi Minh City, a student analyst observes two correlations. Which statistical conclusion is valid?
+            </div>
+            <div class="cue-cards">
+              <div class="cue-card">
+                <div class="cue-r pos">r = +0.84</div>
+                <div style="font-weight:700; font-size:0.9rem;">Umbrella Sales vs. Hot Phở Orders</div>
+                <div style="font-size:0.8rem; color:var(--slate-600);">Strong positive linear association</div>
+              </div>
+              <div class="cue-card">
+                <div class="cue-r neg">r = −0.78</div>
+                <div style="font-weight:700; font-size:0.9rem;">Study Distraction Time vs. GPA</div>
+                <div style="font-size:0.8rem; color:var(--slate-600);">Strong negative linear association</div>
+              </div>
+            </div>
+            <div class="options-list">
+              ${opts.map((opt, idx) => `
+                <button type="button" class="option-card ${ans.choice === opt.id ? 'selected' : ''}" data-mcq="9" data-val="${opt.id}">
+                  <span class="option-letter">${['A','B','C','D'][idx]}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        /* ---------- Q10: Graph Lab #3 - Linear Regression ---------- */
+        case 10: {
+          const { m, b } = state.lab10;
+          const { sse, r2 } = computeQ10Metrics(m, b);
+          const fitPct = Math.max(0, Math.min(100, r2 * 100));
+          const fitColor = fitPct >= 96 ? '#10B981' : (fitPct >= 75 ? '#F59E0B' : '#EF4444');
+          return `
+            <div class="q-scenario">
+              <strong>Challenge:</strong> The scatter plot shows 8 students' Weekly Practice Hours (x) vs. MAS291 Quiz Score (y). Drag the <strong>Slope (m)</strong> and <strong>Intercept (b)</strong> sliders to minimize the red dashed residual errors until your <strong>R² ≥ 0.96</strong> (or SSE is within 15% of the optimal OLS minimum).
+            </div>
+            <div class="lab-wrapper">
+              <div class="canvas-container">
+                <canvas id="canvasQ10"></canvas>
+              </div>
+              <div class="lab-metrics">
+                <div class="metric-box">
+                  <div class="metric-label">Your Equation</div>
+                  <div class="metric-val" id="q10EqStat" style="font-size:0.95rem;">ŷ = ${m.toFixed(1)}x + ${b}</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">SSE (Sum Sq. Errors)</div>
+                  <div class="metric-val" id="q10SseStat" style="color:var(--rose);">${sse.toFixed(1)}</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">Goodness of Fit (R²)</div>
+                  <div class="metric-val" id="q10R2Stat" style="color:var(--indigo);">${r2.toFixed(3)}</div>
+                </div>
+              </div>
+              <div class="sliders-grid">
+                <div class="slider-control">
+                  <div class="slider-header">
+                    <span>Slope (m)</span>
+                    <span class="slider-val-badge" id="q10MBadge">${m.toFixed(1)}</span>
+                  </div>
+                  <input type="range" id="q10MSlider" min="0" max="10" step="0.1" value="${m}" />
+                </div>
+                <div class="slider-control">
+                  <div class="slider-header">
+                    <span>Y-Intercept (b)</span>
+                    <span class="slider-val-badge" id="q10BBadge">${b}</span>
+                  </div>
+                  <input type="range" id="q10BSlider" min="20" max="70" step="1" value="${b}" />
+                </div>
+              </div>
+              <div class="fit-meter-wrap">
+                <div class="fit-meter-header">
+                  <span>Model Fit Meter (Target: R² ≥ 0.96)</span>
+                  <span id="q10FitLabel">${fitPct.toFixed(1)}%</span>
+                </div>
+                <div class="fit-meter-bar">
+                  <div class="fit-meter-fill" id="q10FitFill" style="width:${fitPct}%; background:${fitColor};"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        /* ---------- Q11: Type I vs Type II Errors ---------- */
+        case 11: {
+          const cases = [
+            { key: 'c1', label: 'Case 1: Flagging an honest student as a cheater (False Positive)' },
+            { key: 'c2', label: 'Case 2: Failing to detect an actual cheater (False Negative)' }
+          ];
+          const choices = [
+            { val: 'type1', text: 'Type I Error (α)' },
+            { val: 'type2', text: 'Type II Error (β)' }
+          ];
+          return `
+            <div class="q-scenario">
+              An FPT University AI exam proctoring system tests <strong>H₀: "The student is NOT cheating"</strong> vs. <strong>Hₐ: "The student IS cheating."</strong> Classify each error below:
+            </div>
+            <div class="classify-grid">
+              ${cases.map(c => `
+                <div class="classify-row">
+                  <div class="classify-label">${c.label}</div>
+                  <div class="pill-group">
+                    ${choices.map(ch => `
+                      <button type="button" class="choice-pill ${ans[c.key] === ch.val ? 'selected' : ''}" data-q11key="${c.key}" data-val="${ch.val}">
+                        ${ch.text}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        /* ---------- Q12: P-Value Verdict ---------- */
+        case 12: {
+          return `
+            <div class="q-scenario">
+              A coffee shop near FPT HCMC claims its average iced coffee (<em>cà phê sữa đá</em>) wait time is <strong>4 minutes</strong>. A student collects a random sample to test <strong>H₀: μ = 4</strong> vs. <strong>Hₐ: μ &gt; 4</strong> and obtains a <strong>p-value = 0.018</strong> at significance level <strong>α = 0.05</strong>.
+            </div>
+            <div style="font-weight:700; font-size:0.88rem; color:var(--slate-700); margin-bottom:8px;">
+              1. Statistical Decision (at α = 0.05):
+            </div>
+            <div class="options-list" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+              ${[
+                { id: 'reject', text: 'Reject H₀ (statistically significant)' },
+                { id: 'fail', text: 'Fail to Reject H₀ (not significant)' }
+              ].map((opt, idx) => `
+                <button type="button" class="option-card ${ans.decision === opt.id ? 'selected' : ''}" data-q12dec="${opt.id}">
+                  <span class="option-letter">${idx === 0 ? 'A' : 'B'}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div style="font-weight:700; font-size:0.88rem; color:var(--slate-700); margin-bottom:8px;">
+              2. Accurate Interpretation of p-value = 0.018:
+            </div>
+            <div class="options-list">
+              ${[
+                { id: 'wrong1', text: 'There is a 1.8% probability that H₀ (true mean = 4 minutes) is true.' },
+                { id: 'correct', text: 'Assuming the true mean wait time is 4 minutes, there is only a 1.8% chance of observing sample results this extreme or more.' },
+                { id: 'wrong2', text: 'There is a 98.2% chance the coffee shop will serve your next drink in under 4 minutes.' }
+              ].map((opt, idx) => `
+                <button type="button" class="option-card ${ans.interp === opt.id ? 'selected' : ''}" data-q12interp="${opt.id}">
+                  <span class="option-letter">${['A','B','C'][idx]}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+    }
+
+    /* =========================================================
+       CANVAS RENDERERS FOR THE 3 INTERACTIVE GRAPH LABS
+       ========================================================= */
+    function drawQ3Canvas() {
+      const canvas = document.getElementById('canvasQ3');
+      if (!canvas) return;
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const { mu, sigma } = state.lab3;
+
+      const pad = { top: 24, right: 24, bottom: 38, left: 44 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const xMin = 40, xMax = 100;
+      const maxY = Math.max(0.09, normalPDF(mu, mu, sigma) * 1.15);
+
+      const toX = x => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toY = y => pad.top + plotH - (y / maxY) * plotH;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Gridlines
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      for (let x = 40; x <= 100; x += 10) {
+        const px = toX(x);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+      }
+
+      // Shaded area between 65 and 85
+      ctx.beginPath();
+      ctx.moveTo(toX(65), toY(0));
+      for (let x = 65; x <= 85; x += 0.25) {
+        ctx.lineTo(toX(x), toY(normalPDF(x, mu, sigma)));
+      }
+      ctx.lineTo(toX(85), toY(0));
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(243, 112, 33, 0.25)';
+      ctx.fill();
+
+      // Boundary lines at 65 and 85
+      ctx.strokeStyle = '#F37021';
+      ctx.lineWidth = 1.5;
+      [65, 85].forEach(bx => {
+        ctx.beginPath();
+        ctx.moveTo(toX(bx), toY(0));
+        ctx.lineTo(toX(bx), toY(normalPDF(bx, mu, sigma)));
+        ctx.stroke();
+      });
+
+      // Normal Bell Curve
+      ctx.beginPath();
+      for (let x = xMin; x <= xMax; x += 0.25) {
+        const px = toX(x), py = toY(normalPDF(x, mu, sigma));
+        if (x === xMin) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Vertical dashed mean line
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(toX(mu), pad.top);
+      ctx.lineTo(toX(mu), pad.top + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // Mean label
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`μ = ${mu}`, toX(mu), pad.top - 6);
+
+      // X-axis & ticks
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top + plotH);
+      ctx.lineTo(pad.left + plotW, pad.top + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '11px monospace';
+      for (let x = 40; x <= 100; x += 5) {
+        const px = toX(x);
+        if (x % 10 === 0 || x === 65 || x === 85) {
+          ctx.fillStyle = (x === 65 || x === 85) ? '#D95B10' : '#475569';
+          ctx.font = (x === 65 || x === 85) ? 'bold 11px monospace' : '11px monospace';
+          ctx.fillText(x, px, pad.top + plotH + 18);
+        }
+      }
+    }
+
+    function drawQ6Canvas() {
+      const canvas = document.getElementById('canvasQ6');
+      if (!canvas) return;
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const { n, p } = state.lab6;
+
+      const pad = { top: 28, right: 20, bottom: 38, left: 46 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const probs = [];
+      let maxP = 0.05;
+      for (let k = 0; k <= n; k++) {
+        const pk = binomialPMF(n, k, p);
+        probs.push(pk);
+        if (pk > maxP) maxP = pk;
+      }
+      const yMax = maxP * 1.18;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Horizontal gridlines
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const py = pad.top + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + plotW, py);
+        ctx.stroke();
+        const val = yMax * (1 - i / 4);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(2), pad.left - 6, py + 3);
+      }
+
+      const slotW = plotW / (n + 1);
+      const barW = Math.max(6, slotW * 0.72);
+
+      // Bars
+      for (let k = 0; k <= n; k++) {
+        const barH = (probs[k] / yMax) * plotH;
+        const bx = pad.left + k * slotW + (slotW - barW) / 2;
+        const by = pad.top + plotH - barH;
+
+        ctx.fillStyle = '#4F46E5';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, barW, barH, [4, 4, 0, 0]) : ctx.rect(bx, by, barW, barH);
+        ctx.fill();
+
+        // Bar top probability label for prominent bars
+        if (probs[k] >= maxP * 0.35 && slotW >= 22) {
+          ctx.fillStyle = '#334155';
+          ctx.font = '10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(probs[k].toFixed(2), bx + barW / 2, by - 4);
+        }
+
+        // X-axis k label
+        if (n <= 15 || k % 2 === 0 || k === n) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '11px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(k, bx + barW / 2, pad.top + plotH + 17);
+        }
+      }
+
+      // Expected Value E(X) dashed line
+      const ex = n * p;
+      const exX = pad.left + (ex + 0.5) * slotW;
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#F37021';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(exX, pad.top);
+      ctx.lineTo(exX, pad.top + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#D95B10';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`E(X) = ${ex.toFixed(1)}`, Math.min(width - 45, Math.max(60, exX)), pad.top - 8);
+
+      // X-axis line
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top + plotH);
+      ctx.lineTo(pad.left + plotW, pad.top + plotH);
+      ctx.stroke();
+    }
+
+    function drawQ10Canvas() {
+      const canvas = document.getElementById('canvasQ10');
+      if (!canvas) return;
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const { m, b, showOLS } = state.lab10;
+
+      const pad = { top: 22, right: 24, bottom: 38, left: 46 };
+      const plotW = width - pad.left - pad.right;
+      const plotH = height - pad.top - pad.bottom;
+
+      const xMin = 0, xMax = 10, yMin = 35, yMax = 100;
+      const toX = x => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toY = y => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Gridlines
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      for (let y = 40; y <= 100; y += 10) {
+        const py = toY(y);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + plotW, py);
+        ctx.stroke();
+        ctx.fillStyle = '#64748B';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(y, pad.left - 8, py + 3);
+      }
+      for (let x = 0; x <= 10; x += 2) {
+        const px = toX(x);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + plotH);
+        ctx.stroke();
+        ctx.fillStyle = '#64748B';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(x, px, pad.top + plotH + 17);
+      }
+
+      // True OLS Line (revealed after checking)
+      if (showOLS) {
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(Q10_OLS.b));
+        ctx.lineTo(toX(10), toY(Q10_OLS.m * 10 + Q10_OLS.b));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Vertical red dashed residual lines
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#EF4444';
+      ctx.lineWidth = 1.8;
+      for (const pt of Q10_DATA) {
+        const predY = m * pt.x + b;
+        ctx.beginPath();
+        ctx.moveTo(toX(pt.x), toY(pt.y));
+        ctx.lineTo(toX(pt.x), toY(Math.max(yMin, Math.min(yMax, predY))));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // User Regression Line
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(toX(0), toY(b));
+      ctx.lineTo(toX(10), toY(m * 10 + b));
+      ctx.stroke();
+
+      // Data Points
+      for (const pt of Q10_DATA) {
+        ctx.beginPath();
+        ctx.arc(toX(pt.x), toY(pt.y), 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#F37021';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(pad.left + plotW, pad.top + plotH);
+      ctx.stroke();
+    }
+
+    /* =========================================================
+       EVENT BINDING & VALIDATION
+       ========================================================= */
+    function bindQuestionEvents(qId) {
+      // Hint toggle
+      document.getElementById('toggleHintBtn').addEventListener('click', () => {
+        state.hintsOpen[qId] = !state.hintsOpen[qId];
+        render();
+      });
+
+      // Prev / Next / Finish
+      const prevBtn = document.getElementById('prevBtn');
+      if (prevBtn) prevBtn.addEventListener('click', () => { state.currentQ--; render(); });
+
+      const nextBtn = document.getElementById('nextBtn');
+      if (nextBtn) nextBtn.addEventListener('click', () => { state.currentQ++; render(); });
+
+      const finishBtn = document.getElementById('finishBtn');
+      if (finishBtn) finishBtn.addEventListener('click', () => { state.currentView = 'report'; render(); });
+
+      // Submit button
+      document.getElementById('submitBtn').addEventListener('click', () => validateQuestion(qId));
+
+      // Question-specific bindings
+      if (qId === 1) {
+        document.querySelectorAll('.choice-pill[data-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!state.answers[1]) state.answers[1] = {};
+            state.answers[1][btn.dataset.key] = btn.dataset.val;
+            render();
+          });
+        });
+      }
+
+      if (qId === 2) {
+        const meanIn = document.getElementById('q2Mean');
+        const medIn = document.getElementById('q2Median');
+        if (!state.answers[2]) state.answers[2] = {};
+        meanIn.addEventListener('input', e => state.answers[2].mean = e.target.value);
+        medIn.addEventListener('input', e => state.answers[2].median = e.target.value);
+        document.querySelectorAll('[data-q2choice]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.answers[2].choice = btn.dataset.q2choice;
+            render();
+          });
+        });
+      }
+
+      if (qId === 3) {
+        drawQ3Canvas();
+        const muS = document.getElementById('q3MuSlider');
+        const sdS = document.getElementById('q3SigmaSlider');
+        const update3 = () => {
+          state.lab3.mu = parseFloat(muS.value);
+          state.lab3.sigma = parseFloat(sdS.value);
+          const prob = (normalCDF(85, state.lab3.mu, state.lab3.sigma) - normalCDF(65, state.lab3.mu, state.lab3.sigma)) * 100;
+          document.getElementById('q3MuStat').textContent = state.lab3.mu;
+          document.getElementById('q3MuBadge').textContent = state.lab3.mu;
+          document.getElementById('q3SigmaStat').textContent = state.lab3.sigma.toFixed(1);
+          document.getElementById('q3SigmaBadge').textContent = state.lab3.sigma.toFixed(1);
+          document.getElementById('q3ProbStat').textContent = prob.toFixed(1) + '%';
+          drawQ3Canvas();
+        };
+        muS.addEventListener('input', update3);
+        sdS.addEventListener('input', update3);
+      }
+
+      if (qId === 4) {
+        if (!state.answers[4]) state.answers[4] = {};
+        document.getElementById('q4Iqr').addEventListener('input', e => state.answers[4].iqr = e.target.value);
+        document.querySelectorAll('[data-q4skew]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.answers[4].skew = btn.dataset.q4skew;
+            render();
+          });
+        });
+      }
+
+      if ([5, 7, 8, 9].includes(qId)) {
+        document.querySelectorAll(`[data-mcq="${qId}"]`).forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.answers[qId] = { choice: btn.dataset.val };
+            render();
+          });
+        });
+      }
+
+      if (qId === 6) {
+        drawQ6Canvas();
+        const nS = document.getElementById('q6NSlider');
+        const pS = document.getElementById('q6PSlider');
+        const update6 = () => {
+          state.lab6.n = parseInt(nS.value, 10);
+          state.lab6.p = parseFloat(pS.value);
+          const { n, p } = state.lab6;
+          document.getElementById('q6NBadge').textContent = n;
+          document.getElementById('q6PBadge').textContent = p.toFixed(2);
+          document.getElementById('q6ExStat').textContent = (n * p).toFixed(2);
+          document.getElementById('q6SdStat').textContent = Math.sqrt(n * p * (1 - p)).toFixed(2);
+          document.getElementById('q6SkewStat').textContent = p < 0.48 ? 'Right-skewed' : (p > 0.52 ? 'Left-skewed' : 'Symmetric');
+          drawQ6Canvas();
+        };
+        nS.addEventListener('input', update6);
+        pS.addEventListener('input', update6);
+      }
+
+      if (qId === 10) {
+        drawQ10Canvas();
+        const mS = document.getElementById('q10MSlider');
+        const bS = document.getElementById('q10BSlider');
+        const update10 = () => {
+          state.lab10.m = parseFloat(mS.value);
+          state.lab10.b = parseFloat(bS.value);
+          const { m, b } = state.lab10;
+          const { sse, r2 } = computeQ10Metrics(m, b);
+          const fitPct = Math.max(0, Math.min(100, r2 * 100));
+          const fitColor = fitPct >= 96 ? '#10B981' : (fitPct >= 75 ? '#F59E0B' : '#EF4444');
+          document.getElementById('q10MBadge').textContent = m.toFixed(1);
+          document.getElementById('q10BBadge').textContent = b;
+          document.getElementById('q10EqStat').textContent = `ŷ = ${m.toFixed(1)}x + ${b}`;
+          document.getElementById('q10SseStat').textContent = sse.toFixed(1);
+          document.getElementById('q10R2Stat').textContent = r2.toFixed(3);
+          document.getElementById('q10FitLabel').textContent = fitPct.toFixed(1) + '%';
+          const fill = document.getElementById('q10FitFill');
+          fill.style.width = fitPct + '%';
+          fill.style.background = fitColor;
+          drawQ10Canvas();
+        };
+        mS.addEventListener('input', update10);
+        bS.addEventListener('input', update10);
+      }
+
+      if (qId === 11) {
+        document.querySelectorAll('[data-q11key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!state.answers[11]) state.answers[11] = {};
+            state.answers[11][btn.dataset.q11key] = btn.dataset.val;
+            render();
+          });
+        });
+      }
+
+      if (qId === 12) {
+        if (!state.answers[12]) state.answers[12] = {};
+        document.querySelectorAll('[data-q12dec]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.answers[12].decision = btn.dataset.q12dec;
+            render();
+          });
+        });
+        document.querySelectorAll('[data-q12interp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.answers[12].interp = btn.dataset.q12interp;
+            render();
+          });
+        });
+      }
+    }
+
+    function validateQuestion(qId) {
+      const ans = state.answers[qId] || {};
+      let correct = false;
+      let feedback = '';
+
+      switch (qId) {
+        case 1: {
+          const ok = ans.a === 'Nominal' && ans.b === 'Ordinal' && ans.c === 'Interval' && ans.d === 'Ratio';
+          correct = ok;
+          feedback = ok
+            ? 'All 4 scales are spot-on! Major is Nominal (unordered labels), Canteen Stars are Ordinal (ranked), °C is Interval (0°C is not the absence of heat), and VND spend is Ratio (0 VND is a true zero).'
+            : 'Check the highlighted rows: (a) Major → Nominal, (b) 1–5 Stars → Ordinal, (c) Temperature in °C → Interval, (d) GrabFood VND → Ratio.';
+          break;
+        }
+        case 2: {
+          const meanOk = Math.abs(parseFloat(ans.mean) - 10) < 0.01;
+          const medOk = Math.abs(parseFloat(ans.median) - 7) < 0.01;
+          const choiceOk = ans.choice === 'median';
+          correct = meanOk && medOk && choiceOk;
+          feedback = correct
+            ? 'Spot on! Mean = (6+7+7+8+22)/5 = 10M VND, while Median = 7M VND. Because the 22M VND outlier pulls the mean upward, the Median better represents the typical intern.'
+            : 'Review your values: Mean = 50 / 5 = 10, Median = 7 (middle value of [6, 7, 7, 8, 22]), and the Median is more resistant to the 22M VND outlier.';
+          break;
+        }
+        case 3: {
+          const { mu, sigma } = state.lab3;
+          correct = mu === 75 && Math.abs(sigma - 5) <= 0.5;
+          feedback = correct
+            ? `Great modeling! With μ = 75 and σ = ${sigma.toFixed(1)}, the interval [65, 85] spans μ ± 2σ, capturing ~95.4% of students by the Empirical Rule.`
+            : `Currently μ = ${mu} and σ = ${sigma.toFixed(1)}. Center the curve at μ = 75 and adjust σ to 5.0 so that 65 and 85 lie exactly 2 standard deviations away from the mean.`;
+          break;
+        }
+        case 4: {
+          const iqrOk = Math.abs(parseFloat(ans.iqr) - 25) < 0.01;
+          const skewOk = ans.skew === 'right';
+          correct = iqrOk && skewOk;
+          feedback = correct
+            ? 'Correct! IQR = Q3 − Q1 = 50 − 25 = 25 minutes. Because the upper half of the box and right whisker stretch much further (35 to 75) than the left (15 to 35), commute times are right-skewed.'
+            : 'IQR = Q3 − Q1 = 50 − 25 = 25 minutes. Notice the long tail stretching toward 75 minutes on the right — that makes the distribution right-skewed (positively skewed).';
+          break;
+        }
+        case 5: {
+          correct = ans.choice === 'b';
+          feedback = correct
+            ? 'Exactly right! Surveying only 8:00 AM library visitors is Convenience / Selection Bias and overestimates the university-wide mean study hours.'
+            : 'Students already in the library at 8:00 AM are not representative of all FPT students — this is Convenience / Selection Bias, which overestimates average study hours.';
+          break;
+        }
+        case 6: {
+          const { n, p } = state.lab6;
+          correct = n === 20 && Math.abs(p - 0.30) <= 0.01;
+          feedback = correct
+            ? 'Perfect! For Binomial(n = 20, p = 0.30), E(X) = 20 × 0.30 = 6 expected clicks, with σ ≈ 2.05 and a slightly right-skewed histogram.'
+            : `Currently n = ${n} and p = ${p.toFixed(2)} (E(X) = ${(n * p).toFixed(2)}). Set n = 20 and p = 0.30 so that E(X) = 20 × 0.30 = 6.`;
+          break;
+        }
+        case 7: {
+          correct = ans.choice === '60';
+          feedback = correct
+            ? 'Correct! Restricting to the 60 Flagged commits, 36 actually have a bug: P(Has Bug | Flagged) = 36 / 60 = 0.60 (60%).'
+            : 'For conditional probability P(Has Bug | Flagged), divide the joint count (36) by the total Flagged column (60): 36 / 60 = 60%.';
+          break;
+        }
+        case 8: {
+          correct = ans.choice === 'b';
+          feedback = correct
+            ? 'Correct! By the Central Limit Theorem, for large samples (n = 50 ≥ 30), the sampling distribution of x̄ is approximately normal with a smaller standard error σ / √n.'
+            : 'Remember the Central Limit Theorem: even when the population is strongly skewed, sample means for n = 50 follow an approximately normal distribution with standard error σ / √n.';
+          break;
+        }
+        case 9: {
+          correct = ans.choice === 'c';
+          feedback = correct
+            ? 'Sharp statistical thinking! r = −0.78 shows a strong negative linear relationship, while rainy Saigon weather is a confounding variable driving both umbrella sales and hot phở orders.'
+            : 'Correlation does not prove causation! Rainfall likely explains why both umbrella sales and hot phở orders rise together, while r = −0.78 indicates a strong negative linear relationship.';
+          break;
+        }
+        case 10: {
+          state.lab10.showOLS = true;
+          const { m, b } = state.lab10;
+          const { sse, r2 } = computeQ10Metrics(m, b);
+          correct = r2 >= 0.96 || sse <= Q10_OLS.minSSE * 1.15;
+          feedback = correct
+            ? `Awesome fit! Your line achieved R² = ${r2.toFixed(3)} (SSE = ${sse.toFixed(1)}). The green dashed True OLS line is ŷ = ${Q10_OLS.m.toFixed(2)}x + ${Q10_OLS.b.toFixed(2)} (min SSE = ${Q10_OLS.minSSE.toFixed(1)}).`
+            : `Keep tuning! Your current R² is ${r2.toFixed(3)} (SSE = ${sse.toFixed(1)}). Compare your blue line against the revealed green dashed True OLS line (ŷ = ${Q10_OLS.m.toFixed(2)}x + ${Q10_OLS.b.toFixed(2)}) and try again.`;
+          break;
+        }
+        case 11: {
+          correct = ans.c1 === 'type1' && ans.c2 === 'type2';
+          feedback = correct
+            ? 'Correct! Flagging an honest student rejects a true H₀ (Type I Error, α). Missing an actual cheater fails to reject a false H₀ (Type II Error, β).'
+            : 'Review the definitions: Case 1 (False Positive on an honest student) is a Type I Error (α); Case 2 (False Negative missing a cheater) is a Type II Error (β).';
+          break;
+        }
+        case 12: {
+          correct = ans.decision === 'reject' && ans.interp === 'correct';
+          feedback = correct
+            ? 'Spot on! Since p = 0.018 < α = 0.05, we Reject H₀. The p-value measures how likely our sample result (or more extreme) is ASSUMING H₀ is true — never the probability that H₀ itself is true.'
+            : 'Since p = 0.018 < 0.05, we Reject H₀. Crucially, p = 0.018 means that IF the true mean were 4 minutes, there is only a 1.8% chance of seeing sample results this extreme or more.';
+          break;
+        }
+      }
+
+      state.results[qId] = { correct, feedback };
+      render();
+    }
+
+    /* =========================================================
+       FINAL MASTERY REPORT
+       ========================================================= */
+    function renderReportHTML() {
+      const totalCorrect = Object.values(state.results).filter(r => r.correct).length;
+      const pct = Math.round((totalCorrect / 12) * 100);
+      const tier = pct >= 90 ? 'Distinction • Statistical Master'
+                 : pct >= 75 ? 'Merit • Strong Foundation'
+                 : pct >= 50 ? 'Pass • Keep Practicing'
+                 : 'In Progress • Review & Retry';
+
+      return `
+        <section class="card">
+          <div class="report-hero">
+            <div class="score-circle" style="--pct: ${pct}%;">
+              <div class="score-circle-inner">
+                <div class="score-pct">${pct}%</div>
+                <div class="score-sub">${totalCorrect} / 12</div>
+              </div>
+            </div>
+            <h2 class="q-title" style="margin-bottom:4px;">MAS291 Mastery Summary</h2>
+            <p style="color:var(--fpt-orange-dark); font-weight:700; font-size:0.95rem;">${tier}</p>
+          </div>
+
+          <h3 style="font-size:1rem; font-weight:700; margin-bottom:12px; color:var(--slate-800);">
+            Performance Breakdown by Module
+          </h3>
+          <div class="modules-grid">
+            ${MODULES.map(mod => {
+              const modCorrect = mod.questions.filter(id => state.results[id]?.correct).length;
+              const modPct = Math.round((modCorrect / mod.questions.length) * 100);
+              return `
+                <div class="module-card">
+                  <div class="module-name">${mod.name}</div>
+                  <div class="module-bar">
+                    <div class="module-bar-fill" style="width:${modPct}%;"></div>
+                  </div>
+                  <div class="module-stat">${modCorrect} / ${mod.questions.length} Correct (${modPct}%)</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="card-actions" style="justify-content:center;">
+            <button class="btn btn-secondary" id="backToLabBtn">← Return to Questions</button>
+            <button class="btn btn-primary" id="resetLabBtn">Reset Activity</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function bindReportEvents() {
+      document.getElementById('backToLabBtn').addEventListener('click', () => {
+        state.currentView = 'question';
+        render();
+      });
+      document.getElementById('resetLabBtn').addEventListener('click', () => {
+        state.answers = {};
+        state.results = {};
+        state.hintsOpen = {};
+        state.lab3 = { mu: 65, sigma: 12 };
+        state.lab6 = { n: 10, p: 0.50 };
+        state.lab10 = { m: 1.5, b: 65, showOLS: false };
+        state.currentQ = 1;
+        state.currentView = 'question';
+        render();
+      });
+    }
+
+    /* =========================================================
+       GLOBAL EVENTS & INITIALIZATION
+       ========================================================= */
+    document.getElementById('openReportBtn').addEventListener('click', () => {
+      state.currentView = 'report';
+      render();
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.currentView === 'question') {
+          if (state.currentQ === 3) drawQ3Canvas();
+          if (state.currentQ === 6) drawQ6Canvas();
+          if (state.currentQ === 10) drawQ10Canvas();
+        }
+      }, 100);
+    });
+
+    // Initial boot
+    render();
+  </script>
+
+  <!-- =========================================================
+       SOVRAEG HOMEWORK SUBMISSION RAILS — ISOLATED IIFE
+       ========================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      const HW_CONFIG = {
+        courseId: 'S7',
+        activityId: 'fpt-stats-lab',
+        activityTitle: 'FPT University HCMC Statistical Analysis Interactive Lab (MAS291)',
+        tags: ['stats', 'mas291', 'interactive-lab'],
+        storageKey: 'sovraeg_hw_student_name'
+      };
+
+      const LAB_META = {
+        3: { canvasId: 'canvasQ3', filename: 'q03-normal-lab.png', label: 'Q3 — Normal Distribution Explorer' },
+        6: { canvasId: 'canvasQ6', filename: 'q06-binomial-lab.png', label: 'Q6 — Binomial Distribution Histogram' },
+        10: { canvasId: 'canvasQ10', filename: 'q10-regression-lab.png', label: 'Q10 — Least Squares Regression Fitter' }
+      };
+
+      const hwState = {
+        studentName: '',
+        signedInOnce: false,
+        hasActivity: false,
+        submittedOrDownloaded: false,
+        labBlobs: {},      // { 3: Blob, 6: Blob, 10: Blob }
+        labTouched: {},    // { 3: bool, 6: bool, 10: bool }
+        lastBaseName: '',
+        lastMdText: '',
+        lastFiles: [],     // Array of { filename, blob }
+        lastZipBlob: null
+      };
+
+      /* =========================================================
+         DOM REFERENCES
+         ========================================================= */
+      const els = {
+        modal: document.getElementById('hwSignInModal'),
+        form: document.getElementById('hwSignInForm'),
+        nameInput: document.getElementById('hwStudentNameInput'),
+        signInError: document.getElementById('hwSignInError'),
+        cancelBtn: document.getElementById('hwSignInCancelBtn'),
+        learnerPill: document.getElementById('hwLearnerPill'),
+        learnerPillName: document.getElementById('hwLearnerPillName'),
+        submitPanel: document.getElementById('hwSubmitPanel'),
+        checkQuestionsCard: document.getElementById('hwCheckQuestionsCard'),
+        checkQuestionsCount: document.getElementById('hwCheckQuestionsCount'),
+        checkLabsCard: document.getElementById('hwCheckLabsCard'),
+        checkLabsCount: document.getElementById('hwCheckLabsCount'),
+        warningBox: document.getElementById('hwWarningBox'),
+        warningText: document.getElementById('hwWarningText'),
+        missingList: document.getElementById('hwMissingList'),
+        overrideCheck: document.getElementById('hwOverrideCheck'),
+        prepareBtn: document.getElementById('hwPrepareBtn'),
+        submitCard: document.getElementById('hwSubmitCard'),
+        pkgScore: document.getElementById('hwPkgScore'),
+        pkgArtifacts: document.getElementById('hwPkgArtifacts'),
+        pkgSize: document.getElementById('hwPkgSize'),
+        pkgFilename: document.getElementById('hwPkgFilename'),
+        sendTeacherBtn: document.getElementById('hwSendTeacherBtn'),
+        gearBtn: document.getElementById('hwGearBtn'),
+        gearPopover: document.getElementById('hwGearPopover'),
+        downloadZipBtn: document.getElementById('hwDownloadZipBtn'),
+        downloadMdBtn: document.getElementById('hwDownloadMdBtn')
+      };
+
+      /* =========================================================
+         RAIL 3: FILENAME & DIACRITIC SANITIZATION
+         ========================================================= */
+      function sanitizeForFilename(str) {
+        const cleaned = String(str || '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-zA-Z0-9\s_-]/g, '')
+          .trim()
+          .replace(/[\s_-]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        return cleaned || 'Student';
+      }
+
+      function formatLocalDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatLocalDateTime(d) {
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${formatLocalDate(d)} ${hh}:${mm}`;
+      }
+
+      function generateBaseName(studentName) {
+        const dateStr = formatLocalDate(new Date());
+        const safeName = sanitizeForFilename(studentName);
+        const shortId = Math.random().toString(36).slice(2, 8);
+        return `${dateStr}_${safeName}_${HW_CONFIG.activityId}_${shortId}`;
+      }
+
+      function escapeMdCell(val) {
+        return String(val ?? '—')
+          .replace(/\r?\n/g, ' ')
+          .replace(/\|/g, '\\|')
+          .trim() || '—';
+      }
+
+      function escapeYamlString(val) {
+        return String(val ?? '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      }
+
+      /* =========================================================
+         STORAGE HELPERS
+         ========================================================= */
+      function readStoredName() {
+        try {
+          return localStorage.getItem(HW_CONFIG.storageKey) || '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function writeStoredName(name) {
+        try {
+          localStorage.setItem(HW_CONFIG.storageKey, name);
+        } catch (_) {
+          // Ignore storage restrictions
+        }
+      }
+
+      /* =========================================================
+         RAIL 1: LEARNER SIGN-IN MODAL & HEADER PILL
+         ========================================================= */
+      function openSignInModal(allowCancel) {
+        els.nameInput.value = hwState.studentName || readStoredName();
+        els.signInError.classList.add('hw-hidden');
+        els.cancelBtn.classList.toggle('hw-hidden', !allowCancel);
+        els.modal.classList.remove('hw-hidden');
+        setTimeout(() => {
+          els.nameInput.focus();
+          els.nameInput.select();
+        }, 20);
+      }
+
+      function closeSignInModal() {
+        els.modal.classList.add('hw-hidden');
+      }
+
+      function updateLearnerPill() {
+        const display = hwState.studentName || 'Sign In / Đăng nhập';
+        els.learnerPillName.textContent = display;
+      }
+
+      els.form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const trimmed = els.nameInput.value.trim();
+        if (!trimmed) {
+          els.signInError.classList.remove('hw-hidden');
+          els.nameInput.focus();
+          return;
+        }
+        hwState.studentName = trimmed;
+        hwState.signedInOnce = true;
+        writeStoredName(trimmed);
+        updateLearnerPill();
+        invalidatePreparedPackage();
+        closeSignInModal();
+      });
+
+      els.cancelBtn.addEventListener('click', () => {
+        if (hwState.signedInOnce) closeSignInModal();
+      });
+
+      els.learnerPill.addEventListener('click', () => {
+        openSignInModal(hwState.signedInOnce);
+      });
+
+      /* =========================================================
+         CANVAS PNG SNAPSHOT CAPTURE (RAIL 2)
+         ========================================================= */
+      function canvasToPngBlob(canvas) {
+        return new Promise((resolve) => {
+          if (!canvas) return resolve(null);
+          if (typeof canvas.toBlob === 'function') {
+            canvas.toBlob((blob) => {
+              if (blob) return resolve(blob);
+              resolve(dataUrlFallbackBlob(canvas));
+            }, 'image/png');
+          } else {
+            resolve(dataUrlFallbackBlob(canvas));
+          }
+        });
+      }
+
+      function dataUrlFallbackBlob(canvas) {
+        try {
+          const dataUrl = canvas.toDataURL('image/png');
+          const parts = dataUrl.split(',');
+          const bin = atob(parts[1]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new Blob([bytes], { type: 'image/png' });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function captureLabCanvasSnapshot(qId) {
+        const meta = LAB_META[qId];
+        if (!meta) return null;
+        const canvas = document.getElementById(meta.canvasId);
+        if (!canvas) return hwState.labBlobs[qId] || null;
+        const blob = await canvasToPngBlob(canvas);
+        if (blob) {
+          hwState.labBlobs[qId] = blob;
+          syncHwUI();
+        }
+        return blob;
+      }
+
+      /* =========================================================
+         READABLE FORMATTERS & COLLECTOR (RAIL 2)
+         ========================================================= */
+      const Q5_MAP = {
+        a: 'A — Measurement Bias (recall inaccuracy)',
+        b: 'B — Convenience / Selection Bias (overestimates mean)',
+        c: 'C — Non-Response Bias (underestimates mean)',
+        d: 'D — Simple Random Sampling (unbiased)'
+      };
+
+      const Q7_MAP = {
+        '18': 'A — 18% (36 / 200)',
+        '60': 'B — 60% (36 / 60)',
+        '90': 'C — 90% (36 / 40)',
+        '30': 'D — 30% (60 / 200)'
+      };
+
+      const Q8_MAP = {
+        a: 'A — Remains strongly right-skewed with SD σ',
+        b: 'B — Approximately normal with smaller SE = σ / √n',
+        c: 'C — Uniform across all spending values with mean 0',
+        d: 'D — Left-skewed because n = 50 > 30'
+      };
+
+      const Q9_MAP = {
+        a: 'A — Buying umbrellas causes hot phở cravings',
+        b: 'B — Negative r = −0.78 means almost no relationship',
+        c: 'C — Strong negative linear relationship (distraction vs. GPA); rainfall is a confounding variable for umbrellas & phở',
+        d: 'D — Umbrellas & phở have a weaker relationship than distraction & GPA'
+      };
+
+      const Q4_SKEW_MAP = {
+        left: 'Left-skewed',
+        sym: 'Symmetric',
+        right: 'Right-skewed'
+      };
+
+      const Q11_MAP = {
+        type1: 'Type I Error (α)',
+        type2: 'Type II Error (β)'
+      };
+
+      const Q12_DEC_MAP = {
+        reject: 'Reject H₀ (statistically significant)',
+        fail: 'Fail to Reject H₀ (not significant)'
+      };
+
+      const Q12_INTERP_MAP = {
+        wrong1: '1.8% probability that H₀ is true',
+        correct: 'Assuming true mean = 4 min, 1.8% chance of results this extreme or more',
+        wrong2: '98.2% chance next drink is under 4 min'
+      };
+
+      function hasUserAnsweredObjective(qId) {
+        const a = state.answers[qId];
+        if (!a) return false;
+        switch (qId) {
+          case 1: return Boolean(a.a || a.b || a.c || a.d);
+          case 2: return Boolean((a.mean !== undefined && a.mean !== '') || (a.median !== undefined && a.median !== '') || a.choice);
+          case 4: return Boolean((a.iqr !== undefined && a.iqr !== '') || a.skew);
+          case 5:
+          case 7:
+          case 8:
+          case 9: return Boolean(a.choice);
+          case 11: return Boolean(a.c1 || a.c2);
+          case 12: return Boolean(a.decision || a.interp);
+          default: return false;
+        }
+      }
+
+      function gradeUncheckedAnsweredItems() {
+        const prevView = state.currentView;
+        const prevQ = state.currentQ;
+        let gradedAny = false;
+        QUESTIONS.forEach((q) => {
+          if (state.results[q.id]) return;
+          if (!q.isLab && hasUserAnsweredObjective(q.id)) {
+            origValidateQuestion(q.id);
+            gradedAny = true;
+          } else if (q.isLab && hwState.labTouched[q.id]) {
+            origValidateQuestion(q.id);
+            gradedAny = true;
+          }
+        });
+        if (gradedAny) {
+          state.currentView = prevView;
+          state.currentQ = prevQ;
+          origRender();
+        }
+      }
+
+      function formatObjectiveEntry(q) {
+        const a = state.answers[q.id] || {};
+        const res = state.results[q.id];
+        const status = res ? (res.correct ? '✅ Correct' : '❌ Incorrect') : '⏳ Unanswered';
+        let studentAns = '—';
+        let correctAns = '';
+
+        switch (q.id) {
+          case 1:
+            studentAns = hasUserAnsweredObjective(1)
+              ? `(a) ${a.a || '—'}, (b) ${a.b || '—'}, (c) ${a.c || '—'}, (d) ${a.d || '—'}`
+              : '—';
+            correctAns = '(a) Nominal, (b) Ordinal, (c) Interval, (d) Ratio';
+            break;
+          case 2:
+            studentAns = hasUserAnsweredObjective(2)
+              ? `Mean: ${a.mean ?? '—'}, Median: ${a.median ?? '—'}, Best: ${a.choice ? (a.choice === 'median' ? 'Median' : 'Mean') : '—'}`
+              : '—';
+            correctAns = 'Mean: 10, Median: 7, Best: Median';
+            break;
+          case 4:
+            studentAns = hasUserAnsweredObjective(4)
+              ? `IQR: ${a.iqr ?? '—'}, Shape: ${Q4_SKEW_MAP[a.skew] || '—'}`
+              : '—';
+            correctAns = 'IQR: 25, Shape: Right-skewed';
+            break;
+          case 5:
+            studentAns = Q5_MAP[a.choice] || '—';
+            correctAns = Q5_MAP.b;
+            break;
+          case 7:
+            studentAns = Q7_MAP[a.choice] || '—';
+            correctAns = Q7_MAP['60'];
+            break;
+          case 8:
+            studentAns = Q8_MAP[a.choice] || '—';
+            correctAns = Q8_MAP.b;
+            break;
+          case 9:
+            studentAns = Q9_MAP[a.choice] || '—';
+            correctAns = Q9_MAP.c;
+            break;
+          case 11:
+            studentAns = hasUserAnsweredObjective(11)
+              ? `Case 1: ${Q11_MAP[a.c1] || '—'}; Case 2: ${Q11_MAP[a.c2] || '—'}`
+              : '—';
+            correctAns = 'Case 1: Type I Error (α); Case 2: Type II Error (β)';
+            break;
+          case 12:
+            studentAns = hasUserAnsweredObjective(12)
+              ? `Decision: ${Q12_DEC_MAP[a.decision] || '—'}; Interp: ${Q12_INTERP_MAP[a.interp] || '—'}`
+              : '—';
+            correctAns = `Decision: ${Q12_DEC_MAP.reject}; Interp: ${Q12_INTERP_MAP.correct}`;
+            break;
+        }
+
+        return {
+          id: q.id,
+          question: `Q${q.id}: ${q.title}`,
+          module: q.module,
+          studentAns,
+          correctAns,
+          status,
+          correct: Boolean(res && res.correct)
+        };
+      }
+
+      function formatLabEntries() {
+        const prob3 = (normalCDF(85, state.lab3.mu, state.lab3.sigma) - normalCDF(65, state.lab3.mu, state.lab3.sigma)) * 100;
+        const ex6 = state.lab6.n * state.lab6.p;
+        const sd6 = Math.sqrt(state.lab6.n * state.lab6.p * (1 - state.lab6.p));
+        const shape6 = state.lab6.p < 0.48 ? 'Right-skewed' : (state.lab6.p > 0.52 ? 'Left-skewed' : 'Symmetric');
+        const m10 = computeQ10Metrics(state.lab10.m, state.lab10.b);
+
+        return [
+          {
+            id: 3,
+            question: 'Q3: Graph Lab #1 — Normal Distribution Explorer',
+            params: `μ = ${state.lab3.mu}, σ = ${state.lab3.sigma.toFixed(1)}`,
+            metrics: `P(65 ≤ X ≤ 85) = ${prob3.toFixed(1)}%`,
+            target: 'μ = 75, σ = 5.0 (±0.5) → ~95.4%',
+            status: state.results[3] ? (state.results[3].correct ? '✅ Correct' : '❌ Incorrect') : '⏳ Not Checked',
+            filename: LAB_META[3].filename,
+            hasBlob: Boolean(hwState.labBlobs[3])
+          },
+          {
+            id: 6,
+            question: 'Q6: Graph Lab #2 — Binomial Distribution Histogram',
+            params: `n = ${state.lab6.n}, p = ${state.lab6.p.toFixed(2)}`,
+            metrics: `E(X) = ${ex6.toFixed(2)}, SD = ${sd6.toFixed(2)}, Shape = ${shape6}`,
+            target: 'n = 20, p = 0.30 → E(X) = 6.00',
+            status: state.results[6] ? (state.results[6].correct ? '✅ Correct' : '❌ Incorrect') : '⏳ Not Checked',
+            filename: LAB_META[6].filename,
+            hasBlob: Boolean(hwState.labBlobs[6])
+          },
+          {
+            id: 10,
+            question: 'Q10: Graph Lab #3 — Least Squares Regression Fitter',
+            params: `ŷ = ${state.lab10.m.toFixed(1)}x + ${state.lab10.b}`,
+            metrics: `SSE = ${m10.sse.toFixed(1)}, R² = ${m10.r2.toFixed(3)} (OLS: ŷ = ${Q10_OLS.m.toFixed(2)}x + ${Q10_OLS.b.toFixed(2)}, min SSE = ${Q10_OLS.minSSE.toFixed(1)})`,
+            target: 'R² ≥ 0.96 or SSE ≤ 1.15 × min SSE',
+            status: state.results[10] ? (state.results[10].correct ? '✅ Correct' : '❌ Incorrect') : '⏳ Not Checked',
+            filename: LAB_META[10].filename,
+            hasBlob: Boolean(hwState.labBlobs[10])
+          }
+        ];
+      }
+
+      async function collectActivitySubmission() {
+        // Capture currently visible lab canvas if any
+        if (state.currentView === 'question' && GRAPH_LAB_IDS.has(state.currentQ)) {
+          await captureLabCanvasSnapshot(state.currentQ);
+        }
+
+        // Grade any answered-but-unchecked items cleanly
+        gradeUncheckedAnsweredItems();
+
+        const objectiveRows = QUESTIONS.filter(q => !q.isLab).map(formatObjectiveEntry);
+        const labRows = formatLabEntries();
+
+        const files = [];
+        [3, 6, 10].forEach((qId) => {
+          if (hwState.labBlobs[qId]) {
+            files.push({
+              filename: LAB_META[qId].filename,
+              blob: hwState.labBlobs[qId],
+              label: LAB_META[qId].label,
+              status: state.results[qId] ? (state.results[qId].correct ? '✅ Correct' : '❌ Incorrect') : '⏳ Captured'
+            });
+          }
+        });
+
+        const completedCount = Object.keys(state.results).length;
+        const totalQuestions = QUESTIONS.length;
+        const correctCount = Object.values(state.results).filter(r => r.correct).length;
+        const pct = Math.round((correctCount / totalQuestions) * 100);
+
+        const moduleBreakdown = MODULES.map(mod => {
+          const modCorrect = mod.questions.filter(id => state.results[id]?.correct).length;
+          return `${mod.name} (${modCorrect}/${mod.questions.length})`;
+        }).join(' · ');
+
+        return {
+          studentName: hwState.studentName || 'Student',
+          completedCount,
+          totalQuestions,
+          correctCount,
+          pct,
+          openEndedCount: 0,
+          moduleBreakdown,
+          objectiveRows,
+          labRows,
+          files
+        };
+      }
+
+      /* =========================================================
+         RAIL 4: OBSIDIAN-FLAVORED MARKDOWN REPORT GENERATOR
+         ========================================================= */
+      function buildObsidianMarkdown(data) {
+        const now = new Date();
+        const dateStr = formatLocalDate(now);
+        const dateTimeStr = formatLocalDateTime(now);
+        const titleStr = `${HW_CONFIG.activityTitle} - ${data.studentName}`;
+
+        const lines = [
+          '---',
+          `title: "${escapeYamlString(titleStr)}"`,
+          `activity: "${escapeYamlString(HW_CONFIG.activityTitle)}"`,
+          `course_id: "${escapeYamlString(HW_CONFIG.courseId)}"`,
+          `activity_id: "${escapeYamlString(HW_CONFIG.activityId)}"`,
+          `student: "${escapeYamlString(data.studentName)}"`,
+          `date: "${dateStr}"`,
+          `completed_items: "${data.completedCount}/${data.totalQuestions}"`,
+          `objective_score: "${data.correctCount}/${data.totalQuestions}"`,
+          `artifacts_attached: ${data.files.length}`,
+          `tags: [${HW_CONFIG.tags.join(', ')}]`,
+          '---',
+          '',
+          `# ${HW_CONFIG.activityTitle} — Student Submission`,
+          '',
+          '> [!summary] Submission Overview',
+          `> - **Student:** ${data.studentName}`,
+          `> - **Submitted:** ${dateTimeStr}`,
+          `> - **Completion:** ${data.completedCount} / ${data.totalQuestions} items completed`,
+          `> - **Objective Score:** ${data.correctCount} / ${data.totalQuestions} (${data.pct}%)`,
+          `> - **Modules:** ${data.moduleBreakdown}`,
+          `> - **Open-Ended Responses:** ${data.openEndedCount}`,
+          `> - **Artifacts Attached:** ${data.files.length}`,
+          ''
+        ];
+
+        // Media / Artifacts section (only if artifacts exist)
+        if (data.files.length > 0) {
+          lines.push('## Attached Graph Lab Artifacts', '');
+          data.files.forEach((f) => {
+            lines.push(`- **${f.label}** (${f.status}):`);
+            lines.push(`  ![[${f.filename}]]`);
+          });
+          lines.push('');
+        }
+
+        // Objective / Structured Questions Table
+        lines.push('## Objective & Structured Questions', '');
+        lines.push('| Question | Student Answer | Correct Answer | Result |');
+        lines.push('| :--- | :--- | :--- | :--- |');
+        data.objectiveRows.forEach((row) => {
+          lines.push(
+            `| ${escapeMdCell(row.question)} | ${escapeMdCell(row.studentAns)} | ${escapeMdCell(row.correctAns)} | ${escapeMdCell(row.status)} |`
+          );
+        });
+        lines.push('');
+
+        // Interactive Graph Lab Challenges
+        lines.push('## Interactive Graph Labs', '');
+        lines.push('| Lab Challenge | Final Parameters | Computed Metrics | Target Criteria | Result |');
+        lines.push('| :--- | :--- | :--- | :--- | :--- |');
+        data.labRows.forEach((lab) => {
+          lines.push(
+            `| ${escapeMdCell(lab.question)} | ${escapeMdCell(lab.params)} | ${escapeMdCell(lab.metrics)} | ${escapeMdCell(lab.target)} | ${escapeMdCell(lab.status)} |`
+          );
+        });
+        lines.push('');
+
+        data.labRows.forEach((lab) => {
+          lines.push(`### ${lab.question}`);
+          lines.push(`- **Parameters:** ${lab.params}`);
+          lines.push(`- **Metrics:** ${lab.metrics}`);
+          lines.push(`- **Target:** ${lab.target}`);
+          lines.push(`- **Result:** ${lab.status}`);
+          if (lab.hasBlob) {
+            lines.push(`- **Snapshot:** ![[${lab.filename}]]`);
+          } else {
+            lines.push('- **Snapshot:** _Not captured_');
+          }
+          lines.push('');
+        });
+
+        return lines.join('\n');
+      }
+
+      /* =========================================================
+         RAIL 5: PURE VANILLA JS PKZIP (STORE / METHOD 0) ARCHIVER
+         ========================================================= */
+      const CRC32_TABLE = (() => {
+        const table = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          table[i] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function getDosDateTime(date) {
+        const d = date || new Date();
+        const year = Math.max(1980, d.getFullYear());
+        const dosTime = ((d.getHours() & 0x1F) << 11) |
+                        ((d.getMinutes() & 0x3F) << 5) |
+                        ((d.getSeconds() >> 1) & 0x1F);
+        const dosDate = (((year - 1980) & 0x7F) << 9) |
+                        (((d.getMonth() + 1) & 0x0F) << 5) |
+                        (d.getDate() & 0x1F);
+        return { dosTime, dosDate };
+      }
+
+      async function buildPkzipBlob(baseName, mdText, files) {
+        const encoder = new TextEncoder();
+        const { dosTime, dosDate } = getDosDateTime(new Date());
+
+        const entries = [
+          {
+            path: `${baseName}/${baseName}.md`,
+            data: encoder.encode(mdText)
+          }
+        ];
+
+        for (const f of files) {
+          const buf = await f.blob.arrayBuffer();
+          entries.push({
+            path: `${baseName}/${f.filename}`,
+            data: new Uint8Array(buf)
+          });
+        }
+
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const entry of entries) {
+          const nameBytes = encoder.encode(entry.path);
+          const dataBytes = entry.data;
+          const checksum = crc32(dataBytes);
+          const size = dataBytes.length;
+
+          // Local File Header (30 bytes + filename)
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034B50, true);  // Signature
+          lv.setUint16(4, 20, true);          // Version needed (2.0)
+          lv.setUint16(6, 0x0800, true);      // UTF-8 flag
+          lv.setUint16(8, 0, true);           // Method 0 (STORE)
+          lv.setUint16(10, dosTime, true);
+          lv.setUint16(12, dosDate, true);
+          lv.setUint32(14, checksum, true);
+          lv.setUint32(18, size, true);       // Compressed size
+          lv.setUint32(22, size, true);       // Uncompressed size
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);          // Extra field length
+          lh.set(nameBytes, 30);
+
+          localParts.push(lh, dataBytes);
+
+          // Central Directory Header (46 bytes + filename)
+          const cd = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(cd.buffer);
+          cv.setUint32(0, 0x02014B50, true);  // Signature
+          cv.setUint16(4, 20, true);          // Version made by
+          cv.setUint16(6, 20, true);          // Version needed
+          cv.setUint16(8, 0x0800, true);      // UTF-8 flag
+          cv.setUint16(10, 0, true);          // Method 0 (STORE)
+          cv.setUint16(12, dosTime, true);
+          cv.setUint16(14, dosDate, true);
+          cv.setUint32(16, checksum, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);          // Extra length
+          cv.setUint16(32, 0, true);          // Comment length
+          cv.setUint16(34, 0, true);          // Disk number start
+          cv.setUint16(36, 0, true);          // Internal attrs
+          cv.setUint32(38, 0, true);          // External attrs
+          cv.setUint32(42, offset, true);     // Relative offset of local header
+          cd.set(nameBytes, 46);
+
+          centralParts.push(cd);
+          offset += lh.length + dataBytes.length;
+        }
+
+        const centralSize = centralParts.reduce((acc, part) => acc + part.length, 0);
+
+        // End of Central Directory Record (22 bytes)
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054B50, true);        // Signature
+        ev.setUint16(4, 0, true);                 // Disk number
+        ev.setUint16(6, 0, true);                 // Start disk
+        ev.setUint16(8, entries.length, true);    // Entries on this disk
+        ev.setUint16(10, entries.length, true);   // Total entries
+        ev.setUint32(12, centralSize, true);      // Size of central directory
+        ev.setUint32(16, offset, true);           // Offset of central directory
+        ev.setUint16(20, 0, true);                // Comment length
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+      }
+
+      /* =========================================================
+         RAIL 6: READINESS GUARDRAILS, PACKAGE STEP & SUBMIT CARD
+         ========================================================= */
+      function invalidatePreparedPackage() {
+        hwState.lastBaseName = '';
+        hwState.lastMdText = '';
+        hwState.lastFiles = [];
+        hwState.lastZipBlob = null;
+        els.submitCard.classList.add('hw-hidden');
+        els.sendTeacherBtn.disabled = false;
+        els.sendTeacherBtn.textContent = 'SUBMIT TO TEACHER / NỘP BÀI CHO GIẢNG VIÊN';
+      }
+
+      function syncHwUI() {
+        // Show persistent submission panel on Final Report view; keep static DOM intact
+        const isReport = state.currentView === 'report';
+        els.submitPanel.classList.toggle('hw-hidden', !isReport);
+
+        // Readiness counters
+        const completedIds = Object.keys(state.results).map(Number);
+        const completedCount = completedIds.length;
+        const missingQuestions = QUESTIONS.filter(q => !state.results[q.id]).map(q => `Q${q.id}`);
+
+        const labIds = [3, 6, 10];
+        const capturedLabIds = labIds.filter(id => Boolean(hwState.labBlobs[id]));
+        const missingLabs = labIds.filter(id => !hwState.labBlobs[id]).map(id => `Q${id}`);
+
+        els.checkQuestionsCount.textContent = `${completedCount} / 12`;
+        els.checkQuestionsCard.classList.toggle('hw-ready', completedCount === 12);
+
+        els.checkLabsCount.textContent = `${capturedLabIds.length} / 3`;
+        els.checkLabsCard.classList.toggle('hw-ready', capturedLabIds.length === 3);
+
+        const allReady = completedCount === 12 && capturedLabIds.length === 3;
+
+        if (allReady) {
+          els.warningBox.classList.add('hw-hidden');
+          els.overrideCheck.checked = false;
+          els.prepareBtn.disabled = false;
+        } else {
+          els.warningBox.classList.remove('hw-hidden');
+          const listItems = [];
+          if (missingQuestions.length > 0) {
+            listItems.push(`<li><strong>Unchecked questions (${missingQuestions.length}) / Câu chưa kiểm tra:</strong> ${missingQuestions.join(', ')}</li>`);
+          }
+          if (missingLabs.length > 0) {
+            listItems.push(`<li><strong>Missing Graph Lab PNG snapshots (${missingLabs.length}) / Thiếu ảnh biểu đồ:</strong> ${missingLabs.join(', ')} (open each lab &amp; click "Check Graph Model")</li>`);
+          }
+          els.warningText.textContent = 'Complete all items below or tick the confirmation box to submit partial work. / Hãy hoàn thành tất cả các mục hoặc đánh dấu xác nhận để nộp một phần.';
+          els.missingList.innerHTML = listItems.join('');
+          els.prepareBtn.disabled = !els.overrideCheck.checked;
+        }
+      }
+
+      els.overrideCheck.addEventListener('change', () => {
+        syncHwUI();
+      });
+
+      els.prepareBtn.addEventListener('click', async () => {
+        if (!hwState.studentName) {
+          openSignInModal(false);
+          return;
+        }
+
+        els.prepareBtn.disabled = true;
+        const origLabel = els.prepareBtn.textContent;
+        els.prepareBtn.textContent = '⏳ Packaging Submission... / Đang đóng gói...';
+
+        try {
+          const collected = await collectActivitySubmission();
+          const baseName = generateBaseName(collected.studentName);
+          const mdText = buildObsidianMarkdown(collected);
+          const sendFiles = collected.files.map(f => ({ filename: f.filename, blob: f.blob }));
+          const zipBlob = await buildPkzipBlob(baseName, mdText, sendFiles);
+
+          hwState.lastBaseName = baseName;
+          hwState.lastMdText = mdText;
+          hwState.lastFiles = sendFiles;
+          hwState.lastZipBlob = zipBlob;
+
+          const kb = Math.max(1, Math.round(zipBlob.size / 1024));
+          els.pkgScore.textContent = `${collected.correctCount} / ${collected.totalQuestions} (${collected.pct}%)`;
+          els.pkgArtifacts.textContent = `${sendFiles.length} PNG`;
+          els.pkgSize.textContent = `${kb} KB`;
+          els.pkgFilename.textContent = `${baseName}.zip`;
+
+          els.sendTeacherBtn.disabled = false;
+          els.sendTeacherBtn.textContent = 'SUBMIT TO TEACHER / NỘP BÀI CHO GIẢNG VIÊN';
+          els.submitCard.classList.remove('hw-hidden');
+        } catch (err) {
+          alert('Failed to package submission. Please try again. / Lỗi khi đóng gói bài nộp.');
+        } finally {
+          els.prepareBtn.textContent = origLabel;
+          syncHwUI();
+        }
+      });
+
+      /* =========================================================
+         ALTERNATE DOWNLOADS POPOVER (GEAR MENU)
+         ========================================================= */
+      function setGearPopoverOpen(open) {
+        els.gearPopover.classList.toggle('hw-hidden', !open);
+        els.gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      els.gearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = els.gearBtn.getAttribute('aria-expanded') === 'true';
+        setGearPopoverOpen(!isOpen);
+      });
+
+      els.downloadZipBtn.addEventListener('click', () => {
+        if (!hwState.lastZipBlob || !hwState.lastBaseName) {
+          alert('Please prepare/package your submission first. / Vui lòng chuẩn bị gói bài nộp trước.');
+          return;
+        }
+        triggerBlobDownload(hwState.lastZipBlob, `${hwState.lastBaseName}.zip`);
+        hwState.submittedOrDownloaded = true;
+        setGearPopoverOpen(false);
+      });
+
+      els.downloadMdBtn.addEventListener('click', () => {
+        if (!hwState.lastMdText || !hwState.lastBaseName) {
+          alert('Please prepare/package your submission first. / Vui lòng chuẩn bị gói bài nộp trước.');
+          return;
+        }
+        const mdBlob = new Blob([hwState.lastMdText], { type: 'text/markdown;charset=utf-8' });
+        triggerBlobDownload(mdBlob, `${hwState.lastBaseName}.md`);
+        hwState.submittedOrDownloaded = true;
+        setGearPopoverOpen(false);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!els.gearPopover.classList.contains('hw-hidden')) {
+          if (!els.gearPopover.contains(e.target) && e.target !== els.gearBtn) {
+            setGearPopoverOpen(false);
+          }
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !els.gearPopover.classList.contains('hw-hidden')) {
+          setGearPopoverOpen(false);
+          els.gearBtn.focus();
+        }
+      });
+
+      /* =========================================================
+         RAIL 7: CLOUDFLARE / SHAREPOINT SUBMISSION & UNLOAD GUARD
+         ========================================================= */
+      els.sendTeacherBtn.addEventListener('click', async () => {
+        const btn = els.sendTeacherBtn;
+        if (!window.SovraegSubmit) {
+          alert('Submission script (hw-submit.js) did not load. Please open this page from the hosted link or use the gear menu (⚙) to download your submission.');
+          return;
+        }
+        if (!hwState.lastMdText) {
+          alert('Please prepare/package your submission first.');
+          return;
+        }
+        btn.disabled = true;
+        try {
+          await window.SovraegSubmit.send({
+            config: { courseId: HW_CONFIG.courseId, activityId: HW_CONFIG.activityId },
+            studentName: hwState.studentName || 'Student',
+            baseName: hwState.lastBaseName,
+            mdText: hwState.lastMdText,
+            files: hwState.lastFiles
+          });
+          hwState.submittedOrDownloaded = true;
+          btn.textContent = '✅ Submitted to Teacher!';
+        } catch (err) {
+          btn.disabled = false;
+        }
+      });
+
+      function hasUnsavedWork() {
+        return (
+          hwState.hasActivity ||
+          Object.keys(state.results).length > 0 ||
+          Object.keys(state.answers).length > 0 ||
+          Object.keys(hwState.labBlobs).length > 0
+        );
+      }
+
+      window.addEventListener('beforeunload', (e) => {
+        if (hasUnsavedWork() && !hwState.submittedOrDownloaded) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      /* =========================================================
+         NON-INTRUSIVE HOST HOOKS (PRESERVING 100% ORIGINAL LOGIC)
+         ========================================================= */
+      const origRender = window.render;
+      const origValidateQuestion = window.validateQuestion;
+
+      window.render = function () {
+        const result = origRender.apply(this, arguments);
+        syncHwUI();
+        return result;
+      };
+
+      window.validateQuestion = function (qId) {
+        const result = origValidateQuestion.apply(this, arguments);
+        hwState.hasActivity = true;
+        hwState.submittedOrDownloaded = false;
+        if (GRAPH_LAB_IDS.has(qId)) {
+          hwState.labTouched[qId] = true;
+          captureLabCanvasSnapshot(qId);
+        }
+        invalidatePreparedPackage();
+        syncHwUI();
+        return result;
+      };
+
+      // Delegated listeners on #activityMount for slider snapshots, activity tracking, and lab resets
+      const activityMount = document.getElementById('activityMount');
+
+      activityMount.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!target) return;
+        hwState.hasActivity = true;
+        hwState.submittedOrDownloaded = false;
+        invalidatePreparedPackage();
+        if (target.id === 'q3MuSlider' || target.id === 'q3SigmaSlider') hwState.labTouched[3] = true;
+        if (target.id === 'q6NSlider' || target.id === 'q6PSlider') hwState.labTouched[6] = true;
+        if (target.id === 'q10MSlider' || target.id === 'q10BSlider') hwState.labTouched[10] = true;
+      });
+
+      activityMount.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!target) return;
+        if (target.id === 'q3MuSlider' || target.id === 'q3SigmaSlider') {
+          hwState.labTouched[3] = true;
+          captureLabCanvasSnapshot(3);
+        } else if (target.id === 'q6NSlider' || target.id === 'q6PSlider') {
+          hwState.labTouched[6] = true;
+          captureLabCanvasSnapshot(6);
+        } else if (target.id === 'q10MSlider' || target.id === 'q10BSlider') {
+          hwState.labTouched[10] = true;
+          captureLabCanvasSnapshot(10);
+        }
+      });
+
+      activityMount.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.id === 'resetLabBtn') {
+          hwState.labBlobs = {};
+          hwState.labTouched = {};
+          hwState.hasActivity = false;
+          hwState.submittedOrDownloaded = false;
+          els.overrideCheck.checked = false;
+          invalidatePreparedPackage();
+          setTimeout(syncHwUI, 0);
+          return;
+        }
+        if (
+          btn.classList.contains('option-card') ||
+          btn.classList.contains('choice-pill')
+        ) {
+          hwState.hasActivity = true;
+          hwState.submittedOrDownloaded = false;
+          invalidatePreparedPackage();
+        }
+      });
+
+      // Boot Rails
+      const storedName = readStoredName();
+      if (storedName) {
+        hwState.studentName = storedName;
+        updateLearnerPill();
+      }
+      syncHwUI();
+      openSignInModal(false);
+    })();
+  </script>
+</body>
+</html>
