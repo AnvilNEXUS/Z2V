@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Academic Writing Task 1 — Global Hybrid Vehicle Sales</title>
+
+  <!-- Fonts: Inter for crisp UI/chart labels, Source Serif 4 for authentic academic exam typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Source Serif 4"', 'Georgia', 'Cambria', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js v4.4.3 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Theme variables for Exam Clean (default), High-Contrast Projector, and Print-Friendly */
+    :root {
+      --bg-page: #f7f6f2;
+      --bg-card: #ffffff;
+      --border-card: #e2e0d8;
+      --text-primary: #1e242b;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --prompt-bg: #faf9f6;
+      --prompt-border: #d6d3c9;
+      --badge-bg: #f1f0eb;
+      --badge-text: #374151;
+    }
+
+    body[data-theme="projector"] {
+      --bg-page: #eef1f5;
+      --bg-card: #ffffff;
+      --border-card: #1e293b;
+      --text-primary: #090d16;
+      --text-secondary: #1e293b;
+      --text-muted: #334155;
+      --prompt-bg: #f8fafc;
+      --prompt-border: #334155;
+      --badge-bg: #0f172a;
+      --badge-text: #ffffff;
+    }
+
+    body[data-theme="print"] {
+      --bg-page: #ffffff;
+      --bg-card: #ffffff;
+      --border-card: #111827;
+      --text-primary: #000000;
+      --text-secondary: #1f2937;
+      --text-muted: #374151;
+      --prompt-bg: #ffffff;
+      --prompt-border: #374151;
+      --badge-bg: #f3f4f6;
+      --badge-text: #111827;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .exam-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-card);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .prompt-block {
+      background-color: var(--prompt-bg);
+      border-left-color: var(--prompt-border);
+    }
+
+    .rubric-badge {
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    /* Drawer smooth slide-over animation */
+    #config-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    #config-drawer {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Hide number input spinners for cleaner compact grid */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.45;
+    }
+
+    /* Clean Print Output */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        padding: 0 !important;
+      }
+      #gear-trigger,
+      #config-backdrop,
+      #config-drawer,
+      #highlight-banner {
+        display: none !important;
+      }
+      .exam-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen py-6 px-4 sm:py-10 sm:px-6 lg:px-8" data-theme="exam-clean">
+
+  <!-- Main Exam Sheet Container -->
+  <main class="max-w-4xl mx-auto space-y-6">
+
+    <!-- 1. VERBATIM IELTS QUESTION HEADER CARD -->
+    <section id="prompt-card" class="exam-card rounded-2xl border shadow-sm p-6 sm:p-8 lg:p-10">
+      <!-- Populated dynamically by renderPrompt() -->
+    </section>
+
+    <!-- 2. PRIMARY INTERACTIVE VISUALIZATION STAGE -->
+    <section id="visual-card" class="exam-card relative rounded-2xl border shadow-sm p-5 sm:p-8">
+
+      <!-- Discrete Concealed Configurator Trigger (Top-Right) -->
+      <button
+        id="gear-trigger"
+        type="button"
+        aria-label="Open Configurator"
+        title="Configurator (Ctrl + ,)"
+        class="absolute top-4 right-4 sm:top-5 sm:right-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100/80 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+
+      <!-- Chart Title & Optional Active Highlight Indicator -->
+      <div class="text-center mb-4 sm:mb-6 pr-8 pl-8">
+        <h2 id="chart-title-heading" class="text-lg sm:text-xl font-bold tracking-tight">
+          Global hybrid vehicle sales
+        </h2>
+        <!-- Active Highlight Indicator Pill (hidden unless a highlight is active) -->
+        <div id="highlight-banner" class="hidden mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
+          <span id="highlight-banner-text">Focused</span>
+          <button
+            id="clear-focus-inline"
+            type="button"
+            class="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900 font-semibold focus:outline-none"
+            title="Clear focus"
+          >
+            <span>Clear focus</span>
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Chart Canvas Container -->
+      <div class="relative w-full h-[340px] sm:h-[410px] md:h-[440px]">
+        <canvas id="hybrid-sales-chart" aria-label="Global hybrid vehicle sales bar chart" role="img"></canvas>
+      </div>
+
+      <!-- Interactive Custom HTML Legend (Pill Container matching Cambridge layout) -->
+      <div class="mt-5 flex justify-center">
+        <div
+          id="custom-legend"
+          class="inline-flex flex-wrap items-center justify-center gap-3 sm:gap-5 px-5 py-2 rounded-full border border-slate-300/90 bg-white/90 shadow-xs"
+          role="list"
+          aria-label="Chart legend"
+        >
+          <!-- Populated dynamically by renderLegend() -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Extension Module Mount Point (unused by default until modules are registered) -->
+    <div id="extension-modules-root" class="space-y-6 hidden"></div>
+  </main>
+
+  <!-- 3. CONCEALED SLIDE-OVER CONFIGURATOR DRAWER -->
+  <div
+    id="config-backdrop"
+    class="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] z-40 hidden opacity-0"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="config-drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 z-50 translate-x-full flex flex-col"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="config-drawer-title"
+  >
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+      <div>
+        <h3 id="config-drawer-title" class="text-sm font-bold text-slate-900 tracking-tight">
+          Visualization Configurator
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Edit figures, toggle visibility, or adjust display</p>
+      </div>
+      <button
+        id="close-drawer-btn"
+        type="button"
+        aria-label="Close Configurator"
+        class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div id="config-tabs" class="flex border-b border-slate-200 bg-white px-3 pt-2 gap-1" role="tablist">
+      <button type="button" role="tab" data-tab="data" class="config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors">
+        Data &amp; Labels
+      </button>
+      <button type="button" role="tab" data-tab="visibility" class="config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors">
+        Visibility &amp; Focus
+      </button>
+      <button type="button" role="tab" data-tab="display" class="config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors">
+        Display
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div id="config-body" class="flex-1 overflow-y-auto p-5 space-y-5 text-sm">
+      <!-- Rendered dynamically by renderConfigurator() -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3">
+      <button
+        id="reset-original-btn"
+        type="button"
+        class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+      >
+        Reset to Original
+      </button>
+      <button
+        id="done-drawer-btn"
+        type="button"
+        class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+      >
+        Done
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. CENTRALIZED EXTENSIBLE STATE ARCHITECTURE (APP_STATE)
+     * ============================================================================
+     */
+    const INITIAL_DATA = {
+      title: "Global hybrid vehicle sales",
+      yAxisLabel: "number of sales",
+      categories: [
+        { id: "y2006", label: "2006" },
+        { id: "y2007", label: "2007" },
+        { id: "y2008", label: "2008" },
+        { id: "y2009", label: "2009" }
+      ],
+      series: [
+        {
+          id: "japan",
+          label: "Japan",
+          color: "#2E83A6",
+          printColor: "#334155",
+          values: [55000, 70000, 95000, 330000],
+          estimated: true
+        },
+        {
+          id: "us",
+          label: "US",
+          color: "#B95C96",
+          printColor: "#64748b",
+          values: [250000, 350000, 315000, 290000],
+          estimated: true
+        },
+        {
+          id: "other",
+          label: "other",
+          color: "#F7B917",
+          printColor: "#cbd5e1",
+          values: [55000, 85000, 110000, 120000],
+          estimated: true
+        }
+      ]
+    };
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const APP_STATE = {
+      prompt: {
+        rubric: "WRITING TASK 1",
+        timeGuide: "About 20 minutes",
+        wordGuide: "At least 150 words",
+        instructionLine: "You should spend about 20 minutes on this task.",
+        questionLines: [
+          "The chart below gives information on the global sale of hybrid vehicles* between 2006 and 2009.",
+          "Summarise the information by selecting and reporting the main features, and make comparisons where relevant."
+        ],
+        footnote: "* vehicles that use both fuel and electricity",
+        closingRubric: "Write at least 150 words."
+      },
+      visualType: "bar",
+      originalData: Object.freeze(deepClone(INITIAL_DATA)),
+      currentData: deepClone(INITIAL_DATA),
+      visibility: {
+        series: { japan: true, us: true, other: true },
+        categories: { y2006: true, y2007: true, y2008: true, y2009: true }
+      },
+      highlighted: {
+        series: [],     // array of series IDs
+        categories: []  // array of category IDs
+      },
+      display: {
+        showDataLabels: false,
+        showGridlines: true,
+        orientation: "vertical",       // "vertical" | "horizontal"
+        totalBadgesMode: "original",   // "original" | "all" | "hidden"
+        showAverageLine: false,
+        theme: "exam-clean"            // "exam-clean" | "projector" | "print"
+      },
+      ui: {
+        drawerOpen: false,
+        activeTab: "data" // "data" | "visibility" | "display" | custom module tab
+      },
+      modules: {}
+    };
+
+    let chartInstance = null;
+
+    /**
+     * ============================================================================
+     * 2. UTILITY HELPERS
+     * ============================================================================
+     */
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString("en-US");
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getSeriesColor(seriesObj, isDimmed) {
+      const baseHex = APP_STATE.display.theme === "print" ? seriesObj.printColor : seriesObj.color;
+      return hexToRgba(baseHex, isDimmed ? 0.15 : 1);
+    }
+
+    function isBarHighlighted(seriesId, categoryId) {
+      const hasSeriesFocus = APP_STATE.highlighted.series.length > 0;
+      const hasCatFocus = APP_STATE.highlighted.categories.length > 0;
+      if (!hasSeriesFocus && !hasCatFocus) return true;
+      const matchSeries = !hasSeriesFocus || APP_STATE.highlighted.series.includes(seriesId);
+      const matchCat = !hasCatFocus || APP_STATE.highlighted.categories.includes(categoryId);
+      return matchSeries && matchCat;
+    }
+
+    function getVisibleCategories() {
+      return APP_STATE.currentData.categories
+        .map((cat, idx) => ({ ...cat, originalIndex: idx }))
+        .filter((cat) => APP_STATE.visibility.categories[cat.id]);
+    }
+
+    function getVisibleSeries() {
+      return APP_STATE.currentData.series.filter((s) => APP_STATE.visibility.series[s.id]);
+    }
+
+    function getYearTotalVisible(catOriginalIndex) {
+      return getVisibleSeries().reduce((sum, s) => sum + (Number(s.values[catOriginalIndex]) || 0), 0);
+    }
+
+    /**
+     * ============================================================================
+     * 3. RENDER PROMPT (VERBATIM ACADEMIC HEADER)
+     * ============================================================================
+     */
+    function renderPrompt() {
+      const p = APP_STATE.prompt;
+      const container = document.getElementById("prompt-card");
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="rubric-badge inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase">
+            ${p.rubric}
+          </span>
+          <span class="text-slate-300 select-none" aria-hidden="true">|</span>
+          <span class="text-xs font-medium text-slate-600">${p.timeGuide}</span>
+          <span class="text-slate-300 select-none" aria-hidden="true">|</span>
+          <span class="text-xs font-medium text-slate-600">${p.wordGuide}</span>
+        </div>
+
+        <p class="font-serif text-base sm:text-[17px] text-slate-800 mb-4">
+          ${p.instructionLine}
+        </p>
+
+        <div class="prompt-block border-l-4 rounded-r-xl pl-5 pr-4 py-4 my-4 space-y-3 font-serif italic text-base sm:text-[17.5px] leading-relaxed text-slate-900">
+          ${p.questionLines.map((line) => `<p>${line}</p>`).join("")}
+        </div>
+
+        <p class="font-serif italic text-sm text-slate-600 mt-3 mb-4 pl-1">
+          ${p.footnote}
+        </p>
+
+        <p class="font-serif text-base sm:text-[17px] font-semibold text-slate-900">
+          ${p.closingRubric}
+        </p>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 4. CUSTOM CHART.JS PLUGINS
+     * ============================================================================
+     */
+
+    // Plugin A: Pill-framed X-Axis category labels (inspired by original Cambridge sheet)
+    const categoryPillPlugin = {
+      id: "categoryPillPlugin",
+      afterDraw(chart) {
+        if (APP_STATE.display.orientation !== "vertical") return;
+        const { ctx, scales } = chart;
+        const xAxis = scales.x;
+        if (!xAxis || !xAxis.ticks || xAxis.ticks.length === 0) return;
+
+        ctx.save();
+        const isProjector = APP_STATE.display.theme === "projector";
+        const isPrint = APP_STATE.display.theme === "print";
+        const pillW = isProjector ? 76 : 64;
+        const pillH = isProjector ? 28 : 24;
+        const radius = 8;
+
+        xAxis.ticks.forEach((tick, i) => {
+          const xCenter = xAxis.getPixelForTick(i);
+          const yCenter = xAxis.top + 18;
+          const x = xCenter - pillW / 2;
+          const y = yCenter - pillH / 2;
+
+          // Draw subtle rounded pill border
+          ctx.beginPath();
+          ctx.roundRect(x, y, pillW, pillH, radius);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = isProjector ? 1.6 : 1.1;
+          ctx.strokeStyle = isPrint ? "#374151" : (isProjector ? "#1e293b" : "#d8a8c4");
+          ctx.stroke();
+
+          // Draw label text
+          ctx.fillStyle = isPrint ? "#000000" : "#1e242b";
+          ctx.font = `${isProjector ? "700 13px" : "600 12px"} Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tick.label, xCenter, yCenter + 0.5);
+        });
+        ctx.restore();
+      }
+    };
+
+    // Plugin B: Dynamic Total Sales Callout Pills (2006 & 2009 by default, or All Years)
+    const totalSalesBadgePlugin = {
+      id: "totalSalesBadgePlugin",
+      afterDatasetsDraw(chart) {
+        const mode = APP_STATE.display.totalBadgesMode;
+        if (mode === "hidden") return;
+
+        const visibleCats = getVisibleCategories();
+        const visibleSeries = getVisibleSeries();
+        if (visibleCats.length === 0 || visibleSeries.length === 0) return;
+
+        const { ctx, chartArea, scales } = chart;
+        const isHorizontal = APP_STATE.display.orientation === "horizontal";
+        const isProjector = APP_STATE.display.theme === "projector";
+
+        ctx.save();
+        ctx.font = `${isProjector ? "700 11.5px" : "600 10.5px"} Inter, sans-serif`;
+
+        visibleCats.forEach((cat, visIdx) => {
+          const isOriginalTarget = cat.id === "y2006" || cat.id === "y2009";
+          if (mode === "original" && !isOriginalTarget) return;
+
+          const total = getYearTotalVisible(cat.originalIndex);
+          const text = `total sales: ${formatNumber(total)}`;
+          const textMetrics = ctx.measureText(text);
+          const padX = isProjector ? 10 : 8;
+          const boxW = textMetrics.width + padX * 2;
+          const boxH = isProjector ? 24 : 21;
+
+          let cx, cy;
+          if (!isHorizontal) {
+            cx = scales.x.getPixelForTick(visIdx);
+            // Position neatly over the lower portion of the bar group
+            cy = chartArea.bottom - 20;
+            // Clamp within chart area horizontally
+            const halfW = boxW / 2;
+            if (cx - halfW < chartArea.left + 4) cx = chartArea.left + halfW + 4;
+            if (cx + halfW > chartArea.right - 4) cx = chartArea.right - halfW - 4;
+          } else {
+            cy = scales.y.getPixelForTick(visIdx);
+            cx = chartArea.left + boxW / 2 + 10;
+          }
+
+          const x = cx - boxW / 2;
+          const y = cy - boxH / 2;
+
+          // Subtle drop shadow
+          ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetY = 1;
+
+          ctx.beginPath();
+          ctx.roundRect(x, y, boxW, boxH, 999);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+
+          ctx.shadowColor = "transparent";
+          ctx.lineWidth = isProjector ? 1.5 : 1;
+          ctx.strokeStyle = APP_STATE.display.theme === "print" ? "#111827" : "#64748b";
+          ctx.stroke();
+
+          ctx.fillStyle = "#111827";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, cx, cy + 0.5);
+        });
+
+        ctx.restore();
+      }
+    };
+
+    // Plugin C: Optional Exact Data Labels above/beside bars
+    const exactDataLabelsPlugin = {
+      id: "exactDataLabelsPlugin",
+      afterDatasetsDraw(chart) {
+        if (!APP_STATE.display.showDataLabels) return;
+        const { ctx } = chart;
+        const isHorizontal = APP_STATE.display.orientation === "horizontal";
+        const isProjector = APP_STATE.display.theme === "projector";
+
+        ctx.save();
+        ctx.font = `${isProjector ? "700 11px" : "600 10px"} Inter, sans-serif`;
+
+        chart.data.datasets.forEach((dataset, dsIndex) => {
+          const meta = chart.getDatasetMeta(dsIndex);
+          if (meta.hidden) return;
+
+          meta.data.forEach((bar, dataIndex) => {
+            const val = dataset.data[dataIndex];
+            if (val === null || val === undefined) return;
+
+            const compact = val >= 1000 ? `${Math.round(val / 1000)}k` : `${val}`;
+            const cat = getVisibleCategories()[dataIndex];
+            const highlighted = isBarHighlighted(dataset.seriesId, cat ? cat.id : "");
+
+            ctx.fillStyle = highlighted ? "#1e293b" : "rgba(30, 41, 59, 0.25)";
+            if (!isHorizontal) {
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              ctx.fillText(compact, bar.x, bar.y - 4);
+            } else {
+              ctx.textAlign = "left";
+              ctx.textBaseline = "middle";
+              ctx.fillText(compact, bar.x + 5, bar.y);
+            }
+          });
+        });
+
+        ctx.restore();
+      }
+    };
+
+    // Plugin D: Optional Average Reference Line across visible data points
+    const averageLinePlugin = {
+      id: "averageLinePlugin",
+      afterDatasetsDraw(chart) {
+        if (!APP_STATE.display.showAverageLine) return;
+        const visibleCats = getVisibleCategories();
+        const visibleSeries = getVisibleSeries();
+        const values = [];
+
+        visibleSeries.forEach((s) => {
+          visibleCats.forEach((c) => {
+            values.push(Number(s.values[c.originalIndex]) || 0);
+          });
+        });
+
+        if (values.length === 0) return;
+        const mean = values.reduce((a, b) => a + b, 0) / values.length;
+
+        const { ctx, chartArea, scales } = chart;
+        const isHorizontal = APP_STATE.display.orientation === "horizontal";
+        const valScale = isHorizontal ? scales.x : scales.y;
+        const pos = valScale.getPixelForValue(mean);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = APP_STATE.display.theme === "print" ? "#111827" : "#dc2626";
+
+        if (!isHorizontal) {
+          ctx.moveTo(chartArea.left, pos);
+          ctx.lineTo(chartArea.right, pos);
+        } else {
+          ctx.moveTo(pos, chartArea.top);
+          ctx.lineTo(pos, chartArea.bottom);
+        }
+        ctx.stroke();
+
+        // Compact label pill
+        const labelText = `Mean: ${formatNumber(Math.round(mean))}`;
+        ctx.setLineDash([]);
+        ctx.font = "600 10.5px Inter, sans-serif";
+        const tw = ctx.measureText(labelText).width;
+        const bw = tw + 12;
+        const bh = 19;
+
+        const lx = !isHorizontal ? chartArea.right - bw - 4 : Math.min(pos + 6, chartArea.right - bw - 4);
+        const ly = !isHorizontal ? pos - bh - 4 : chartArea.top + 6;
+
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, bw, bh, 5);
+        ctx.fillStyle = APP_STATE.display.theme === "print" ? "#111827" : "#dc2626";
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, lx + bw / 2, ly + bh / 2 + 0.5);
+        ctx.restore();
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 5. RENDER VISUALIZATION STAGE (CHART.JS + CUSTOM LEGEND)
+     * ============================================================================
+     */
+    function renderVisual() {
+      // Apply theme attribute to body
+      document.body.setAttribute("data-theme", APP_STATE.display.theme);
+
+      // Update chart title heading
+      const titleEl = document.getElementById("chart-title-heading");
+      titleEl.textContent = APP_STATE.currentData.title;
+      titleEl.className = APP_STATE.display.theme === "projector"
+        ? "text-xl sm:text-2xl font-bold tracking-tight"
+        : "text-lg sm:text-xl font-bold tracking-tight";
+
+      const visibleCats = getVisibleCategories();
+      const visibleSeries = getVisibleSeries();
+      const isHorizontal = APP_STATE.display.orientation === "horizontal";
+      const isProjector = APP_STATE.display.theme === "projector";
+      const isPrint = APP_STATE.display.theme === "print";
+
+      // Compute dynamic Y max (at least 400,000, expands in 50,000 increments if edited higher)
+      let maxVal = 400000;
+      visibleSeries.forEach((s) => {
+        visibleCats.forEach((c) => {
+          if (s.values[c.originalIndex] > maxVal) maxVal = s.values[c.originalIndex];
+        });
+      });
+      const axisMax = Math.ceil(maxVal / 50000) * 50000;
+
+      // Build datasets
+      const datasets = visibleSeries.map((s) => {
+        const data = visibleCats.map((c) => Number(s.values[c.originalIndex]) || 0);
+        const bgColors = visibleCats.map((c) => {
+          const active = isBarHighlighted(s.id, c.id);
+          return getSeriesColor(s, !active);
+        });
+        const borderColors = visibleCats.map((c) => {
+          const active = isBarHighlighted(s.id, c.id);
+          if (isPrint) return active ? "#111827" : "rgba(17, 24, 39, 0.2)";
+          if (isProjector) return active ? "#0f172a" : "rgba(15, 23, 42, 0.15)";
+          return "transparent";
+        });
+
+        return {
+          seriesId: s.id,
+          label: s.label,
+          data,
+          backgroundColor: bgColors,
+          borderColor: borderColors,
+          borderWidth: isPrint || isProjector ? 1.5 : 0,
+          borderRadius: 2,
+          barPercentage: 0.92,
+          categoryPercentage: 0.72
+        };
+      });
+
+      const canvas = document.getElementById("hybrid-sales-chart");
+      const ctx = canvas.getContext("2d");
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      const tickFont = {
+        family: "Inter, sans-serif",
+        size: isProjector ? 13 : 11.5,
+        weight: isProjector ? "700" : "500"
+      };
+
+      const valueAxisConfig = {
+        min: 0,
+        max: axisMax,
+        ticks: {
+          stepSize: 50000,
+          color: isPrint ? "#000000" : "#334155",
+          font: tickFont,
+          callback: (val) => formatNumber(val)
+        },
+        grid: {
+          display: APP_STATE.display.showGridlines,
+          color: isProjector ? "#cbd5e1" : "#e2e8f0",
+          lineWidth: isProjector ? 1.2 : 1
+        },
+        border: {
+          color: "#64748b",
+          width: isProjector ? 1.8 : 1.2
+        },
+        title: {
+          display: true,
+          text: APP_STATE.currentData.yAxisLabel,
+          color: isPrint ? "#000000" : "#1e242b",
+          font: {
+            family: "Inter, sans-serif",
+            size: isProjector ? 14 : 12.5,
+            weight: "700"
+          },
+          padding: { bottom: 8, top: 4 }
+        }
+      };
+
+      const categoryAxisConfig = {
+        grid: { display: false },
+        border: {
+          color: "#64748b",
+          width: isProjector ? 1.8 : 1.2
+        },
+        ticks: {
+          // Hide default x-tick text in vertical mode because categoryPillPlugin renders pill-framed labels
+          color: isHorizontal ? (isPrint ? "#000000" : "#1e242b") : "transparent",
+          font: { ...tickFont, weight: "600" },
+          padding: isHorizontal ? 8 : 12
+        }
+      };
+
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: visibleCats.map((c) => c.label),
+          datasets
+        },
+        options: {
+          indexAxis: isHorizontal ? "y" : "x",
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 240 },
+          layout: {
+            padding: {
+              top: APP_STATE.display.showDataLabels ? 22 : 10,
+              right: isHorizontal && APP_STATE.display.showDataLabels ? 36 : 12,
+              bottom: isHorizontal ? 4 : 14,
+              left: 4
+            }
+          },
+          scales: {
+            x: isHorizontal ? valueAxisConfig : categoryAxisConfig,
+            y: isHorizontal ? categoryAxisConfig : valueAxisConfig
+          },
+          onClick(event, elements) {
+            if (!elements || elements.length === 0) return;
+            const clickedDsIndex = elements[0].datasetIndex;
+            const clickedSeriesId = chartInstance.data.datasets[clickedDsIndex].seriesId;
+            toggleSeriesHighlight(clickedSeriesId);
+          },
+          onHover(event, elements) {
+            event.native.target.style.cursor = elements.length > 0 ? "pointer" : "default";
+          },
+          plugins: {
+            legend: { display: false }, // Rendered via custom HTML pill legend
+            tooltip: {
+              backgroundColor: "rgba(15, 23, 42, 0.94)",
+              titleFont: { family: "Inter, sans-serif", size: 13, weight: "700" },
+              bodyFont: { family: "Inter, sans-serif", size: 12 },
+              padding: 12,
+              cornerRadius: 10,
+              displayColors: true,
+              callbacks: {
+                title(items) {
+                  if (!items.length) return "";
+                  const item = items[0];
+                  return `${item.dataset.label} — ${item.label}`;
+                },
+                label(item) {
+                  const val = Number(item.raw) || 0;
+                  return ` ${formatNumber(val)} sales`;
+                },
+                afterLabel(item) {
+                  const visCat = visibleCats[item.dataIndex];
+                  const seriesObj = APP_STATE.currentData.series.find((s) => s.id === item.dataset.seriesId);
+                  if (!visCat || !seriesObj) return [];
+
+                  const val = Number(item.raw) || 0;
+                  const yearTotal = getYearTotalVisible(visCat.originalIndex);
+                  const sharePct = yearTotal > 0 ? ((val / yearTotal) * 100).toFixed(1) : "0.0";
+
+                  const lines = [`Share: ${sharePct}% of ${visCat.label} total`];
+
+                  // Compare against 2006 baseline (index 0)
+                  const baseVal = Number(seriesObj.values[0]) || 0;
+                  if (visCat.originalIndex === 0) {
+                    lines.push(`Baseline year (${APP_STATE.currentData.categories[0].label})`);
+                  } else if (baseVal > 0) {
+                    const diffPct = ((val - baseVal) / baseVal) * 100;
+                    const sign = diffPct >= 0 ? "+" : "";
+                    lines.push(`Change: ${sign}${diffPct.toFixed(1)}% vs. ${APP_STATE.currentData.categories[0].label}`);
+                  }
+                  return lines;
+                }
+              }
+            }
+          }
+        },
+        plugins: [
+          categoryPillPlugin,
+          totalSalesBadgePlugin,
+          exactDataLabelsPlugin,
+          averageLinePlugin
+        ]
+      });
+
+      renderLegend();
+      renderHighlightBanner();
+    }
+
+    /**
+     * Render Custom HTML Pill Legend below chart
+     */
+    function renderLegend() {
+      const legendEl = document.getElementById("custom-legend");
+      legendEl.innerHTML = APP_STATE.currentData.series.map((s) => {
+        const isVisible = APP_STATE.visibility.series[s.id];
+        const isFocused = APP_STATE.highlighted.series.includes(s.id);
+        const color = APP_STATE.display.theme === "print" ? s.printColor : s.color;
+
+        return `
+          <button
+            type="button"
+            data-series-id="${s.id}"
+            title="Click to toggle visibility • Shift+Click to spotlight"
+            class="legend-item inline-flex items-center gap-2 px-2 py-0.5 rounded-md text-xs sm:text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-slate-300 ${
+              !isVisible ? "opacity-40 line-through text-slate-400" : "text-slate-800 hover:bg-slate-100"
+            } ${isFocused ? "ring-2 ring-slate-800 bg-slate-100" : ""}"
+          >
+            <span
+              class="w-3.5 h-3.5 rounded-[3px] inline-block shrink-0 border border-black/10"
+              style="background-color: ${color};"
+            ></span>
+            <span>${s.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      legendEl.querySelectorAll(".legend-item").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const id = btn.getAttribute("data-series-id");
+          if (e.shiftKey) {
+            toggleSeriesHighlight(id);
+          } else {
+            APP_STATE.visibility.series[id] = !APP_STATE.visibility.series[id];
+            renderVisual();
+            if (APP_STATE.ui.drawerOpen) renderConfigurator();
+          }
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 6. SPOTLIGHT HIGHLIGHTING LOGIC
+     * ============================================================================
+     */
+    function toggleSeriesHighlight(seriesId) {
+      const idx = APP_STATE.highlighted.series.indexOf(seriesId);
+      if (idx > -1) {
+        APP_STATE.highlighted.series.splice(idx, 1);
+      } else {
+        APP_STATE.highlighted.series.push(seriesId);
+      }
+      applyHighlight();
+    }
+
+    function toggleCategoryHighlight(catId) {
+      const idx = APP_STATE.highlighted.categories.indexOf(catId);
+      if (idx > -1) {
+        APP_STATE.highlighted.categories.splice(idx, 1);
+      } else {
+        APP_STATE.highlighted.categories.push(catId);
+      }
+      applyHighlight();
+    }
+
+    function clearHighlights() {
+      APP_STATE.highlighted.series = [];
+      APP_STATE.highlighted.categories = [];
+      applyHighlight();
+    }
+
+    function applyHighlight() {
+      renderVisual();
+      if (APP_STATE.ui.drawerOpen) renderConfigurator();
+    }
+
+    function renderHighlightBanner() {
+      const banner = document.getElementById("highlight-banner");
+      const textEl = document.getElementById("highlight-banner-text");
+      const sCount = APP_STATE.highlighted.series.length;
+      const cCount = APP_STATE.highlighted.categories.length;
+
+      if (sCount === 0 && cCount === 0) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const parts = [];
+      if (sCount > 0) {
+        const names = APP_STATE.highlighted.series
+          .map((id) => APP_STATE.currentData.series.find((s) => s.id === id)?.label)
+          .filter(Boolean);
+        parts.push(names.join(", "));
+      }
+      if (cCount > 0) {
+        const years = APP_STATE.highlighted.categories
+          .map((id) => APP_STATE.currentData.categories.find((c) => c.id === id)?.label)
+          .filter(Boolean);
+        parts.push(years.join(", "));
+      }
+
+      textEl.textContent = `Focused: ${parts.join(" • ")}`;
+      banner.classList.remove("hidden");
+    }
+
+    /**
+     * ============================================================================
+     * 7. CONCEALED CONFIGURATOR DRAWER
+     * ============================================================================
+     */
+    function openDrawer() {
+      APP_STATE.ui.drawerOpen = true;
+      const backdrop = document.getElementById("config-backdrop");
+      const drawer = document.getElementById("config-drawer");
+
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        drawer.classList.remove("translate-x-full");
+      });
+
+      renderConfigurator();
+    }
+
+    function closeDrawer() {
+      APP_STATE.ui.drawerOpen = false;
+      const backdrop = document.getElementById("config-backdrop");
+      const drawer = document.getElementById("config-drawer");
+
+      backdrop.classList.add("opacity-0");
+      drawer.classList.add("translate-x-full");
+      setTimeout(() => {
+        if (!APP_STATE.ui.drawerOpen) backdrop.classList.add("hidden");
+      }, 260);
+    }
+
+    function renderConfigurator() {
+      // Update tab button styles
+      document.querySelectorAll(".config-tab").forEach((btn) => {
+        const isActive = btn.getAttribute("data-tab") === APP_STATE.ui.activeTab;
+        btn.className = `config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors ${
+          isActive
+            ? "border-slate-900 text-slate-900 bg-slate-50/70"
+            : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50/40"
+        }`;
+      });
+
+      const body = document.getElementById("config-body");
+      const tab = APP_STATE.ui.activeTab;
+
+      if (tab === "data") {
+        renderDataTab(body);
+      } else if (tab === "visibility") {
+        renderVisibilityTab(body);
+      } else if (tab === "display") {
+        renderDisplayTab(body);
+      } else if (APP_STATE.modules[tab] && typeof APP_STATE.modules[tab].renderTab === "function") {
+        APP_STATE.modules[tab].renderTab(body, APP_STATE);
+      }
+    }
+
+    // TAB 1: Data & Labels
+    function renderDataTab(container) {
+      const d = APP_STATE.currentData;
+      container.innerHTML = `
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+          Individual regional figures were estimated visually from the 50,000-unit gridlines while matching the printed 2006 (360,000) and 2009 (740,000) totals. Edit any value below to update the chart live.
+        </div>
+
+        <!-- Chart Title & Y-Axis Label -->
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Chart Title</label>
+            <input id="input-chart-title" type="text" value="${d.title}" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Y-Axis Label</label>
+            <input id="input-yaxis-label" type="text" value="${d.yAxisLabel}" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+          </div>
+        </div>
+
+        <!-- Editable Series Names -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Region Labels</label>
+          <div class="grid grid-cols-3 gap-2">
+            ${d.series.map((s, idx) => `
+              <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+                <span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background-color:${s.color}"></span>
+                <input data-series-name-idx="${idx}" type="text" value="${s.label}" class="series-name-input w-full bg-transparent text-xs font-medium text-slate-800 focus:outline-none" />
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Compact Numeric Grid (Years x Regions + Live Total) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Sales Figures (step: 5,000)</label>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="py-2 px-2 font-semibold">Year</th>
+                  ${d.series.map((s) => `<th class="py-2 px-1.5 font-semibold text-right">${s.label}</th>`).join("")}
+                  <th class="py-2 px-2 font-semibold text-right bg-slate-100/70">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${d.categories.map((cat, cIdx) => {
+                  const rowTotal = d.series.reduce((sum, s) => sum + (Number(s.values[cIdx]) || 0), 0);
+                  return `
+                    <tr>
+                      <td class="py-1.5 px-1.5">
+                        <input data-cat-label-idx="${cIdx}" type="text" value="${cat.label}" class="cat-label-input w-12 px-1 py-1 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-slate-400" />
+                      </td>
+                      ${d.series.map((s, sIdx) => `
+                        <td class="py-1.5 px-1">
+                          <input
+                            type="number"
+                            step="5000"
+                            min="0"
+                            data-s-idx="${sIdx}"
+                            data-c-idx="${cIdx}"
+                            value="${s.values[cIdx]}"
+                            class="data-val-input w-full text-right px-1.5 py-1 text-xs border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-slate-400"
+                          />
+                        </td>
+                      `).join("")}
+                      <td id="row-total-${cIdx}" class="py-1.5 px-2 text-right font-semibold text-slate-700 bg-slate-50/80 whitespace-nowrap">
+                        ${formatNumber(rowTotal)}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // Bind live input listeners
+      container.querySelector("#input-chart-title").addEventListener("input", (e) => {
+        APP_STATE.currentData.title = e.target.value;
+        renderVisual();
+      });
+
+      container.querySelector("#input-yaxis-label").addEventListener("input", (e) => {
+        APP_STATE.currentData.yAxisLabel = e.target.value;
+        renderVisual();
+      });
+
+      container.querySelectorAll(".series-name-input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.getAttribute("data-series-name-idx"));
+          APP_STATE.currentData.series[idx].label = e.target.value;
+          renderVisual();
+        });
+      });
+
+      container.querySelectorAll(".cat-label-input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.getAttribute("data-cat-label-idx"));
+          APP_STATE.currentData.categories[idx].label = e.target.value;
+          renderVisual();
+        });
+      });
+
+      container.querySelectorAll(".data-val-input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const sIdx = Number(e.target.getAttribute("data-s-idx"));
+          const cIdx = Number(e.target.getAttribute("data-c-idx"));
+          const val = Math.max(0, Number(e.target.value) || 0);
+          APP_STATE.currentData.series[sIdx].values[cIdx] = val;
+
+          // Update live row total immediately
+          const newTotal = APP_STATE.currentData.series.reduce((sum, s) => sum + (Number(s.values[cIdx]) || 0), 0);
+          const totalCell = document.getElementById(`row-total-${cIdx}`);
+          if (totalCell) totalCell.textContent = formatNumber(newTotal);
+
+          renderVisual();
+        });
+      });
+    }
+
+    // TAB 2: Visibility & Focus
+    function renderVisibilityTab(container) {
+      const d = APP_STATE.currentData;
+      container.innerHTML = `
+        <!-- Series Visibility -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Series Visibility</h4>
+          <div class="space-y-2">
+            ${d.series.map((s) => `
+              <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:bg-slate-50">
+                <span class="flex items-center gap-2.5 text-xs font-semibold text-slate-800">
+                  <span class="w-3 h-3 rounded-xs" style="background-color:${s.color}"></span>
+                  ${s.label}
+                </span>
+                <input type="checkbox" data-vis-series="${s.id}" ${APP_STATE.visibility.series[s.id] ? "checked" : ""} class="vis-series-toggle w-4 h-4 accent-slate-900 rounded" />
+              </label>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Year Visibility -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Year Visibility</h4>
+          <div class="grid grid-cols-2 gap-2">
+            ${d.categories.map((c) => `
+              <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:bg-slate-50">
+                <span class="text-xs font-semibold text-slate-800">${c.label}</span>
+                <input type="checkbox" data-vis-cat="${c.id}" ${APP_STATE.visibility.categories[c.id] ? "checked" : ""} class="vis-cat-toggle w-4 h-4 accent-slate-900 rounded" />
+              </label>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- Spotlight Highlighting -->
+        <div class="pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Spotlight Highlighting</h4>
+            <button id="drawer-clear-highlights" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline">
+              Clear Highlights
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">Select one or more regions or years to spotlight. Non-highlighted bars dim to 15% opacity.</p>
+
+          <div class="space-y-3">
+            <div>
+              <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">By Region</span>
+              <div class="flex flex-wrap gap-2">
+                ${d.series.map((s) => {
+                  const active = APP_STATE.highlighted.series.includes(s.id);
+                  return `
+                    <button type="button" data-focus-series="${s.id}" class="focus-series-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                      active
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                    }">
+                      <span class="w-2.5 h-2.5 rounded-full" style="background-color:${s.color}"></span>
+                      ${s.label}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">By Year</span>
+              <div class="flex flex-wrap gap-2">
+                ${d.categories.map((c) => {
+                  const active = APP_STATE.highlighted.categories.includes(c.id);
+                  return `
+                    <button type="button" data-focus-cat="${c.id}" class="focus-cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                      active
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                    }">
+                      ${c.label}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".vis-series-toggle").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          APP_STATE.visibility.series[e.target.getAttribute("data-vis-series")] = e.target.checked;
+          renderVisual();
+        });
+      });
+
+      container.querySelectorAll(".vis-cat-toggle").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          APP_STATE.visibility.categories[e.target.getAttribute("data-vis-cat")] = e.target.checked;
+          renderVisual();
+        });
+      });
+
+      container.querySelectorAll(".focus-series-pill").forEach((btn) => {
+        btn.addEventListener("click", () => toggleSeriesHighlight(btn.getAttribute("data-focus-series")));
+      });
+
+      container.querySelectorAll(".focus-cat-pill").forEach((btn) => {
+        btn.addEventListener("click", () => toggleCategoryHighlight(btn.getAttribute("data-focus-cat")));
+      });
+
+      container.querySelector("#drawer-clear-highlights").addEventListener("click", clearHighlights);
+    }
+
+    // TAB 3: Display Options & Themes
+    function renderDisplayTab(container) {
+      const disp = APP_STATE.display;
+      container.innerHTML = `
+        <!-- Toggles -->
+        <div class="space-y-2.5">
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Exact Data Labels</div>
+              <div class="text-[11px] text-slate-500">Display compact figures above/beside bars</div>
+            </div>
+            <input id="toggle-datalabels" type="checkbox" ${disp.showDataLabels ? "checked" : ""} class="w-4 h-4 accent-slate-900 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Gridlines</div>
+              <div class="text-[11px] text-slate-500">50,000-unit reference gridlines</div>
+            </div>
+            <input id="toggle-gridlines" type="checkbox" ${disp.showGridlines ? "checked" : ""} class="w-4 h-4 accent-slate-900 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Average Reference Line</div>
+              <div class="text-[11px] text-slate-500">Dashed mean line across visible values</div>
+            </div>
+            <input id="toggle-avgline" type="checkbox" ${disp.showAverageLine ? "checked" : ""} class="w-4 h-4 accent-slate-900 rounded" />
+          </label>
+        </div>
+
+        <!-- Orientation Segmented Switch -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bar Orientation</label>
+          <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button type="button" data-orient="vertical" class="orient-btn py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+              disp.orientation === "vertical" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+            }">Vertical</button>
+            <button type="button" data-orient="horizontal" class="orient-btn py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+              disp.orientation === "horizontal" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+            }">Horizontal</button>
+          </div>
+        </div>
+
+        <!-- Total Sales Badges Selector -->
+        <div>
+          <label for="select-badges-mode" class="block text-xs font-semibold text-slate-600 mb-1.5">Total Sales Callout Badges</label>
+          <select id="select-badges-mode" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <option value="original" ${disp.totalBadgesMode === "original" ? "selected" : ""}>Original (2006 &amp; 2009)</option>
+            <option value="all" ${disp.totalBadgesMode === "all" ? "selected" : ""}>All Years</option>
+            <option value="hidden" ${disp.totalBadgesMode === "hidden" ? "selected" : ""}>Hidden</option>
+          </select>
+        </div>
+
+        <!-- Theme Presets -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Theme Preset</label>
+          <div class="grid grid-cols-1 gap-2">
+            ${[
+              { id: "exam-clean", name: "Exam Clean", desc: "Crisp off-white paper look (default)" },
+              { id: "projector", name: "High-Contrast Projector", desc: "Bold dark strokes & larger labels for classrooms" },
+              { id: "print", name: "Print-Friendly", desc: "Monochrome-friendly borders & pure white background" }
+            ].map((t) => `
+              <button type="button" data-theme-id="${t.id}" class="theme-preset-btn text-left p-3 rounded-xl border transition-colors ${
+                disp.theme === t.id
+                  ? "border-slate-900 bg-slate-900/5 ring-1 ring-slate-900"
+                  : "border-slate-200 bg-white hover:bg-slate-50"
+              }">
+                <div class="text-xs font-bold text-slate-900">${t.name}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${t.desc}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      container.querySelector("#toggle-datalabels").addEventListener("change", (e) => {
+        APP_STATE.display.showDataLabels = e.target.checked;
+        renderVisual();
+      });
+
+      container.querySelector("#toggle-gridlines").addEventListener("change", (e) => {
+        APP_STATE.display.showGridlines = e.target.checked;
+        renderVisual();
+      });
+
+      container.querySelector("#toggle-avgline").addEventListener("change", (e) => {
+        APP_STATE.display.showAverageLine = e.target.checked;
+        renderVisual();
+      });
+
+      container.querySelectorAll(".orient-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          APP_STATE.display.orientation = btn.getAttribute("data-orient");
+          renderVisual();
+          renderConfigurator();
+        });
+      });
+
+      container.querySelector("#select-badges-mode").addEventListener("change", (e) => {
+        APP_STATE.display.totalBadgesMode = e.target.value;
+        renderVisual();
+      });
+
+      container.querySelectorAll(".theme-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          APP_STATE.display.theme = btn.getAttribute("data-theme-id");
+          renderVisual();
+          renderConfigurator();
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 8. RESET & EXTENSIBLE MODULE REGISTRATION
+     * ============================================================================
+     */
+    function resetToOriginal() {
+      APP_STATE.currentData = deepClone(APP_STATE.originalData);
+      APP_STATE.visibility = {
+        series: { japan: true, us: true, other: true },
+        categories: { y2006: true, y2007: true, y2008: true, y2009: true }
+      };
+      APP_STATE.highlighted = { series: [], categories: [] };
+      APP_STATE.display = {
+        showDataLabels: false,
+        showGridlines: true,
+        orientation: "vertical",
+        totalBadgesMode: "original",
+        showAverageLine: false,
+        theme: "exam-clean"
+      };
+      renderVisual();
+      renderConfigurator();
+    }
+
+    /**
+     * Plug-in hook for future on-demand modules (e.g., Classroom Mode, Exam Timer, Export)
+     */
+    function registerModule(id, moduleDef) {
+      APP_STATE.modules[id] = moduleDef;
+      if (moduleDef.tabLabel) {
+        const tabsEl = document.getElementById("config-tabs");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("data-tab", id);
+        btn.className = "config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors";
+        btn.textContent = moduleDef.tabLabel;
+        btn.addEventListener("click", () => {
+          APP_STATE.ui.activeTab = id;
+          renderConfigurator();
+        });
+        tabsEl.appendChild(btn);
+      }
+      if (typeof moduleDef.mount === "function") {
+        const root = document.getElementById("extension-modules-root");
+        root.classList.remove("hidden");
+        moduleDef.mount(root, APP_STATE);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 9. INITIALIZATION & EVENT BINDING
+     * ============================================================================
+     */
+    document.addEventListener("DOMContentLoaded", () => {
+      renderPrompt();
+      renderVisual();
+
+      // Drawer triggers
+      document.getElementById("gear-trigger").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      document.getElementById("done-drawer-btn").addEventListener("click", closeDrawer);
+      document.getElementById("config-backdrop").addEventListener("click", closeDrawer);
+      document.getElementById("reset-original-btn").addEventListener("click", resetToOriginal);
+      document.getElementById("clear-focus-inline").addEventListener("click", clearHighlights);
+
+      // Tab switching
+      document.querySelectorAll(".config-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          APP_STATE.ui.activeTab = btn.getAttribute("data-tab");
+          renderConfigurator();
+        });
+      });
+
+      // Keyboard shortcuts: Escape to close drawer, Ctrl+, to toggle drawer
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && APP_STATE.ui.drawerOpen) {
+          closeDrawer();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === ",") {
+          e.preventDefault();
+          APP_STATE.ui.drawerOpen ? closeDrawer() : openDrawer();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
