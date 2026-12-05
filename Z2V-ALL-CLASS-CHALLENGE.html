@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 7 EFL Grammar Challenge (A1–A2)</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    // Configure Tailwind to use class-based dark mode and Inter font
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       CUSTOM CLASSROOM TYPOGRAPHY & 3D FLIP ANIMATIONS
+       Designed for high readability from the back of a classroom / smartboard
+       ========================================================================= */
+    :root {
+      --score-size: clamp(2.4rem, 5vw, 4.2rem);
+      --title-size: clamp(1.8rem, 4vw, 3.2rem);
+      --body-lg: clamp(1.25rem, 2.5vw, 2rem);
+      --card-pts: clamp(2.8rem, 6vw, 5.2rem);
+      --qa-text: clamp(1.6rem, 3.4vw, 2.85rem);
+      --overlay-score: clamp(4rem, 12vw, 9rem);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .text-score-giant {
+      font-size: var(--score-size);
+      line-height: 1;
+    }
+
+    .text-title-giant {
+      font-size: var(--title-size);
+      line-height: 1.15;
+    }
+
+    .text-body-giant {
+      font-size: var(--body-lg);
+      line-height: 1.45;
+    }
+
+    .text-card-pts {
+      font-size: var(--card-pts);
+      line-height: 1;
+    }
+
+    .text-qa-giant {
+      font-size: var(--qa-text);
+      line-height: 1.3;
+    }
+
+    .text-overlay-giant {
+      font-size: var(--overlay-score);
+      line-height: 1;
+    }
+
+    /* 3D Card Flip Container */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Score Pop Animation */
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.28); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-score-pop {
+      animation: scorePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Floating +Points Animation */
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(10px) scale(0.8); }
+      20% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1); }
+    }
+
+    .animate-float-pts {
+      animation: floatUpFade 1.1s ease-out forwards;
+    }
+
+    /* Overlay Entrance */
+    @keyframes overlayIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-overlay-in {
+      animation: overlayIn 0.25s ease-out forwards;
+    }
+
+    /* Highlighted grammar words inside examples */
+    .example-box strong {
+      font-weight: 900;
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- =========================================================================
+       TOP NAVIGATION & GIANT SCORE BAR
+       ========================================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b-2 border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Left: Set Navigation Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-prev-set" type="button"
+          class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-base sm:text-lg transition active:scale-95 disabled:opacity-40"
+          title="Previous Grammar Set">
+          ← Prev
+        </button>
+
+        <button id="btn-all-sets" type="button"
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base sm:text-lg shadow transition active:scale-95 flex items-center gap-2"
+          title="Open All Sets Selector">
+          <span id="set-counter-label">Set 1 / 24</span>
+          <span class="text-xs bg-white/20 px-2 py-0.5 rounded-lg">All</span>
+        </button>
+
+        <button id="btn-next-set" type="button"
+          class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-base sm:text-lg transition active:scale-95 disabled:opacity-40"
+          title="Next Grammar Set">
+          Next →
+        </button>
+      </div>
+
+      <!-- Center: GIANT SCORE DISPLAY -->
+      <div class="relative flex items-center gap-3 bg-slate-900 dark:bg-slate-800 text-white px-5 py-2 rounded-2xl shadow-lg border-2 border-amber-400/80">
+        <div class="flex flex-col leading-none">
+          <span class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-amber-300">Score</span>
+          <button id="btn-reset-score" type="button"
+            class="mt-1 text-xs font-semibold text-slate-300 hover:text-rose-300 underline text-left transition"
+            title="Reset total score to 0">
+            Reset
+          </button>
+        </div>
+        <div id="giant-score-value" class="text-score-giant font-black tabular-nums text-amber-400 tracking-tight">
+          0
+        </div>
+        <!-- Floating points indicator container -->
+        <div id="floating-pts-anchor" class="pointer-events-none absolute -top-2 right-2"></div>
+      </div>
+
+      <!-- Right: Utility Buttons (Sound, Theme, Upload, Download Prompt) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-sound-toggle" type="button"
+          class="p-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-lg transition active:scale-95"
+          title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+          🔊
+        </button>
+
+        <button id="btn-theme-toggle" type="button"
+          class="px-3 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-base sm:text-lg transition active:scale-95"
+          title="Toggle Light / Dark Mode">
+          <span id="theme-icon">🌙</span> <span class="hidden sm:inline" id="theme-label">Dark</span>
+        </button>
+
+        <button id="btn-upload-modal" type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base sm:text-lg shadow transition active:scale-95"
+          title="Upload or Paste Custom Question Sets">
+          ⬆ Upload Sets
+        </button>
+
+        <button id="btn-download-prompt" type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base sm:text-lg shadow transition active:scale-95"
+          title="Download AI Prompt to Generate New Sets">
+          ⬇ Prompt
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN WORKSPACE (PHASE 1, PHASE 2, PHASE 3)
+       ========================================================================= -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- PHASE 1: GRAMMAR INTRODUCTION SCREEN -->
+    <section id="phase-intro" class="w-full space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border-2 border-slate-200 dark:border-slate-800 p-6 sm:p-10 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <span id="intro-set-badge"
+            class="inline-block px-4 py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 font-extrabold text-lg sm:text-xl">
+            Grammar Set 1 of 24
+          </span>
+          <span class="text-sm sm:text-base font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Grade 7 Vietnam • EFL A1–A2
+          </span>
+        </div>
+
+        <h1 id="intro-title" class="text-title-giant font-black text-slate-900 dark:text-white tracking-tight">
+          Present Simple (Habits & Daily Routines)
+        </h1>
+
+        <!-- TIP BOX -->
+        <div class="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border-l-8 border-amber-500 p-5 sm:p-7">
+          <div class="text-sm sm:text-base font-black uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-2">
+            💡 Grammar Tip
+          </div>
+          <p id="intro-tip" class="text-body-giant font-semibold text-slate-800 dark:text-slate-100">
+            Tip text goes here.
+          </p>
+        </div>
+
+        <!-- EXAMPLE BOX -->
+        <div class="rounded-2xl bg-sky-50 dark:bg-sky-950/50 border-l-8 border-sky-500 p-5 sm:p-7">
+          <div class="text-sm sm:text-base font-black uppercase tracking-widest text-sky-700 dark:text-sky-400 mb-2">
+            ✨ Example
+          </div>
+          <p id="intro-example" class="example-box text-body-giant font-semibold text-slate-800 dark:text-slate-100">
+            Example text goes here.
+          </p>
+        </div>
+
+        <!-- REVEAL 4 CARDS BUTTON -->
+        <div class="pt-2 flex justify-center">
+          <button id="btn-reveal-cards" type="button"
+            class="w-full sm:w-auto px-10 py-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-2xl sm:text-3xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-0.5 active:scale-95">
+            Reveal 4 Cards →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 2: 4 COLORED CARDS SCREEN -->
+    <section id="phase-board" class="hidden w-full space-y-6">
+      <!-- Board Header -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border-2 border-slate-200 dark:border-slate-800 shadow">
+        <div>
+          <div id="board-set-sub" class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Set 1 / 24
+          </div>
+          <h2 id="board-title" class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+            Grammar Point Title
+          </h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-view-tip" type="button"
+            class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/50 dark:hover:bg-amber-900 text-amber-900 dark:text-amber-200 font-extrabold text-base sm:text-lg transition active:scale-95">
+            💡 View Tip
+          </button>
+          <button id="btn-reset-set" type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-base sm:text-lg transition active:scale-95">
+            ↺ Reset Cards
+          </button>
+        </div>
+      </div>
+
+      <!-- 2x2 Grid of 4 Colored Cards -->
+      <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+        <!-- Cards injected by JS -->
+      </div>
+
+      <!-- Set Completed Banner / Next Grammar Set CTA -->
+      <div id="set-complete-banner" class="hidden pt-2 flex justify-center">
+        <button id="btn-next-set-big" type="button"
+          class="w-full sm:w-auto px-10 py-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-2xl sm:text-3xl shadow-xl transition transform hover:-translate-y-0.5 active:scale-95 animate-bounce">
+          Next Grammar Set →
+        </button>
+      </div>
+    </section>
+
+    <!-- PHASE 3: CARD TURN / QUESTION & ANSWER REVEAL -->
+    <section id="phase-question" class="hidden w-full space-y-6">
+      <div class="flex items-center justify-between gap-3">
+        <button id="btn-back-to-board" type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-lg transition active:scale-95">
+          ← Back to 4 Cards
+        </button>
+        <div id="qa-topic-pill"
+          class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-base sm:text-lg truncate max-w-[65%]">
+          Topic
+        </div>
+      </div>
+
+      <!-- 3D Flip Card -->
+      <div class="perspective-1200 w-full">
+        <div id="qa-flip-inner" class="flip-card-inner cursor-pointer select-none">
+
+          <!-- FRONT: QUESTION FACE -->
+          <div id="qa-front-face"
+            class="flip-face rounded-3xl p-7 sm:p-12 shadow-2xl border-4 text-white min-h-[340px] sm:min-h-[400px] flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-3">
+              <span id="qa-pts-badge-front"
+                class="px-5 py-2 rounded-2xl bg-black/25 font-black text-2xl sm:text-3xl tracking-wide">
+                5 POINTS
+              </span>
+              <span id="qa-diff-front"
+                class="px-4 py-1.5 rounded-xl bg-white/20 font-extrabold text-base sm:text-lg uppercase tracking-wider">
+                Easy
+              </span>
+            </div>
+
+            <div class="my-8 text-center">
+              <p id="qa-question-text" class="text-qa-giant font-black drop-shadow-sm">
+                Question goes here...
+              </p>
+            </div>
+
+            <div class="text-center">
+              <span class="inline-block px-5 py-2.5 rounded-full bg-black/25 font-bold text-lg sm:text-xl tracking-wide animate-pulse">
+                👆 Click card to reveal answer
+              </span>
+            </div>
+          </div>
+
+          <!-- BACK: ANSWER FACE -->
+          <div id="qa-back-face"
+            class="flip-face flip-face-back absolute inset-0 rounded-3xl p-7 sm:p-12 shadow-2xl border-4 bg-white dark:bg-slate-900 text-slate-900 dark:text-white min-h-[340px] sm:min-h-[400px] flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-3">
+              <span id="qa-pts-badge-back"
+                class="px-5 py-2 rounded-2xl font-black text-2xl sm:text-3xl text-white">
+                5 POINTS
+              </span>
+              <span class="px-4 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 font-extrabold text-base sm:text-lg uppercase tracking-wider">
+                Answer Revealed
+              </span>
+            </div>
+
+            <div class="my-6 text-center space-y-4">
+              <p id="qa-answer-text" class="text-qa-giant font-black text-emerald-700 dark:text-emerald-400">
+                Answer goes here...
+              </p>
+              <p id="qa-note-text" class="text-xl sm:text-2xl font-semibold text-slate-600 dark:text-slate-300">
+                Explanation note goes here.
+              </p>
+            </div>
+
+            <div class="text-center text-sm sm:text-base font-bold text-slate-400 dark:text-slate-500">
+              Click card to flip back to question
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GIANT OK / FAIL BUTTONS (Visible once card is flipped) -->
+      <div id="qa-judge-controls" class="hidden grid grid-cols-2 gap-4 sm:gap-6 pt-2">
+        <button id="btn-judge-ok" type="button"
+          class="py-6 sm:py-7 rounded-3xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-3xl sm:text-5xl shadow-xl border-b-8 border-emerald-800 active:border-b-0 active:translate-y-1 transition flex flex-col items-center justify-center gap-1">
+          <span>✓ OK</span>
+          <span id="btn-ok-pts-sub" class="text-lg sm:text-2xl font-extrabold opacity-90">+5 pts</span>
+        </button>
+
+        <button id="btn-judge-fail" type="button"
+          class="py-6 sm:py-7 rounded-3xl bg-rose-600 hover:bg-rose-500 text-white font-black text-3xl sm:text-5xl shadow-xl border-b-8 border-rose-800 active:border-b-0 active:translate-y-1 transition flex flex-col items-center justify-center gap-1">
+          <span>✗ FAIL</span>
+          <span class="text-lg sm:text-2xl font-extrabold opacity-90">+0 pts</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       SCORE UPDATE OVERLAY (GIANT CHARACTERS AFTER OK / FAIL)
+       ========================================================================= -->
+  <div id="score-overlay"
+    class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 cursor-pointer">
+    <div class="animate-overlay-in text-center space-y-4 max-w-3xl w-full bg-slate-900 border-4 border-slate-700 rounded-3xl p-8 sm:p-14 shadow-2xl">
+      <div id="overlay-delta" class="text-5xl sm:text-7xl font-black tracking-tight">
+        +15 POINTS!
+      </div>
+      <div class="text-xl sm:text-2xl font-extrabold uppercase tracking-widest text-slate-400">
+        Total Score
+      </div>
+      <div id="overlay-total" class="text-overlay-giant font-black text-amber-400 tabular-nums">
+        15
+      </div>
+      <div class="text-base sm:text-lg font-semibold text-slate-400 pt-2">
+        Click anywhere to continue
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ALL SETS SELECTOR MODAL
+       ========================================================================= -->
+  <div id="modal-all-sets" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-2 border-slate-200 dark:border-slate-700 max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-2xl sm:text-3xl font-black">All Grammar Sets</h3>
+        <button id="btn-close-all-sets" type="button"
+          class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-extrabold text-lg">
+          ✕ Close
+        </button>
+      </div>
+      <div id="all-sets-list" class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Set items injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       UPLOAD / IMPORT SETS MODAL
+       ========================================================================= -->
+  <div id="modal-upload" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-2 border-slate-200 dark:border-slate-700 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-2xl sm:text-3xl font-black">Upload / Import Question Sets</h3>
+        <button id="btn-close-upload" type="button"
+          class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 font-extrabold text-lg">
+          ✕ Close
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <!-- Drag & Drop / File Picker -->
+        <div id="drop-zone"
+          class="border-3 border-dashed border-indigo-400 dark:border-indigo-600 rounded-2xl p-6 text-center bg-indigo-50/50 dark:bg-indigo-950/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition cursor-pointer">
+          <p class="text-lg sm:text-xl font-bold mb-2">📂 Drag & drop a <code>.json</code> file here, or click to browse</p>
+          <input id="file-input-json" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btn-browse-file" type="button"
+            class="mt-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base">
+            Choose JSON File
+          </button>
+        </div>
+
+        <!-- Paste JSON Textarea -->
+        <div>
+          <label for="json-textarea" class="block text-base sm:text-lg font-extrabold mb-2">
+            Or paste JSON array directly:
+          </label>
+          <textarea id="json-textarea" rows="6"
+            placeholder='[{"title": "...", "tip": "...", "example": "...", "questions": [{"points": 5, "question": "...", "answer": "...", "note": "..."}, ...]}]'
+            class="w-full rounded-2xl border-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3.5 font-mono text-sm focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+
+        <!-- Import Mode Radio -->
+        <div class="flex flex-wrap items-center gap-6">
+          <label class="flex items-center gap-2 font-bold text-base sm:text-lg cursor-pointer">
+            <input type="radio" name="import-mode" value="add" checked class="w-5 h-5 accent-indigo-600" />
+            Add to current sets
+          </label>
+          <label class="flex items-center gap-2 font-bold text-base sm:text-lg cursor-pointer">
+            <input type="radio" name="import-mode" value="replace" class="w-5 h-5 accent-indigo-600" />
+            Replace current sets
+          </label>
+        </div>
+
+        <!-- Error / Status Box -->
+        <div id="upload-feedback" class="hidden rounded-xl p-4 font-bold text-base"></div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-copy-prompt" type="button"
+              class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base transition">
+              📋 Copy AI Prompt
+            </button>
+            <button id="btn-restore-defaults" type="button"
+              class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-base transition">
+              ↺ Restore Default 24 Sets
+            </button>
+          </div>
+
+          <button id="btn-import-json" type="button"
+            class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-lg shadow transition">
+            Import Sets
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION (REPLACES alert())
+       ========================================================================= -->
+  <div id="toast-box"
+    class="hidden fixed bottom-5 right-5 z-50 px-5 py-3.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-extrabold text-base sm:text-lg shadow-2xl">
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT & 24 COMPLETE GRADE 7 VIETNAM GRAMMAR SETS
+       ========================================================================= -->
+  <script>
+    /* =========================================================================
+       1. DEFAULT 24 SETS (96 FULL QUESTIONS) — VIETNAM GRADE 7 (A1–A2)
+       ========================================================================= */
+    const DEFAULT_SETS = [
+      {
+        title: "Present Simple (Habits & Daily Routines)",
+        tip: "Use Present Simple for daily habits and routines. Add -s or -es to the verb with he, she, it. Use do/does for questions and negatives.",
+        example: "Nam <strong>goes</strong> to school by bike every morning, and his friends <strong>walk</strong>.",
+        questions: [
+          { points: 5, question: "Choose the correct verb: Lan (play / plays) badminton every afternoon.", answer: "plays", note: "'Lan' is singular (she), so we add -s." },
+          { points: 10, question: "Complete: My father _____ (drink) Vietnamese iced coffee every morning.", answer: "drinks", note: "'My father' = he → verb + s." },
+          { points: 15, question: "Make a negative sentence: Hoa watches TV after dinner.", answer: "Hoa doesn't watch TV after dinner.", note: "Use doesn't + base verb (watch)." },
+          { points: 25, question: "Find and fix the mistake: Does your brother goes to school on Saturdays?", answer: "Does your brother go to school on Saturdays?", note: "After 'Does', use the base verb 'go'." }
+        ]
+      },
+      {
+        title: "Verbs of Liking & Disliking + V-ing",
+        tip: "After verbs like love, like, enjoy, hate, and detest, use the -ing form of the verb (gerund) to talk about hobbies.",
+        example: "I <strong>enjoy collecting</strong> stamps, but my brother <strong>hates doing</strong> judo.",
+        questions: [
+          { points: 5, question: "Choose: Minh loves (ride / riding) his bike around West Lake.", answer: "riding", note: "love + V-ing." },
+          { points: 10, question: "Complete: My sister detests _____ (get) up early on Sundays.", answer: "getting", note: "Double the 't' in 'get' → getting." },
+          { points: 15, question: "Write a full sentence: They / enjoy / make / models / free time.", answer: "They enjoy making models in their free time.", note: "Drop the 'e' in 'make' → making." },
+          { points: 25, question: "Rewrite using 'hate': Phong doesn't like to wash the dishes.", answer: "Phong hates washing the dishes.", note: "hate + V-ing; remember -s for Phong." }
+        ]
+      },
+      {
+        title: "Simple Sentences (S + V + O / Adv)",
+        tip: "A simple sentence has ONE independent clause (one subject + one main verb). It expresses one complete idea.",
+        example: "<strong>Vietnamese people eat</strong> a lot of fresh vegetables.",
+        questions: [
+          { points: 5, question: "Identify the Subject: My class cleans the school yard every Friday.", answer: "My class", note: "'My class' does the action." },
+          { points: 10, question: "Put in order: reads / books / every night / Mai.", answer: "Mai reads books every night.", note: "Subject + Verb + Object + Time." },
+          { points: 15, question: "Combine into ONE simple sentence: Nam likes football. Minh likes football.", answer: "Nam and Minh like football.", note: "Compound subject + one verb." },
+          { points: 25, question: "Find the sentence that is NOT simple: (A) I eat pho. (B) She runs fast. (C) I like tea, and he likes coffee.", answer: "(C) I like tea, and he likes coffee.", note: "(C) has two clauses joined by 'and' (compound)." }
+        ]
+      },
+      {
+        title: "Past Simple: Regular Verbs (-ed)",
+        tip: "For finished actions in the past, add -ed to regular verbs (walk → walked, study → studied, stop → stopped).",
+        example: "Last weekend, our club <strong>cleaned</strong> the local park and <strong>planted</strong> ten trees.",
+        questions: [
+          { points: 5, question: "Past simple of 'visit': We _____ Ha Long Bay last summer.", answer: "visited", note: "visit + ed = visited." },
+          { points: 10, question: "Complete: She _____ (study) English for two hours yesterday.", answer: "studied", note: "Consonant + y → ied." },
+          { points: 15, question: "Change to Past Simple: They help elderly people in the nursing home.", answer: "They helped elderly people in the nursing home.", note: "help → helped." },
+          { points: 25, question: "Correct the mistake: Yesterday, my mom stoped at the market to buy fruit.", answer: "Yesterday, my mom stopped at the market to buy fruit.", note: "Double the 'p' in 'stop' → stopped." }
+        ]
+      },
+      {
+        title: "Past Simple: Irregular Verbs",
+        tip: "Many common verbs do not add -ed in the past. Memorize their past forms: go → went, buy → bought, eat → ate, see → saw, give → gave.",
+        example: "Yesterday, we <strong>went</strong> to the book fair and <strong>bought</strong> three comics.",
+        questions: [
+          { points: 5, question: "Past simple of 'go': Nam _____ to Da Nang last July.", answer: "went", note: "go → went." },
+          { points: 10, question: "Complete: We _____ (eat) delicious banh mi for breakfast.", answer: "ate", note: "eat → ate." },
+          { points: 15, question: "Change to Past Simple: My aunt gives me lucky money at Tet.", answer: "My aunt gave me lucky money at Tet.", note: "give → gave." },
+          { points: 25, question: "Fix two mistakes: Last Sunday, I seed my teacher and buyed a new notebook.", answer: "Last Sunday, I saw my teacher and bought a new notebook.", note: "see → saw; buy → bought." }
+        ]
+      },
+      {
+        title: "Past Simple: Negative & Questions (did / didn't)",
+        tip: "Use didn't + base verb for past negatives, and Did + subject + base verb for past questions.",
+        example: "<strong>Did</strong> you <strong>go</strong> to the concert? — No, I <strong>didn't go</strong>.",
+        questions: [
+          { points: 5, question: "Choose: She (didn't go / didn't went) to school yesterday.", answer: "didn't go", note: "Use base verb after 'didn't'." },
+          { points: 10, question: "Make a question: _____ you _____ (enjoy) the water puppet show?", answer: "Did ... enjoy", note: "Did + subject + base verb." },
+          { points: 15, question: "Make it negative: Minh donated his old books last week.", answer: "Minh didn't donate his old books last week.", note: "didn't + donate (no -d)." },
+          { points: 25, question: "Correct the mistake: Did your class visited the Temple of Literature?", answer: "Did your class visit the Temple of Literature?", note: "Remove -ed after 'Did'." }
+        ]
+      },
+      {
+        title: "Comparisons: like, different from, (not) as ... as",
+        tip: "Use 'like' for similarity, 'different from' for difference, and 'as + adj + as' to show two things are equal (or 'not as ... as' for unequal).",
+        example: "This painting is <strong>as beautiful as</strong> that one, but its color is <strong>different from</strong> mine.",
+        questions: [
+          { points: 5, question: "Choose: My new bike is different (from / as) yours.", answer: "from", note: "Always use 'different from'." },
+          { points: 10, question: "Complete: Rock music is not _____ quiet _____ classical music.", answer: "as ... as", note: "not as + adjective + as." },
+          { points: 15, question: "Rewrite with 'not as ... as': Ho Chi Minh City is bigger than Da Nang.", answer: "Da Nang is not as big as Ho Chi Minh City.", note: "Keep the same meaning." },
+          { points: 25, question: "Fix the mistake: Your taste in music is different with my sister's.", answer: "Your taste in music is different from my sister's.", note: "Use 'different from', not 'with'." }
+        ]
+      },
+      {
+        title: "Quantifiers: some, a lot of, lots of",
+        tip: "Use 'some', 'a lot of', and 'lots of' with BOTH plural countable nouns (apples) and uncountable nouns (milk, sugar) in positive sentences.",
+        example: "We need <strong>some</strong> flour and <strong>a lot of</strong> eggs to make pancakes.",
+        questions: [
+          { points: 5, question: "Choose: There is (some / a) milk in the fridge.", answer: "some", note: "'Milk' is uncountable, so we can't use 'a'." },
+          { points: 10, question: "Complete: My mom bought _____ (a lot of / an) tomatoes at the market.", answer: "a lot of", note: "'Tomatoes' is plural." },
+          { points: 15, question: "Fill in the blank: Would you like _____ green tea?", answer: "some", note: "Use 'some' in polite offers." },
+          { points: 25, question: "Find and fix the mistake: There are lots of informations about Vietnamese food online.", answer: "There is lots of information about Vietnamese food online.", note: "'Information' is uncountable (no -s, use 'is')." }
+        ]
+      },
+      {
+        title: "Questions with How much & How many",
+        tip: "Use 'How many' with plural countable nouns (bowls, spring rolls). Use 'How much' with uncountable nouns (water, rice, sugar).",
+        example: "<strong>How many</strong> apples do we need? — <strong>How much</strong> sugar is in the jar?",
+        questions: [
+          { points: 5, question: "Choose: (How much / How many) bananas are on the table?", answer: "How many", note: "'Bananas' is countable plural." },
+          { points: 10, question: "Complete: _____ water do you drink every day?", answer: "How much", note: "'Water' is uncountable." },
+          { points: 15, question: "Make a question for the answer: I need three eggs.", answer: "How many eggs do you need?", note: "How many + plural noun + do you need?" },
+          { points: 25, question: "Fix the mistake: How many beef do we need for the pho?", answer: "How much beef do we need for the pho?", note: "'Beef' is uncountable → How much." }
+        ]
+      },
+      {
+        title: "Prepositions of Time (at, in, on)",
+        tip: "Use AT for exact times (at 7 a.m., at noon), ON for days and dates (on Monday, on May 1st), and IN for months, years, seasons, and parts of the day (in 2026, in the morning).",
+        example: "School starts <strong>at</strong> 7:15 a.m. <strong>on</strong> Monday <strong>in</strong> September.",
+        questions: [
+          { points: 5, question: "Choose: We have English class (in / on / at) Tuesday.", answer: "on", note: "Use 'on' for days of the week." },
+          { points: 10, question: "Complete: Tet usually happens _____ January or February.", answer: "in", note: "Use 'in' for months." },
+          { points: 15, question: "Fill both blanks: I wake up _____ 6 o'clock _____ the morning.", answer: "at ... in", note: "at + clock time; in + the morning." },
+          { points: 25, question: "Correct the mistake: My birthday is in November 20th.", answer: "My birthday is on November 20th.", note: "Specific dates take 'on'." }
+        ]
+      },
+      {
+        title: "Prepositions of Place (in, on, at, behind, between)",
+        tip: "Use IN for enclosed spaces/cities, ON for surfaces, AT for specific points, BETWEEN for two things, and BEHIND / IN FRONT OF for position.",
+        example: "The library is <strong>between</strong> the lab and the gym, <strong>on</strong> the second floor.",
+        questions: [
+          { points: 5, question: "Choose: The clock is (in / on) the wall.", answer: "on", note: "Use 'on' for flat surfaces." },
+          { points: 10, question: "Complete: My school is _____ 12 Le Loi Street.", answer: "at", note: "Use 'at' for exact street addresses." },
+          { points: 15, question: "Complete: The teacher stands _____ the class, and the board is _____ her.", answer: "in front of ... behind", note: "Opposite spatial prepositions." },
+          { points: 25, question: "Fix the mistake: Hue Imperial City is on central Vietnam.", answer: "Hue Imperial City is in central Vietnam.", note: "Use 'in' for regions and countries." }
+        ]
+      },
+      {
+        title: "It Indicating Distance (How far is it...?)",
+        tip: "Use 'It' as the subject to talk about distance: 'How far is it from A to B?' → 'It is (about) + distance.'",
+        example: "<strong>How far is it</strong> from your house to school? — <strong>It is about</strong> 2 kilometres.",
+        questions: [
+          { points: 5, question: "Choose: (How far / How long) is it from Ha Noi to Hai Phong?", answer: "How far", note: "'How far' asks about distance." },
+          { points: 10, question: "Complete: _____ is about 500 metres from here to the bus stop.", answer: "It", note: "Use 'It' for distance." },
+          { points: 15, question: "Write a question: Distance from Ben Thanh Market to the Post Office.", answer: "How far is it from Ben Thanh Market to the Post Office?", note: "How far is it from A to B?" },
+          { points: 25, question: "Fix the mistake: Is about three kilometres from my home to the stadium.", answer: "It is about three kilometres from my home to the stadium.", note: "Don't forget the subject 'It'!" }
+        ]
+      },
+      {
+        title: "Modal Verb: should & shouldn't (Advice)",
+        tip: "Use 'should' + base verb for good advice, and 'shouldn't' + base verb for things that are not a good idea.",
+        example: "You <strong>should wear</strong> a helmet, and you <strong>shouldn't ride</strong> too fast.",
+        questions: [
+          { points: 5, question: "Choose: You (should / shouldn't) obey traffic rules.", answer: "should", note: "Good advice = should." },
+          { points: 10, question: "Complete: Students _____ (not / use) phones while cycling.", answer: "shouldn't use", note: "shouldn't + base verb." },
+          { points: 15, question: "Give advice: Your friend has a toothache. Use 'should'.", answer: "You should see a dentist. (or: You should brush your teeth.)", note: "should + base verb." },
+          { points: 25, question: "Fix the mistake: We should to cross the street at the zebra crossing.", answer: "We should cross the street at the zebra crossing.", note: "Never use 'to' after 'should'." }
+        ]
+      },
+      {
+        title: "Connectors of Contrast: although / though vs. however",
+        tip: "Use 'although / though' + clause (S + V) to show contrast. Use 'However,' at the start of a new sentence (followed by a comma).",
+        example: "<strong>Although</strong> the film was long, it was exciting. The tickets were expensive. <strong>However,</strong> we bought them.",
+        questions: [
+          { points: 5, question: "Choose: (Although / However) it rained, we went to the cinema.", answer: "Although", note: "Connects two clauses in one sentence." },
+          { points: 10, question: "Complete: The acting was great. _____, the story was a bit boring.", answer: "However", note: "Starts a new sentence with a comma." },
+          { points: 15, question: "Combine with 'Although': He is young. He acts very well.", answer: "Although he is young, he acts very well.", note: "Add a comma between the two clauses." },
+          { points: 25, question: "Fix the mistake: Although the comedy was funny, but I didn't laugh.", answer: "Although the comedy was funny, I didn't laugh.", note: "Never use 'Although' and 'but' together!" }
+        ]
+      },
+      {
+        title: "Yes / No Questions (be, do/does, did, modals)",
+        tip: "Put the auxiliary verb (Are, Do, Does, Did, Can, Should) BEFORE the subject to form a Yes/No question.",
+        example: "<strong>Did</strong> you join the Mid-Autumn Festival? — Yes, I <strong>did</strong>.",
+        questions: [
+          { points: 5, question: "Choose: (Do / Are) you like mooncakes?", answer: "Do", note: "'Like' is a main verb → use Do." },
+          { points: 10, question: "Complete: _____ she perform lion dances at the festival last year?", answer: "Did", note: "'Last year' = Past Simple → Did." },
+          { points: 15, question: "Turn into a Yes/No question: They are decorating the hall for Tet.", answer: "Are they decorating the hall for Tet?", note: "Move 'Are' before 'they'." },
+          { points: 25, question: "Fix the mistake: Does he can play the traditional bamboo flute?", answer: "Can he play the traditional bamboo flute?", note: "Don't use 'Does' with modal 'can'." }
+        ]
+      },
+      {
+        title: "Present Continuous (Actions Happening Now)",
+        tip: "Use am / is / are + V-ing for actions happening right now or around now (look!, listen!, at the moment).",
+        example: "Look! The engineers <strong>are installing</strong> solar panels on the roof.",
+        questions: [
+          { points: 5, question: "Choose: Right now, Mai (reads / is reading) a book about wind energy.", answer: "is reading", note: "'Right now' → Present Continuous." },
+          { points: 10, question: "Complete: Listen! The students _____ (sing) an English song.", answer: "are singing", note: "Plural subject → are + V-ing." },
+          { points: 15, question: "Make a negative sentence: Nam is using the computer at the moment.", answer: "Nam isn't using the computer at the moment.", note: "is not / isn't + V-ing." },
+          { points: 25, question: "Fix the mistake: My parents is watching the news on TV right now.", answer: "My parents are watching the news on TV right now.", note: "'My parents' is plural → use 'are'." }
+        ]
+      },
+      {
+        title: "Future Simple (will / won't for Predictions)",
+        tip: "Use 'will' or 'won't' + base verb to make predictions about the future (flying cars, robots, solar trains).",
+        example: "In 2050, people <strong>will travel</strong> in driverless cars and <strong>won't use</strong> petrol.",
+        questions: [
+          { points: 5, question: "Choose: I think flying cars (will / are) become popular soon.", answer: "will", note: "will + base verb (become)." },
+          { points: 10, question: "Complete: Future buses _____ (not / cause) air pollution.", answer: "won't cause", note: "won't = will not + base verb." },
+          { points: 15, question: "Make a question: People will live on Mars in 2100.", answer: "Will people live on Mars in 2100?", note: "Move 'Will' before the subject." },
+          { points: 25, question: "Fix the mistake: She will visits London by hyperloop next decade.", answer: "She will visit London by hyperloop next decade.", note: "No -s after 'will'!" }
+        ]
+      },
+      {
+        title: "Possessive Pronouns (mine, yours, his, hers, ours, theirs)",
+        tip: "Possessive pronouns replace 'possessive adjective + noun' so we don't repeat the noun (my bike → mine, her bag → hers).",
+        example: "That electric scooter is <strong>mine</strong>, and the blue helmet is <strong>hers</strong>.",
+        questions: [
+          { points: 5, question: "Choose: This is my notebook. Where is (your / yours)?", answer: "yours", note: "Stands alone without a noun." },
+          { points: 10, question: "Replace the underlined words: Our school is big, and their school is big too.", answer: "theirs", note: "their school → theirs." },
+          { points: 15, question: "Rewrite using 'mine': This solar-powered watch belongs to me.", answer: "This solar-powered watch is mine.", note: "belongs to me = is mine." },
+          { points: 25, question: "Fix the mistake: Her bike is red, and my is green.", answer: "Her bike is red, and mine is green.", note: "Use 'mine', not 'my', without a noun." }
+        ]
+      },
+      {
+        title: "Articles: a, an, the, and Zero Article",
+        tip: "Use 'a/an' for singular countable nouns mentioned for the first time ('an' before vowel sounds). Use 'the' for specific/unique things (the sun, the UK). No article for plural general nouns.",
+        example: "I saw <strong>a</strong> kangaroo in <strong>the</strong> zoo. <strong>The</strong> kangaroo was very tall.",
+        questions: [
+          { points: 5, question: "Choose: Australia is (a / an) island continent.", answer: "an", note: "'Island' starts with a vowel sound." },
+          { points: 10, question: "Complete: _____ River Thames flows through London.", answer: "The", note: "Use 'The' with river names." },
+          { points: 15, question: "Fill both blanks: She has _____ umbrella. _____ umbrella is purple.", answer: "an ... The", note: "First mention = an; second mention = The." },
+          { points: 25, question: "Fix the mistake: The koalas are cute animals from the Australia.", answer: "Koalas are cute animals from Australia.", note: "No 'the' for general plurals or most countries." }
+        ]
+      },
+      {
+        title: "Imperatives with more & less (Health Advice)",
+        tip: "Start with a base verb to give direct health advice. Use 'more' for healthy habits and 'less' for unhealthy habits.",
+        example: "<strong>Drink more</strong> water and <strong>eat less</strong> fast food to stay fit.",
+        questions: [
+          { points: 5, question: "Choose: Do (more / less) exercise every morning.", answer: "more", note: "Exercise is healthy → more." },
+          { points: 10, question: "Complete: _____ (spend) _____ time playing video games late at night.", answer: "Spend less", note: "Imperative verb + less." },
+          { points: 15, question: "Give imperative advice: Your friend eats too much candy.", answer: "Eat less candy!", note: "Base verb + less + noun." },
+          { points: 25, question: "Rewrite as an imperative with 'more': You should eat a lot of fresh fruit.", answer: "Eat more fresh fruit!", note: "Drop 'You should' and start with 'Eat'." }
+        ]
+      },
+      {
+        title: "Compound Sentences (and, but, or, so)",
+        tip: "Join two independent clauses with a comma + coordinating conjunction: AND (addition), BUT (contrast), OR (choice), SO (result).",
+        example: "It was raining heavily, <strong>so</strong> we stayed indoors <strong>and</strong> played chess.",
+        questions: [
+          { points: 5, question: "Choose: I was tired, (so / but) I went to bed early.", answer: "so", note: "Shows a result." },
+          { points: 10, question: "Complete: Minh likes swimming, _____ he doesn't like running.", answer: "but", note: "Shows contrast." },
+          { points: 15, question: "Combine with 'or': Hurry up. You will miss the school bus.", answer: "Hurry up, or you will miss the school bus.", note: "Use comma + 'or' for a warning/choice." },
+          { points: 25, question: "Fix the mistake: She studied very hard, so she didn't pass the test.", answer: "She studied very hard, but she didn't pass the test.", note: "Unexpected result requires 'but', not 'so'." }
+        ]
+      },
+      {
+        title: "Comparative & Superlative Adjectives",
+        tip: "Short adjectives: add -er / -est (tall → taller / the tallest). Long adjectives: use more / the most (interesting → more interesting / the most interesting).",
+        example: "Fansipan is <strong>the highest</strong> mountain in Vietnam, and it is <strong>colder than</strong> Ha Noi.",
+        questions: [
+          { points: 5, question: "Choose: An elephant is (bigger / more big) than a horse.", answer: "bigger", note: "Short adjective → double 'g' + er." },
+          { points: 10, question: "Complete: Pho is one of _____ (famous) dishes in Vietnam.", answer: "the most famous", note: "Long adjective superlative." },
+          { points: 15, question: "Complete: This test is _____ (good) than my last test.", answer: "better", note: "Irregular: good → better → the best." },
+          { points: 25, question: "Fix the mistake: Summer is the most hottest season of the year.", answer: "Summer is the hottest season of the year.", note: "Never use 'most' and '-est' together!" }
+        ]
+      },
+      {
+        title: "Used to (Past Habits)",
+        tip: "Use 'used to + base verb' for past habits that no longer happen. Negative: 'didn't use to'. Question: 'Did ... use to?'",
+        example: "My grandfather <strong>used to walk</strong> to school, but now students ride bikes.",
+        questions: [
+          { points: 5, question: "Choose: There (used to / use to) be fewer cars on this road.", answer: "used to", note: "Positive past habit = used to." },
+          { points: 10, question: "Complete: I _____ (not / use to) like vegetables, but now I love them.", answer: "didn't use to", note: "Drop the 'd' after 'didn't'." },
+          { points: 15, question: "Make a question: You used to fly kites in the field.", answer: "Did you use to fly kites in the field?", note: "Did + subject + use to + verb." },
+          { points: 25, question: "Fix the mistake: My sister didn't used to wear glasses.", answer: "My sister didn't use to wear glasses.", note: "Use 'use to' (not 'used to') with 'didn't'." }
+        ]
+      },
+      {
+        title: "Wh-Questions (What, Where, When, Why, Who, How often)",
+        tip: "Use Wh-word + auxiliary (do/does/did/is/are) + subject + verb to ask for specific information.",
+        example: "<strong>How often</strong> do you clean your room? — <strong>Where</strong> did you buy that hat?",
+        questions: [
+          { points: 5, question: "Choose: (Who / Where) is your favorite Vietnamese singer?", answer: "Who", note: "'Who' asks about a person." },
+          { points: 10, question: "Complete: _____ do you go to the library? — Twice a week.", answer: "How often", note: "'Twice a week' = frequency → How often." },
+          { points: 15, question: "Write a question for the answer: They went to Hue last summer.", answer: "Where did they go last summer?", note: "Where + did + subject + base verb." },
+          { points: 25, question: "Fix the mistake: Why you didn't come to English club yesterday?", answer: "Why didn't you come to English club yesterday?", note: "Put 'didn't' BEFORE the subject 'you'." }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. AI PROMPT TEMPLATE FOR DOWNLOAD & COPY
+       ========================================================================= */
+    const AI_PROMPT_TEXT = `You are an expert EFL curriculum designer for Grade 7 students (CEFR A1-A2).
+Generate a JSON array of grammar question sets compatible with my classroom game app.
+
+REQUIREMENTS:
+1. Output ONLY valid JSON (an array of set objects) with no markdown code fences if possible, or clean JSON inside a code block.
+2. Each set object MUST have:
+   - "title": string (Grammar point name)
+   - "tip": string (Simple, clear 1-2 sentence explanation for A1-A2 students)
+   - "example": string (1 clear example sentence using <strong>...</strong> tags to highlight the target grammar)
+   - "questions": array of EXACTLY 4 objects with "points" values: 5, 10, 15, and 25.
+3. Difficulty scaling for the 4 questions in each set:
+   - 5 points (Easy): Basic recognition or simple 2-option choice.
+   - 10 points (Medium): Context fill-in-the-blank or conjugation.
+   - 15 points (Hard): Sentence transformation (negative, question, or combining).
+   - 25 points (Challenge): Error correction or sentence rewriting.
+4. Each question object MUST have:
+   - "points": number (5, 10, 15, or 25)
+   - "question": string
+   - "answer": string
+   - "note": string (Short 1-line grammar explanation)
+
+EXAMPLE JSON FORMAT:
+[
+  {
+    "title": "Present Simple (Habits & Daily Routines)",
+    "tip": "Use Present Simple for daily habits. Add -s or -es for he, she, it.",
+    "example": "Nam <strong>goes</strong> to school by bike every morning.",
+    "questions": [
+      { "points": 5, "question": "Choose: Lan (play / plays) badminton every day.", "answer": "plays", "note": "Lan = she, so add -s." },
+      { "points": 10, "question": "Complete: My father _____ (drink) coffee every morning.", "answer": "drinks", "note": "My father = he -> drinks." },
+      { "points": 15, "question": "Make negative: Hoa watches TV after dinner.", "answer": "Hoa doesn't watch TV after dinner.", "note": "Use doesn't + base verb." },
+      { "points": 25, "question": "Fix the mistake: Does your brother goes to school on Saturdays?", "answer": "Does your brother go to school on Saturdays?", "note": "Use base verb 'go' after 'Does'." }
+    ]
+  }
+]
+
+Now generate 5 new Grade 7 EFL (A1-A2) grammar sets about: [INSERT YOUR TOPICS HERE]`;
+
+    /* =========================================================================
+       3. CARD COLOR THEMES FOR 5, 10, 15, 25 POINTS
+       ========================================================================= */
+    const CARD_THEMES = {
+      5: {
+        label: "Easy",
+        bg: "bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500",
+        frontBg: "bg-gradient-to-br from-emerald-500 to-teal-600 border-emerald-300",
+        badgeBg: "bg-emerald-600",
+        border: "border-emerald-300 dark:border-emerald-700"
+      },
+      10: {
+        label: "Medium",
+        bg: "bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500",
+        frontBg: "bg-gradient-to-br from-sky-500 to-blue-600 border-sky-300",
+        badgeBg: "bg-sky-600",
+        border: "border-sky-300 dark:border-sky-700"
+      },
+      15: {
+        label: "Hard",
+        bg: "bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500",
+        frontBg: "bg-gradient-to-br from-amber-500 to-orange-600 border-amber-300",
+        badgeBg: "bg-orange-600",
+        border: "border-amber-300 dark:border-amber-700"
+      },
+      25: {
+        label: "Challenge",
+        bg: "bg-gradient-to-br from-purple-600 to-rose-600 hover:from-purple-500 hover:to-rose-500",
+        frontBg: "bg-gradient-to-br from-purple-600 to-rose-600 border-purple-300",
+        badgeBg: "bg-purple-600",
+        border: "border-purple-300 dark:border-purple-700"
+      }
+    };
+
+    /* =========================================================================
+       4. APPLICATION STATE
+       ========================================================================= */
+    let sets = JSON.parse(JSON.stringify(DEFAULT_SETS));
+    let currentSetIdx = 0;
+    let currentPhase = "intro"; // "intro" | "board" | "question"
+    let activeQuestionIdx = null;
+    let isCardFlipped = false;
+    let totalScore = 0;
+    let soundEnabled = true;
+    // Track per-set card results: { [setIdx]: { 0: 'ok'|'fail', 1: ... } }
+    let progressMap = {};
+    let overlayTimer = null;
+
+    /* =========================================================================
+       5. WEB AUDIO SYNTHESIZED SOUND EFFECTS (NO EXTERNAL URLS)
+       ========================================================================= */
+    let audioCtx = null;
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'ok') {
+          // Bright ascending two-tone chime
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.42);
+        } else if (type === 'fail') {
+          // Soft low descending buzz
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.28);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'flip') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+      } catch (e) {
+        // Ignore audio errors if blocked by browser policy
+      }
+    }
+
+    /* =========================================================================
+       6. DOM ELEMENTS
+       ========================================================================= */
+    const elPrevSet = document.getElementById('btn-prev-set');
+    const elNextSet = document.getElementById('btn-next-set');
+    const elAllSetsBtn = document.getElementById('btn-all-sets');
+    const elSetCounterLabel = document.getElementById('set-counter-label');
+    const elGiantScore = document.getElementById('giant-score-value');
+    const elFloatingPtsAnchor = document.getElementById('floating-pts-anchor');
+    const elResetScoreBtn = document.getElementById('btn-reset-score');
+
+    const elSoundToggle = document.getElementById('btn-sound-toggle');
+    const elThemeToggle = document.getElementById('btn-theme-toggle');
+    const elThemeIcon = document.getElementById('theme-icon');
+    const elThemeLabel = document.getElementById('theme-label');
+
+    const elPhaseIntro = document.getElementById('phase-intro');
+    const elPhaseBoard = document.getElementById('phase-board');
+    const elPhaseQuestion = document.getElementById('phase-question');
+
+    const elIntroSetBadge = document.getElementById('intro-set-badge');
+    const elIntroTitle = document.getElementById('intro-title');
+    const elIntroTip = document.getElementById('intro-tip');
+    const elIntroExample = document.getElementById('intro-example');
+    const elBtnRevealCards = document.getElementById('btn-reveal-cards');
+
+    const elBoardSetSub = document.getElementById('board-set-sub');
+    const elBoardTitle = document.getElementById('board-title');
+    const elCardsGrid = document.getElementById('cards-grid');
+    const elSetCompleteBanner = document.getElementById('set-complete-banner');
+    const elBtnNextSetBig = document.getElementById('btn-next-set-big');
+
+    const elQaTopicPill = document.getElementById('qa-topic-pill');
+    const elQaFlipInner = document.getElementById('qa-flip-inner');
+    const elQaFrontFace = document.getElementById('qa-front-face');
+    const elQaBackFace = document.getElementById('qa-back-face');
+    const elQaPtsBadgeFront = document.getElementById('qa-pts-badge-front');
+    const elQaPtsBadgeBack = document.getElementById('qa-pts-badge-back');
+    const elQaDiffFront = document.getElementById('qa-diff-front');
+    const elQaQuestionText = document.getElementById('qa-question-text');
+    const elQaAnswerText = document.getElementById('qa-answer-text');
+    const elQaNoteText = document.getElementById('qa-note-text');
+    const elQaJudgeControls = document.getElementById('qa-judge-controls');
+    const elBtnOkPtsSub = document.getElementById('btn-ok-pts-sub');
+
+    const elScoreOverlay = document.getElementById('score-overlay');
+    const elOverlayDelta = document.getElementById('overlay-delta');
+    const elOverlayTotal = document.getElementById('overlay-total');
+
+    const elModalAllSets = document.getElementById('modal-all-sets');
+    const elAllSetsList = document.getElementById('all-sets-list');
+    const elModalUpload = document.getElementById('modal-upload');
+    const elDropZone = document.getElementById('drop-zone');
+    const elFileInput = document.getElementById('file-input-json');
+    const elJsonTextarea = document.getElementById('json-textarea');
+    const elUploadFeedback = document.getElementById('upload-feedback');
+    const elToastBox = document.getElementById('toast-box');
+
+    /* =========================================================================
+       7. TOAST HELPER (NO alert())
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      elToastBox.textContent = msg;
+      elToastBox.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        elToastBox.classList.add('hidden');
+      }, 2800);
+    }
+
+    /* =========================================================================
+       8. THEME MANAGEMENT (SAVED TO localStorage)
+       ========================================================================= */
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      if (mode === 'dark') {
+        html.classList.add('dark');
+        html.classList.remove('light');
+        elThemeIcon.textContent = '☀️';
+        elThemeLabel.textContent = 'Light';
+      } else {
+        html.classList.remove('dark');
+        html.classList.add('light');
+        elThemeIcon.textContent = '🌙';
+        elThemeLabel.textContent = 'Dark';
+      }
+      try {
+        localStorage.setItem('efl_g7_theme', mode);
+      } catch (e) {}
+    }
+
+    function initTheme() {
+      let saved = 'light';
+      try {
+        saved = localStorage.getItem('efl_g7_theme') || 'light';
+      } catch (e) {}
+      applyTheme(saved);
+    }
+
+    /* =========================================================================
+       9. RENDERING FUNCTIONS
+       ========================================================================= */
+    function updateHeader() {
+      elSetCounterLabel.textContent = `Set ${currentSetIdx + 1} / ${sets.length}`;
+      elPrevSet.disabled = currentSetIdx === 0;
+      elNextSet.disabled = currentSetIdx >= sets.length - 1;
+      elGiantScore.textContent = totalScore;
+    }
+
+    function switchPhase(phase) {
+      currentPhase = phase;
+      elPhaseIntro.classList.toggle('hidden', phase !== 'intro');
+      elPhaseBoard.classList.toggle('hidden', phase !== 'board');
+      elPhaseQuestion.classList.toggle('hidden', phase !== 'question');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderIntro() {
+      const set = sets[currentSetIdx];
+      updateHeader();
+      elIntroSetBadge.textContent = `Grammar Set ${currentSetIdx + 1} of ${sets.length}`;
+      elIntroTitle.textContent = set.title;
+      elIntroTip.textContent = set.tip;
+      elIntroExample.innerHTML = set.example;
+      switchPhase('intro');
+    }
+
+    function renderBoard() {
+      const set = sets[currentSetIdx];
+      updateHeader();
+      elBoardSetSub.textContent = `Set ${currentSetIdx + 1} / ${sets.length}`;
+      elBoardTitle.textContent = set.title;
+
+      const setProg = progressMap[currentSetIdx] || {};
+      elCardsGrid.innerHTML = '';
+
+      set.questions.forEach((q, idx) => {
+        const theme = CARD_THEMES[q.points] || CARD_THEMES[5];
+        const status = setProg[idx]; // 'ok' | 'fail' | undefined
+
+        const cardBtn = document.createElement('button');
+        cardBtn.type = 'button';
+        cardBtn.className = `relative group rounded-3xl p-8 sm:p-10 text-white shadow-xl border-4 ${theme.bg} ${theme.border} transition transform hover:-translate-y-1 active:scale-95 flex flex-col items-center justify-center min-h-[200px] sm:min-h-[240px] overflow-hidden ${status ? 'opacity-80' : ''}`;
+
+        let statusBadge = '';
+        if (status === 'ok') {
+          statusBadge = `<span class="absolute top-4 right-4 px-4 py-1.5 rounded-full bg-emerald-950/80 text-emerald-300 font-black text-base sm:text-lg border border-emerald-400">✓ OK</span>`;
+        } else if (status === 'fail') {
+          statusBadge = `<span class="absolute top-4 right-4 px-4 py-1.5 rounded-full bg-rose-950/80 text-rose-300 font-black text-base sm:text-lg border border-rose-400">✗ FAIL</span>`;
+        }
+
+        cardBtn.innerHTML = `
+          ${statusBadge}
+          <span class="text-card-pts font-black tracking-tight drop-shadow">${q.points}</span>
+          <span class="mt-1 text-xl sm:text-2xl font-extrabold uppercase tracking-widest opacity-95">Points</span>
+          <span class="mt-3 px-4 py-1 rounded-full bg-black/20 font-bold text-sm sm:text-base uppercase tracking-wider">
+            ${theme.label}
+          </span>
+        `;
+
+        cardBtn.addEventListener('click', () => openQuestion(idx));
+        elCardsGrid.appendChild(cardBtn);
+      });
+
+      // Show "Next Grammar Set" button if all 4 cards are completed and there is a next set
+      const completedCount = Object.keys(setProg).length;
+      const showNextBig = completedCount >= set.questions.length && currentSetIdx < sets.length - 1;
+      elSetCompleteBanner.classList.toggle('hidden', !showNextBig);
+
+      switchPhase('board');
+    }
+
+    function openQuestion(qIdx) {
+      const set = sets[currentSetIdx];
+      const q = set.questions[qIdx];
+      const theme = CARD_THEMES[q.points] || CARD_THEMES[5];
+
+      activeQuestionIdx = qIdx;
+      isCardFlipped = false;
+
+      elQaTopicPill.textContent = `Set ${currentSetIdx + 1}: ${set.title}`;
+
+      // Reset flip state
+      elQaFlipInner.classList.remove('is-flipped');
+      elQaJudgeControls.classList.add('hidden');
+
+      // Style front & back faces
+      elQaFrontFace.className = `flip-face rounded-3xl p-7 sm:p-12 shadow-2xl border-4 text-white min-h-[340px] sm:min-h-[400px] flex flex-col justify-between ${theme.frontBg}`;
+      elQaBackFace.className = `flip-face flip-face-back absolute inset-0 rounded-3xl p-7 sm:p-12 shadow-2xl border-4 bg-white dark:bg-slate-900 text-slate-900 dark:text-white min-h-[340px] sm:min-h-[400px] flex flex-col justify-between ${theme.border}`;
+
+      elQaPtsBadgeFront.textContent = `${q.points} POINTS`;
+      elQaPtsBadgeBack.textContent = `${q.points} POINTS`;
+      elQaPtsBadgeBack.className = `px-5 py-2 rounded-2xl font-black text-2xl sm:text-3xl text-white ${theme.badgeBg}`;
+      elQaDiffFront.textContent = theme.label;
+
+      elQaQuestionText.textContent = q.question;
+      elQaAnswerText.textContent = q.answer;
+      elQaNoteText.textContent = q.note || '';
+      elBtnOkPtsSub.textContent = `+${q.points} pts`;
+
+      playSound('flip');
+      switchPhase('question');
+    }
+
+    function toggleCardFlip() {
+      isCardFlipped = !isCardFlipped;
+      elQaFlipInner.classList.toggle('is-flipped', isCardFlipped);
+      if (isCardFlipped) {
+        elQaJudgeControls.classList.remove('hidden');
+      }
+      playSound('flip');
+    }
+
+    function awardResult(isOk) {
+      const set = sets[currentSetIdx];
+      const q = set.questions[activeQuestionIdx];
+      const delta = isOk ? q.points : 0;
+
+      totalScore += delta;
+      if (!progressMap[currentSetIdx]) progressMap[currentSetIdx] = {};
+      progressMap[currentSetIdx][activeQuestionIdx] = isOk ? 'ok' : 'fail';
+
+      // Animate header score
+      elGiantScore.textContent = totalScore;
+      elGiantScore.classList.remove('animate-score-pop');
+      void elGiantScore.offsetWidth; // trigger reflow
+      elGiantScore.classList.add('animate-score-pop');
+
+      // Floating +points indicator
+      const floater = document.createElement('span');
+      floater.className = `animate-float-pts font-black text-2xl sm:text-3xl ${isOk ? 'text-emerald-400' : 'text-rose-400'}`;
+      floater.textContent = isOk ? `+${delta}` : '+0';
+      elFloatingPtsAnchor.innerHTML = '';
+      elFloatingPtsAnchor.appendChild(floater);
+
+      playSound(isOk ? 'ok' : 'fail');
+
+      // Show Giant Score Overlay
+      elOverlayDelta.textContent = isOk ? `+${delta} POINTS!` : '+0 POINTS (FAIL)';
+      elOverlayDelta.className = `text-5xl sm:text-7xl font-black tracking-tight ${isOk ? 'text-emerald-400' : 'text-rose-400'}`;
+      elOverlayTotal.textContent = totalScore;
+      elScoreOverlay.classList.remove('hidden');
+
+      clearTimeout(overlayTimer);
+      overlayTimer = setTimeout(closeScoreOverlay, 1400);
+    }
+
+    function closeScoreOverlay() {
+      clearTimeout(overlayTimer);
+      elScoreOverlay.classList.add('hidden');
+      renderBoard();
+    }
+
+    /* =========================================================================
+       10. ALL SETS MODAL
+       ========================================================================= */
+    function openAllSetsModal() {
+      elAllSetsList.innerHTML = '';
+      sets.forEach((s, idx) => {
+        const doneCount = progressMap[idx] ? Object.keys(progressMap[idx]).length : 0;
+        const isCurrent = idx === currentSetIdx;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-left p-4 rounded-2xl border-2 transition flex items-center justify-between gap-3 ${
+          isCurrent
+            ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60'
+            : 'border-slate-200 dark:border-slate-700 hover:border-indigo-400 bg-slate-50 dark:bg-slate-800/60'
+        }`;
+        btn.innerHTML = `
+          <div>
+            <div class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Set ${idx + 1}</div>
+            <div class="font-extrabold text-base sm:text-lg">${s.title}</div>
+          </div>
+          <span class="shrink-0 px-3 py-1 rounded-full text-sm font-black ${
+            doneCount === s.questions.length
+              ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200'
+              : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+          }">${doneCount}/${s.questions.length}</span>
+        `;
+        btn.addEventListener('click', () => {
+          currentSetIdx = idx;
+          elModalAllSets.classList.add('hidden');
+          renderIntro();
+        });
+        elAllSetsList.appendChild(btn);
+      });
+      elModalAllSets.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       11. UPLOAD / IMPORT SETS & DOWNLOAD PROMPT
+       ========================================================================= */
+    function downloadPromptFile() {
+      const blob = new Blob([AI_PROMPT_TEXT], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'efl_question_set_prompt.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded efl_question_set_prompt.txt');
+    }
+
+    function copyPromptToClipboard() {
+      const temp = document.createElement('textarea');
+      temp.value = AI_PROMPT_TEXT;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('AI Prompt copied to clipboard!');
+      } catch (e) {
+        showToast('Could not copy automatically. Use Download Prompt instead.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function showUploadFeedback(msg, isError) {
+      elUploadFeedback.textContent = msg;
+      elUploadFeedback.className = `rounded-xl p-4 font-bold text-base ${
+        isError
+          ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200 border border-rose-400'
+          : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-400'
+      }`;
+      elUploadFeedback.classList.remove('hidden');
+    }
+
+    function validateImportedSets(data) {
+      if (!Array.isArray(data) || data.length === 0) {
+        return "JSON must be a non-empty array of set objects.";
+      }
+      for (let i = 0; i < data.length; i++) {
+        const s = data[i];
+        if (!s || typeof s.title !== 'string' || typeof s.tip !== 'string' || typeof s.example !== 'string') {
+          return `Set #${i + 1} is missing a valid "title", "tip", or "example".`;
+        }
+        if (!Array.isArray(s.questions) || s.questions.length !== 4) {
+          return `Set #${i + 1} ("${s.title}") must have exactly 4 questions.`;
+        }
+        for (let j = 0; j < 4; j++) {
+          const q = s.questions[j];
+          if (!q || typeof q.points !== 'number' || typeof q.question !== 'string' || typeof q.answer !== 'string') {
+            return `Set #${i + 1}, Question #${j + 1} must include numeric "points", "question", and "answer".`;
+          }
+        }
+      }
+      return null;
+    }
+
+    function handleImportJSON() {
+      const raw = elJsonTextarea.value.trim();
+      if (!raw) {
+        showUploadFeedback("Please upload a JSON file or paste JSON first.", true);
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        const err = validateImportedSets(parsed);
+        if (err) {
+          showUploadFeedback(err, true);
+          return;
+        }
+        const mode = document.querySelector('input[name="import-mode"]:checked').value;
+        if (mode === 'replace') {
+          sets = parsed;
+          progressMap = {};
+          currentSetIdx = 0;
+        } else {
+          sets = sets.concat(parsed);
+        }
+        showUploadFeedback(`Successfully imported ${parsed.length} set(s)! Total sets: ${sets.length}.`, false);
+        showToast(`Imported ${parsed.length} set(s)!`);
+        renderIntro();
+      } catch (e) {
+        showUploadFeedback("Invalid JSON syntax: " + e.message, true);
+      }
+    }
+
+    function readUploadedFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        elJsonTextarea.value = ev.target.result;
+        showUploadFeedback(`Loaded "${file.name}". Click "Import Sets" to apply.`, false);
+      };
+      reader.onerror = () => {
+        showUploadFeedback("Failed to read file.", true);
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+       12. EVENT LISTENERS
+       ========================================================================= */
+    elPrevSet.addEventListener('click', () => {
+      if (currentSetIdx > 0) {
+        currentSetIdx--;
+        renderIntro();
+      }
+    });
+
+    elNextSet.addEventListener('click', () => {
+      if (currentSetIdx < sets.length - 1) {
+        currentSetIdx++;
+        renderIntro();
+      }
+    });
+
+    elBtnNextSetBig.addEventListener('click', () => {
+      if (currentSetIdx < sets.length - 1) {
+        currentSetIdx++;
+        renderIntro();
+      }
+    });
+
+    elResetScoreBtn.addEventListener('click', () => {
+      totalScore = 0;
+      elGiantScore.textContent = '0';
+      showToast('Score reset to 0');
+    });
+
+    elSoundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      elSoundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sound ON' : 'Sound OFF');
+    });
+
+    elThemeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    elBtnRevealCards.addEventListener('click', renderBoard);
+    document.getElementById('btn-view-tip').addEventListener('click', renderIntro);
+    document.getElementById('btn-reset-set').addEventListener('click', () => {
+      progressMap[currentSetIdx] = {};
+      renderBoard();
+      showToast('Current set cards reset');
+    });
+
+    document.getElementById('btn-back-to-board').addEventListener('click', renderBoard);
+    elQaFlipInner.addEventListener('click', toggleCardFlip);
+
+    document.getElementById('btn-judge-ok').addEventListener('click', () => awardResult(true));
+    document.getElementById('btn-judge-fail').addEventListener('click', () => awardResult(false));
+    elScoreOverlay.addEventListener('click', closeScoreOverlay);
+
+    // Modals
+    elAllSetsBtn.addEventListener('click', openAllSetsModal);
+    document.getElementById('btn-close-all-sets').addEventListener('click', () => elModalAllSets.classList.add('hidden'));
+
+    document.getElementById('btn-upload-modal').addEventListener('click', () => {
+      elUploadFeedback.classList.add('hidden');
+      elModalUpload.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-upload').addEventListener('click', () => elModalUpload.classList.add('hidden'));
+
+    document.getElementById('btn-download-prompt').addEventListener('click', downloadPromptFile);
+    document.getElementById('btn-copy-prompt').addEventListener('click', copyPromptToClipboard);
+    document.getElementById('btn-import-json').addEventListener('click', handleImportJSON);
+    document.getElementById('btn-restore-defaults').addEventListener('click', () => {
+      sets = JSON.parse(JSON.stringify(DEFAULT_SETS));
+      progressMap = {};
+      currentSetIdx = 0;
+      renderIntro();
+      showUploadFeedback("Restored all 24 default Grade 7 Vietnam sets.", false);
+      showToast("Default 24 sets restored");
+    });
+
+    // File drag & drop + picker
+    document.getElementById('btn-browse-file').addEventListener('click', (e) => {
+      e.stopPropagation();
+      elFileInput.click();
+    });
+    elDropZone.addEventListener('click', () => elFileInput.click());
+    elFileInput.addEventListener('change', (e) => readUploadedFile(e.target.files[0]));
+    elDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      elDropZone.classList.add('ring-4', 'ring-indigo-500');
+    });
+    elDropZone.addEventListener('dragleave', () => {
+      elDropZone.classList.remove('ring-4', 'ring-indigo-500');
+    });
+    elDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      elDropZone.classList.remove('ring-4', 'ring-indigo-500');
+      if (e.dataTransfer.files.length > 0) {
+        readUploadedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    /* =========================================================================
+       13. INITIALIZE APP
+       ========================================================================= */
+    initTheme();
+    renderIntro();
+  </script>
+</body>
+</html>
