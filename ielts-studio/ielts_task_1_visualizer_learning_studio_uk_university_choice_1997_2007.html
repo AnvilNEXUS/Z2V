@@ -1,0 +1,2897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Task 1 Visualizer & Learning Studio — UK University Choice (1997–2007)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --band6-bg: #fef3c7;
+      --band6-text: #92400e;
+      --band6-border: #fcd34d;
+      --band7-bg: #e0f2fe;
+      --band7-text: #075985;
+      --band7-border: #7dd3fc;
+      --band8-bg: #ccfbf1;
+      --band8-text: #115e59;
+      --band8-border: #5eead4;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Theme Presets */
+    body[data-theme="projector"] {
+      --bg-page: #0f172a;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #94a3b8;
+      --text-primary: #020617;
+      --accent: #0369a1;
+      --accent-hover: #075985;
+      --accent-soft: #e0f2fe;
+      --accent-border: #7dd3fc;
+    }
+
+    body[data-theme="print"] {
+      --bg-page: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ffffff;
+      --border: #d1d5db;
+      --shadow-sm: none;
+      --shadow-md: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= SUBTLE TOP BAR ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    body[data-theme="projector"] .topbar {
+      background: #1e293b;
+      border-bottom-color: #334155;
+      color: #f8fafc;
+    }
+
+    @media (max-width: 780px) {
+      .topbar {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 10px 14px;
+      }
+      .topbar-right-spacer {
+        display: none;
+      }
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    body[data-theme="projector"] .title-badge {
+      color: #f8fafc;
+    }
+
+    .title-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .band-pill-mini {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .topbar-right-spacer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .workspace {
+      max-width: 1020px;
+      margin: 26px auto 52px;
+      padding: 0 20px;
+      transition: max-width 0.25s ease;
+    }
+
+    .workspace.studio-active {
+      max-width: 1480px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(410px, 0.95fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace.studio-active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .exam-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .workspace.studio-active .exam-column {
+      position: sticky;
+      top: 68px;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace.studio-active .exam-column {
+        position: static;
+      }
+    }
+
+    /* ================= EXAM CARDS ================= */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .prompt-card {
+      padding: 22px 28px 20px;
+      background: linear-gradient(180deg, #fafbfd 0%, #ffffff 100%);
+    }
+
+    .rubric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rubric-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .test-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-strong);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .rubric-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    .prompt-toggle-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .workspace.studio-active .prompt-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .prompt-body.collapsed {
+      display: none;
+    }
+
+    .prompt-p1 {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.48;
+      margin-bottom: 8px;
+    }
+
+    .prompt-p2 {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ================= VISUALIZATION CARD ================= */
+    .visual-card {
+      position: relative;
+      padding: 24px 28px 18px;
+    }
+
+    /* Discrete Gear Icon Trigger */
+    .gear-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .gear-btn:hover,
+    .gear-btn[aria-expanded="true"] {
+      color: var(--text-primary);
+      background: var(--bg-muted);
+      border-color: var(--border);
+    }
+
+    .main-chart-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: center;
+      margin-bottom: 22px;
+      padding: 0 34px;
+      line-height: 1.38;
+    }
+
+    .pies-layout {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .pies-layout.legend-bottom {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .pies-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pies-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+      justify-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .pies-pair {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    .pie-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .pie-year-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .pie-canvas-box {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      max-width: 100%;
+    }
+
+    .workspace.studio-active .pie-canvas-box {
+      width: 215px;
+      height: 215px;
+    }
+
+    @media (max-width: 640px) {
+      .pie-canvas-box,
+      .workspace.studio-active .pie-canvas-box {
+        width: 225px;
+        height: 225px;
+      }
+    }
+
+    /* Shared Interactive Legend */
+    .shared-legend {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pies-layout.legend-bottom .shared-legend {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 10px 12px;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .legend-item:hover {
+      background: #ffffff;
+      border-color: var(--border);
+    }
+
+    .legend-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .legend-item.dimmed {
+      opacity: 0.36;
+    }
+
+    .legend-item.hidden-cat {
+      opacity: 0.32;
+      text-decoration: line-through;
+    }
+
+    .legend-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.38);
+      flex-shrink: 0;
+    }
+
+    .legend-label {
+      line-height: 1.3;
+    }
+
+    /* Comparative Insight Bar (Appears on Spotlight) */
+    .insight-bar {
+      margin-top: 18px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .insight-bar.visible {
+      display: flex;
+    }
+
+    .insight-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .insight-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+
+    .insight-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-primary);
+    }
+
+    .metric-pill {
+      background: #ffffff;
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .metric-pill.up { color: #065f46; background: #ecfdf5; border-color: #a7f3d0; }
+    .metric-pill.down { color: #9f1239; background: #fff1f2; border-color: #fecdd3; }
+
+    .insight-clear {
+      border: 1px solid var(--accent-border);
+      background: #ffffff;
+      color: var(--accent-hover);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .insight-clear:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .exam-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* ================= LEARNING STUDIO PANEL ================= */
+    .studio-panel {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .workspace.studio-active .studio-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .studio-header {
+      padding: 16px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+
+    .studio-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .studio-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Band 6 -> 7 -> 8 Progression Stepper */
+    .pathway-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .pathway-step {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 7px;
+      padding: 6px 8px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .pathway-step .b-num {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pathway-step .b-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .pathway-step.active[data-band="6"] {
+      background: var(--band6-bg);
+      border-color: var(--band6-border);
+    }
+    .pathway-step.active[data-band="6"] .b-num,
+    .pathway-step.active[data-band="6"] .b-sub { color: var(--band6-text); }
+
+    .pathway-step.active[data-band="7"] {
+      background: var(--band7-bg);
+      border-color: var(--band7-border);
+    }
+    .pathway-step.active[data-band="7"] .b-num,
+    .pathway-step.active[data-band="7"] .b-sub { color: var(--band7-text); }
+
+    .pathway-step.active[data-band="8"] {
+      background: var(--band8-bg);
+      border-color: var(--band8-border);
+    }
+    .pathway-step.active[data-band="8"] .b-num,
+    .pathway-step.active[data-band="8"] .b-sub { color: var(--band8-text); }
+
+    .pathway-arrow {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .studio-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 0 10px;
+      gap: 2px;
+      overflow-x: auto;
+    }
+
+    .studio-tab {
+      border: none;
+      background: transparent;
+      padding: 10px 11px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .studio-tab:hover { color: var(--text-primary); }
+    .studio-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .studio-body {
+      padding: 16px 20px 22px;
+      max-height: 780px;
+      overflow-y: auto;
+    }
+
+    /* Model Essays */
+    .band-diag-card {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .band-diag-card.b6 { background: #fffbeb; border-color: var(--band6-border); color: #78350f; }
+    .band-diag-card.b7 { background: #f0f9ff; border-color: var(--band7-border); color: #0c4a6e; }
+    .band-diag-card.b8 { background: #f0fdfa; border-color: var(--band8-border); color: #134e4a; }
+
+    .band-diag-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .essay-para-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 11px;
+    }
+
+    .para-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .para-content {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text-primary);
+    }
+
+    .linked-sent {
+      cursor: pointer;
+      border-bottom: 1.5px dashed #94a3b8;
+      border-radius: 3px;
+      padding: 1px 2px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .linked-sent:hover,
+    .linked-sent.active-sent {
+      background: #ccfbf1;
+      border-bottom-color: #0f766e;
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .criteria-grid { grid-template-columns: 1fr; }
+    }
+
+    .criteria-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .criteria-item h4 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    /* Upgrade Lab */
+    .upgrade-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .upgrade-head {
+      padding: 10px 13px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .upgrade-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .spotlight-mini-btn {
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .spotlight-mini-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .upgrade-row {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .upgrade-row:last-child { border-bottom: none; }
+    .upgrade-row.target-hl { background: #f8fafc; }
+
+    .band-chip {
+      display: inline-block;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .band-chip.b6 { background: var(--band6-bg); color: var(--band6-text); }
+    .band-chip.b7 { background: var(--band7-bg); color: var(--band7-text); }
+    .band-chip.b8 { background: var(--band8-bg); color: var(--band8-text); }
+
+    .upgrade-sent {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .upgrade-sent mark {
+      background: #ccfbf1;
+      color: #115e59;
+      padding: 0 3px;
+      border-radius: 3px;
+    }
+
+    .upgrade-why {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Lexis Bank */
+    .lexis-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .lexis-group {
+      margin-bottom: 14px;
+    }
+
+    .lexis-group h4 {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .lexis-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .lexis-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .lexis-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    /* Practice Workspace */
+    .practice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .timer-val {
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 700;
+      min-width: 48px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: var(--bg-muted); }
+    .mini-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .mini-btn.primary:hover { background: var(--accent-hover); }
+
+    .wc-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .wc-badge.pass {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .draft-area {
+      width: 100%;
+      min-height: 205px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--text-primary);
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .draft-area:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .panel-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+
+    .panel-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .panel-box h4 {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .detector-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .det-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .det-pill.hit {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .readiness-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+    }
+
+    /* ================= CONCEALED CONFIGURATOR DRAWER ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.36);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .config-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 95vw);
+      background: #ffffff;
+      z-index: 70;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .config-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-head h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+
+    .drawer-close:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .drawer-tab {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .drawer-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+
+    .drawer-footer {
+      padding: 13px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sec-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .total-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .total-badge.ok { background: #d1fae5; color: #065f46; }
+    .total-badge.warn { background: #fef3c7; color: #92400e; }
+
+    .data-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 64px 64px;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .grid-col-hdr {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .field-input {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      background: #ffffff;
+    }
+
+    .field-input.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background: #ffffff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider:before { transform: translateX(16px); }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .spot-chip {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .spot-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .spot-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .preset-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .seg-grid.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-opt {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      border-radius: 7px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    .seg-opt.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 95;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      .topbar, .studio-panel, .config-drawer, .drawer-backdrop, .gear-btn, .insight-bar, .prompt-toggle-btn {
+        display: none !important;
+      }
+      .workspace {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="exam">
+  <!-- Subtle Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="title-badge">
+        <span class="title-dot"></span>
+        IELTS Academic Task 1 · Đề số 21
+      </span>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Workspace View Mode">
+      <button class="mode-btn active" id="btnExamView" role="tab" aria-selected="true" type="button">
+        Exam View
+      </button>
+      <button class="mode-btn" id="btnStudioView" role="tab" aria-selected="false" type="button">
+        Learning Studio
+        <span class="band-pill-mini">Band 6→7→8</span>
+      </button>
+    </div>
+
+    <div class="topbar-right-spacer"></div>
+  </header>
+
+  <!-- Main Workspace (Launches in Exam View) -->
+  <main class="workspace" id="workspace">
+    <!-- Left / Primary Exam Column -->
+    <div class="exam-column">
+      <!-- 1. Question Prompt Card -->
+      <section class="card prompt-card" id="promptContainer" aria-label="Task 1 Prompt"></section>
+
+      <!-- 2. Primary Visualization Card (Paired Comparative Pie Charts) -->
+      <section class="card visual-card" aria-label="Paired Comparative Pie Charts">
+        <!-- Discrete Gear Icon Trigger -->
+        <button class="gear-btn" id="gearTrigger" type="button" aria-label="Open Configurator" aria-expanded="false" title="Configurator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <h2 class="main-chart-title" id="mainChartTitle"></h2>
+
+        <div class="pies-layout" id="piesLayout">
+          <div class="pies-pair">
+            <div class="pie-unit">
+              <div class="pie-year-title" id="year1Title">1997</div>
+              <div class="pie-canvas-box">
+                <canvas id="pie1997Canvas"></canvas>
+              </div>
+            </div>
+            <div class="pie-unit">
+              <div class="pie-year-title" id="year2Title">2007</div>
+              <div class="pie-canvas-box">
+                <canvas id="pie2007Canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="shared-legend" id="sharedLegend" role="list" aria-label="Chart Legend"></div>
+        </div>
+
+        <!-- Comparative Insight Bar (Visible when spotlighted) -->
+        <div class="insight-bar" id="insightBar">
+          <div class="insight-main">
+            <div class="insight-title" id="insightTitle"></div>
+            <div class="insight-metrics" id="insightMetrics"></div>
+          </div>
+          <button class="insight-clear" id="clearSpotlightBtn" type="button">Clear Focus</button>
+        </div>
+
+        <div class="exam-footer">
+          <span>425 | ZIM</span>
+          <span>Click any slice or legend item to compare 1997 vs 2007</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Panel: Band 6 -> 7 -> 8 Learning Studio -->
+    <aside class="studio-panel" id="studioPanel" aria-label="Learning Studio Band 6 to 8">
+      <div class="studio-header">
+        <div class="studio-title-row">
+          <div class="studio-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            Learning Studio — UK University Choice
+          </div>
+        </div>
+
+        <!-- Band 6 -> 7 -> 8 Pill Selector -->
+        <div class="pathway-bar" role="group" aria-label="Target Band Progression">
+          <button class="pathway-step active" data-band="6" type="button">
+            <span class="b-num">Band 6</span>
+            <span class="b-sub">Competent</span>
+          </button>
+          <span class="pathway-arrow">→</span>
+          <button class="pathway-step" data-band="7" type="button">
+            <span class="b-num">Band 7</span>
+            <span class="b-sub">Good</span>
+          </button>
+          <span class="pathway-arrow">→</span>
+          <button class="pathway-step" data-band="8" type="button">
+            <span class="b-num">Band 8</span>
+            <span class="b-sub">Very Good</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-tabs" role="tablist">
+        <button class="studio-tab active" data-studio-tab="models" type="button">Model Essays</button>
+        <button class="studio-tab" data-studio-tab="upgrades" type="button">Upgrade Lab</button>
+        <button class="studio-tab" data-studio-tab="lexis" type="button">Lexis &amp; Grammar</button>
+        <button class="studio-tab" data-studio-tab="practice" type="button">Write &amp; Check</button>
+      </div>
+
+      <div class="studio-body" id="studioBody"></div>
+    </aside>
+  </main>
+
+  <!-- Concealed Configurator Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="config-drawer" id="configDrawer" aria-label="Chart Configurator" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Configurator</h2>
+      <button class="drawer-close" id="closeDrawerBtn" type="button" aria-label="Close Configurator">×</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-config-tab="data" type="button">Data &amp; Labels</button>
+      <button class="drawer-tab" data-config-tab="visibility" type="button">Visibility &amp; Focus</button>
+      <button class="drawer-tab" data-config-tab="display" type="button">Display</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+
+    <div class="drawer-footer">
+      <button class="mini-btn" id="resetOriginalBtn" type="button">Reset to Original</button>
+      <button class="mini-btn primary" id="doneDrawerBtn" type="button">Done</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1. EXACT ORIGINAL SOURCE DATA (Đề số 21 · 425 | ZIM)
+       ========================================================================= */
+    const ORIGINAL_DATA = {
+      chartTitle: 'Main reasons why students chose a particular university in the UK, 1997 - 2007',
+      year1Label: '1997',
+      year2Label: '2007',
+      categories: [
+        { id: 0, label: 'Quality of resources', y1: 21, y2: 17 },
+        { id: 1, label: 'Suitable degree courses', y1: 35, y2: 37 },
+        { id: 2, label: 'Proximity to parental home', y1: 10, y2: 22 },
+        { id: 3, label: 'Quality of teaching', y1: 15, y2: 18 },
+        { id: 4, label: 'Good sports and social activities', y1: 19, y2: 6 }
+      ]
+    };
+
+    const ACADEMIC_COLORS = ['#334155', '#0F766E', '#D97706', '#3B82F6', '#E11D48'];
+
+    /* =========================================================================
+       2. LEARNING STUDIO PEDAGOGICAL CONTENT (Band 6 -> 7 -> 8)
+       ========================================================================= */
+    const STUDIO_CONTENT = {
+      models: {
+        6: {
+          title: 'Band 6 — Competent Response',
+          words: '~156 words',
+          summary: 'Accurately reports all 5 reasons across 1997 and 2007 with a clear overview, but relies on repetitive listing verbs ("was", "increased", "decreased") and basic linkers.',
+          paragraphs: [
+            {
+              label: 'Introduction',
+              sentences: [
+                { text: 'The two pie charts compare the main reasons why students chose a particular university in the UK in 1997 and 2007.', cats: [] }
+              ]
+            },
+            {
+              label: 'Overview',
+              sentences: [
+                { text: 'Overall, suitable degree courses were the most popular reason in both years. ', cats: [1] },
+                { text: 'In addition, proximity to parental home increased a lot, while good sports and social activities decreased sharply.', cats: [2, 4] }
+              ]
+            },
+            {
+              label: 'Body 1 · Rising Factors',
+              sentences: [
+                { text: 'In 1997, 35% of students chose a university because of suitable degree courses, and this figure rose slightly to 37% in 2007. ', cats: [1] },
+                { text: 'The biggest increase was in proximity to parental home, which went up from 10% in 1997 to 22% in 2007. ', cats: [2] },
+                { text: 'Similarly, quality of teaching increased modestly from 15% to 18% over the ten-year period.', cats: [3] }
+              ]
+            },
+            {
+              label: 'Body 2 · Declining Factors',
+              sentences: [
+                { text: 'On the other hand, two factors became less important. ', cats: [0, 4] },
+                { text: 'Good sports and social activities fell significantly from 19% in 1997 to only 6% in 2007, making it the least common reason. ', cats: [4] },
+                { text: 'Meanwhile, quality of resources also dropped from 21% to 17%.', cats: [0] }
+              ]
+            }
+          ],
+          criteria: [
+            { k: 'Task Achievement', v: 'Covers all 5 categories and both years accurately with a clear overview; comparisons are mostly basic.' },
+            { k: 'Coherence & Cohesion', v: 'Logical grouping into rising vs. falling factors, though linkers ("In addition", "On the other hand") feel formulaic.' },
+            { k: 'Lexical Resource', v: 'Accurate everyday words ("a lot", "went up", "dropped"); limited paraphrasing of "students chose".' },
+            { k: 'Grammatical Range', v: 'Clear, mostly error-free simple and compound sentences; few complex comparative or participle clauses.' }
+          ]
+        },
+        7: {
+          title: 'Band 7 — Good Response',
+          words: '~171 words',
+          summary: 'Upgrades with fractional equivalents, explicit rank shifts, and smooth contrast clauses ("whereas", "making it", "more than doubling").',
+          paragraphs: [
+            {
+              label: 'Introduction',
+              sentences: [
+                { text: 'The pie charts illustrate the primary factors influencing UK students’ choice of university in 1997 and 2007.', cats: [] }
+              ]
+            },
+            {
+              label: 'Overview',
+              sentences: [
+                { text: 'Overall, suitable degree courses remained the dominant reason in both years. ', cats: [1] },
+                { text: 'However, the decade saw dramatic shifts in secondary priorities: proximity to the parental home grew substantially to become the second most important factor, whereas good sports and social activities fell sharply to last place.', cats: [2, 4] }
+              ]
+            },
+            {
+              label: 'Body 1 · Rising Priorities',
+              sentences: [
+                { text: 'Suitable degree courses accounted for just over a third of responses in 1997 (35%) and edged up to 37% in 2007. ', cats: [1] },
+                { text: 'More notably, living close to home more than doubled in importance, rising by 12 percentage points from 10% to 22% and overtaking both resources and teaching. ', cats: [2] },
+                { text: 'Quality of teaching also recorded a modest gain, climbing from 15% to 18% over the ten-year period.', cats: [3] }
+              ]
+            },
+            {
+              label: 'Body 2 · Declining Priorities',
+              sentences: [
+                { text: 'In contrast, two reasons declined in significance. ', cats: [0, 4] },
+                { text: 'Good sports and social activities experienced the steepest drop, falling from 19% in 1997 to just 6% in 2007—less than a third of its former share. ', cats: [4] },
+                { text: 'Likewise, quality of resources decreased from 21% to 17%, slipping from second to fourth place.', cats: [0] }
+              ]
+            }
+          ],
+          criteria: [
+            { k: 'Task Achievement', v: 'Strong overview with clear rank-shift synthesis and percentage-point quantification (+12 pp).' },
+            { k: 'Coherence & Cohesion', v: 'Effective thematic transitions ("More notably", "In contrast", "Likewise") connect ideas smoothly.' },
+            { k: 'Lexical Resource', v: 'Natural precision ("dominant", "edged up", "steepest drop", "less than a third of its former share").' },
+            { k: 'Grammatical Range', v: 'Controlled complex structures including participle clauses ("rising by...", "slipping from...").' }
+          ]
+        },
+        8: {
+          title: 'Band 8 — Very Good Response',
+          words: '~186 words',
+          summary: 'Demonstrates effortless academic register, tight synthesis of rank reversals, proportional framing, and crisp non-finite clauses with zero mechanical listing.',
+          paragraphs: [
+            {
+              label: 'Introduction',
+              sentences: [
+                { text: 'The two pie charts compare the principal motivations behind UK students’ university selection across a ten-year interval, in 1997 and 2007.', cats: [] }
+              ]
+            },
+            {
+              label: 'Overview',
+              sentences: [
+                { text: 'Overall, suitable degree courses consistently commanded the largest share in both years. ', cats: [1] },
+                { text: 'The most pronounced transformation, however, was a complete reversal in lifestyle versus practical considerations: proximity to the parental home surged from least to second most influential, while good sports and social activities plummeted to become by far the least cited factor.', cats: [2, 4] }
+              ]
+            },
+            {
+              label: 'Body 1 · Dominant & Rising Factors',
+              sentences: [
+                { text: 'Academic suitability led throughout, edging up by two percentage points from 35% in 1997 to 37% in 2007. ', cats: [1] },
+                { text: 'Yet the sharpest upward shift occurred in proximity to the parental home, which more than doubled from a tenth (10%) to over a fifth (22%), leaping from fifth to second place. ', cats: [2] },
+                { text: 'Quality of teaching followed a gentler upward trajectory, rising from 15% to 18% to overtake resources as the third most common criterion.', cats: [3, 0] }
+              ]
+            },
+            {
+              label: 'Body 2 · Declining Factors',
+              sentences: [
+                { text: 'Conversely, interest in extracurricular life collapsed: good sports and social activities shed 13 percentage points, plunging from nearly a fifth (19%) in 1997 to a marginal 6% in 2007. ', cats: [4] },
+                { text: 'Quality of resources also waned, declining moderately from 21% to 17% and dropping from second to fourth in the rankings.', cats: [0] }
+              ]
+            }
+          ],
+          criteria: [
+            { k: 'Task Achievement', v: 'Frames the decade as a "lifestyle vs. practical" reversal while reporting every figure and rank shift accurately.' },
+            { k: 'Coherence & Cohesion', v: 'Effortless cohesion via conceptual framing ("Academic suitability led throughout...", "Conversely, interest in extracurricular life collapsed...").' },
+            { k: 'Lexical Resource', v: 'High-precision collocations ("commanded the largest share", "shed 13 percentage points", "marginal 6%", "waned").' },
+            { k: 'Grammatical Range', v: 'Sophisticated variety of clauses, appositives, and participial modifiers with complete accuracy.' }
+          ]
+        }
+      },
+
+      upgrades: [
+        {
+          title: '1. Paraphrasing the Prompt (Introduction)',
+          cats: [],
+          b6: { t: 'The two pie charts show the main reasons why students chose a particular university in the UK in 1997 and 2007.', why: 'Copies most of the prompt verbatim.' },
+          b7: { t: 'The pie charts <mark>illustrate the primary factors influencing</mark> UK students’ choice of university in 1997 and 2007.', why: 'Replaces "show the main reasons why" with concise academic noun phrasing.' },
+          b8: { t: 'The two pie charts compare <mark>the principal motivations behind UK students’ university selection across a ten-year interval</mark>, in 1997 and 2007.', why: 'Natural nominalization and temporal framing ("across a ten-year interval").' }
+        },
+        {
+          title: '2. High-Impact Overview (Rising vs. Falling Factors)',
+          cats: [1, 2, 4],
+          b6: { t: 'Overall, suitable degree courses were the most popular reason in both years. Proximity to home went up a lot and sports and social activities went down.', why: 'Accurate, but informal ("went up a lot") and lacks rank-shift insight.' },
+          b7: { t: 'Overall, suitable degree courses <mark>remained the dominant reason</mark> in both years, whereas proximity to home rose sharply to second place and sports and social activities fell to last.', why: 'Combines stability (#1) with explicit rank shifts in one balanced sentence.' },
+          b8: { t: 'Overall, suitable degree courses <mark>consistently commanded the largest share</mark>. The most pronounced shift was a <mark>reversal in practical versus lifestyle priorities</mark>, with proximity to home surging to second place while sports and social activities plummeted to last.', why: 'Synthesizes the underlying story cleanly with zero raw-number clutter.' }
+        },
+        {
+          title: '3. Contrasting the Biggest Shifts (10%→22% vs. 19%→6%)',
+          cats: [2, 4],
+          b6: { t: 'Proximity to parental home increased from 10% to 22%. On the other hand, good sports and social activities decreased from 19% to 6%.', why: 'Two parallel simple sentences without proportional or margin comparison.' },
+          b7: { t: 'Proximity to the parental home <mark>more than doubled</mark> from 10% to 22%, <mark>whereas</mark> good sports and social activities fell sharply from 19% to just 6%.', why: 'Links opposite extremes with "whereas" and a multiplier ("more than doubled").' },
+          b8: { t: 'Proximity to the parental home <mark>leaped by 12 percentage points</mark>—more than doubling from a tenth (10%) to over a fifth (22%)—<mark>while</mark> good sports and social activities <mark>shed 13 percentage points, plunging to less than a third of its 1997 share (6%)</mark>.', why: 'Pairs exact pp margins with crisp fraction equivalents for Band 8 precision.' }
+        },
+        {
+          title: '4. Precision with Moderate & Stable Proportions',
+          cats: [1, 0, 3],
+          b6: { t: 'Suitable degree courses went from 35% to 37%, quality of teaching went from 15% to 18%, and quality of resources went from 21% to 17%.', why: 'Repetitive verb ("went from... to...") and flat listing.' },
+          b7: { t: 'Suitable degree courses <mark>edged up</mark> from 35% to 37% and quality of teaching <mark>climbed modestly</mark> from 15% to 18%, while quality of resources <mark>slipped from second to fourth place</mark> (21% to 17%).', why: 'Varies movement verbs and adds rank context for resources.' },
+          b8: { t: 'Academic suitability <mark>led throughout, edging up by two percentage points</mark> to 37%, and quality of teaching <mark>followed a gentler upward trajectory</mark> (15% to 18%), <mark>overtaking quality of resources</mark>, which waned moderately from 21% to 17%.', why: 'Shows the exact crossover between Teaching (18%) and Resources (17%) in 2007.' }
+        }
+      ],
+
+      lexis: [
+        {
+          cat: 'Proportions & Fractions',
+          items: [
+            { t: 'accounted for just over a third (35%)', b: 7 },
+            { t: 'from a tenth (10%) to over a fifth (22%)', b: 8 },
+            { t: 'nearly a fifth (19%)', b: 7 },
+            { t: 'a marginal 6%', b: 8 },
+            { t: 'commanded the largest share', b: 8 }
+          ]
+        },
+        {
+          cat: 'Change Over Time',
+          items: [
+            { t: 'edged up by two percentage points', b: 7 },
+            { t: 'more than doubled to over a fifth', b: 8 },
+            { t: 'plummeted to less than a third of its 1997 figure', b: 8 },
+            { t: 'shed 13 percentage points', b: 8 },
+            { t: 'waned moderately from 21% to 17%', b: 8 }
+          ]
+        },
+        {
+          cat: 'Rank & Comparison',
+          items: [
+            { t: 'remained the dominant reason', b: 7 },
+            { t: 'overtaking quality of resources to become third', b: 8 },
+            { t: 'slipping from second to fourth place', b: 7 },
+            { t: 'by a 12-percentage-point margin', b: 8 },
+            { t: 'by far the least cited factor', b: 8 }
+          ]
+        },
+        {
+          cat: 'Complex Structures',
+          items: [
+            { t: '..., leaping from fifth to second place.', b: 8 },
+            { t: 'Whereas proximity surged, sports activities...', b: 7 },
+            { t: 'Across the ten-year interval,', b: 8 },
+            { t: 'The most pronounced shift was a reversal in...', b: 8 }
+          ]
+        }
+      ],
+
+      checklists: {
+        6: [
+          { id: 'c6_1', text: 'Paraphrased the prompt without copying "main reasons why students chose" verbatim' },
+          { id: 'c6_2', text: 'Wrote a clear overview stating #1 (Suitable degree courses) and the biggest changes' },
+          { id: 'c6_3', text: 'Reported all 5 categories accurately for both 1997 and 2007' },
+          { id: 'c6_4', text: 'Organized body paragraphs logically (e.g., rising vs. falling factors)' }
+        ],
+        7: [
+          { id: 'c7_1', text: 'Used proportional/fraction language (e.g., "just over a third", "more than doubled")' },
+          { id: 'c7_2', text: 'Quantified at least one change in percentage points (e.g., +12 pp or -13 pp)' },
+          { id: 'c7_3', text: 'Described explicit rank shifts (Proximity #5 → #2, Sports #3 → #5, Resources #2 → #4)' },
+          { id: 'c7_4', text: 'Used varied contrast linkers ("whereas", "in contrast", "while") accurately' }
+        ],
+        8: [
+          { id: 'c8_1', text: 'Framed the overview conceptually (e.g., practical/academic vs. lifestyle reversal)' },
+          { id: 'c8_2', text: 'Highlighted the 2007 crossover where Teaching (18%) overtook Resources (17%)' },
+          { id: 'c8_3', text: 'Combined participial/complex clauses ("leaping from...", "shedding 13 percentage points")' },
+          { id: 'c8_4', text: 'Maintained effortless academic register with zero mechanical listing (175–195 words)' }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       3. CENTRAL APP_STATE
+       ========================================================================= */
+    const APP_STATE = {
+      prompt: {
+        testLabel: 'Đề số 21 · TASK 1',
+        rubric: 'Academic Writing Task 1  |  20 minutes  |  At least 150 words',
+        p1: 'The charts below show the main reasons why students chose a particular university in the UK in 1997 and 2007.',
+        p2: 'Provide an overview of the information by identifying and describing the key details, and include comparisons where appropriate.',
+        collapsedInStudio: false
+      },
+      visualType: 'pie',
+      originalData: ORIGINAL_DATA,
+      currentData: JSON.parse(JSON.stringify(ORIGINAL_DATA)),
+      visibility: [true, true, true, true, true],
+      highlighted: [], // array of category indices 0..4
+      display: {
+        pieStyle: 'pie', // 'pie' | 'donut'
+        showLabels: true,
+        paletteMode: 'academic', // 'academic' | 'examPrint'
+        legendPlacement: 'right', // 'right' | 'bottom'
+        theme: 'exam' // 'exam' | 'projector' | 'print'
+      },
+      config: {
+        open: false,
+        tab: 'data'
+      },
+      viewMode: 'exam', // MUST start in Exam View
+      charts: {
+        y1: null,
+        y2: null
+      },
+      modules: {
+        learningStudio: {
+          activeBand: 6,
+          activeTab: 'models',
+          lexisFilter: 'All',
+          draft: '',
+          secondsLeft: 1200,
+          timerRunning: false,
+          timerId: null,
+          checks: {}
+        }
+      }
+    };
+
+    function registerModule(name, initFn) {
+      APP_STATE.modules[name] = APP_STATE.modules[name] || {};
+      if (typeof initFn === 'function') initFn(APP_STATE);
+    }
+
+    /* =========================================================================
+       4. UTILITIES, RANKS & CANVAS HATCH PATTERN GENERATOR
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const n = parseInt(clean, 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+
+    function getRanks(values) {
+      const sorted = values.map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v);
+      const ranks = new Array(values.length);
+      sorted.forEach((item, idx) => { ranks[item.i] = idx + 1; });
+      return ranks;
+    }
+
+    function createDiagonalHatchPattern(alpha = 1) {
+      const c = document.createElement('canvas');
+      c.width = 12;
+      c.height = 12;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+      ctx.fillRect(0, 0, 12, 12);
+      ctx.strokeStyle = `rgba(75, 85, 99, ${alpha})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-2, 14); ctx.lineTo(14, -2);
+      ctx.moveTo(-2, 6);  ctx.lineTo(6, -2);
+      ctx.moveTo(6, 14);  ctx.lineTo(14, 6);
+      ctx.stroke();
+      return ctx.createPattern(c, 'repeat');
+    }
+
+    function getSliceFill(catIdx, dimmed) {
+      const alpha = dimmed ? 0.16 : 1;
+      if (APP_STATE.display.paletteMode === 'examPrint') {
+        // 0: Charcoal, 1: Hatched White, 2: Medium Grey, 3: Pure White, 4: Light Grey
+        if (catIdx === 0) return hexToRgba('#4B5563', alpha);
+        if (catIdx === 1) return createDiagonalHatchPattern(alpha);
+        if (catIdx === 2) return hexToRgba('#8E959E', alpha);
+        if (catIdx === 3) return hexToRgba('#FFFFFF', alpha);
+        return hexToRgba('#C5C9CE', alpha);
+      }
+      return hexToRgba(ACADEMIC_COLORS[catIdx % ACADEMIC_COLORS.length], alpha);
+    }
+
+    function getSliceLabelColor(catIdx, dimmed) {
+      if (dimmed) return 'rgba(15, 23, 42, 0.22)';
+      if (APP_STATE.display.paletteMode === 'examPrint') {
+        return catIdx === 0 ? '#FFFFFF' : '#0F172A';
+      }
+      return '#FFFFFF';
+    }
+
+    function getLegendSwatchStyle(catIdx) {
+      if (APP_STATE.display.paletteMode === 'examPrint') {
+        if (catIdx === 0) return 'background:#4B5563;';
+        if (catIdx === 1) return 'background:repeating-linear-gradient(-45deg,#ffffff,#ffffff 3px,#4B5563 3px,#4B5563 4.5px);';
+        if (catIdx === 2) return 'background:#8E959E;';
+        if (catIdx === 3) return 'background:#FFFFFF;';
+        return 'background:#C5C9CE;';
+      }
+      return `background:${ACADEMIC_COLORS[catIdx % ACADEMIC_COLORS.length]};`;
+    }
+
+    /* =========================================================================
+       5. CUSTOM INLINE CHART.JS PLUGIN (CRISP INSIDE PERCENTAGE LABELS)
+       ========================================================================= */
+    const insidePercentagePlugin = {
+      id: 'insidePercentagePlugin',
+      afterDatasetsDraw(chart) {
+        if (!APP_STATE.display.showLabels) return;
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        const data = chart.data.datasets[0].data;
+        const visIds = chart.config.$visibleIds || [];
+
+        ctx.save();
+        ctx.font = '700 12px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        meta.data.forEach((arc, i) => {
+          const val = data[i];
+          if (!val || val <= 0) return;
+          const catIdx = visIds[i];
+          const dimmed = APP_STATE.highlighted.length > 0 && !APP_STATE.highlighted.includes(catIdx);
+
+          // Smart radial positioning: push small slices (<= 10%) slightly closer to outer rim
+          const angle = (arc.startAngle + arc.endAngle) / 2;
+          const rRatio = val <= 8 ? 0.72 : (val <= 12 ? 0.66 : 0.60);
+          const radius = arc.innerRadius + (arc.outerRadius - arc.innerRadius) * rRatio;
+          const x = arc.x + Math.cos(angle) * radius;
+          const y = arc.y + Math.sin(angle) * radius;
+
+          const textColor = getSliceLabelColor(catIdx, dimmed);
+
+          // Add subtle halo on hatched slice in Exam Print mode for legibility
+          if (APP_STATE.display.paletteMode === 'examPrint' && catIdx === 1 && !dimmed) {
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.strokeText(`${val}%`, x, y);
+          }
+
+          ctx.fillStyle = textColor;
+          ctx.fillText(`${val}%`, x, y);
+        });
+
+        ctx.restore();
+      }
+    };
+
+    /* =========================================================================
+       6. RENDER PROMPT
+       ========================================================================= */
+    function renderPrompt() {
+      const p = APP_STATE.prompt;
+      const collapsed = APP_STATE.viewMode === 'studio' && p.collapsedInStudio;
+      document.getElementById('promptContainer').innerHTML = `
+        <div class="rubric-row">
+          <div class="rubric-left">
+            <span class="test-pill">${escapeHtml(p.testLabel)}</span>
+            <span class="rubric-badge">${escapeHtml(p.rubric)}</span>
+          </div>
+          <button class="prompt-toggle-btn" id="togglePromptBtn" type="button">
+            ${collapsed ? 'Show Prompt' : 'Hide Prompt'}
+          </button>
+        </div>
+        <div class="prompt-body ${collapsed ? 'collapsed' : ''}">
+          <p class="prompt-p1">${escapeHtml(p.p1)}</p>
+          <p class="prompt-p2">${escapeHtml(p.p2)}</p>
+        </div>
+      `;
+
+      const toggleBtn = document.getElementById('togglePromptBtn');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          APP_STATE.prompt.collapsedInStudio = !APP_STATE.prompt.collapsedInStudio;
+          renderPrompt();
+        });
+      }
+    }
+
+    /* =========================================================================
+       7. RENDER VISUAL (SYNCHRONIZED 1997 & 2007 PIE CHARTS + LEGEND)
+       ========================================================================= */
+    function renderVisual() {
+      const d = APP_STATE.currentData;
+      document.getElementById('mainChartTitle').textContent = d.chartTitle;
+      document.getElementById('year1Title').textContent = d.year1Label;
+      document.getElementById('year2Title').textContent = d.year2Label;
+
+      const layout = document.getElementById('piesLayout');
+      layout.classList.toggle('legend-bottom', APP_STATE.display.legendPlacement === 'bottom');
+
+      buildPieInstance('y1', 'pie1997Canvas');
+      buildPieInstance('y2', 'pie2007Canvas');
+      renderSharedLegend();
+      updateInsightBar();
+    }
+
+    function buildPieInstance(yearKey, canvasId) {
+      const d = APP_STATE.currentData;
+      const cats = d.categories;
+      const visibleIds = [];
+      cats.forEach((c, idx) => { if (APP_STATE.visibility[idx]) visibleIds.push(idx); });
+
+      const labels = visibleIds.map(i => cats[i].label);
+      const values = visibleIds.map(i => Number(cats[i][yearKey]) || 0);
+      const ranks1 = getRanks(cats.map(c => Number(c.y1) || 0));
+      const ranks2 = getRanks(cats.map(c => Number(c.y2) || 0));
+
+      const bgColors = visibleIds.map(idx => {
+        const dimmed = APP_STATE.highlighted.length > 0 && !APP_STATE.highlighted.includes(idx);
+        return getSliceFill(idx, dimmed);
+      });
+
+      const borderColors = visibleIds.map(idx => {
+        if (APP_STATE.highlighted.includes(idx)) return '#0F172A';
+        return APP_STATE.display.paletteMode === 'examPrint' ? '#334155' : '#FFFFFF';
+      });
+
+      const borderWidths = visibleIds.map(idx => (APP_STATE.highlighted.includes(idx) ? 2.5 : 1.5));
+
+      if (APP_STATE.charts[yearKey]) {
+        APP_STATE.charts[yearKey].destroy();
+      }
+
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      const config = {
+        type: APP_STATE.display.pieStyle === 'donut' ? 'doughnut' : 'pie',
+        $visibleIds: visibleIds,
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: bgColors,
+            borderColor: borderColors,
+            borderWidth: borderWidths,
+            hoverOffset: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          rotation: -90, // 12 o'clock clockwise matching original ZIM exam paper
+          circumference: 360,
+          cutout: APP_STATE.display.pieStyle === 'donut' ? '52%' : '0%',
+          animation: { duration: 240 },
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const catIdx = visibleIds[elements[0].index];
+            toggleCategoryHighlight(catIdx);
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              padding: 11,
+              cornerRadius: 8,
+              titleFont: { size: 12.5, weight: '700' },
+              bodyFont: { size: 12 },
+              callbacks: {
+                title(items) {
+                  if (!items.length) return '';
+                  return cats[visibleIds[items[0].dataIndex]].label;
+                },
+                label(ctxItem) {
+                  const catIdx = visibleIds[ctxItem.dataIndex];
+                  const c = cats[catIdx];
+                  const v1 = Number(c.y1) || 0;
+                  const v2 = Number(c.y2) || 0;
+                  const diff = v2 - v1;
+                  const sign = diff > 0 ? '+' : '';
+                  let note = '';
+                  if (v1 > 0 && v2 >= v1 * 2) note = ' (more than doubled)';
+                  else if (v1 > 0 && v2 <= v1 / 3) note = ' (less than a third)';
+                  const curLine = yearKey === 'y1'
+                    ? ` ${d.year1Label}: ${v1}% (Rank #${ranks1[catIdx]})`
+                    : ` ${d.year2Label}: ${v2}% (Rank #${ranks2[catIdx]})`;
+                  const cmpLine = yearKey === 'y1'
+                    ? ` ${d.year2Label}: ${v2}% (Rank #${ranks2[catIdx]})`
+                    : ` ${d.year1Label}: ${v1}% (Rank #${ranks1[catIdx]})`;
+                  return [
+                    curLine,
+                    cmpLine,
+                    ` Change: ${sign}${diff} pp${note}`
+                  ];
+                }
+              }
+            }
+          }
+        },
+        plugins: [insidePercentagePlugin]
+      };
+
+      APP_STATE.charts[yearKey] = new Chart(ctx, config);
+    }
+
+    function renderSharedLegend() {
+      const cats = APP_STATE.currentData.categories;
+      const el = document.getElementById('sharedLegend');
+      el.innerHTML = cats.map((c, idx) => {
+        const isVis = APP_STATE.visibility[idx];
+        const isHl = APP_STATE.highlighted.includes(idx);
+        const isDim = APP_STATE.highlighted.length > 0 && !isHl;
+        return `
+          <button type="button" class="legend-item ${isHl ? 'active' : ''} ${isDim ? 'dimmed' : ''} ${!isVis ? 'hidden-cat' : ''}" data-leg-idx="${idx}">
+            <span class="legend-swatch" style="${getLegendSwatchStyle(idx)}"></span>
+            <span class="legend-label">${escapeHtml(c.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      el.querySelectorAll('[data-leg-idx]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.legIdx);
+          if (!APP_STATE.visibility[idx]) {
+            APP_STATE.visibility[idx] = true;
+            renderVisual();
+            return;
+          }
+          toggleCategoryHighlight(idx);
+        });
+      });
+    }
+
+    function toggleCategoryHighlight(catIdx) {
+      const alreadySingle = APP_STATE.highlighted.length === 1 && APP_STATE.highlighted[0] === catIdx;
+      applyHighlight(alreadySingle ? [] : [catIdx]);
+    }
+
+    function applyHighlight(catIndices) {
+      APP_STATE.highlighted = Array.isArray(catIndices) ? catIndices : [];
+      renderVisual();
+      if (APP_STATE.config.open && APP_STATE.config.tab === 'visibility') {
+        renderConfigurator();
+      }
+    }
+
+    function updateInsightBar() {
+      const bar = document.getElementById('insightBar');
+      const hl = APP_STATE.highlighted;
+      if (!hl.length) {
+        bar.classList.remove('visible');
+        return;
+      }
+
+      const d = APP_STATE.currentData;
+      const cats = d.categories;
+      const ranks1 = getRanks(cats.map(c => Number(c.y1) || 0));
+      const ranks2 = getRanks(cats.map(c => Number(c.y2) || 0));
+
+      const titleEl = document.getElementById('insightTitle');
+      const metricsEl = document.getElementById('insightMetrics');
+
+      if (hl.length === 1) {
+        const idx = hl[0];
+        const c = cats[idx];
+        const diff = (Number(c.y2) || 0) - (Number(c.y1) || 0);
+        const sign = diff > 0 ? '+' : '';
+        const cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+        titleEl.textContent = c.label;
+        metricsEl.innerHTML = `
+          <span class="metric-pill">${escapeHtml(d.year1Label)}: ${c.y1}% (#${ranks1[idx]})</span>
+          <span class="metric-pill">${escapeHtml(d.year2Label)}: ${c.y2}% (#${ranks2[idx]})</span>
+          <span class="metric-pill ${cls}">Change: ${sign}${diff} pp</span>
+          <span class="metric-pill">Rank: #${ranks1[idx]} → #${ranks2[idx]}</span>
+        `;
+      } else {
+        titleEl.textContent = `Spotlighting ${hl.length} Categories`;
+        metricsEl.innerHTML = hl.map(idx => {
+          const c = cats[idx];
+          const diff = (Number(c.y2) || 0) - (Number(c.y1) || 0);
+          const sign = diff > 0 ? '+' : '';
+          const cls = diff > 0 ? 'up' : (diff < 0 ? 'down' : '');
+          return `<span class="metric-pill ${cls}">${escapeHtml(c.label)}: ${c.y1}% → ${c.y2}% (${sign}${diff} pp)</span>`;
+        }).join('');
+      }
+
+      bar.classList.add('visible');
+    }
+
+    /* =========================================================================
+       8. CONCEALED CONFIGURATOR DRAWER (3 TABS)
+       ========================================================================= */
+    function renderConfigurator() {
+      document.querySelectorAll('.drawer-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.configTab === APP_STATE.config.tab);
+      });
+
+      const body = document.getElementById('drawerBody');
+      const d = APP_STATE.currentData;
+
+      if (APP_STATE.config.tab === 'data') {
+        const sum1 = d.categories.reduce((a, c) => a + (Number(c.y1) || 0), 0);
+        const sum2 = d.categories.reduce((a, c) => a + (Number(c.y2) || 0), 0);
+
+        body.innerHTML = `
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Chart &amp; Year Labels</span></div>
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11px;font-weight:600;color:var(--text-muted);">Main Chart Title</label>
+              <input class="field-input" id="inpChartTitle" value="${escapeHtml(d.chartTitle)}" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:11px;font-weight:600;color:var(--text-muted);">Year 1 Label</label>
+                <input class="field-input" id="inpY1Lbl" value="${escapeHtml(d.year1Label)}" />
+              </div>
+              <div>
+                <label style="font-size:11px;font-weight:600;color:var(--text-muted);">Year 2 Label</label>
+                <input class="field-input" id="inpY2Lbl" value="${escapeHtml(d.year2Label)}" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head">
+              <span class="sec-title">Categories &amp; Percentages</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              <span class="total-badge ${sum1 === 100 ? 'ok' : 'warn'}" id="sum1Badge">${escapeHtml(d.year1Label)}: ${sum1}%</span>
+              <span class="total-badge ${sum2 === 100 ? 'ok' : 'warn'}" id="sum2Badge">${escapeHtml(d.year2Label)}: ${sum2}%</span>
+            </div>
+            <div class="data-grid-3" style="margin-bottom:5px;">
+              <span class="grid-col-hdr" style="text-align:left;">Category</span>
+              <span class="grid-col-hdr">${escapeHtml(d.year1Label)} %</span>
+              <span class="grid-col-hdr">${escapeHtml(d.year2Label)} %</span>
+            </div>
+            ${d.categories.map((c, i) => `
+              <div class="data-grid-3">
+                <input class="field-input" data-cat-name="${i}" value="${escapeHtml(c.label)}" />
+                <input class="field-input num" type="number" min="0" max="100" data-cat-y1="${i}" value="${c.y1}" />
+                <input class="field-input num" type="number" min="0" max="100" data-cat-y2="${i}" value="${c.y2}" />
+              </div>
+            `).join('')}
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+              <button class="mini-btn" id="normY1Btn" type="button">Normalize ${escapeHtml(d.year1Label)} to 100%</button>
+              <button class="mini-btn" id="normY2Btn" type="button">Normalize ${escapeHtml(d.year2Label)} to 100%</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('inpChartTitle').addEventListener('input', e => { d.chartTitle = e.target.value; renderVisual(); });
+        document.getElementById('inpY1Lbl').addEventListener('input', e => { d.year1Label = e.target.value; renderVisual(); });
+        document.getElementById('inpY2Lbl').addEventListener('input', e => { d.year2Label = e.target.value; renderVisual(); });
+
+        body.querySelectorAll('[data-cat-name]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            d.categories[Number(inp.dataset.catName)].label = e.target.value;
+            renderVisual();
+          });
+        });
+
+        const refreshSums = () => {
+          const s1 = d.categories.reduce((a, c) => a + (Number(c.y1) || 0), 0);
+          const s2 = d.categories.reduce((a, c) => a + (Number(c.y2) || 0), 0);
+          const b1 = document.getElementById('sum1Badge');
+          const b2 = document.getElementById('sum2Badge');
+          b1.textContent = `${d.year1Label}: ${s1}%`;
+          b1.className = `total-badge ${s1 === 100 ? 'ok' : 'warn'}`;
+          b2.textContent = `${d.year2Label}: ${s2}%`;
+          b2.className = `total-badge ${s2 === 100 ? 'ok' : 'warn'}`;
+        };
+
+        body.querySelectorAll('[data-cat-y1]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            d.categories[Number(inp.dataset.catY1)].y1 = Math.max(0, Number(e.target.value) || 0);
+            refreshSums();
+            renderVisual();
+          });
+        });
+
+        body.querySelectorAll('[data-cat-y2]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            d.categories[Number(inp.dataset.catY2)].y2 = Math.max(0, Number(e.target.value) || 0);
+            refreshSums();
+            renderVisual();
+          });
+        });
+
+        const normalizeYear = (key, label) => {
+          const sum = d.categories.reduce((a, c) => a + (Number(c[key]) || 0), 0);
+          if (sum <= 0) return;
+          const scaled = d.categories.map(c => Math.round(((Number(c[key]) || 0) / sum) * 100));
+          scaled[0] += 100 - scaled.reduce((a, b) => a + b, 0);
+          d.categories.forEach((c, i) => { c[key] = scaled[i]; });
+          renderVisual();
+          renderConfigurator();
+          showToast(`Normalized ${label} to 100%`);
+        };
+
+        document.getElementById('normY1Btn').addEventListener('click', () => normalizeYear('y1', d.year1Label));
+        document.getElementById('normY2Btn').addEventListener('click', () => normalizeYear('y2', d.year2Label));
+      }
+
+      else if (APP_STATE.config.tab === 'visibility') {
+        body.innerHTML = `
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Overview Spotlight Presets</span></div>
+            <button class="preset-btn" data-preset="dom" type="button">
+              <span><strong>Dominant Reason</strong> (#1 Courses)</span>
+              <span style="color:var(--accent);font-weight:700;">35%→37%</span>
+            </button>
+            <button class="preset-btn" data-preset="shifts" type="button">
+              <span><strong>Biggest Shifts</strong> (+12pp vs -13pp)</span>
+              <span style="color:var(--accent);font-weight:700;">2 cats</span>
+            </button>
+            <button class="preset-btn" data-preset="rising" type="button">
+              <span><strong>Rising Factors</strong> (Courses, Proximity, Teaching)</span>
+              <span style="color:var(--accent);font-weight:700;">3 cats</span>
+            </button>
+            <button class="preset-btn" data-preset="falling" type="button">
+              <span><strong>Declining Factors</strong> (Resources, Sports &amp; Social)</span>
+              <span style="color:var(--accent);font-weight:700;">2 cats</span>
+            </button>
+            <button class="mini-btn" id="clearHlBtn" type="button" style="width:100%;margin-top:6px;">Clear Highlights</button>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Individual Spotlight Focus</span></div>
+            <div class="chip-grid" style="margin-bottom:0;">
+              ${d.categories.map((c, i) => `
+                <button class="spot-chip ${APP_STATE.highlighted.includes(i) ? 'active' : ''}" data-spot="${i}" type="button">${escapeHtml(c.label)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Category Visibility (Both Pies)</span></div>
+            ${d.categories.map((c, i) => toggleHtml(`visCat${i}`, c.label, APP_STATE.visibility[i])).join('')}
+          </div>
+        `;
+
+        body.querySelectorAll('[data-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.preset;
+            if (p === 'dom') applyHighlight([1]);
+            if (p === 'shifts') applyHighlight([2, 4]);
+            if (p === 'rising') applyHighlight([1, 2, 3]);
+            if (p === 'falling') applyHighlight([0, 4]);
+          });
+        });
+
+        document.getElementById('clearHlBtn').addEventListener('click', () => applyHighlight([]));
+
+        body.querySelectorAll('[data-spot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.spot);
+            const set = new Set(APP_STATE.highlighted);
+            if (set.has(idx)) set.delete(idx);
+            else set.add(idx);
+            applyHighlight(Array.from(set).sort((a, b) => a - b));
+          });
+        });
+
+        d.categories.forEach((_, i) => {
+          document.getElementById(`visCat${i}`).addEventListener('change', e => {
+            APP_STATE.visibility[i] = e.target.checked;
+            renderVisual();
+          });
+        });
+      }
+
+      else if (APP_STATE.config.tab === 'display') {
+        const disp = APP_STATE.display;
+        body.innerHTML = `
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Pie Style</span></div>
+            <div class="seg-grid">
+              <button class="seg-opt ${disp.pieStyle === 'pie' ? 'active' : ''}" data-pie-style="pie" type="button">Full Pie</button>
+              <button class="seg-opt ${disp.pieStyle === 'donut' ? 'active' : ''}" data-pie-style="donut" type="button">Donut (52%)</button>
+            </div>
+
+            <div class="sec-head"><span class="sec-title">Palette Mode</span></div>
+            <div class="seg-grid">
+              <button class="seg-opt ${disp.paletteMode === 'academic' ? 'active' : ''}" data-pal="academic" type="button">Academic Color</button>
+              <button class="seg-opt ${disp.paletteMode === 'examPrint' ? 'active' : ''}" data-pal="examPrint" type="button">Original Exam Print</button>
+            </div>
+
+            <div class="sec-head"><span class="sec-title">Legend Placement</span></div>
+            <div class="seg-grid" style="margin-bottom:0;">
+              <button class="seg-opt ${disp.legendPlacement === 'right' ? 'active' : ''}" data-leg="right" type="button">Right (Exam Default)</button>
+              <button class="seg-opt ${disp.legendPlacement === 'bottom' ? 'active' : ''}" data-leg="bottom" type="button">Bottom</button>
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Labels</span></div>
+            ${toggleHtml('togLabels', 'Show Inside Percentage Labels', disp.showLabels)}
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Theme Presets</span></div>
+            <div class="seg-grid three" style="margin-bottom:0;">
+              <button class="seg-opt ${disp.theme === 'exam' ? 'active' : ''}" data-thm="exam" type="button">Exam Clean</button>
+              <button class="seg-opt ${disp.theme === 'projector' ? 'active' : ''}" data-thm="projector" type="button">Projector</button>
+              <button class="seg-opt ${disp.theme === 'print' ? 'active' : ''}" data-thm="print" type="button">Print-Friendly</button>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-pie-style]').forEach(btn => {
+          btn.addEventListener('click', () => { disp.pieStyle = btn.dataset.pieStyle; renderVisual(); renderConfigurator(); });
+        });
+        body.querySelectorAll('[data-pal]').forEach(btn => {
+          btn.addEventListener('click', () => { disp.paletteMode = btn.dataset.pal; renderVisual(); renderConfigurator(); });
+        });
+        body.querySelectorAll('[data-leg]').forEach(btn => {
+          btn.addEventListener('click', () => { disp.legendPlacement = btn.dataset.leg; renderVisual(); resizeCharts(); renderConfigurator(); });
+        });
+        document.getElementById('togLabels').addEventListener('change', e => {
+          disp.showLabels = e.target.checked;
+          renderVisual();
+        });
+        body.querySelectorAll('[data-thm]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            disp.theme = btn.dataset.thm;
+            document.body.setAttribute('data-theme', disp.theme);
+            renderConfigurator();
+          });
+        });
+      }
+    }
+
+    function toggleHtml(id, label, checked) {
+      return `
+        <div class="toggle-row">
+          <span>${escapeHtml(label)}</span>
+          <label class="switch">
+            <input type="checkbox" id="${id}" ${checked ? 'checked' : ''} />
+            <span class="slider"></span>
+          </label>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. LEARNING STUDIO (BAND 6 -> 7 -> 8)
+       ========================================================================= */
+    function renderLearningStudio() {
+      const ls = APP_STATE.modules.learningStudio;
+
+      document.querySelectorAll('.pathway-step').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.band) === ls.activeBand);
+      });
+      document.querySelectorAll('.studio-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.studioTab === ls.activeTab);
+      });
+
+      const body = document.getElementById('studioBody');
+
+      if (ls.activeTab === 'models') {
+        const m = STUDIO_CONTENT.models[ls.activeBand];
+        body.innerHTML = `
+          <div class="band-diag-card b${ls.activeBand}">
+            <div class="band-diag-head">
+              <span>${escapeHtml(m.title)}</span>
+              <span>${escapeHtml(m.words)}</span>
+            </div>
+            <div>${escapeHtml(m.summary)}</div>
+          </div>
+
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
+            Click or hover underlined sentences to spotlight the matching categories on both pie charts.
+          </p>
+
+          ${m.paragraphs.map((p, pIdx) => `
+            <div class="essay-para-card">
+              <div class="para-label"><span>${escapeHtml(p.label)}</span></div>
+              <div class="para-content">
+                ${p.sentences.map((s, sIdx) => `
+                  <span class="linked-sent" data-p="${pIdx}" data-s="${sIdx}">${escapeHtml(s.text)}</span>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+
+          <div class="criteria-grid">
+            ${m.criteria.map(c => `
+              <div class="criteria-item">
+                <h4>${escapeHtml(c.k)}</h4>
+                <div>${escapeHtml(c.v)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        body.querySelectorAll('.linked-sent').forEach(el => {
+          const trigger = () => {
+            const sent = m.paragraphs[Number(el.dataset.p)].sentences[Number(el.dataset.s)];
+            body.querySelectorAll('.linked-sent').forEach(x => x.classList.remove('active-sent'));
+            el.classList.add('active-sent');
+            applyHighlight(sent.cats);
+          };
+          el.addEventListener('click', trigger);
+          el.addEventListener('mouseenter', trigger);
+        });
+      }
+
+      else if (ls.activeTab === 'upgrades') {
+        body.innerHTML = STUDIO_CONTENT.upgrades.map((u, idx) => `
+          <div class="upgrade-card">
+            <div class="upgrade-head">
+              <span class="upgrade-title">${escapeHtml(u.title)}</span>
+              <button class="spotlight-mini-btn" data-up-idx="${idx}" type="button">Spotlight on Charts</button>
+            </div>
+            <div class="upgrade-row ${ls.activeBand === 6 ? 'target-hl' : ''}">
+              <span class="band-chip b6">Band 6</span>
+              <div>
+                <div class="upgrade-sent">${u.b6.t}</div>
+                <div class="upgrade-why">${escapeHtml(u.b6.why)}</div>
+              </div>
+            </div>
+            <div class="upgrade-row ${ls.activeBand === 7 ? 'target-hl' : ''}">
+              <span class="band-chip b7">Band 7</span>
+              <div>
+                <div class="upgrade-sent">${u.b7.t}</div>
+                <div class="upgrade-why">${escapeHtml(u.b7.why)}</div>
+              </div>
+            </div>
+            <div class="upgrade-row ${ls.activeBand === 8 ? 'target-hl' : ''}">
+              <span class="band-chip b8">Band 8</span>
+              <div>
+                <div class="upgrade-sent">${u.b8.t}</div>
+                <div class="upgrade-why">${escapeHtml(u.b8.why)}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        body.querySelectorAll('[data-up-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const u = STUDIO_CONTENT.upgrades[Number(btn.dataset.upIdx)];
+            applyHighlight(u.cats);
+          });
+        });
+      }
+
+      else if (ls.activeTab === 'lexis') {
+        const cats = ['All', ...STUDIO_CONTENT.lexis.map(g => g.cat)];
+        const groups = ls.lexisFilter === 'All'
+          ? STUDIO_CONTENT.lexis
+          : STUDIO_CONTENT.lexis.filter(g => g.cat === ls.lexisFilter);
+
+        body.innerHTML = `
+          <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+            Click any phrase to copy it and insert it directly into your <strong>Write &amp; Check</strong> draft.
+          </p>
+          <div class="lexis-filter-row">
+            ${cats.map(c => `<button class="filter-pill ${ls.lexisFilter === c ? 'active' : ''}" data-lex-f="${escapeHtml(c)}" type="button">${escapeHtml(c)}</button>`).join('')}
+          </div>
+          ${groups.map(g => `
+            <div class="lexis-group">
+              <h4>${escapeHtml(g.cat)}</h4>
+              <div class="lexis-chips">
+                ${g.items.map(it => `
+                  <button class="lexis-chip" data-phrase="${escapeHtml(it.t)}" type="button">
+                    <span class="band-chip b${it.b}">B${it.b}</span>
+                    <span>${escapeHtml(it.t)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        `;
+
+        body.querySelectorAll('[data-lex-f]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            ls.lexisFilter = btn.dataset.lexF;
+            renderLearningStudio();
+          });
+        });
+
+        body.querySelectorAll('[data-phrase]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.phrase;
+            copyToClipboard(p);
+            ls.draft = ls.draft ? `${ls.draft.trimEnd()} ${p}` : p;
+            showToast(`Copied & added to draft: "${p}"`);
+          });
+        });
+      }
+
+      else if (ls.activeTab === 'practice') {
+        const words = countWords(ls.draft);
+        const mins = String(Math.floor(ls.secondsLeft / 60)).padStart(2, '0');
+        const secs = String(ls.secondsLeft % 60).padStart(2, '0');
+        const dets = analyzeDraft(ls.draft);
+        const bandChecks = STUDIO_CONTENT.checklists[ls.activeBand];
+        const doneCount = bandChecks.filter(c => ls.checks[c.id]).length;
+
+        body.innerHTML = `
+          <div class="practice-bar">
+            <div class="timer-wrap">
+              <span class="timer-val" id="timerDisplay">${mins}:${secs}</span>
+              <button class="mini-btn primary" id="btnTimerToggle" type="button">${ls.timerRunning ? 'Pause' : 'Start'}</button>
+              <button class="mini-btn" id="btnTimerReset" type="button">Reset</button>
+            </div>
+            <span class="wc-badge ${words >= 150 ? 'pass' : ''}" id="wcBadge">${words} / 150+ words</span>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button class="mini-btn" id="btnLoadScaffold" type="button">Load Band ${ls.activeBand} Scaffold Starter</button>
+          </div>
+
+          <textarea class="draft-area" id="draftInput" placeholder="Write your IELTS Task 1 response here (aim for 165–190 words)...">${escapeHtml(ls.draft)}</textarea>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <h4>Live Key-Detail Coverage Tracker</h4>
+              <span class="readiness-pill" id="detCount">${dets.filter(x => x.hit).length} / 8 covered</span>
+            </div>
+            <div class="detector-grid" id="detGrid">
+              ${dets.map(d => `<span class="det-pill ${d.hit ? 'hit' : ''}">${d.hit ? '✓ ' : ''}${escapeHtml(d.label)}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="panel-box" style="margin-bottom:0;">
+            <div class="panel-box-head">
+              <h4>Band ${ls.activeBand} Self-Assessment Checklist</h4>
+              <span class="readiness-pill" id="chkCount">${doneCount} / ${bandChecks.length}</span>
+            </div>
+            ${bandChecks.map(c => `
+              <label class="check-row">
+                <input type="checkbox" data-chk="${c.id}" ${ls.checks[c.id] ? 'checked' : ''} />
+                <span>${escapeHtml(c.text)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+
+        document.getElementById('btnTimerToggle').addEventListener('click', toggleTimer);
+        document.getElementById('btnTimerReset').addEventListener('click', resetTimer);
+
+        document.getElementById('btnLoadScaffold').addEventListener('click', () => {
+          const starters = {
+            6: 'The two pie charts compare the main reasons why UK students chose a university in 1997 and 2007.\n\nOverall, suitable degree courses were the most popular reason in both years, while proximity to parental home rose sharply and sports and social activities fell.\n\nIn 1997, ...\n\nOn the other hand, ...',
+            7: 'The pie charts illustrate the primary factors influencing UK students’ choice of university in 1997 and 2007.\n\nOverall, suitable degree courses remained the dominant reason in both years, whereas proximity to the parental home grew substantially to second place and sports and social activities dropped to last.\n\nRegarding rising priorities, ...\n\nIn contrast, two reasons declined in significance: ...',
+            8: 'The two pie charts compare the principal motivations behind UK students’ university selection across a ten-year interval, in 1997 and 2007.\n\nOverall, suitable degree courses consistently commanded the largest share, while the decade witnessed a striking reversal between practical and lifestyle priorities.\n\nAcademic suitability led throughout, ...\n\nConversely, interest in extracurricular life collapsed: ...'
+          };
+          ls.draft = starters[ls.activeBand];
+          renderLearningStudio();
+          showToast(`Loaded Band ${ls.activeBand} scaffold starter`);
+        });
+
+        document.getElementById('draftInput').addEventListener('input', e => {
+          ls.draft = e.target.value;
+          const w = countWords(ls.draft);
+          const wc = document.getElementById('wcBadge');
+          wc.textContent = `${w} / 150+ words`;
+          wc.classList.toggle('pass', w >= 150);
+          const updated = analyzeDraft(ls.draft);
+          document.getElementById('detCount').textContent = `${updated.filter(x => x.hit).length} / 8 covered`;
+          document.getElementById('detGrid').innerHTML = updated.map(d => `<span class="det-pill ${d.hit ? 'hit' : ''}">${d.hit ? '✓ ' : ''}${escapeHtml(d.label)}</span>`).join('');
+        });
+
+        body.querySelectorAll('[data-chk]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            ls.checks[cb.dataset.chk] = cb.checked;
+            const cnt = bandChecks.filter(c => ls.checks[c.id]).length;
+            document.getElementById('chkCount').textContent = `${cnt} / ${bandChecks.length}`;
+          });
+        });
+      }
+    }
+
+    function countWords(t) {
+      const s = t.trim();
+      return s ? s.split(/\s+/).length : 0;
+    }
+
+    function analyzeDraft(text) {
+      const t = text.toLowerCase();
+      return [
+        { label: 'Timeframe (1997 & 2007)', hit: /1997/.test(t) && /2007/.test(t) },
+        { label: 'Overview signal', hit: /\b(overall|in general|in summary|generally)\b/.test(t) },
+        { label: 'Degree courses (35%/37%)', hit: /(course|degree)/.test(t) && /(35|37|third)/.test(t) },
+        { label: 'Proximity to home (10%/22%)', hit: /(proximity|home|parental)/.test(t) && /(10|22|doubl)/.test(t) },
+        { label: 'Sports & social (19%/6%)', hit: /(sport|social|extracurricular)/.test(t) && /(19|6%|6\b)/.test(t) },
+        { label: 'Quality of resources (21%/17%)', hit: /resource/.test(t) && /(21|17)/.test(t) },
+        { label: 'Quality of teaching (15%/18%)', hit: /teaching/.test(t) && /(15|18)/.test(t) },
+        { label: 'Comparative & trend lexis', hit: /\b(whereas|while|rose|fell|declined|increased|percentage points|higher|lower|surged|plummeted|overtak)\b/.test(t) }
+      ];
+    }
+
+    function toggleTimer() {
+      const ls = APP_STATE.modules.learningStudio;
+      if (ls.timerRunning) {
+        clearInterval(ls.timerId);
+        ls.timerRunning = false;
+      } else {
+        ls.timerRunning = true;
+        ls.timerId = setInterval(() => {
+          if (ls.secondsLeft > 0) {
+            ls.secondsLeft -= 1;
+            const el = document.getElementById('timerDisplay');
+            if (el) {
+              const m = String(Math.floor(ls.secondsLeft / 60)).padStart(2, '0');
+              const s = String(ls.secondsLeft % 60).padStart(2, '0');
+              el.textContent = `${m}:${s}`;
+            }
+          } else {
+            clearInterval(ls.timerId);
+            ls.timerRunning = false;
+            showToast('20:00 timer complete!');
+          }
+        }, 1000);
+      }
+      renderLearningStudio();
+    }
+
+    function resetTimer() {
+      const ls = APP_STATE.modules.learningStudio;
+      clearInterval(ls.timerId);
+      ls.timerRunning = false;
+      ls.secondsLeft = 1200;
+      renderLearningStudio();
+    }
+
+    /* =========================================================================
+       10. VIEW MODE, DRAWER & RESIZE CONTROLS
+       ========================================================================= */
+    function resizeCharts() {
+      requestAnimationFrame(() => {
+        if (APP_STATE.charts.y1) APP_STATE.charts.y1.resize();
+        if (APP_STATE.charts.y2) APP_STATE.charts.y2.resize();
+      });
+    }
+
+    function setViewMode(mode) {
+      APP_STATE.viewMode = mode;
+      const isStudio = mode === 'studio';
+      document.getElementById('workspace').classList.toggle('studio-active', isStudio);
+      document.getElementById('btnExamView').classList.toggle('active', !isStudio);
+      document.getElementById('btnExamView').setAttribute('aria-selected', String(!isStudio));
+      document.getElementById('btnStudioView').classList.toggle('active', isStudio);
+      document.getElementById('btnStudioView').setAttribute('aria-selected', String(isStudio));
+      renderPrompt();
+      if (isStudio) renderLearningStudio();
+      setTimeout(resizeCharts, 60);
+    }
+
+    function setDrawerOpen(open) {
+      APP_STATE.config.open = open;
+      document.getElementById('configDrawer').classList.toggle('open', open);
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('configDrawer').setAttribute('aria-hidden', String(!open));
+      document.getElementById('gearTrigger').setAttribute('aria-expanded', String(open));
+      if (open) renderConfigurator();
+    }
+
+    function resetToOriginal() {
+      APP_STATE.currentData = JSON.parse(JSON.stringify(APP_STATE.originalData));
+      APP_STATE.visibility = [true, true, true, true, true];
+      APP_STATE.highlighted = [];
+      APP_STATE.display = {
+        pieStyle: 'pie',
+        showLabels: true,
+        paletteMode: 'academic',
+        legendPlacement: 'right',
+        theme: 'exam'
+      };
+      document.body.setAttribute('data-theme', 'exam');
+      renderPrompt();
+      renderVisual();
+      renderConfigurator();
+      showToast('Restored original Đề số 21 dataset');
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP
+       ========================================================================= */
+    function initApp() {
+      renderPrompt();
+      renderVisual();
+
+      document.getElementById('btnExamView').addEventListener('click', () => setViewMode('exam'));
+      document.getElementById('btnStudioView').addEventListener('click', () => setViewMode('studio'));
+
+      document.getElementById('gearTrigger').addEventListener('click', () => setDrawerOpen(!APP_STATE.config.open));
+      document.getElementById('closeDrawerBtn').addEventListener('click', () => setDrawerOpen(false));
+      document.getElementById('doneDrawerBtn').addEventListener('click', () => setDrawerOpen(false));
+      document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawerOpen(false));
+      document.getElementById('resetOriginalBtn').addEventListener('click', resetToOriginal);
+      document.getElementById('clearSpotlightBtn').addEventListener('click', () => applyHighlight([]));
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && APP_STATE.config.open) setDrawerOpen(false);
+      });
+
+      document.querySelectorAll('.drawer-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          APP_STATE.config.tab = tab.dataset.configTab;
+          renderConfigurator();
+        });
+      });
+
+      document.querySelectorAll('.pathway-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+          APP_STATE.modules.learningStudio.activeBand = Number(btn.dataset.band);
+          renderLearningStudio();
+        });
+      });
+
+      document.querySelectorAll('.studio-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          APP_STATE.modules.learningStudio.activeTab = tab.dataset.studioTab;
+          renderLearningStudio();
+        });
+      });
+
+      window.addEventListener('resize', resizeCharts);
+      registerModule('learningStudio', () => {});
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
