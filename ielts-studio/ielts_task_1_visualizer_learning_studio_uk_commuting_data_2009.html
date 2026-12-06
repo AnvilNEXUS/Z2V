@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Task 1 Visualizer & Learning Studio — UK Commuting Data (2009)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --band6-bg: #fef3c7;
+      --band6-text: #92400e;
+      --band6-border: #fcd34d;
+      --band7-bg: #e0f2fe;
+      --band7-text: #075985;
+      --band7-border: #7dd3fc;
+      --band8-bg: #ccfbf1;
+      --band8-text: #115e59;
+      --band8-border: #5eead4;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Theme Presets */
+    body[data-theme="projector"] {
+      --bg-page: #0f172a;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #94a3b8;
+      --text-primary: #020617;
+      --accent: #0369a1;
+      --accent-hover: #075985;
+      --accent-soft: #e0f2fe;
+      --accent-border: #7dd3fc;
+    }
+
+    body[data-theme="print"] {
+      --bg-page: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #ffffff;
+      --border: #d1d5db;
+      --shadow-sm: none;
+      --shadow-md: none;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= TOP HEADER BAR ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    body[data-theme="projector"] .topbar {
+      background: #1e293b;
+      border-bottom-color: #334155;
+      color: #f8fafc;
+    }
+
+    @media (max-width: 780px) {
+      .topbar {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 10px 14px;
+      }
+      .topbar-right-spacer {
+        display: none;
+      }
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    body[data-theme="projector"] .title-badge {
+      color: #f8fafc;
+    }
+
+    .title-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .band-pill-mini {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .topbar-right-spacer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ================= MAIN WORKSPACE ================= */
+    .workspace {
+      max-width: 980px;
+      margin: 24px auto 48px;
+      padding: 0 20px;
+      transition: max-width 0.25s ease;
+    }
+
+    .workspace.studio-active {
+      max-width: 1480px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(400px, 0.94fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace.studio-active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .exam-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .workspace.studio-active .exam-column {
+      position: sticky;
+      top: 70px;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace.studio-active .exam-column {
+        position: static;
+      }
+    }
+
+    /* ================= QUESTION HEADER CARD ================= */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .prompt-card {
+      padding: 22px 28px 20px;
+      background: linear-gradient(180deg, #fafbfd 0%, #ffffff 100%);
+    }
+
+    .rubric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .rubric-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 6px;
+    }
+
+    .prompt-p1 {
+      font-family: var(--font-serif);
+      font-size: 17.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.48;
+      margin-bottom: 8px;
+    }
+
+    .prompt-p2 {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* ================= PRIMARY VISUALIZATION CARD ================= */
+    .visual-card {
+      position: relative;
+      padding: 22px 26px 18px;
+    }
+
+    /* Discrete Gear Icon inside visualization card top-right */
+    .gear-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .gear-btn:hover,
+    .gear-btn[aria-expanded="true"] {
+      color: var(--text-primary);
+      background: var(--bg-muted);
+      border-color: var(--border);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .charts-grid.layout-split {
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .charts-grid.layout-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .chart-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: center;
+      margin-bottom: 14px;
+      padding: 0 28px;
+      line-height: 1.35;
+    }
+
+    .pie-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .pie-canvas-wrap {
+      position: relative;
+      width: 270px;
+      height: 270px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 520px) {
+      .pie-canvas-wrap {
+        width: 230px;
+        height: 230px;
+      }
+    }
+
+    .custom-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 150px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .legend-item:hover {
+      background: var(--bg-muted);
+    }
+
+    .legend-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+
+    .legend-item.dimmed {
+      opacity: 0.42;
+    }
+
+    .legend-item.hidden-series {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.25);
+      flex-shrink: 0;
+    }
+
+    .legend-val {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+    }
+
+    .bar-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 300px;
+    }
+
+    .bar-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bar-legend-row .legend-item {
+      padding: 4px 12px;
+    }
+
+    .chart-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    .charts-grid.layout-split .chart-divider {
+      display: none;
+    }
+
+    /* Dismissible Detail Callout Bar */
+    .callout-bar {
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .callout-bar.visible {
+      display: flex;
+    }
+
+    .callout-text {
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .callout-text strong {
+      color: var(--accent-hover);
+    }
+
+    .callout-clear {
+      border: 1px solid var(--accent-border);
+      background: #ffffff;
+      color: var(--accent-hover);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .callout-clear:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .exam-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* ================= LEARNING STUDIO PANEL ================= */
+    .studio-panel {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .workspace.studio-active .studio-panel {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .studio-header {
+      padding: 16px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+
+    .studio-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .studio-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Pathway Stepper */
+    .pathway-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-muted);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .pathway-step {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 7px;
+      padding: 6px 8px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .pathway-step .b-num {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pathway-step .b-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .pathway-step.active[data-band="6"] {
+      background: var(--band6-bg);
+      border-color: var(--band6-border);
+    }
+    .pathway-step.active[data-band="6"] .b-num,
+    .pathway-step.active[data-band="6"] .b-sub { color: var(--band6-text); }
+
+    .pathway-step.active[data-band="7"] {
+      background: var(--band7-bg);
+      border-color: var(--band7-border);
+    }
+    .pathway-step.active[data-band="7"] .b-num,
+    .pathway-step.active[data-band="7"] .b-sub { color: var(--band7-text); }
+
+    .pathway-step.active[data-band="8"] {
+      background: var(--band8-bg);
+      border-color: var(--band8-border);
+    }
+    .pathway-step.active[data-band="8"] .b-num,
+    .pathway-step.active[data-band="8"] .b-sub { color: var(--band8-text); }
+
+    .pathway-arrow {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .studio-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 0 10px;
+      gap: 2px;
+      overflow-x: auto;
+    }
+
+    .studio-tab {
+      border: none;
+      background: transparent;
+      padding: 10px 11px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .studio-tab:hover { color: var(--text-primary); }
+    .studio-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .studio-body {
+      padding: 16px 20px 22px;
+      max-height: 780px;
+      overflow-y: auto;
+    }
+
+    /* Model Essays & Annotated Sentences */
+    .auto-link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .band-diag-card {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .band-diag-card.b6 { background: #fffbeb; border-color: var(--band6-border); color: #78350f; }
+    .band-diag-card.b7 { background: #f0f9ff; border-color: var(--band7-border); color: #0c4a6e; }
+    .band-diag-card.b8 { background: #f0fdfa; border-color: var(--band8-border); color: #134e4a; }
+
+    .band-diag-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .essay-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
+    .essay-box p {
+      margin-bottom: 12px;
+    }
+
+    .essay-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .anno-sent {
+      cursor: pointer;
+      border-bottom: 1.5px dashed #94a3b8;
+      border-radius: 3px;
+      padding: 1px 2px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .anno-sent:hover,
+    .anno-sent.active-sent {
+      background: #ccfbf1;
+      border-bottom-color: #0f766e;
+    }
+
+    .rhet-badge {
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-right: 4px;
+      vertical-align: 1px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    @media (max-width: 560px) {
+      .criteria-grid { grid-template-columns: 1fr; }
+    }
+
+    .criteria-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .criteria-item h4 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    /* Upgrade Lab */
+    .upgrade-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .upgrade-head {
+      padding: 10px 13px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .upgrade-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .spotlight-mini-btn {
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .spotlight-mini-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .upgrade-row {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .upgrade-row:last-child { border-bottom: none; }
+    .upgrade-row.target-hl { background: #f8fafc; }
+
+    .band-chip {
+      display: inline-block;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .band-chip.b6 { background: var(--band6-bg); color: var(--band6-text); }
+    .band-chip.b7 { background: var(--band7-bg); color: var(--band7-text); }
+    .band-chip.b8 { background: var(--band8-bg); color: var(--band8-text); }
+
+    .upgrade-sent {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .upgrade-why {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Lexis Bank */
+    .lexis-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .lexis-group {
+      margin-bottom: 14px;
+    }
+
+    .lexis-group h4 {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+
+    .lexis-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .lexis-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .lexis-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    /* Practice Workspace */
+    .practice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+    }
+
+    .timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .timer-val {
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 700;
+      min-width: 48px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: var(--bg-muted); }
+    .mini-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .mini-btn.primary:hover { background: var(--accent-hover); }
+
+    .wc-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .wc-badge.pass {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .draft-area {
+      width: 100%;
+      min-height: 200px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .draft-area:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .panel-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+
+    .panel-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .panel-box h4 {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .detector-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .det-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .det-pill.hit {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+    }
+
+    .readiness-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+    }
+
+    /* ================= CONCEALED CONFIGURATOR DRAWER ================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.36);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .config-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(440px, 95vw);
+      background: #ffffff;
+      z-index: 70;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .config-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-head h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+
+    .drawer-close:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .drawer-tab {
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .drawer-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+
+    .drawer-footer {
+      padding: 13px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sec-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 13px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .total-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .total-badge.ok { background: #d1fae5; color: #065f46; }
+    .total-badge.warn { background: #fef3c7; color: #92400e; }
+
+    .data-grid-pie {
+      display: grid;
+      grid-template-columns: 1fr 74px;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .data-grid-bar {
+      display: grid;
+      grid-template-columns: 1fr 68px 68px;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .grid-col-hdr {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      background: #ffffff;
+    }
+
+    .field-input.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .est-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .toggle-row:last-child { border-bottom: none; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background: #ffffff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider:before { transform: translateX(16px); }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .spot-chip {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .spot-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .spot-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .preset-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .seg-grid.three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-opt {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      border-radius: 7px;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text-primary);
+    }
+
+    .seg-opt.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 95;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      .topbar, .studio-panel, .config-drawer, .drawer-backdrop, .gear-btn, .callout-bar {
+        display: none !important;
+      }
+      .workspace {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="exam">
+  <!-- Subtle Top Header Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="title-badge">
+        <span class="title-dot"></span>
+        IELTS Academic Task 1 • Đề số 47
+      </span>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Workspace View Mode">
+      <button class="mode-btn active" id="btnExamView" role="tab" aria-selected="true" type="button">
+        Exam View
+      </button>
+      <button class="mode-btn" id="btnStudioView" role="tab" aria-selected="false" type="button">
+        Learning Studio:
+        <span class="band-pill-mini">Band 6 → 7 → 8</span>
+      </button>
+    </div>
+
+    <div class="topbar-right-spacer"></div>
+  </header>
+
+  <!-- Main Workspace (Starts in Exam View) -->
+  <main class="workspace" id="workspace">
+    <!-- Left / Primary Exam Column -->
+    <div class="exam-column">
+      <!-- 1. Question Header Card -->
+      <section class="card prompt-card" id="promptContainer" aria-label="Task 1 Prompt"></section>
+
+      <!-- 2. Primary Visualization Stage -->
+      <section class="card visual-card" aria-label="UK Commuting Charts">
+        <!-- Single discrete Gear Icon Button (Concealed Configurator Trigger) -->
+        <button class="gear-btn" id="gearTrigger" type="button" aria-label="Open Configurator" aria-expanded="false" title="Configurator">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <div class="charts-grid" id="chartsGrid">
+          <!-- Chart 1: Pie Chart -->
+          <div class="chart-block">
+            <h3 class="chart-title" id="pieTitleEl"></h3>
+            <div class="pie-stage">
+              <div class="pie-canvas-wrap">
+                <canvas id="pieCanvas"></canvas>
+              </div>
+              <div class="custom-legend" id="pieLegend"></div>
+            </div>
+          </div>
+
+          <div class="chart-divider"></div>
+
+          <!-- Chart 2: Grouped Vertical Bar Chart -->
+          <div class="chart-block">
+            <h3 class="chart-title" id="barTitleEl"></h3>
+            <div class="bar-canvas-wrap">
+              <canvas id="barCanvas"></canvas>
+            </div>
+            <div class="bar-legend-row" id="barLegend"></div>
+          </div>
+        </div>
+
+        <!-- Subtle Dismissible Spotlight Callout -->
+        <div class="callout-bar" id="calloutBar">
+          <div class="callout-text" id="calloutText"></div>
+          <button class="callout-clear" id="clearHighlightBtn" type="button">Clear Highlight</button>
+        </div>
+
+        <div class="exam-footer">
+          <span>Source: 946 | ZIM</span>
+          <span>Click any slice or bar to spotlight • Hover for comparisons</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Panel: Learning Studio (Band 6 -> 7 -> 8) -->
+    <aside class="studio-panel" id="studioPanel" aria-label="Learning Studio Band 6 to 8">
+      <div class="studio-header">
+        <div class="studio-title-row">
+          <div class="studio-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            Learning Studio — UK Commuting (2009)
+          </div>
+        </div>
+
+        <!-- Target Pathway Stepper -->
+        <div class="pathway-bar" role="group" aria-label="Target Band Progression">
+          <button class="pathway-step" data-band="6" type="button">
+            <span class="b-num">Band 6</span>
+            <span class="b-sub">Competent</span>
+          </button>
+          <span class="pathway-arrow">→</span>
+          <button class="pathway-step" data-band="7" type="button">
+            <span class="b-num">Band 7</span>
+            <span class="b-sub">Good</span>
+          </button>
+          <span class="pathway-arrow">→</span>
+          <button class="pathway-step active" data-band="8" type="button">
+            <span class="b-num">Band 8</span>
+            <span class="b-sub">Very Good</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-tabs" role="tablist">
+        <button class="studio-tab active" data-studio-tab="models" type="button">Model Essays</button>
+        <button class="studio-tab" data-studio-tab="upgrades" type="button">Upgrade Lab</button>
+        <button class="studio-tab" data-studio-tab="lexis" type="button">Lexis &amp; Grammar</button>
+        <button class="studio-tab" data-studio-tab="practice" type="button">Write &amp; Check</button>
+      </div>
+
+      <div class="studio-body" id="studioBody"></div>
+    </aside>
+  </main>
+
+  <!-- Concealed Configurator Drawer (Closed on Load) -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="config-drawer" id="configDrawer" aria-label="Chart Configurator" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Configurator</h2>
+      <button class="drawer-close" id="closeDrawerBtn" type="button" aria-label="Close Configurator">×</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-config-tab="data" type="button">Data &amp; Labels</button>
+      <button class="drawer-tab" data-config-tab="visibility" type="button">Visibility &amp; Focus</button>
+      <button class="drawer-tab" data-config-tab="display" type="button">Display</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+
+    <div class="drawer-footer">
+      <button class="mini-btn" id="resetOriginalBtn" type="button">Reset to Original</button>
+      <button class="mini-btn primary" id="doneDrawerBtn" type="button">Done</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1. IMMUTABLE ORIGINAL DATA (Đề số 47 — UK Commuting 2009)
+       ========================================================================= */
+    const ORIGINAL_DATA = {
+      prompt: {
+        examTag: 'Đề số 47',
+        rubric: 'Academic Writing Task 1 • 20 minutes • At least 150 words',
+        p1: 'The charts below show the average time UK workers spent traveling to work and their methods of transportation in 2009.',
+        p2: 'Provide an overview of the information by identifying and describing the key details, and include comparisons where appropriate.'
+      },
+      pie: {
+        title: 'Average commuting time of UK workers, 2009 (% of workers)',
+        labels: ['1-15 mins', '16-30 mins', '31-45 mins', '45-60 mins', '60+ mins'],
+        values: [42, 33, 12, 8, 5]
+      },
+      bar: {
+        title: 'Methods of travel to work in London and the rest of the UK, 2009 (% of workers)',
+        categories: ['Car', 'Walk', 'Bus', 'Bicycle', 'Train', 'Underground'],
+        series: [
+          { id: 'london', label: 'London', values: [36, 9, 13, 5, 20, 17] },
+          { id: 'rest', label: 'Rest of UK', values: [73, 11, 8, 4, 3, 1] }
+        ]
+      }
+    };
+
+    const PALETTE_COLOR = {
+      pie: ['#0f766e', '#14b8a6', '#3b82f6', '#8b5cf6', '#64748b'],
+      barLondon: '#0f766e',
+      barRest: '#94a3b8'
+    };
+
+    /* =========================================================================
+       2. LEARNING STUDIO PEDAGOGICAL DATA (Band 6 -> 7 -> 8)
+       ========================================================================= */
+    const STUDIO_DATA = {
+      models: {
+        '6': {
+          title: 'Band 6 — Competent Response',
+          words: '~174 words',
+          summary: 'Covers both charts accurately with clear figures and basic comparisons, but uses mechanical listing for pie percentages and relies on simpler verbs and repetitive linkers.',
+          paragraphs: [
+            [
+              { badge: 'Paraphrase', text: 'The pie chart shows the average amount of time that workers in the UK spent commuting in 2009, and the bar chart compares how people traveled to work in London and the rest of the UK.', hl: { pie: [], barCats: [] } }
+            ],
+            [
+              { badge: 'Overview', text: 'Overall, most UK workers had short journeys of 30 minutes or less. Also, cars were the most popular method of transport in both areas, although people in London used trains and the underground much more.', hl: { pie: [0, 1], barCats: [0, 4, 5] } }
+            ],
+            [
+              { badge: 'Pie Data', text: 'Looking at the pie chart, 42% of workers spent 1-15 minutes traveling to work, and 33% spent 16-30 minutes. ', hl: { pie: [0, 1], barCats: [] } },
+              { badge: 'Minority', text: 'By contrast, 12% commuted for 31-45 minutes, 8% took 45-60 minutes, and only 5% spent more than 60 minutes.', hl: { pie: [2, 3, 4], barCats: [] } }
+            ],
+            [
+              { badge: 'Comparison', text: 'In the bar chart, about 73% of workers in the rest of the UK drove a car, compared to around 36% in London. ', hl: { pie: [], barCats: [0] } },
+              { badge: 'Rail & Tube', text: 'However, Londoners relied heavily on trains (about 20%) and the underground (about 17%), whereas these figures were very low in the rest of the UK (around 3% and 1%). ', hl: { pie: [], barCats: [4, 5] } },
+              { badge: 'Other Modes', text: 'Buses accounted for roughly 13% in London and 8% elsewhere, while walking (9% vs 11%) and cycling (5% vs 4%) were quite similar.', hl: { pie: [], barCats: [1, 2, 3] } }
+            ]
+          ],
+          criteria: [
+            { k: 'Task Achievement', v: 'Covers both charts and key figures; pie chart is listed sequentially rather than synthesized.' },
+            { k: 'Coherence & Cohesion', v: 'Clear paragraphing, though transitions ("Also", "Looking at", "However") are somewhat formulaic.' },
+            { k: 'Lexical Resource', v: 'Accurate everyday vocabulary ("popular", "very low", "quite similar"); limited paraphrasing.' },
+            { k: 'Grammar Range', v: 'Mostly accurate simple and compound sentences with basic subordination ("although", "whereas").' }
+          ]
+        },
+        '7': {
+          title: 'Band 7 — Good Response',
+          words: '~182 words',
+          summary: 'Groups the pie chart into short vs. long commutes, integrates approximation language naturally for grid-read bars, and makes clear quantitative comparisons.',
+          paragraphs: [
+            [
+              { badge: 'Paraphrase', text: 'The pie chart illustrates the distribution of average commuting times among UK workers in 2009, while the bar chart compares the modes of transport used in London and the rest of the UK.', hl: { pie: [], barCats: [] } }
+            ],
+            [
+              { badge: 'Overview', text: 'Overall, three-quarters of UK commuters reached work within half an hour. While private cars were the primary choice in both regions, reliance on cars was far greater outside London, where rail and underground networks played a much larger role.', hl: { pie: [0, 1], barCats: [0, 4, 5] } }
+            ],
+            [
+              { badge: 'Grouping', text: 'Regarding journey duration, 42% of workers commuted for 1-15 minutes, followed by a third (33%) who traveled for 16-30 minutes. ', hl: { pie: [0, 1], barCats: [] } },
+              { badge: 'Contrast', text: 'Longer commutes were considerably less common, with 12% taking 31-45 minutes, 8% spending 45-60 minutes, and just 5% exceeding an hour.', hl: { pie: [2, 3, 4], barCats: [] } }
+            ],
+            [
+              { badge: 'Comparison', text: 'Turning to transport methods, approximately 73% of workers outside London drove to work, more than double the figure for Londoners (around 36%). ', hl: { pie: [], barCats: [0] } },
+              { badge: 'Approximation', text: 'Conversely, trains and the underground were used by roughly 20% and 17% of London workers respectively, compared with only about 3% and 1% in the rest of the UK. ', hl: { pie: [], barCats: [4, 5] } },
+              { badge: 'Grouping', text: 'Bus travel was also higher in London (approximately 13% versus 8%), whereas walking (9% vs 11%) and cycling (5% vs 4%) showed minimal regional variation.', hl: { pie: [], barCats: [1, 2, 3] } }
+            ]
+          ],
+          criteria: [
+            { k: 'Task Achievement', v: 'Strong overview linking both charts; combines 42%+33% into "three-quarters" effectively.' },
+            { k: 'Coherence & Cohesion', v: 'Smooth thematic transitions ("Regarding...", "Turning to...", "Conversely...").' },
+            { k: 'Lexical Resource', v: 'Good variety of fractions ("a third", "three-quarters") and approximation ("approximately", "roughly").' },
+            { k: 'Grammar Range', v: 'Controlled complex structures including participle clauses ("followed by...", "compared with...").' }
+          ]
+        },
+        '8': {
+          title: 'Band 8 — Very Good Response',
+          words: '~191 words',
+          summary: 'Synthesizes both datasets with architectural clarity, pairs proportional language with precise approximation, and highlights ratios ("more than double", "a combined 37%").',
+          paragraphs: [
+            [
+              { badge: 'Paraphrase', text: 'The charts break down the average daily commuting duration of UK employees in 2009 alongside a regional comparison of their preferred modes of travel in London versus the rest of the country.', hl: { pie: [], barCats: [] } }
+            ],
+            [
+              { badge: 'Overview', text: 'Overall, the vast majority of UK workers enjoyed relatively brief commutes of 30 minutes or less. Although cars ranked first nationwide, car dependency outside London was roughly double that of the capital, where public transit—particularly rail and underground services—absorbed a substantial share of commuters.', hl: { pie: [0, 1], barCats: [0, 4, 5] } }
+            ],
+            [
+              { badge: 'Grouping', text: 'In terms of travel time, a combined three-quarters of workers reached their workplace within half an hour, comprising just over two-fifths (42%) commuting for 1-15 minutes and exactly a third (33%) for 16-30 minutes. ', hl: { pie: [0, 1], barCats: [] } },
+              { badge: 'Contrast', text: 'The remaining quarter experienced longer journeys, declining steadily from 12% (31-45 minutes) and 8% (45-60 minutes) to a negligible 5% exceeding an hour.', hl: { pie: [2, 3, 4], barCats: [] } }
+            ],
+            [
+              { badge: 'Comparison', text: 'A striking divergence emerges in transport choices: nearly three-quarters of workers outside London (around 73%) commuted by car, outstripping London’s approximate 36% by more than twofold. ', hl: { pie: [], barCats: [0] } },
+              { badge: 'Approximation', text: 'By stark contrast, a combined 37% of Londoners relied on trains (roughly 20%) and the underground (about 17%), whereas these modes were virtually nonexistent elsewhere at under 5% combined. ', hl: { pie: [], barCats: [4, 5] } },
+              { badge: 'Grouping', text: 'Bus usage likewise favored London (around 13% versus 8%), while active travel—walking (9% vs 11%) and cycling (5% vs 4%)—remained modest and broadly comparable across both regions.', hl: { pie: [], barCats: [1, 2, 3] } }
+            ]
+          ],
+          criteria: [
+            { k: 'Task Achievement', v: 'Insightful synthesis ("combined three-quarters", "combined 37% vs under 5%", "more than twofold").' },
+            { k: 'Coherence & Cohesion', v: 'Effortless cohesion via thematic progression ("A striking divergence emerges...", "The remaining quarter...").' },
+            { k: 'Lexical Resource', v: 'High-precision academic lexis ("outstripping", "virtually nonexistent", "active travel", "negligible").' },
+            { k: 'Grammar Range', v: 'Varied, error-free complex clauses, appositives, and non-finite participial modifiers.' }
+          ]
+        }
+      },
+
+      upgrades: [
+        {
+          title: '1. Introduction & Paraphrase',
+          hl: { pie: [], barCats: [] },
+          b6: { t: 'The pie chart shows the average time UK workers spent traveling to work in 2009 and the bar chart shows their transport methods in London and the rest of the UK.', why: 'Accurate, but borrows heavily from the prompt wording ("average time", "traveling to work").' },
+          b7: { t: 'The pie chart illustrates the distribution of average commuting times among UK workers in 2009, while the bar chart compares the modes of transport used in London and the rest of the UK.', why: 'Clean verb upgrades ("illustrates", "compares") and natural noun phrases ("modes of transport").' },
+          b8: { t: 'The charts break down the average daily commuting duration of UK employees in 2009 alongside a regional comparison of their preferred modes of travel in London versus the rest of the country.', why: 'Combines both visuals smoothly into one crisp, natural academic sentence.' }
+        },
+        {
+          title: '2. High-Scoring Overview (Combining Both Charts)',
+          hl: { pie: [0, 1], barCats: [0, 4, 5] },
+          b6: { t: 'Overall, most people spent less than 30 minutes going to work, and cars were the most popular method of transport in both London and the rest of the UK.', why: 'Captures the main points, but misses the stark public-transit contrast in London.' },
+          b7: { t: 'Overall, three-quarters of UK commuters reached work within half an hour. While cars dominated in both areas, car use was far higher outside London, where rail and underground travel were much more significant.', why: 'Synthesizes both charts and highlights the key regional divergence.' },
+          b8: { t: 'Overall, the vast majority of UK workers enjoyed relatively brief commutes of 30 minutes or less. Although cars ranked first nationwide, car dependency outside London was roughly double that of the capital, where public transit—particularly rail and underground services—absorbed a substantial share of commuters.', why: 'Integrates proportion, ratio, and institutional vocabulary seamlessly with zero raw-data clutter.' }
+        },
+        {
+          title: '3. Synthesizing Pie Chart Proportions',
+          hl: { pie: [0, 1, 2, 3, 4], barCats: [] },
+          b6: { t: '42% of workers spent 1-15 minutes, 33% spent 16-30 minutes, 12% spent 31-45 minutes, 8% spent 45-60 minutes, and 5% spent 60+ minutes.', why: 'Mechanical listing of all 5 figures in one monotonous chain.' },
+          b7: { t: 'Three-quarters of workers commuted for 30 minutes or less, with 42% taking 1-15 minutes and 33% taking 16-30 minutes. Longer trips were rarer, falling from 12% to just 5% for journeys over an hour.', why: 'Groups data logically into short vs. long commutes and uses a downward trend verb.' },
+          b8: { t: 'A combined three-quarters of workers reached their workplace within half an hour, comprising just over two-fifths (42%) commuting for 1-15 minutes and exactly a third (33%) for 16-30 minutes; the remaining quarter declined steadily to a negligible 5% exceeding an hour.', why: 'Effortless fraction equivalents ("two-fifths", "a third", "remaining quarter") and tight cohesion.' }
+        },
+        {
+          title: '4. Contrasting Bar Chart Figures with Approximation',
+          hl: { pie: [], barCats: [0, 4, 5] },
+          b6: { t: 'In the rest of the UK, 73% used cars, while in London 36% used cars. Trains were 20% in London and 3% in the rest of the UK, and underground was 17% and 1%.', why: 'Treats grid-estimated bars as exact integers and repeats sentence structure.' },
+          b7: { t: 'Approximately 73% of workers outside London drove to work, more than double London’s figure of around 36%. Conversely, trains and the underground accounted for roughly 20% and 17% in London, versus only 3% and 1% elsewhere.', why: 'Applies approximation ("approximately", "roughly") and a clear multiplier ("more than double").' },
+          b8: { t: 'Nearly three-quarters of workers outside London (around 73%) commuted by car, outstripping London’s approximate 36% by more than twofold. By stark contrast, a combined 37% of Londoners relied on trains (roughly 20%) and the underground (about 17%), whereas these modes were virtually nonexistent elsewhere at under 5% combined.', why: 'Synthesizes Train + Underground into a combined 37% vs. <5% for maximum Band 8 analytical impact.' }
+        }
+      ],
+
+      lexis: [
+        {
+          cat: 'Proportions & Fractions',
+          items: [
+            { t: 'just over two-fifths (42%)', b: '8' },
+            { t: 'exactly a third (33%)', b: '7' },
+            { t: 'a combined three-quarters (75%)', b: '8' },
+            { t: 'the remaining quarter', b: '7' },
+            { t: 'a negligible 5%', b: '8' }
+          ]
+        },
+        {
+          cat: 'Approximation (Unlabeled Bars)',
+          items: [
+            { t: 'approximately', b: '7' },
+            { t: 'roughly', b: '7' },
+            { t: 'just under a tenth (~9%)', b: '8' },
+            { t: 'nearly three-quarters (~73%)', b: '8' },
+            { t: 'virtually nonexistent at around 1%', b: '8' }
+          ]
+        },
+        {
+          cat: 'Comparing London vs. Rest of UK',
+          items: [
+            { t: 'more than double the figure for', b: '7' },
+            { t: 'by stark contrast', b: '8' },
+            { t: 'whereas', b: '7' },
+            { t: 'while car use outstripped', b: '8' },
+            { t: 'showed minimal regional variation', b: '7' }
+          ]
+        },
+        {
+          cat: 'Cohesive & Overview Framing',
+          items: [
+            { t: 'Overall, it is immediately apparent that', b: '7' },
+            { t: 'Turning to commuting modes,', b: '7' },
+            { t: 'A striking divergence emerges in', b: '8' },
+            { t: 'In terms of travel duration,', b: '7' }
+          ]
+        }
+      ],
+
+      checklist: [
+        { id: 'c1', b: '6', text: 'Paraphrased both charts without copying the prompt verbatim' },
+        { id: 'c2', b: '6', text: 'Included an overview covering BOTH commuting time and transport modes' },
+        { id: 'c3', b: '7', text: 'Grouped pie slices (e.g., 42% + 33% = 75% / three-quarters ≤30 mins)' },
+        { id: 'c4', b: '7', text: 'Used approximation language ("approximately", "roughly", "around") for bar values' },
+        { id: 'c5', b: '7', text: 'Contrasted Car dominance (~73% Rest of UK vs ~36% London) using a ratio ("more than double")' },
+        { id: 'c6', b: '8', text: 'Synthesized London’s rail + underground (~37% combined vs <5% elsewhere) and noted similar active travel' }
+      ]
+    };
+
+    /* =========================================================================
+       3. CENTRAL APP_STATE
+       ========================================================================= */
+    const APP_STATE = {
+      mode: 'exam', // Launches in Exam View by default
+      visualType: 'mixed',
+      originalData: ORIGINAL_DATA,
+      currentData: JSON.parse(JSON.stringify(ORIGINAL_DATA)),
+      visibility: {
+        pieSlices: [true, true, true, true, true],
+        barSeries: { london: true, rest: true },
+        barCats: [true, true, true, true, true, true]
+      },
+      highlighted: {
+        pie: [],     // array of slice indices 0..4
+        barCats: [], // array of category indices 0..5
+        label: ''
+      },
+      display: {
+        layout: 'stacked', // 'stacked' | 'split'
+        pieStyle: 'pie',   // 'pie' | 'donut'
+        barOrientation: 'vertical', // 'vertical' | 'horizontal'
+        showDataLabels: true,
+        showGridlines: true,
+        showAvgLine: false,
+        examPatternMode: false,
+        theme: 'exam' // 'exam' | 'projector' | 'print'
+      },
+      config: {
+        open: false,
+        tab: 'data'
+      },
+      studio: {
+        targetBand: '8',
+        tab: 'models',
+        autoSpotlight: true,
+        lexisFilter: 'All',
+        draft: '',
+        timerOpen: true,
+        secondsLeft: 1200,
+        timerRunning: false,
+        timerId: null,
+        checks: {}
+      },
+      charts: {
+        pie: null,
+        bar: null
+      },
+      modules: {}
+    };
+
+    function registerModule(name, initFn) {
+      APP_STATE.modules[name] = initFn;
+      if (typeof initFn === 'function') initFn(APP_STATE);
+    }
+
+    /* =========================================================================
+       4. UTILITIES & CANVAS PATTERNS (FOR EXAM PRINT GRAYSCALE MODE)
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function createCanvasPattern(type, alpha = 1) {
+      const c = document.createElement('canvas');
+      c.width = 12;
+      c.height = 12;
+      const ctx = c.getContext('2d');
+      ctx.globalAlpha = alpha;
+      if (type === 'solid-dark') {
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(0, 0, 12, 12);
+      } else if (type === 'hatch') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 12, 12);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-2, 14); ctx.lineTo(14, -2);
+        ctx.moveTo(-2, 6); ctx.lineTo(6, -2);
+        ctx.moveTo(6, 14); ctx.lineTo(14, 6);
+        ctx.stroke();
+      } else if (type === 'solid-mid') {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(0, 0, 12, 12);
+      } else if (type === 'dots') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 12, 12);
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(3, 3, 1.3, 0, Math.PI * 2);
+        ctx.arc(9, 9, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'solid-light') {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, 0, 12, 12);
+      }
+      return ctx.createPattern(c, 'repeat');
+    }
+
+    const EXAM_PATTERN_TYPES = ['solid-dark', 'hatch', 'solid-mid', 'dots', 'solid-light'];
+
+    function getPieFill(idx, dimmed) {
+      const alpha = dimmed ? 0.18 : 1;
+      if (APP_STATE.display.examPatternMode) {
+        return createCanvasPattern(EXAM_PATTERN_TYPES[idx % EXAM_PATTERN_TYPES.length], alpha);
+      }
+      return hexToRgba(PALETTE_COLOR.pie[idx % PALETTE_COLOR.pie.length], alpha);
+    }
+
+    function getPieSwatchCss(idx) {
+      if (APP_STATE.display.examPatternMode) {
+        const map = [
+          'background:#475569;',
+          'background:repeating-linear-gradient(-45deg,#fff,#fff 3px,#475569 3px,#475569 4.5px);',
+          'background:#94a3b8;',
+          'background:radial-gradient(#334155 1.2px,#fff 1.2px);background-size:6px 6px;',
+          'background:#cbd5e1;'
+        ];
+        return map[idx % map.length];
+      }
+      return `background:${PALETTE_COLOR.pie[idx % PALETTE_COLOR.pie.length]};`;
+    }
+
+    function getBarFill(seriesId, dimmed) {
+      const alpha = dimmed ? 0.18 : 1;
+      if (APP_STATE.display.examPatternMode) {
+        return seriesId === 'london'
+          ? hexToRgba('#475569', alpha)
+          : hexToRgba('#94a3b8', alpha);
+      }
+      const hex = seriesId === 'london' ? PALETTE_COLOR.barLondon : PALETTE_COLOR.barRest;
+      return hexToRgba(hex, alpha);
+    }
+
+    /* =========================================================================
+       5. CUSTOM INLINE CHART.JS PLUGINS (Data Labels & Average Reference Line)
+       ========================================================================= */
+    const inlineDataLabelsPlugin = {
+      id: 'inlineDataLabels',
+      afterDatasetsDraw(chart) {
+        if (!APP_STATE.display.showDataLabels) return;
+        const { ctx } = chart;
+        ctx.save();
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (chart.config.type === 'pie' || chart.config.type === 'doughnut') {
+          const meta = chart.getDatasetMeta(0);
+          const data = chart.data.datasets[0].data;
+          meta.data.forEach((arc, i) => {
+            const val = data[i];
+            if (!val || val <= 0) return;
+            const pos = arc.tooltipPosition();
+            const isDim = APP_STATE.highlighted.pie.length > 0 && !APP_STATE.highlighted.pie.includes(arc.$origIndex);
+            ctx.fillStyle = isDim ? 'rgba(15,23,42,0.25)' : (APP_STATE.display.examPatternMode ? '#0f172a' : '#ffffff');
+            if (APP_STATE.display.examPatternMode) {
+              // Subtle white halo for legibility over hatch/dots
+              ctx.lineWidth = 3;
+              ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+              ctx.strokeText(`${val}%`, pos.x, pos.y);
+            }
+            ctx.fillText(`${val}%`, pos.x, pos.y);
+          });
+        } else if (chart.config.type === 'bar') {
+          const isHoriz = chart.options.indexAxis === 'y';
+          chart.data.datasets.forEach((ds, dsIdx) => {
+            const meta = chart.getDatasetMeta(dsIdx);
+            if (meta.hidden) return;
+            meta.data.forEach((bar, i) => {
+              const val = ds.data[i];
+              if (val === null || val === undefined) return;
+              ctx.fillStyle = '#334155';
+              if (isHoriz) {
+                ctx.textAlign = 'left';
+                ctx.fillText(`${val}%`, bar.x + 5, bar.y);
+              } else {
+                ctx.textAlign = 'center';
+                ctx.fillText(`${val}%`, bar.x, bar.y - 8);
+              }
+            });
+          });
+        }
+        ctx.restore();
+      }
+    };
+
+    const avgReferenceLinePlugin = {
+      id: 'avgReferenceLine',
+      afterDatasetsDraw(chart) {
+        if (chart.config.type !== 'bar' || !APP_STATE.display.showAvgLine) return;
+        const allVals = [];
+        chart.data.datasets.forEach((ds, idx) => {
+          if (!chart.getDatasetMeta(idx).hidden) {
+            ds.data.forEach(v => { if (typeof v === 'number') allVals.push(v); });
+          }
+        });
+        if (!allVals.length) return;
+        const avg = allVals.reduce((a, b) => a + b, 0) / allVals.length;
+        const { ctx, chartArea, scales } = chart;
+        const isHoriz = chart.options.indexAxis === 'y';
+
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#0f766e';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        if (isHoriz) {
+          const x = scales.x.getPixelForValue(avg);
+          ctx.moveTo(x, chartArea.top);
+          ctx.lineTo(x, chartArea.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#0f766e';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.fillText(`Mean: ${avg.toFixed(1)}%`, x + 6, chartArea.top + 12);
+        } else {
+          const y = scales.y.getPixelForValue(avg);
+          ctx.moveTo(chartArea.left, y);
+          ctx.lineTo(chartArea.right, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#0f766e';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`Mean: ${avg.toFixed(1)}%`, chartArea.right - 4, y - 6);
+        }
+        ctx.restore();
+      }
+    };
+
+    /* =========================================================================
+       6. RENDER PROMPT
+       ========================================================================= */
+    function renderPrompt() {
+      const p = APP_STATE.currentData.prompt;
+      document.getElementById('promptContainer').innerHTML = `
+        <div class="rubric-row">
+          <span class="rubric-badge">${escapeHtml(p.rubric)}</span>
+        </div>
+        <p class="prompt-p1">${escapeHtml(p.p1)}</p>
+        <p class="prompt-p2">${escapeHtml(p.p2)}</p>
+      `;
+    }
+
+    /* =========================================================================
+       7. RENDER VISUALS (PIE + GROUPED BAR)
+       ========================================================================= */
+    function renderVisual() {
+      const grid = document.getElementById('chartsGrid');
+      grid.classList.toggle('layout-split', APP_STATE.display.layout === 'split');
+
+      document.getElementById('pieTitleEl').textContent = APP_STATE.currentData.pie.title;
+      document.getElementById('barTitleEl').textContent = APP_STATE.currentData.bar.title;
+
+      renderPieChart();
+      renderBarChart();
+      updateCalloutBar();
+    }
+
+    function renderPieChart() {
+      const pieData = APP_STATE.currentData.pie;
+      const vis = APP_STATE.visibility.pieSlices;
+      const hl = APP_STATE.highlighted.pie;
+
+      const visibleIndices = [];
+      pieData.labels.forEach((_, i) => { if (vis[i]) visibleIndices.push(i); });
+
+      const labels = visibleIndices.map(i => pieData.labels[i]);
+      const values = visibleIndices.map(i => Number(pieData.values[i]) || 0);
+      const total = values.reduce((a, b) => a + b, 0) || 1;
+
+      const bgColors = visibleIndices.map(origIdx => {
+        const dimmed = hl.length > 0 && !hl.includes(origIdx);
+        return getPieFill(origIdx, dimmed);
+      });
+
+      const borderColors = visibleIndices.map(origIdx => {
+        const isHl = hl.includes(origIdx);
+        if (isHl) return '#0f172a';
+        return APP_STATE.display.examPatternMode ? '#334155' : '#ffffff';
+      });
+
+      const borderWidths = visibleIndices.map(origIdx => (hl.includes(origIdx) ? 2.6 : 1.5));
+
+      if (APP_STATE.charts.pie) {
+        APP_STATE.charts.pie.destroy();
+      }
+
+      const ctx = document.getElementById('pieCanvas').getContext('2d');
+      APP_STATE.charts.pie = new Chart(ctx, {
+        type: APP_STATE.display.pieStyle === 'donut' ? 'doughnut' : 'pie',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: bgColors,
+            borderColor: borderColors,
+            borderWidth: borderWidths,
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: APP_STATE.display.pieStyle === 'donut' ? '52%' : '0%',
+          animation: { duration: 240 },
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const origIdx = visibleIndices[elements[0].index];
+            const already = hl.length === 1 && hl[0] === origIdx && APP_STATE.highlighted.barCats.length === 0;
+            if (already) {
+              applyHighlight({ pie: [], barCats: [], label: '' });
+            } else {
+              const cum = pieData.values.slice(0, origIdx + 1).reduce((a, b) => a + Number(b || 0), 0);
+              applyHighlight({
+                pie: [origIdx],
+                barCats: [],
+                label: `<strong>${escapeHtml(pieData.labels[origIdx])}:</strong> ${pieData.values[origIdx]}% of UK workers (cumulative ≤ this bracket: ${cum}%).`
+              });
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.94)',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label(context) {
+                  const origIdx = visibleIndices[context.dataIndex];
+                  const val = values[context.dataIndex];
+                  const sorted = [...pieData.values].map((v, i) => ({ v, i })).sort((a, b) => b.v - a.v);
+                  const rank = sorted.findIndex(x => x.i === origIdx) + 1;
+                  const cum = pieData.values.slice(0, origIdx + 1).reduce((a, b) => a + Number(b || 0), 0);
+                  const share = ((val / total) * 100).toFixed(0);
+                  return [
+                    ` Share: ${val}% (${share}% of visible)`,
+                    ` Rank: #${rank} of ${pieData.values.length}`,
+                    ` Cumulative ≤ bracket: ${cum}%`
+                  ];
+                }
+              }
+            }
+          }
+        },
+        plugins: [
+          {
+            id: 'attachOrigIdx',
+            beforeDatasetsDraw(chart) {
+              const meta = chart.getDatasetMeta(0);
+              meta.data.forEach((arc, i) => { arc.$origIndex = visibleIndices[i]; });
+            }
+          },
+          inlineDataLabelsPlugin
+        ]
+      });
+
+      // Custom Interactive Pie Legend
+      const legendEl = document.getElementById('pieLegend');
+      legendEl.innerHTML = pieData.labels.map((lbl, i) => {
+        const isVis = vis[i];
+        const isHl = hl.includes(i);
+        const isDim = hl.length > 0 && !isHl;
+        return `
+          <button type="button" class="legend-item ${isHl ? 'active' : ''} ${isDim ? 'dimmed' : ''} ${!isVis ? 'hidden-series' : ''}" data-pie-leg="${i}">
+            <span class="legend-left">
+              <span class="legend-swatch" style="${getPieSwatchCss(i)}"></span>
+              <span>${escapeHtml(lbl)}</span>
+            </span>
+            <span class="legend-val">${pieData.values[i]}%</span>
+          </button>
+        `;
+      }).join('');
+
+      legendEl.querySelectorAll('[data-pie-leg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pieLeg);
+          if (!vis[i]) {
+            vis[i] = true;
+            renderVisual();
+            return;
+          }
+          const already = hl.length === 1 && hl[0] === i;
+          if (already) {
+            applyHighlight({ pie: [], barCats: [], label: '' });
+          } else {
+            const cum = pieData.values.slice(0, i + 1).reduce((a, b) => a + Number(b || 0), 0);
+            applyHighlight({
+              pie: [i],
+              barCats: [],
+              label: `<strong>${escapeHtml(pieData.labels[i])}:</strong> ${pieData.values[i]}% of UK workers (cumulative: ${cum}%).`
+            });
+          }
+        });
+      });
+    }
+
+    function renderBarChart() {
+      const barData = APP_STATE.currentData.bar;
+      const visCats = APP_STATE.visibility.barCats;
+      const visSer = APP_STATE.visibility.barSeries;
+      const hlCats = APP_STATE.highlighted.barCats;
+      const isHoriz = APP_STATE.display.barOrientation === 'horizontal';
+
+      const visibleCatIdx = [];
+      barData.categories.forEach((_, i) => { if (visCats[i]) visibleCatIdx.push(i); });
+
+      const labels = visibleCatIdx.map(i => barData.categories[i]);
+      const datasets = barData.series
+        .filter(s => visSer[s.id])
+        .map(s => ({
+          label: s.label,
+          seriesId: s.id,
+          data: visibleCatIdx.map(i => Number(s.values[i]) || 0),
+          backgroundColor: visibleCatIdx.map(origIdx => {
+            const dimmed = hlCats.length > 0 && !hlCats.includes(origIdx);
+            return getBarFill(s.id, dimmed);
+          }),
+          borderColor: visibleCatIdx.map(origIdx => (hlCats.includes(origIdx) ? '#0f172a' : 'transparent')),
+          borderWidth: visibleCatIdx.map(origIdx => (hlCats.includes(origIdx) ? 1.8 : 0)),
+          borderRadius: 3,
+          maxBarThickness: 34
+        }));
+
+      if (APP_STATE.charts.bar) {
+        APP_STATE.charts.bar.destroy();
+      }
+
+      const ctx = document.getElementById('barCanvas').getContext('2d');
+      APP_STATE.charts.bar = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: isHoriz ? 'y' : 'x',
+          animation: { duration: 240 },
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const origIdx = visibleCatIdx[elements[0].index];
+            const already = hlCats.length === 1 && hlCats[0] === origIdx && APP_STATE.highlighted.pie.length === 0;
+            if (already) {
+              applyHighlight({ pie: [], barCats: [], label: '' });
+            } else {
+              const lVal = barData.series[0].values[origIdx];
+              const rVal = barData.series[1].values[origIdx];
+              const diff = Math.abs(lVal - rVal);
+              const higher = lVal >= rVal ? 'London' : 'Rest of UK';
+              applyHighlight({
+                pie: [],
+                barCats: [origIdx],
+                label: `<strong>${escapeHtml(barData.categories[origIdx])}:</strong> London ~${lVal}% vs Rest of UK ~${rVal}% (${diff} percentage-point gap, higher in ${higher}).`
+              });
+            }
+          },
+          scales: {
+            x: {
+              min: isHoriz ? 0 : undefined,
+              max: isHoriz ? 80 : undefined,
+              ticks: { stepSize: isHoriz ? 10 : undefined, color: '#334155', font: { size: 12, weight: '500' } },
+              grid: { display: isHoriz ? APP_STATE.display.showGridlines : false, color: '#e2e8f0' }
+            },
+            y: {
+              min: isHoriz ? undefined : 0,
+              max: isHoriz ? undefined : 80,
+              ticks: { stepSize: isHoriz ? undefined : 10, color: '#334155', font: { size: 12, weight: '500' } },
+              grid: { display: isHoriz ? false : APP_STATE.display.showGridlines, color: '#e2e8f0' }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.94)',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                afterBody(items) {
+                  if (!items.length) return '';
+                  const origIdx = visibleCatIdx[items[0].dataIndex];
+                  const lVal = Number(barData.series[0].values[origIdx]) || 0;
+                  const rVal = Number(barData.series[1].values[origIdx]) || 0;
+                  const gap = Math.abs(lVal - rVal);
+                  const minV = Math.min(lVal, rVal);
+                  const maxV = Math.max(lVal, rVal);
+                  const ratio = minV > 0 ? (maxV / minV).toFixed(1) + '×' : 'N/A';
+                  return [
+                    ` Gap: ${gap} percentage points`,
+                    ` Ratio: ${ratio} (${lVal >= rVal ? 'London higher' : 'Rest of UK higher'})`
+                  ];
+                }
+              }
+            }
+          }
+        },
+        plugins: [inlineDataLabelsPlugin, avgReferenceLinePlugin]
+      });
+
+      // Custom Bar Legend (London vs Rest of UK)
+      const legEl = document.getElementById('barLegend');
+      legEl.innerHTML = barData.series.map(s => {
+        const on = visSer[s.id];
+        const swatch = APP_STATE.display.examPatternMode
+          ? (s.id === 'london' ? '#475569' : '#94a3b8')
+          : (s.id === 'london' ? PALETTE_COLOR.barLondon : PALETTE_COLOR.barRest);
+        return `
+          <button type="button" class="legend-item ${!on ? 'hidden-series' : ''}" data-bar-ser="${s.id}">
+            <span class="legend-left">
+              <span class="legend-swatch" style="background:${swatch};"></span>
+              <span>${escapeHtml(s.label)}</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      legEl.querySelectorAll('[data-bar-ser]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.barSer;
+          visSer[id] = !visSer[id];
+          renderVisual();
+          if (APP_STATE.config.open && APP_STATE.config.tab === 'visibility') renderConfigurator();
+        });
+      });
+    }
+
+    function applyHighlight({ pie = [], barCats = [], label = '' }) {
+      APP_STATE.highlighted = { pie, barCats, label };
+      renderVisual();
+      if (APP_STATE.config.open && APP_STATE.config.tab === 'visibility') {
+        renderConfigurator();
+      }
+    }
+
+    function updateCalloutBar() {
+      const bar = document.getElementById('calloutBar');
+      const hasHl = APP_STATE.highlighted.pie.length > 0 || APP_STATE.highlighted.barCats.length > 0;
+      if (!hasHl) {
+        bar.classList.remove('visible');
+        return;
+      }
+      document.getElementById('calloutText').innerHTML = APP_STATE.highlighted.label || 'Spotlight active on selected categories.';
+      bar.classList.add('visible');
+    }
+
+    /* =========================================================================
+       8. CONCEALED CONFIGURATOR DRAWER
+       ========================================================================= */
+    function renderConfigurator() {
+      document.querySelectorAll('.drawer-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.configTab === APP_STATE.config.tab);
+      });
+
+      const body = document.getElementById('drawerBody');
+      const d = APP_STATE.currentData;
+
+      if (APP_STATE.config.tab === 'data') {
+        const pieSum = d.pie.values.reduce((a, b) => a + (Number(b) || 0), 0);
+        const lSum = d.bar.series[0].values.reduce((a, b) => a + (Number(b) || 0), 0);
+        const rSum = d.bar.series[1].values.reduce((a, b) => a + (Number(b) || 0), 0);
+
+        body.innerHTML = `
+          <!-- Pie Data Editor -->
+          <div class="sec-card">
+            <div class="sec-head">
+              <span class="sec-title">Pie Chart Data (%)</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="total-badge ${pieSum === 100 ? 'ok' : 'warn'}" id="pieTotalBadge">Total: ${pieSum}%</span>
+                <button class="mini-btn" id="normalizePieBtn" type="button" style="padding:2px 7px;font-size:11px;">Normalize to 100%</button>
+              </div>
+            </div>
+            ${d.pie.labels.map((lbl, i) => `
+              <div class="data-grid-pie">
+                <input class="field-input" data-pie-lbl="${i}" value="${escapeHtml(lbl)}" />
+                <input class="field-input num" type="number" min="0" max="100" data-pie-val="${i}" value="${d.pie.values[i]}" />
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Bar Data Editor -->
+          <div class="sec-card">
+            <div class="sec-head">
+              <span class="sec-title">Bar Chart Data (% of workers)</span>
+            </div>
+            <div class="data-grid-bar" style="margin-bottom:5px;">
+              <span class="grid-col-hdr" style="text-align:left;">Mode</span>
+              <span class="grid-col-hdr">London</span>
+              <span class="grid-col-hdr">Rest of UK</span>
+            </div>
+            ${d.bar.categories.map((cat, i) => `
+              <div class="data-grid-bar">
+                <input class="field-input" data-bar-cat="${i}" value="${escapeHtml(cat)}" />
+                <input class="field-input num" type="number" min="0" max="100" data-bar-l="${i}" value="${d.bar.series[0].values[i]}" />
+                <input class="field-input num" type="number" min="0" max="100" data-bar-r="${i}" value="${d.bar.series[1].values[i]}" />
+              </div>
+            `).join('')}
+            <div class="data-grid-bar" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11.5px;font-weight:700;color:var(--text-secondary);">
+              <span>Column Total</span>
+              <span style="text-align:right;padding-right:6px;" id="barLSum">${lSum}%</span>
+              <span style="text-align:right;padding-right:6px;" id="barRSum">${rSum}%</span>
+            </div>
+            <div class="est-note">
+              Note: Bar values were visually estimated from the 10-unit gridlines in the original exam sheet and can be fine-tuned live.
+            </div>
+          </div>
+
+          <!-- Prompt & Titles -->
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Prompt &amp; Chart Titles</span></div>
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11px;font-weight:600;color:var(--text-muted);">Pie Chart Title</label>
+              <input class="field-input" id="inpPieTitle" value="${escapeHtml(d.pie.title)}" />
+            </div>
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11px;font-weight:600;color:var(--text-muted);">Bar Chart Title</label>
+              <input class="field-input" id="inpBarTitle" value="${escapeHtml(d.bar.title)}" />
+            </div>
+            <div style="margin-bottom:8px;">
+              <label style="font-size:11px;font-weight:600;color:var(--text-muted);">Prompt Paragraph 1</label>
+              <textarea class="field-textarea" rows="2" id="inpPrompt1">${escapeHtml(d.prompt.p1)}</textarea>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--text-muted);">Prompt Paragraph 2</label>
+              <textarea class="field-textarea" rows="2" id="inpPrompt2">${escapeHtml(d.prompt.p2)}</textarea>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-pie-lbl]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            d.pie.labels[Number(inp.dataset.pieLbl)] = e.target.value;
+            renderVisual();
+          });
+        });
+
+        body.querySelectorAll('[data-pie-val]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            d.pie.values[Number(inp.dataset.pieVal)] = Math.max(0, Number(e.target.value) || 0);
+            const sum = d.pie.values.reduce((a, b) => a + b, 0);
+            const badge = document.getElementById('pieTotalBadge');
+            badge.textContent = `Total: ${sum}%`;
+            badge.className = `total-badge ${sum === 100 ? 'ok' : 'warn'}`;
+            renderVisual();
+          });
+        });
+
+        document.getElementById('normalizePieBtn').addEventListener('click', () => {
+          const sum = d.pie.values.reduce((a, b) => a + b, 0);
+          if (sum <= 0) return;
+          const scaled = d.pie.values.map(v => Math.round((v / sum) * 100));
+          const diff = 100 - scaled.reduce((a, b) => a + b, 0);
+          scaled[0] += diff;
+          d.pie.values = scaled;
+          renderVisual();
+          renderConfigurator();
+          showToast('Pie chart normalized to 100%');
+        });
+
+        body.querySelectorAll('[data-bar-cat]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            d.bar.categories[Number(inp.dataset.barCat)] = e.target.value;
+            renderVisual();
+          });
+        });
+
+        const updateBarSums = () => {
+          document.getElementById('barLSum').textContent = `${d.bar.series[0].values.reduce((a, b) => a + b, 0)}%`;
+          document.getElementById('barRSum').textContent = `${d.bar.series[1].values.reduce((a, b) => a + b, 0)}%`;
+        };
+
+        body.querySelectorAll('[data-bar-l]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            d.bar.series[0].values[Number(inp.dataset.barL)] = Math.max(0, Number(e.target.value) || 0);
+            updateBarSums();
+            renderVisual();
+          });
+        });
+
+        body.querySelectorAll('[data-bar-r]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            d.bar.series[1].values[Number(inp.dataset.barR)] = Math.max(0, Number(e.target.value) || 0);
+            updateBarSums();
+            renderVisual();
+          });
+        });
+
+        document.getElementById('inpPieTitle').addEventListener('input', e => { d.pie.title = e.target.value; renderVisual(); });
+        document.getElementById('inpBarTitle').addEventListener('input', e => { d.bar.title = e.target.value; renderVisual(); });
+        document.getElementById('inpPrompt1').addEventListener('input', e => { d.prompt.p1 = e.target.value; renderPrompt(); });
+        document.getElementById('inpPrompt2').addEventListener('input', e => { d.prompt.p2 = e.target.value; renderPrompt(); });
+      }
+
+      else if (APP_STATE.config.tab === 'visibility') {
+        const v = APP_STATE.visibility;
+        body.innerHTML = `
+          <div class="sec-card">
+            <div class="sec-head">
+              <span class="sec-title">Overview Spotlight Presets</span>
+            </div>
+            <button class="preset-btn" data-preset="short" type="button">
+              <span><strong>Short Commutes</strong> (≤30 mins = 75%)</span>
+              <span style="color:var(--accent);font-weight:700;">Pie</span>
+            </button>
+            <button class="preset-btn" data-preset="car" type="button">
+              <span><strong>Car Dominance Gap</strong> (73% vs 36%)</span>
+              <span style="color:var(--accent);font-weight:700;">Bar</span>
+            </button>
+            <button class="preset-btn" data-preset="rail" type="button">
+              <span><strong>London Rail &amp; Tube</strong> (Train + Underground)</span>
+              <span style="color:var(--accent);font-weight:700;">Bar</span>
+            </button>
+            <button class="preset-btn" data-preset="active" type="button">
+              <span><strong>Active Travel</strong> (Walk &amp; Bicycle)</span>
+              <span style="color:var(--accent);font-weight:700;">Bar</span>
+            </button>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="mini-btn" id="btnClearHl" type="button" style="flex:1;">Clear All Highlights</button>
+              <button class="mini-btn" id="btnShowAll" type="button" style="flex:1;">Show All</button>
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Quick Spotlight Chips</span></div>
+            <div class="chip-grid">
+              ${d.pie.labels.map((lbl, i) => `
+                <button class="spot-chip ${APP_STATE.highlighted.pie.includes(i) ? 'active' : ''}" data-spot-pie="${i}" type="button">${escapeHtml(lbl)}</button>
+              `).join('')}
+            </div>
+            <div class="chip-grid" style="margin-bottom:0;">
+              ${d.bar.categories.map((cat, i) => `
+                <button class="spot-chip ${APP_STATE.highlighted.barCats.includes(i) ? 'active' : ''}" data-spot-bar="${i}" type="button">${escapeHtml(cat)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Visibility Toggles</span></div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:4px;">PIE TIME BRACKETS</div>
+            ${d.pie.labels.map((lbl, i) => toggleHtml(`vPie${i}`, lbl, v.pieSlices[i])).join('')}
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:10px 0 4px;">BAR SERIES</div>
+            ${toggleHtml('vSerLondon', 'London', v.barSeries.london)}
+            ${toggleHtml('vSerRest', 'Rest of UK', v.barSeries.rest)}
+            <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin:10px 0 4px;">TRANSPORT MODES</div>
+            ${d.bar.categories.map((cat, i) => toggleHtml(`vBarCat${i}`, cat, v.barCats[i])).join('')}
+          </div>
+        `;
+
+        body.querySelectorAll('[data-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.preset;
+            if (p === 'short') applyHighlight({ pie: [0, 1], barCats: [], label: '<strong>Short Commutes (≤30 mins):</strong> 42% (1-15 mins) + 33% (16-30 mins) = 75% (three-quarters of UK workers).' });
+            if (p === 'car') applyHighlight({ pie: [], barCats: [0], label: '<strong>Car Dominance Gap:</strong> Rest of UK (~73%) is more than double London (~36%).' });
+            if (p === 'rail') applyHighlight({ pie: [], barCats: [4, 5], label: '<strong>London Rail &amp; Tube:</strong> Combined ~37% in London (20% Train + 17% Underground) vs ~4% in Rest of UK.' });
+            if (p === 'active') applyHighlight({ pie: [], barCats: [1, 3], label: '<strong>Active Travel:</strong> Walk (9% vs 11%) and Bicycle (5% vs 4%) show minimal regional variation.' });
+          });
+        });
+
+        document.getElementById('btnClearHl').addEventListener('click', () => applyHighlight({ pie: [], barCats: [], label: '' }));
+        document.getElementById('btnShowAll').addEventListener('click', () => {
+          v.pieSlices = [true, true, true, true, true];
+          v.barSeries = { london: true, rest: true };
+          v.barCats = [true, true, true, true, true, true];
+          renderVisual();
+          renderConfigurator();
+        });
+
+        body.querySelectorAll('[data-spot-pie]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.spotPie);
+            applyHighlight({ pie: [i], barCats: [], label: `<strong>${escapeHtml(d.pie.labels[i])}:</strong> ${d.pie.values[i]}% of UK workers.` });
+          });
+        });
+
+        body.querySelectorAll('[data-spot-bar]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.spotBar);
+            applyHighlight({ pie: [], barCats: [i], label: `<strong>${escapeHtml(d.bar.categories[i])}:</strong> London ~${d.bar.series[0].values[i]}% vs Rest of UK ~${d.bar.series[1].values[i]}%.` });
+          });
+        });
+
+        d.pie.labels.forEach((_, i) => {
+          document.getElementById(`vPie${i}`).addEventListener('change', e => { v.pieSlices[i] = e.target.checked; renderVisual(); });
+        });
+        document.getElementById('vSerLondon').addEventListener('change', e => { v.barSeries.london = e.target.checked; renderVisual(); });
+        document.getElementById('vSerRest').addEventListener('change', e => { v.barSeries.rest = e.target.checked; renderVisual(); });
+        d.bar.categories.forEach((_, i) => {
+          document.getElementById(`vBarCat${i}`).addEventListener('change', e => { v.barCats[i] = e.target.checked; renderVisual(); });
+        });
+      }
+
+      else if (APP_STATE.config.tab === 'display') {
+        const disp = APP_STATE.display;
+        body.innerHTML = `
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Chart Layout</span></div>
+            <div class="seg-grid">
+              <button class="seg-opt ${disp.layout === 'stacked' ? 'active' : ''}" data-set-layout="stacked" type="button">Stacked Vertical</button>
+              <button class="seg-opt ${disp.layout === 'split' ? 'active' : ''}" data-set-layout="split" type="button">Side-by-Side Split</button>
+            </div>
+
+            <div class="sec-head"><span class="sec-title">Pie Style</span></div>
+            <div class="seg-grid">
+              <button class="seg-opt ${disp.pieStyle === 'pie' ? 'active' : ''}" data-set-pie="pie" type="button">Full Pie</button>
+              <button class="seg-opt ${disp.pieStyle === 'donut' ? 'active' : ''}" data-set-pie="donut" type="button">Donut</button>
+            </div>
+
+            <div class="sec-head"><span class="sec-title">Bar Orientation</span></div>
+            <div class="seg-grid" style="margin-bottom:0;">
+              <button class="seg-opt ${disp.barOrientation === 'vertical' ? 'active' : ''}" data-set-orient="vertical" type="button">Vertical</button>
+              <button class="seg-opt ${disp.barOrientation === 'horizontal' ? 'active' : ''}" data-set-orient="horizontal" type="button">Horizontal</button>
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Visual Overlays</span></div>
+            ${toggleHtml('dLabels', 'Show Data Labels', disp.showDataLabels)}
+            ${toggleHtml('dGrid', 'Show Gridlines', disp.showGridlines)}
+            ${toggleHtml('dAvg', 'Show Average Reference Line', disp.showAvgLine)}
+            ${toggleHtml('dPattern', 'Exam Print Grayscale / Patterns', disp.examPatternMode)}
+          </div>
+
+          <div class="sec-card">
+            <div class="sec-head"><span class="sec-title">Theme Presets</span></div>
+            <div class="seg-grid three" style="margin-bottom:0;">
+              <button class="seg-opt ${disp.theme === 'exam' ? 'active' : ''}" data-set-theme="exam" type="button">Exam Clean</button>
+              <button class="seg-opt ${disp.theme === 'projector' ? 'active' : ''}" data-set-theme="projector" type="button">Projector</button>
+              <button class="seg-opt ${disp.theme === 'print' ? 'active' : ''}" data-set-theme="print" type="button">Print-Friendly</button>
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-set-layout]').forEach(btn => {
+          btn.addEventListener('click', () => { disp.layout = btn.dataset.setLayout; renderVisual(); resizeCharts(); renderConfigurator(); });
+        });
+        body.querySelectorAll('[data-set-pie]').forEach(btn => {
+          btn.addEventListener('click', () => { disp.pieStyle = btn.dataset.setPie; renderVisual(); renderConfigurator(); });
+        });
+        body.querySelectorAll('[data-set-orient]').forEach(btn => {
+          btn.addEventListener('click', () => { disp.barOrientation = btn.dataset.setOrient; renderVisual(); renderConfigurator(); });
+        });
+        body.querySelectorAll('[data-set-theme]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            disp.theme = btn.dataset.setTheme;
+            document.body.setAttribute('data-theme', disp.theme);
+            renderConfigurator();
+          });
+        });
+
+        document.getElementById('dLabels').addEventListener('change', e => { disp.showDataLabels = e.target.checked; renderVisual(); });
+        document.getElementById('dGrid').addEventListener('change', e => { disp.showGridlines = e.target.checked; renderVisual(); });
+        document.getElementById('dAvg').addEventListener('change', e => { disp.showAvgLine = e.target.checked; renderVisual(); });
+        document.getElementById('dPattern').addEventListener('change', e => { disp.examPatternMode = e.target.checked; renderVisual(); });
+      }
+    }
+
+    function toggleHtml(id, label, checked) {
+      return `
+        <div class="toggle-row">
+          <span>${escapeHtml(label)}</span>
+          <label class="switch">
+            <input type="checkbox" id="${id}" ${checked ? 'checked' : ''} />
+            <span class="slider"></span>
+          </label>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. LEARNING STUDIO RENDERER (BAND 6 -> 7 -> 8)
+       ========================================================================= */
+    function renderStudio() {
+      document.querySelectorAll('.pathway-step').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.band === APP_STATE.studio.targetBand);
+      });
+      document.querySelectorAll('.studio-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.studioTab === APP_STATE.studio.tab);
+      });
+
+      const body = document.getElementById('studioBody');
+
+      if (APP_STATE.studio.tab === 'models') {
+        const b = APP_STATE.studio.targetBand;
+        const m = STUDIO_DATA.models[b];
+        body.innerHTML = `
+          <div class="auto-link-row">
+            <span>Click or hover underlined clauses to spotlight charts</span>
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
+              <input type="checkbox" id="autoSpotCb" ${APP_STATE.studio.autoSpotlight ? 'checked' : ''} style="accent-color:var(--accent);" />
+              Auto-Spotlight
+            </label>
+          </div>
+
+          <div class="band-diag-card b${b}">
+            <div class="band-diag-head">
+              <span>${escapeHtml(m.title)}</span>
+              <span>${escapeHtml(m.words)}</span>
+            </div>
+            <div>${escapeHtml(m.summary)}</div>
+          </div>
+
+          <div class="essay-box">
+            ${m.paragraphs.map((para, pIdx) => `
+              <p>
+                ${para.map((s, sIdx) => `
+                  <span class="anno-sent" data-p="${pIdx}" data-s="${sIdx}">
+                    <span class="rhet-badge">${escapeHtml(s.badge)}</span>${escapeHtml(s.text)}
+                  </span>
+                `).join('')}
+              </p>
+            `).join('')}
+          </div>
+
+          <div class="criteria-grid">
+            ${m.criteria.map(c => `
+              <div class="criteria-item">
+                <h4>${escapeHtml(c.k)}</h4>
+                <div>${escapeHtml(c.v)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        document.getElementById('autoSpotCb').addEventListener('change', e => {
+          APP_STATE.studio.autoSpotlight = e.target.checked;
+        });
+
+        body.querySelectorAll('.anno-sent').forEach(el => {
+          const trigger = () => {
+            const p = Number(el.dataset.p);
+            const s = Number(el.dataset.s);
+            const item = m.paragraphs[p][s];
+            body.querySelectorAll('.anno-sent').forEach(x => x.classList.remove('active-sent'));
+            el.classList.add('active-sent');
+            applyHighlight({
+              pie: item.hl.pie,
+              barCats: item.hl.barCats,
+              label: `<strong>${escapeHtml(item.badge)} Spotlight:</strong> Highlighting data referenced in this Band ${b} sentence.`
+            });
+          };
+          el.addEventListener('click', trigger);
+          el.addEventListener('mouseenter', () => {
+            if (APP_STATE.studio.autoSpotlight) trigger();
+          });
+        });
+      }
+
+      else if (APP_STATE.studio.tab === 'upgrades') {
+        const target = APP_STATE.studio.targetBand;
+        body.innerHTML = STUDIO_DATA.upgrades.map((u, idx) => `
+          <div class="upgrade-card">
+            <div class="upgrade-head">
+              <span class="upgrade-title">${escapeHtml(u.title)}</span>
+              <button class="spotlight-mini-btn" data-up-spot="${idx}" type="button">Spotlight on Charts</button>
+            </div>
+            <div class="upgrade-row ${target === '6' ? 'target-hl' : ''}">
+              <span class="band-chip b6">Band 6</span>
+              <div>
+                <div class="upgrade-sent">${escapeHtml(u.b6.t)}</div>
+                <div class="upgrade-why">${escapeHtml(u.b6.why)}</div>
+              </div>
+            </div>
+            <div class="upgrade-row ${target === '7' ? 'target-hl' : ''}">
+              <span class="band-chip b7">Band 7</span>
+              <div>
+                <div class="upgrade-sent">${escapeHtml(u.b7.t)}</div>
+                <div class="upgrade-why">${escapeHtml(u.b7.why)}</div>
+              </div>
+            </div>
+            <div class="upgrade-row ${target === '8' ? 'target-hl' : ''}">
+              <span class="band-chip b8">Band 8</span>
+              <div>
+                <div class="upgrade-sent">${escapeHtml(u.b8.t)}</div>
+                <div class="upgrade-why">${escapeHtml(u.b8.why)}</div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        body.querySelectorAll('[data-up-spot]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const u = STUDIO_DATA.upgrades[Number(btn.dataset.upSpot)];
+            applyHighlight({
+              pie: u.hl.pie,
+              barCats: u.hl.barCats,
+              label: `<strong>Upgrade Lab:</strong> Spotlighting data for ${escapeHtml(u.title)}.`
+            });
+          });
+        });
+      }
+
+      else if (APP_STATE.studio.tab === 'lexis') {
+        const cats = ['All', ...STUDIO_DATA.lexis.map(g => g.cat)];
+        const groups = APP_STATE.studio.lexisFilter === 'All'
+          ? STUDIO_DATA.lexis
+          : STUDIO_DATA.lexis.filter(g => g.cat === APP_STATE.studio.lexisFilter);
+
+        body.innerHTML = `
+          <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;">
+            Click any phrase to copy it and insert it into your <strong>Write &amp; Check</strong> draft.
+          </p>
+          <div class="lexis-filter-row">
+            ${cats.map(c => `<button class="filter-pill ${APP_STATE.studio.lexisFilter === c ? 'active' : ''}" data-lex-cat="${escapeHtml(c)}" type="button">${escapeHtml(c)}</button>`).join('')}
+          </div>
+          ${groups.map(g => `
+            <div class="lexis-group">
+              <h4>${escapeHtml(g.cat)}</h4>
+              <div class="lexis-chips">
+                ${g.items.map(it => `
+                  <button class="lexis-chip" data-phrase="${escapeHtml(it.t)}" type="button">
+                    <span class="band-chip b${it.b}">B${it.b}</span>
+                    <span>${escapeHtml(it.t)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        `;
+
+        body.querySelectorAll('[data-lex-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            APP_STATE.studio.lexisFilter = btn.dataset.lexCat;
+            renderStudio();
+          });
+        });
+
+        body.querySelectorAll('[data-phrase]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = btn.dataset.phrase;
+            copyTextFallback(p);
+            APP_STATE.studio.draft = APP_STATE.studio.draft
+              ? `${APP_STATE.studio.draft.trimEnd()} ${p}`
+              : p;
+            showToast(`Copied & added to draft: "${p}"`);
+          });
+        });
+      }
+
+      else if (APP_STATE.studio.tab === 'practice') {
+        const st = APP_STATE.studio;
+        const words = countWords(st.draft);
+        const mins = String(Math.floor(st.secondsLeft / 60)).padStart(2, '0');
+        const secs = String(st.secondsLeft % 60).padStart(2, '0');
+        const dets = detectFeatures(st.draft);
+        const checkedCount = STUDIO_DATA.checklist.filter(c => st.checks[c.id]).length;
+        const readiness = Math.round((checkedCount / STUDIO_DATA.checklist.length) * 100);
+
+        body.innerHTML = `
+          <div class="practice-bar">
+            <div class="timer-wrap">
+              <button class="mini-btn" id="toggleTimerVis" type="button">${st.timerOpen ? 'Hide Timer' : 'Show Timer'}</button>
+              ${st.timerOpen ? `
+                <span class="timer-val" id="timerDisplay">${mins}:${secs}</span>
+                <button class="mini-btn primary" id="btnTimerToggle" type="button">${st.timerRunning ? 'Pause' : 'Start'}</button>
+                <button class="mini-btn" id="btnTimerReset" type="button">Reset</button>
+              ` : ''}
+            </div>
+            <span class="wc-badge ${words >= 150 ? 'pass' : ''}" id="wcBadge">${words} / 150+ words</span>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button class="mini-btn" id="btnInsertOutline" type="button">Insert Outline Template</button>
+          </div>
+
+          <textarea class="draft-area" id="draftInput" placeholder="Write your IELTS Task 1 response here (aim for 165–195 words)...">${escapeHtml(st.draft)}</textarea>
+
+          <div class="panel-box">
+            <div class="panel-box-head">
+              <h4>Live Key-Feature Detector</h4>
+              <span class="readiness-pill" id="detCount">${dets.filter(x => x.hit).length} / ${dets.length} detected</span>
+            </div>
+            <div class="detector-grid" id="detGrid">
+              ${dets.map(d => `<span class="det-pill ${d.hit ? 'hit' : ''}">${d.hit ? '✓ ' : ''}${escapeHtml(d.label)}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="panel-box" style="margin-bottom:0;">
+            <div class="panel-box-head">
+              <h4>Band ${st.targetBand} Self-Assessment Checklist</h4>
+              <span class="readiness-pill" id="readinessPill">Band ${st.targetBand} Readiness: ${readiness}%</span>
+            </div>
+            ${STUDIO_DATA.checklist.map(c => `
+              <label class="check-row">
+                <input type="checkbox" data-chk="${c.id}" ${st.checks[c.id] ? 'checked' : ''} />
+                <span><strong class="band-chip b${c.b}" style="margin-right:6px;">B${c.b}</strong>${escapeHtml(c.text)}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+
+        document.getElementById('toggleTimerVis').addEventListener('click', () => {
+          st.timerOpen = !st.timerOpen;
+          renderStudio();
+        });
+        if (st.timerOpen) {
+          document.getElementById('btnTimerToggle').addEventListener('click', togglePracticeTimer);
+          document.getElementById('btnTimerReset').addEventListener('click', resetPracticeTimer);
+        }
+
+        document.getElementById('btnInsertOutline').addEventListener('click', () => {
+          st.draft = `The pie chart illustrates..., while the bar chart compares...\n\nOverall, the majority of UK workers..., whereas in terms of transport...\n\nLooking at commuting times, ...\n\nTurning to methods of travel, ...`;
+          renderStudio();
+          showToast('Outline template inserted');
+        });
+
+        document.getElementById('draftInput').addEventListener('input', e => {
+          st.draft = e.target.value;
+          const w = countWords(st.draft);
+          const wc = document.getElementById('wcBadge');
+          wc.textContent = `${w} / 150+ words`;
+          wc.classList.toggle('pass', w >= 150);
+          const updated = detectFeatures(st.draft);
+          document.getElementById('detCount').textContent = `${updated.filter(x => x.hit).length} / ${updated.length} detected`;
+          document.getElementById('detGrid').innerHTML = updated.map(d => `<span class="det-pill ${d.hit ? 'hit' : ''}">${d.hit ? '✓ ' : ''}${escapeHtml(d.label)}</span>`).join('');
+        });
+
+        body.querySelectorAll('[data-chk]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            st.checks[cb.dataset.chk] = cb.checked;
+            const cnt = STUDIO_DATA.checklist.filter(c => st.checks[c.id]).length;
+            const pct = Math.round((cnt / STUDIO_DATA.checklist.length) * 100);
+            document.getElementById('readinessPill').textContent = `Band ${st.targetBand} Readiness: ${pct}%`;
+          });
+        });
+      }
+    }
+
+    function countWords(t) {
+      const s = t.trim();
+      return s ? s.split(/\s+/).length : 0;
+    }
+
+    function detectFeatures(text) {
+      const t = text.toLowerCase();
+      return [
+        { label: 'Covers both charts', hit: /(time|minute|duration|hour)/.test(t) && /(car|train|bus|underground|transport|travel)/.test(t) },
+        { label: 'Overview transition', hit: /\b(overall|in summary|generally|in general)\b/.test(t) },
+        { label: 'Major pie figures (42%/33%/75%)', hit: /(42%|33%|75%|three[- ]quarters|two[- ]fifths)/.test(t) },
+        { label: 'Car dominance (36% vs 73%)', hit: /car/.test(t) && /(73|36|double|twofold|three[- ]quarters)/.test(t) },
+        { label: 'London Rail & Tube', hit: /train/.test(t) && /(underground|tube|subway)/.test(t) },
+        { label: 'Comparison & approximation', hit: /\b(approximately|roughly|around|nearly|about|whereas|compared|contrast|double)\b/.test(t) }
+      ];
+    }
+
+    function togglePracticeTimer() {
+      const st = APP_STATE.studio;
+      if (st.timerRunning) {
+        clearInterval(st.timerId);
+        st.timerRunning = false;
+      } else {
+        st.timerRunning = true;
+        st.timerId = setInterval(() => {
+          if (st.secondsLeft > 0) {
+            st.secondsLeft -= 1;
+            const el = document.getElementById('timerDisplay');
+            if (el) {
+              const m = String(Math.floor(st.secondsLeft / 60)).padStart(2, '0');
+              const s = String(st.secondsLeft % 60).padStart(2, '0');
+              el.textContent = `${m}:${s}`;
+            }
+          } else {
+            clearInterval(st.timerId);
+            st.timerRunning = false;
+            showToast('20 minutes elapsed!');
+          }
+        }, 1000);
+      }
+      renderStudio();
+    }
+
+    function resetPracticeTimer() {
+      const st = APP_STATE.studio;
+      clearInterval(st.timerId);
+      st.timerRunning = false;
+      st.secondsLeft = 1200;
+      renderStudio();
+    }
+
+    /* =========================================================================
+       10. MODE, DRAWER & RESIZE CONTROLS
+       ========================================================================= */
+    function resizeCharts() {
+      requestAnimationFrame(() => {
+        if (APP_STATE.charts.pie) APP_STATE.charts.pie.resize();
+        if (APP_STATE.charts.bar) APP_STATE.charts.bar.resize();
+      });
+    }
+
+    function setMode(mode) {
+      APP_STATE.mode = mode;
+      const isStudio = mode === 'studio';
+      document.getElementById('workspace').classList.toggle('studio-active', isStudio);
+      document.getElementById('btnExamView').classList.toggle('active', !isStudio);
+      document.getElementById('btnExamView').setAttribute('aria-selected', String(!isStudio));
+      document.getElementById('btnStudioView').classList.toggle('active', isStudio);
+      document.getElementById('btnStudioView').setAttribute('aria-selected', String(isStudio));
+      if (isStudio) renderStudio();
+      setTimeout(resizeCharts, 60);
+    }
+
+    function setDrawerOpen(open) {
+      APP_STATE.config.open = open;
+      document.getElementById('configDrawer').classList.toggle('open', open);
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+      document.getElementById('configDrawer').setAttribute('aria-hidden', String(!open));
+      document.getElementById('gearTrigger').setAttribute('aria-expanded', String(open));
+      if (open) renderConfigurator();
+    }
+
+    function resetToOriginal() {
+      APP_STATE.currentData = JSON.parse(JSON.stringify(ORIGINAL_DATA));
+      APP_STATE.visibility = {
+        pieSlices: [true, true, true, true, true],
+        barSeries: { london: true, rest: true },
+        barCats: [true, true, true, true, true, true]
+      };
+      APP_STATE.highlighted = { pie: [], barCats: [], label: '' };
+      APP_STATE.display = {
+        layout: 'stacked',
+        pieStyle: 'pie',
+        barOrientation: 'vertical',
+        showDataLabels: true,
+        showGridlines: true,
+        showAvgLine: false,
+        examPatternMode: false,
+        theme: 'exam'
+      };
+      document.body.setAttribute('data-theme', 'exam');
+      renderPrompt();
+      renderVisual();
+      renderConfigurator();
+      showToast('Restored original exam dataset');
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP
+       ========================================================================= */
+    function initApp() {
+      renderPrompt();
+      renderVisual();
+
+      document.getElementById('btnExamView').addEventListener('click', () => setMode('exam'));
+      document.getElementById('btnStudioView').addEventListener('click', () => setMode('studio'));
+
+      document.getElementById('gearTrigger').addEventListener('click', () => setDrawerOpen(!APP_STATE.config.open));
+      document.getElementById('closeDrawerBtn').addEventListener('click', () => setDrawerOpen(false));
+      document.getElementById('doneDrawerBtn').addEventListener('click', () => setDrawerOpen(false));
+      document.getElementById('drawerBackdrop').addEventListener('click', () => setDrawerOpen(false));
+      document.getElementById('resetOriginalBtn').addEventListener('click', resetToOriginal);
+      document.getElementById('clearHighlightBtn').addEventListener('click', () => applyHighlight({ pie: [], barCats: [], label: '' }));
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && APP_STATE.config.open) setDrawerOpen(false);
+      });
+
+      document.querySelectorAll('.drawer-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          APP_STATE.config.tab = tab.dataset.configTab;
+          renderConfigurator();
+        });
+      });
+
+      document.querySelectorAll('.pathway-step').forEach(btn => {
+        btn.addEventListener('click', () => {
+          APP_STATE.studio.targetBand = btn.dataset.band;
+          renderStudio();
+        });
+      });
+
+      document.querySelectorAll('.studio-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          APP_STATE.studio.tab = tab.dataset.studioTab;
+          renderStudio();
+        });
+      });
+
+      window.addEventListener('resize', resizeCharts);
+      registerModule('learningStudioBand678', () => {});
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
