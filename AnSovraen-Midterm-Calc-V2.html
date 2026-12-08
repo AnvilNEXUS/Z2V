@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIỂM TRA GIỮA KÌ - MÔN GIẢI TÍCH 1 | PTIT TP.HCM</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- SOVRAEG Homework Submission Rail (V4.0.2; hw-review.js omitted per ENABLE_REVIEW_MODE=No) -->
+    <script src="https://anvilnexus.github.io/Z2V/shared/hw-submit.js" defer></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #b91c1c;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 280px;
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+        }
+        .option-label {
+            transition: all 0.15s ease;
+        }
+        .option-label:hover:not(.disabled-option) {
+            background-color: #fef2f2;
+            border-color: #fca5a5;
+        }
+        .option-radio:checked + .option-content {
+            font-weight: 600;
+        }
+    </style>
+    <style id="hw-rails-styles">
+        /* ==========================================
+           SOVRAEG HOMEWORK SUBMISSION RAILS (V4.0.2)
+           Namespaced with hw- (plus required mount & class-code selectors).
+           Elevated button selector specificity prevents Tailwind Play CDN
+           preflight ([type='submit'] / [type='button']) from overriding fills.
+           ========================================== */
+        button.hw-learner-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            max-width: 200px;
+            padding: 0.375rem 0.75rem;
+            border-radius: 9999px;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        button.hw-learner-pill:hover {
+            background-color: #fef2f2;
+            border-color: #fca5a5;
+        }
+        .hw-learner-pill-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Sign-in modal */
+        .hw-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+        }
+        .hw-modal-backdrop.hw-is-open {
+            display: flex;
+        }
+        .hw-modal-card {
+            background-color: #ffffff;
+            color: #0f172a;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+            width: 100%;
+            max-width: 28rem;
+            padding: 1.5rem;
+        }
+        .hw-modal-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+        .hw-modal-title {
+            font-size: 1.125rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 0.25rem 0;
+        }
+        .hw-modal-subtitle {
+            font-size: 0.8125rem;
+            color: #475569;
+            margin: 0 0 1rem 0;
+            line-height: 1.45;
+        }
+        .hw-field-label {
+            display: block;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.375rem;
+        }
+        input.hw-text-input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border-radius: 0.75rem;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #0f172a;
+            font-size: 0.875rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        input.hw-text-input:focus {
+            border-color: #b91c1c;
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14);
+        }
+        .hw-field-error {
+            display: none;
+            margin-top: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #b91c1c;
+        }
+        .hw-field-error.hw-visible {
+            display: block;
+        }
+        .hw-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1.25rem;
+        }
+
+        /* Buttons (specificity > Tailwind preflight [type='button']/[type='submit']) */
+        button.hw-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            padding: 0.6rem 1.1rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+        button.hw-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        button.hw-btn.hw-btn-primary {
+            background-color: #b91c1c;
+            color: #ffffff;
+            border-color: #b91c1c;
+        }
+        button.hw-btn.hw-btn-primary:hover:not(:disabled) {
+            background-color: #991b1b;
+            border-color: #991b1b;
+        }
+        button.hw-btn.hw-btn-secondary {
+            background-color: #ffffff;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        button.hw-btn.hw-btn-secondary:hover:not(:disabled) {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+        button.hw-btn.hw-btn-gear {
+            width: 2.5rem;
+            height: 2.5rem;
+            padding: 0;
+            border-radius: 0.75rem;
+            background-color: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            font-size: 1.1rem;
+        }
+        button.hw-btn.hw-btn-gear:hover {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        /* Post-grade jump banner */
+        .hw-postgrade-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.9rem 1.25rem;
+            border-radius: 1rem;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            font-size: 0.85rem;
+        }
+        .hw-postgrade-banner.hw-visible {
+            display: flex;
+        }
+
+        /* Submission Panel & Readiness Card */
+        .hw-panel {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+        }
+        .hw-panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-bottom: 0.875rem;
+            border-bottom: 1px solid #f1f5f9;
+            margin-bottom: 1rem;
+        }
+        .hw-panel-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+        .hw-panel-sub {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin: 0.15rem 0 0 0;
+        }
+        .hw-lifecycle-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #334155;
+        }
+        .hw-lifecycle-badge[data-state="READY_TO_PACKAGE"],
+        .hw-lifecycle-badge[data-state="PACKAGED"],
+        .hw-lifecycle-badge[data-state="DOWNLOADED"] {
+            background-color: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1d4ed8;
+        }
+        .hw-lifecycle-badge[data-state="SUBMITTED"] {
+            background-color: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #047857;
+        }
+        .hw-lifecycle-badge[data-state="FAILED"] {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
+        .hw-checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 0.625rem;
+            margin-bottom: 1rem;
+        }
+        .hw-check-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.625rem 0.75rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            font-size: 0.78rem;
+        }
+        .hw-check-item.hw-ok {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+        .hw-check-item.hw-warn {
+            background-color: #fffbeb;
+            border-color: #fde68a;
+        }
+        .hw-check-label {
+            font-weight: 600;
+            color: #334155;
+        }
+        .hw-check-val {
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+
+        .hw-alert {
+            display: none;
+            padding: 0.75rem 0.9rem;
+            border-radius: 0.75rem;
+            font-size: 0.8rem;
+            line-height: 1.45;
+            margin-bottom: 0.875rem;
+        }
+        .hw-alert.hw-visible {
+            display: block;
+        }
+        .hw-alert-warn {
+            background-color: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+        }
+        .hw-alert-info {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+        }
+        .hw-alert-success {
+            background-color: #ecfdf5;
+            border: 1px solid #6ee7b7;
+            color: #065f46;
+        }
+        .hw-alert-error {
+            background-color: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        .hw-partial-row {
+            display: none;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.65rem 0.8rem;
+            border-radius: 0.75rem;
+            border: 1px dashed #f59e0b;
+            background-color: #fffbeb;
+            margin-bottom: 1rem;
+            font-size: 0.8rem;
+            color: #78350f;
+            cursor: pointer;
+        }
+        .hw-partial-row.hw-visible {
+            display: flex;
+        }
+        .hw-partial-row input[type="checkbox"] {
+            margin-top: 0.15rem;
+            width: 1rem;
+            height: 1rem;
+            accent-color: #b91c1c;
+            cursor: pointer;
+        }
+
+        /* Static mount & class-code input legibility (Section 4.2 & 14) */
+        #sovraeg-submit-mount {
+            margin-bottom: 0.875rem;
+        }
+        #sovraeg-submit-mount input,
+        .class-code-input {
+            background-color: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 0.625rem !important;
+            padding: 0.55rem 0.75rem !important;
+            font-size: 0.875rem !important;
+            font-weight: 600 !important;
+            line-height: 1.4 !important;
+            caret-color: #b91c1c !important;
+            opacity: 1 !important;
+        }
+        #sovraeg-submit-mount input::placeholder,
+        .class-code-input::placeholder {
+            color: #64748b !important;
+            opacity: 1 !important;
+        }
+        #sovraeg-submit-mount input:focus,
+        .class-code-input:focus {
+            outline: none !important;
+            border-color: #b91c1c !important;
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.14) !important;
+        }
+
+        .hw-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .hw-actions-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.625rem;
+        }
+        .hw-gear-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .hw-gear-popover {
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 0.5rem);
+            z-index: 50;
+            min-width: 13.5rem;
+            padding: 0.4rem;
+            border-radius: 0.75rem;
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
+            display: none;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .hw-gear-popover.hw-is-open {
+            display: flex;
+        }
+        button.hw-gear-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            text-align: left;
+            padding: 0.5rem 0.7rem;
+            border-radius: 0.5rem;
+            border: none;
+            background-color: transparent;
+            color: #0f172a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: background-color 0.12s ease;
+        }
+        button.hw-gear-item:hover {
+            background-color: #f1f5f9;
+        }
+        .hw-meta-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.72rem;
+            color: #64748b;
+        }
+        @media (max-width: 640px) {
+            button.hw-learner-pill {
+                max-width: 140px;
+            }
+            .hw-panel {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Sticky Top Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-red-700 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+                    PTIT
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">KIỂM TRA GIỮA KÌ - MÔN GIẢI TÍCH 1</h1>
+                    <p class="text-xs text-slate-500">Học viện Công nghệ Bưu chính Viễn thông - Cơ sở TP.HCM</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <!-- Persistent Editable Learner Pill (V4.0.2) -->
+                <button type="button" id="hw-learner-pill" class="hw-learner-pill" title="Click to edit learner name / Nhấn để sửa họ tên">
+                    <span aria-hidden="true">👤</span>
+                    <span id="hw-learner-pill-name" class="hw-learner-pill-name">Sign in / Đăng nhập</span>
+                </button>
+                <div class="hidden sm:flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
+                    <span>Đã làm:</span>
+                    <span id="progress-count" class="font-bold text-red-700">0/15</span>
+                </div>
+                <div id="timer-box" class="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 px-3 py-1.5 rounded-lg font-mono font-bold text-sm sm:text-base">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span id="timer-display">30:00</span>
+                </div>
+                <button id="header-submit-btn" onclick="openSubmitModal()" class="bg-red-700 hover:bg-red-800 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition cursor-pointer">
+                    Nộp bài
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+        <!-- Student Information Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Thông tin sinh viên</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Thời gian làm bài: 30 phút | Số câu: 15 câu (5 câu tương tác đồ thị + 10 câu trắc nghiệm) | Thang điểm: 10</p>
+                </div>
+                <span class="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                    Năm 1 - PTIT HCMC
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="student-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Họ và tên sinh viên <span class="text-red-600">*</span></label>
+                    <input type="text" id="student-name" placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:ring-2 focus:ring-red-100 outline-none text-sm transition">
+                </div>
+                <div>
+                    <label for="student-id" class="block text-sm font-semibold text-slate-700 mb-1.5">Mã số sinh viên <span class="text-red-600">*</span></label>
+                    <input type="text" id="student-id" placeholder="Ví dụ: N26DCCN001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-red-600 focus:ring-2 focus:ring-red-100 outline-none text-sm uppercase transition">
+                </div>
+            </div>
+        </section>
+
+        <!-- Result Banner (Hidden until submitted) -->
+        <section id="result-section" class="hidden bg-white rounded-2xl border-2 border-red-200 p-6 shadow-md">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 mb-2">KẾT QUẢ BÀI THI</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900" id="result-student-info">Sinh viên: ---</h2>
+                    <p class="text-sm text-slate-600 mt-1" id="result-time-info">Thời gian hoàn thành: ---</p>
+                </div>
+                <div class="flex items-center gap-5 bg-slate-50 px-5 py-4 rounded-2xl border border-slate-200 w-full md:w-auto justify-between md:justify-end">
+                    <div class="text-center">
+                        <p class="text-xs text-slate-500 font-medium">Số câu đúng</p>
+                        <p class="text-2xl font-extrabold text-slate-800" id="result-correct-count">0/15</p>
+                    </div>
+                    <div class="h-10 w-px bg-slate-200"></div>
+                    <div class="text-center">
+                        <p class="text-xs text-slate-500 font-medium">Điểm số</p>
+                        <p class="text-3xl font-extrabold text-red-700" id="result-score">0.00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <p class="text-xs sm:text-sm text-slate-600">Xem chi tiết đáp án đúng/sai và lời giải bên dưới.</p>
+                <button onclick="resetExam()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition cursor-pointer">
+                    Làm lại bài thi
+                </button>
+            </div>
+        </section>
+
+        <!-- Post-Grade Jump Cue to Teacher Submission Panel -->
+        <div id="hw-postgrade-banner" class="hw-postgrade-banner" role="status">
+            <span>
+                <strong>Next step / Bước tiếp theo:</strong> Your exam is graded locally. Scroll down to send your submission package to your teacher. / Bài thi đã được chấm tại máy. Kéo xuống cuối trang để gửi gói bài làm cho giảng viên.
+            </span>
+            <button type="button" id="hw-jump-submit-btn" class="hw-btn hw-btn-primary">
+                <span>↓ Go to Submission Panel / Đến khung gửi bài</span>
+            </button>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-6">
+            <!-- Questions will be dynamically injected here -->
+        </div>
+
+        <!-- Bottom Submit Button -->
+        <div id="bottom-submit-container" class="flex justify-center pt-4 pb-2">
+            <button onclick="openSubmitModal()" class="w-full sm:w-auto min-w-[240px] bg-red-700 hover:bg-red-800 text-white font-bold py-3.5 px-8 rounded-xl shadow-md hover:shadow-lg transition text-base cursor-pointer">
+                Nộp bài kiểm tra
+            </button>
+        </div>
+
+        <!-- SOVRAEG V4.0.2 Submission Panel (Static Mount — Outside Dynamic Render Loops) -->
+        <section id="hw-submission-section" class="hw-panel mb-10" aria-labelledby="hw-panel-heading">
+            <div class="hw-panel-header">
+                <div>
+                    <h2 id="hw-panel-heading" class="hw-panel-title">Homework Submission / Gửi bài cho giảng viên</h2>
+                    <p class="hw-panel-sub">CAL-01 · midterm-exam · Captures all 15 answers, graph parameters, PNG snapshots &amp; state JSON / Lưu 15 câu trả lời, thông số đồ thị, ảnh PNG &amp; tệp trạng thái JSON</p>
+                </div>
+                <span id="hw-lifecycle-badge" class="hw-lifecycle-badge" data-state="IN_PROGRESS">IN PROGRESS / ĐANG LÀM</span>
+            </div>
+
+            <!-- Live Readiness Checklist -->
+            <div id="hw-readiness-card" class="hw-checklist-grid" aria-live="polite">
+                <div id="hw-chk-name" class="hw-check-item hw-warn">
+                    <span class="hw-check-label">Learner / Sinh viên</span>
+                    <span id="hw-chk-name-val" class="hw-check-val">Missing / Thiếu</span>
+                </div>
+                <div id="hw-chk-questions" class="hw-check-item hw-warn">
+                    <span class="hw-check-label">Questions / Câu hỏi</span>
+                    <span id="hw-chk-questions-val" class="hw-check-val">0 / 15</span>
+                </div>
+                <div id="hw-chk-canvases" class="hw-check-item hw-ok">
+                    <span class="hw-check-label">Graph Canvases / Đồ thị</span>
+                    <span id="hw-chk-canvases-val" class="hw-check-val">5 / 5 ready</span>
+                </div>
+                <div id="hw-chk-audio" class="hw-check-item hw-ok">
+                    <span class="hw-check-label">Audio / Ghi âm</span>
+                    <span id="hw-chk-audio-val" class="hw-check-val">Not required / Không cần</span>
+                </div>
+            </div>
+
+            <!-- Missing Work Notice -->
+            <div id="hw-missing-alert" class="hw-alert hw-alert-warn" role="status"></div>
+
+            <!-- Explicit Partial Submission Override (ALLOW_PARTIAL_SUBMISSION = Yes) -->
+            <label id="hw-partial-row" class="hw-partial-row" for="hw-partial-override">
+                <input type="checkbox" id="hw-partial-override">
+                <span>
+                    <strong>Allow partial submission / Cho phép nộp thiếu câu:</strong>
+                    I understand some questions are still unanswered and want to submit my current work anyway. / Tôi hiểu vẫn còn câu chưa trả lời và vẫn muốn gửi bài hiện tại.
+                </span>
+            </label>
+
+            <!-- Soft Payload Size Warning (25 MB Threshold) -->
+            <div id="hw-size-alert" class="hw-alert hw-alert-warn" role="alert"></div>
+
+            <!-- Status / Feedback Banner -->
+            <div id="hw-status-alert" class="hw-alert hw-alert-info" role="status" aria-live="polite"></div>
+
+            <!-- Required Static Mount for hw-submit.js -->
+            <div id="sovraeg-submit-mount"></div>
+
+            <!-- Primary Submission & Discreet Gear Export Controls -->
+            <div class="hw-actions-bar">
+                <div class="hw-actions-left">
+                    <button type="button" id="hw-submit-btn" class="hw-btn hw-btn-primary">
+                        <span>☁️ Submit to Teacher / Gửi bài lên hệ thống</span>
+                    </button>
+                    <button type="button" id="hw-package-btn" class="hw-btn hw-btn-secondary">
+                        <span>📦 Prepare Package / Đóng gói</span>
+                    </button>
+                </div>
+
+                <div class="hw-gear-wrap">
+                    <button type="button" id="hw-gear-btn" class="hw-btn hw-btn-gear" aria-haspopup="menu" aria-expanded="false" aria-controls="hw-gear-popover" title="Export & Download Options / Tùy chọn tải về">
+                        ⚙
+                    </button>
+                    <div id="hw-gear-popover" class="hw-gear-popover" role="menu" aria-label="Download alternatives">
+                        <button type="button" class="hw-gear-item" data-hw-action="zip" role="menuitem">
+                            <span>📦 ZIP PACKAGE</span>
+                            <span style="color:#64748b;font-weight:500;">.zip</span>
+                        </button>
+                        <button type="button" class="hw-gear-item" data-hw-action="md" role="menuitem">
+                            <span>📄 MD ONLY</span>
+                            <span style="color:#64748b;font-weight:500;">.md</span>
+                        </button>
+                        <button type="button" class="hw-gear-item" data-hw-action="json" role="menuitem">
+                            <span>🧩 STATE JSON</span>
+                            <span style="color:#64748b;font-weight:500;">.state.json</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hw-meta-strip">
+                <span id="hw-package-meta">Package not yet generated / Chưa tạo gói nộp bài</span>
+                <span>SOVRAEG Rails v4.0.2 · Schema 1.1</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Confirmation Modal (Replaces alert/confirm) -->
+    <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Xác nhận nộp bài</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6">Bạn có chắc chắn muốn nộp bài kiểm tra ngay bây giờ?</p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeSubmitModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition cursor-pointer">
+                    Quay lại
+                </button>
+                <button onclick="submitExam()" class="px-5 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition cursor-pointer">
+                    Xác nhận nộp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Required Learner Sign-In Modal (V4.0.2) -->
+    <div id="hw-signin-modal" class="hw-modal-backdrop hw-is-open" role="dialog" aria-modal="true" aria-labelledby="hw-signin-title">
+        <div class="hw-modal-card">
+            <span class="hw-modal-badge">CAL-01 · MIDTERM EXAM</span>
+            <h2 id="hw-signin-title" class="hw-modal-title">Learner Sign-In / Đăng nhập sinh viên</h2>
+            <p class="hw-modal-subtitle">
+                Enter your full name to begin and tag your submission package. / Nhập họ và tên đầy đủ của bạn để bắt đầu và gắn tên vào gói bài nộp.
+            </p>
+            <form id="hw-signin-form" novalidate>
+                <div style="margin-bottom:0.875rem;">
+                    <label for="hw-signin-name" class="hw-field-label">Full Name / Họ và tên sinh viên <span style="color:#b91c1c;">*</span></label>
+                    <input type="text" id="hw-signin-name" class="hw-text-input" placeholder="e.g., Nguyễn Văn An" autocomplete="name" required>
+                    <p id="hw-signin-error" class="hw-field-error">Please enter your full name. / Vui lòng nhập họ và tên.</p>
+                </div>
+                <div>
+                    <label for="hw-signin-mssv" class="hw-field-label">Student ID (Optional) / Mã số sinh viên (Tùy chọn)</label>
+                    <input type="text" id="hw-signin-mssv" class="hw-text-input" placeholder="e.g., N26DCCN001" style="text-transform:uppercase;">
+                </div>
+                <div class="hw-modal-actions">
+                    <button type="button" id="hw-signin-cancel-btn" class="hw-btn hw-btn-secondary" style="display:none;">Cancel / Hủy</button>
+                    <button type="submit" id="hw-signin-save-btn" class="hw-btn hw-btn-primary">Continue / Tiếp tục</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. EXAM DATA (15 QUESTIONS)
+        // ==========================================
+        const questions = [
+            // --- 5 INTERACTIVE GRAPH QUESTIONS ---
+            {
+                id: 1,
+                type: 'interactive',
+                topic: 'Định nghĩa chính xác của giới hạn (ε - δ)',
+                question: String.raw`Cho hàm số $f(x) = 2x + 1$ và $\lim_{x \to 2} f(x) = 5$. Với $\varepsilon = 0.5$, hãy kéo thanh trượt $\delta$ bên dưới để quan sát vùng $|x - 2| < \delta$ (màu xanh dương) sao cho đồ thị nằm hoàn toàn trong dải $|f(x) - 5| < 0.5$ (màu xanh lá). Giá trị $\delta$ lớn nhất có thể chọn là bao nhiêu?`,
+                sliderLabel: 'Điều chỉnh $\\delta$:',
+                sliderMin: 0.05,
+                sliderMax: 0.50,
+                sliderStep: 0.01,
+                sliderDefault: 0.40,
+                options: [
+                    String.raw`$\delta = 0.15$`,
+                    String.raw`$\delta = 0.25$`,
+                    String.raw`$\delta = 0.50$`,
+                    String.raw`$\delta = 1.00$`
+                ],
+                correctIndex: 1,
+                explanation: String.raw`Ta có $|f(x) - 5| = |(2x + 1) - 5| = 2|x - 2| < \varepsilon = 0.5 \implies |x - 2| < \frac{0.5}{2} = 0.25$. Vậy giá trị $\delta$ lớn nhất là $0.25$.`
+            },
+            {
+                id: 2,
+                type: 'interactive',
+                topic: 'Bài toán tiếp tuyến & vận tốc (Tangent & Velocity)',
+                question: String.raw`Một vật chuyển động theo phương trình $s(t) = t^2$ (mét). Kéo thanh trượt $h$ tiến dần về $0$ để quan sát cát tuyến đi qua $(1, 1)$ và $(1+h, (1+h)^2)$ tiệm cận tiếp tuyến tại $t = 1$. Vận tốc tức thời của vật tại $t = 1$ giây là bao nhiêu?`,
+                sliderLabel: 'Điều chỉnh $h$:',
+                sliderMin: -0.8,
+                sliderMax: 1.5,
+                sliderStep: 0.05,
+                sliderDefault: 1.0,
+                options: [
+                    String.raw`$1 \text{ m/s}$`,
+                    String.raw`$2 \text{ m/s}$`,
+                    String.raw`$3 \text{ m/s}$`,
+                    String.raw`$4 \text{ m/s}$`
+                ],
+                correctIndex: 1,
+                explanation: String.raw`Vận tốc tức thời tại $t = 1$ là $v(1) = s'(1) = \lim_{h \to 0} \frac{(1+h)^2 - 1}{h} = \lim_{h \to 0} (2 + h) = 2 \text{ m/s}$.`
+            },
+            {
+                id: 3,
+                type: 'interactive',
+                topic: 'Tiệm cận đứng và tiệm cận ngang',
+                question: String.raw`Quan sát đồ thị hàm phân thức $f(x) = \frac{ax - 1}{x - c}$ khi thay đổi $a$ và $c$ bằng thanh trượt. Từ đó, xác định tiệm cận đứng (TCĐ) và tiệm cận ngang (TCN) của hàm số $y = \frac{3x - 1}{x + 2}$.`,
+                hasDualSliders: true,
+                sliderLabel: 'Hệ số $a$:',
+                sliderMin: -4,
+                sliderMax: 4,
+                sliderStep: 0.5,
+                sliderDefault: 2,
+                slider2Label: 'Hệ số $c$:',
+                slider2Min: -4,
+                slider2Max: 4,
+                slider2Step: 0.5,
+                slider2Default: 1,
+                options: [
+                    String.raw`TCĐ: $x = 2$, TCN: $y = 3$`,
+                    String.raw`TCĐ: $x = -2$, TCN: $y = 3$`,
+                    String.raw`TCĐ: $x = 3$, TCN: $y = -2$`,
+                    String.raw`TCĐ: $x = -2$, TCN: $y = -1$`
+                ],
+                correctIndex: 1,
+                explanation: String.raw`Với $y = \frac{3x - 1}{x + 2}$, mẫu thức $x + 2 = 0 \implies x = -2$ là tiệm cận đứng. Tiệm cận ngang là $y = \lim_{x \to \infty} \frac{3x - 1}{x + 2} = 3$.`
+            },
+            {
+                id: 4,
+                type: 'interactive',
+                topic: 'Khai triển Taylor & Maclaurin',
+                question: String.raw`Kéo thanh trượt bậc $n$ ($n \in \{1, 3, 5, 7\}$) để xem đa thức Maclaurin $P_n(x)$ xấp xỉ hàm $f(x) = \sin(x)$ quanh $x = 0$. Khai triển Maclaurin của $\sin(x)$ đến bậc $5$ là:`,
+                sliderLabel: 'Bậc đa thức $n$:',
+                sliderMin: 1,
+                sliderMax: 7,
+                sliderStep: 2,
+                sliderDefault: 1,
+                options: [
+                    String.raw`$x - \frac{x^3}{3!} + \frac{x^5}{5!}$`,
+                    String.raw`$x + \frac{x^3}{3!} + \frac{x^5}{5!}$`,
+                    String.raw`$1 - \frac{x^2}{2!} + \frac{x^4}{4!}$`,
+                    String.raw`$x - \frac{x^3}{3} + \frac{x^5}{5}$`
+                ],
+                correctIndex: 0,
+                explanation: String.raw`Khai triển Maclaurin của $\sin(x)$ gồm các lũy thừa lẻ đan dấu với giai thừa ở mẫu: $\sin(x) = x - \frac{x^3}{3!} + \frac{x^5}{5!} + o(x^5)$.`
+            },
+            {
+                id: 5,
+                type: 'interactive',
+                topic: 'Định lí Lagrange (Mean Value Theorem)',
+                question: String.raw`Cho hàm số $f(x) = x^3 - 3x$ trên đoạn $[0, 2]$. Kéo thanh trượt $c \in [0, 2]$ để tìm điểm $c$ mà tại đó tiếp tuyến song song với cát tuyến nối $(0, f(0))$ và $(2, f(2))$. Giá trị chính xác của $c$ là:`,
+                sliderLabel: 'Điểm $c$:',
+                sliderMin: 0,
+                sliderMax: 2,
+                sliderStep: 0.05,
+                sliderDefault: 0.5,
+                options: [
+                    String.raw`$c = 1$`,
+                    String.raw`$c = \frac{2}{\sqrt{3}}$`,
+                    String.raw`$c = \sqrt{2}$`,
+                    String.raw`$c = \frac{4}{3}$`
+                ],
+                correctIndex: 1,
+                explanation: String.raw`Theo định lí Lagrange: $f'(c) = \frac{f(2) - f(0)}{2 - 0} = \frac{2 - 0}{2} = 1$. Mà $f'(c) = 3c^2 - 3 = 1 \implies c^2 = \frac{4}{3} \implies c = \frac{2}{\sqrt{3}}$ (vì $c \in (0, 2)$).`
+            },
+
+            // --- 10 MULTIPLE-CHOICE QUESTIONS ---
+            {
+                id: 6,
+                type: 'mcq',
+                topic: 'Số phức (Cộng, trừ, nhân, chia)',
+                question: String.raw`Thực hiện phép tính số phức: $z = \frac{(2 + 3i)(1 - i)}{1 + i}$. Phần thực và phần ảo của $z$ lần lượt là:`,
+                options: [
+                    String.raw`$\text{Re}(z) = 1, \text{Im}(z) = -5$`,
+                    String.raw`$\text{Re}(z) = -2, \text{Im}(z) = 3$`,
+                    String.raw`$\text{Re}(z) = \frac{1}{2}, \text{Im}(z) = -\frac{5}{2}$`,
+                    String.raw`$\text{Re}(z) = 3, \text{Im}(z) = -2$`
+                ],
+                correctIndex: 3,
+                explanation: String.raw`Ta có $(2+3i)(1-i) = 2 - 2i + 3i - 3i^2 = 5 + i$. Chia cho $1+i$: $\frac{(5+i)(1-i)}{1^2 + 1^2} = \frac{5 - 5i + i - i^2}{2} = \frac{6 - 4i}{2} = 3 - 2i$. Vậy $\text{Re}(z) = 3, \text{Im}(z) = -2$.`
+            },
+            {
+                id: 7,
+                type: 'mcq',
+                topic: 'Số phức dạng lượng giác & dạng đại số',
+                question: String.raw`Viết số phức $z = 1 - i\sqrt{3}$ dưới dạng lượng giác:`,
+                options: [
+                    String.raw`$z = 2\left(\cos\frac{\pi}{3} + i\sin\frac{\pi}{3}\right)$`,
+                    String.raw`$z = 2\left(\cos\left(-\frac{\pi}{3}\right) + i\sin\left(-\frac{\pi}{3}\right)\right)$`,
+                    String.raw`$z = 2\left(\cos\frac{\pi}{6} - i\sin\frac{\pi}{6}\right)$`,
+                    String.raw`$z = \sqrt{2}\left(\cos\left(-\frac{\pi}{3}\right) + i\sin\left(-\frac{\pi}{3}\right)\right)$`
+                ],
+                correctIndex: 1,
+                explanation: String.raw`Mô-đun $r = \sqrt{1^2 + (-\sqrt{3})^2} = 2$. Acgumen $\varphi$ thỏa $\cos\varphi = \frac{1}{2}, \sin\varphi = -\frac{\sqrt{3}}{2} \implies \varphi = -\frac{\pi}{3}$.`
+            },
+            {
+                id: 8,
+                type: 'mcq',
+                topic: 'Giới hạn dãy số, dãy hội tụ & bị chặn',
+                question: String.raw`Xét tính bị chặn và tính hội tụ của dãy số $u_n = \frac{(-1)^n n}{n + 1}$ với $n \ge 1$:`,
+                options: [
+                    String.raw`Dãy bị chặn và hội tụ về $0$`,
+                    String.raw`Dãy không bị chặn và phân kì`,
+                    String.raw`Dãy bị chặn nhưng phân kì`,
+                    String.raw`Dãy bị chặn và hội tụ về $1$`
+                ],
+                correctIndex: 2,
+                explanation: String.raw`Ta có $|u_n| = \frac{n}{n+1} < 1 \implies -1 < u_n < 1$, nên dãy bị chặn. Tuy nhiên, dãy con chẵn $u_{2k} \to 1$ và dãy con lẻ $u_{2k+1} \to -1$, nên dãy phân kì.`
+            },
+            {
+                id: 9,
+                type: 'mcq',
+                topic: 'Giới hạn hàm số tại điểm a',
+                question: String.raw`Cho hàm số $f(x) = \frac{|x - 2|}{x - 2}$. Khẳng định nào sau đây đúng về $\lim_{x \to 2} f(x)$?`,
+                options: [
+                    String.raw`$\lim_{x \to 2} f(x) = 1$`,
+                    String.raw`$\lim_{x \to 2} f(x) = -1$`,
+                    String.raw`$\lim_{x \to 2} f(x) = 0$`,
+                    String.raw`Không tồn tại $\lim_{x \to 2} f(x)$`
+                ],
+                correctIndex: 3,
+                explanation: String.raw`Ta có $\lim_{x \to 2^+} f(x) = 1$ và $\lim_{x \to 2^-} f(x) = -1$. Vì giới hạn phải khác giới hạn trái nên không tồn tại $\lim_{x \to 2} f(x)$.`
+            },
+            {
+                id: 10,
+                type: 'mcq',
+                topic: 'Tính liên tục của hàm số (Continuity)',
+                question: String.raw`Tìm giá trị của tham số $m$ để hàm số $f(x) = \begin{cases} \frac{x^2 - 9}{x - 3} & \text{khi } x \neq 3 \\ m & \text{khi } x = 3 \end{cases}$ liên tục tại $x = 3$:`,
+                options: [
+                    String.raw`$m = 0$`,
+                    String.raw`$m = 3$`,
+                    String.raw`$m = 6$`,
+                    String.raw`$m = 9$`
+                ],
+                correctIndex: 2,
+                explanation: String.raw`Hàm số liên tục tại $x = 3$ khi $\lim_{x \to 3} f(x) = f(3) \iff \lim_{x \to 3} \frac{(x-3)(x+3)}{x-3} = m \iff 3 + 3 = m \implies m = 6$.`
+            },
+            {
+                id: 11,
+                type: 'mcq',
+                topic: 'Đạo hàm hàm ẩn (Implicit Differentiation)',
+                question: String.raw`Cho phương trình đường tròn $x^2 + y^2 = 25$. Sử dụng đạo hàm hàm ẩn để tính $\frac{dy}{dx}$ tại điểm $(3, 4)$:`,
+                options: [
+                    String.raw`$-\frac{3}{4}$`,
+                    String.raw`$\frac{3}{4}$`,
+                    String.raw`$-\frac{4}{3}$`,
+                    String.raw`$\frac{4}{3}$`
+                ],
+                correctIndex: 0,
+                explanation: String.raw`Đạo hàm hai vế theo $x$: $2x + 2y\frac{dy}{dx} = 0 \implies \frac{dy}{dx} = -\frac{x}{y}$. Tại $(3, 4)$, ta có $\frac{dy}{dx} = -\frac{3}{4}$.`
+            },
+            {
+                id: 12,
+                type: 'mcq',
+                topic: 'Quy tắc dây chuyền (The Chain Rule)',
+                question: String.raw`Tính đạo hàm $y'$ của hàm số $y = \ln(\sin(2x))$ (với $\sin(2x) > 0$):`,
+                options: [
+                    String.raw`$y' = \frac{1}{\sin(2x)}$`,
+                    String.raw`$y' = 2\cot(2x)$`,
+                    String.raw`$y' = \cot(2x)$`,
+                    String.raw`$y' = -2\tan(2x)$`
+                ],
+                correctIndex: 1,
+                explanation: String.raw`Áp dụng quy tắc dây chuyền: $y' = \frac{(\sin(2x))'}{\sin(2x)} = \frac{2\cos(2x)}{\sin(2x)} = 2\cot(2x)$.`
+            },
+            {
+                id: 13,
+                type: 'mcq',
+                topic: 'Giá trị lớn nhất tuyệt đối (Absolute Maximum)',
+                question: String.raw`Tìm giá trị lớn nhất tuyệt đối của hàm số $f(x) = x^3 - 3x + 1$ trên đoạn $[-2, 2]$:`,
+                options: [
+                    String.raw`$\max_{[-2,2]} f(x) = 1$`,
+                    String.raw`$\max_{[-2,2]} f(x) = 2$`,
+                    String.raw`$\max_{[-2,2]} f(x) = 3$`,
+                    String.raw`$\max_{[-2,2]} f(x) = 5$`
+                ],
+                correctIndex: 2,
+                explanation: String.raw`$f'(x) = 3x^2 - 3 = 0 \implies x = \pm 1$. Tính giá trị tại các điểm tới hạn và đầu mút: $f(-2) = -1, f(-1) = 3, f(1) = -1, f(2) = 3$. Vậy giá trị lớn nhất là $3$.`
+            },
+            {
+                id: 14,
+                type: 'mcq',
+                topic: 'Tập xác định, tập giá trị & tính bị chặn',
+                question: String.raw`Tìm tập xác định $D$ và tập giá trị $T$ của hàm số $f(x) = \sqrt{4 - x^2}$:`,
+                options: [
+                    String.raw`$D = [-2, 2], T = [0, 2]$`,
+                    String.raw`$D = (-2, 2), T = (0, 2)$`,
+                    String.raw`$D = [-2, 2], T = [-2, 2]$`,
+                    String.raw`$D = \mathbb{R}, T = [0, 4]$`
+                ],
+                correctIndex: 0,
+                explanation: String.raw`Điều kiện xác định: $4 - x^2 \ge 0 \iff x \in [-2, 2]$. Khi $x \in [-2, 2]$ thì $0 \le 4 - x^2 \le 4 \implies 0 \le \sqrt{4 - x^2} \le 2$, nên $T = [0, 2]$.`
+            },
+            {
+                id: 15,
+                type: 'mcq',
+                topic: 'Định lí Rolle',
+                question: String.raw`Xét hàm số $f(x) = x^2 - 4x + 3$ trên đoạn $[1, 3]$. Giá trị $c \in (1, 3)$ thỏa mãn định lí Rolle ($f'(c) = 0$) là:`,
+                options: [
+                    String.raw`$c = 1.5$`,
+                    String.raw`$c = 2$`,
+                    String.raw`$c = 2.5$`,
+                    String.raw`Hàm số không thỏa mãn định lí Rolle`
+                ],
+                correctIndex: 1,
+                explanation: String.raw`Hàm số liên tục trên $[1, 3]$, khả vi trên $(1, 3)$ và $f(1) = f(3) = 0$. Ta có $f'(c) = 2c - 4 = 0 \implies c = 2 \in (1, 3)$.`
+            }
+        ];
+
+        // ==========================================
+        // 2. STATE MANAGEMENT
+        // ==========================================
+        let userAnswers = new Array(questions.length).fill(null);
+        let timeLeft = 30 * 60; // 30 minutes in seconds
+        let timerInterval = null;
+        let isSubmitted = false;
+
+        // ==========================================
+        // 3. RENDER QUESTIONS & INTERACTIVE CANVASES
+        // ==========================================
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.id = `question-card-${q.id}`;
+                card.className = 'bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm transition-all';
+
+                // Header badge
+                const badgeColor = q.type === 'interactive'
+                    ? 'bg-red-50 text-red-700 border-red-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200';
+                const badgeText = q.type === 'interactive' ? 'Tương tác đồ thị' : 'Trắc nghiệm';
+
+                let interactiveHTML = '';
+                if (q.type === 'interactive') {
+                    interactiveHTML = `
+                        <div class="my-4 bg-slate-50 rounded-xl p-4 border border-slate-200">
+                            <canvas id="canvas-${q.id}" class="mb-3"></canvas>
+                            <div id="canvas-info-${q.id}" class="text-xs sm:text-sm font-medium text-slate-700 mb-3 bg-white px-3 py-2 rounded-lg border border-slate-200"></div>
+                            <div class="space-y-3">
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                                    <label class="text-sm font-semibold text-slate-700 min-w-[130px]">${q.sliderLabel} <span id="val-${q.id}" class="text-red-700 font-bold">${q.sliderDefault}</span></label>
+                                    <input type="range" id="slider-${q.id}" min="${q.sliderMin}" max="${q.sliderMax}" step="${q.sliderStep}" value="${q.sliderDefault}" class="w-full">
+                                </div>
+                                ${q.hasDualSliders ? `
+                                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                                    <label class="text-sm font-semibold text-slate-700 min-w-[130px]">${q.slider2Label} <span id="val2-${q.id}" class="text-red-700 font-bold">${q.slider2Default}</span></label>
+                                    <input type="range" id="slider2-${q.id}" min="${q.slider2Min}" max="${q.slider2Max}" step="${q.slider2Step}" value="${q.slider2Default}" class="w-full">
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const optionsHTML = q.options.map((opt, optIdx) => `
+                    <label id="opt-label-${q.id}-${optIdx}" class="option-label flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer select-none">
+                        <input type="radio" name="q-${q.id}" value="${optIdx}" class="option-radio mt-1 w-4 h-4 text-red-700 accent-red-700 cursor-pointer" onchange="selectOption(${idx}, ${optIdx})">
+                        <span class="option-content text-sm sm:text-base text-slate-800">${opt}</span>
+                    </label>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-900 text-white text-xs font-bold">${q.id}</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeColor}">${badgeText}</span>
+                        </div>
+                        <span class="text-xs font-medium text-slate-500">${q.topic}</span>
+                    </div>
+                    <p class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed mb-3">${q.question}</p>
+                    ${interactiveHTML}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+                        ${optionsHTML}
+                    </div>
+                    <div id="feedback-${q.id}" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            // Render KaTeX math
+            if (window.renderMathInElement) {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+
+            // Initialize interactive canvases
+            initCanvases();
+        }
+
+        function selectOption(qIdx, optIdx) {
+            if (isSubmitted) return;
+            userAnswers[qIdx] = optIdx;
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            document.getElementById('progress-count').textContent = `${answeredCount}/${questions.length}`;
+        }
+
+        // ==========================================
+        // 4. CANVAS DRAWING FUNCTIONS
+        // ==========================================
+        function setupCanvas(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            return { ctx, w: rect.width, h: rect.height };
+        }
+
+        function drawAxes(ctx, w, h, xMin, xMax, yMin, yMax) {
+            const toX = x => ((x - xMin) / (xMax - xMin)) * w;
+            const toY = y => h - ((y - yMin) / (yMax - yMin)) * h;
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
+                ctx.beginPath();
+                ctx.moveTo(toX(x), 0);
+                ctx.lineTo(toX(x), h);
+                ctx.stroke();
+            }
+            for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, toY(y));
+                ctx.lineTo(w, toY(y));
+                ctx.stroke();
+            }
+
+            // Main axes
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            if (yMin <= 0 && yMax >= 0) {
+                ctx.beginPath();
+                ctx.moveTo(0, toY(0));
+                ctx.lineTo(w, toY(0));
+                ctx.stroke();
+            }
+            if (xMin <= 0 && xMax >= 0) {
+                ctx.beginPath();
+                ctx.moveTo(toX(0), 0);
+                ctx.lineTo(toX(0), h);
+                ctx.stroke();
+            }
+            return { toX, toY };
+        }
+
+        function drawQ1() {
+            const canvas = document.getElementById('canvas-1');
+            const delta = parseFloat(document.getElementById('slider-1').value);
+            document.getElementById('val-1').textContent = delta.toFixed(2);
+
+            const { ctx, w, h } = setupCanvas(canvas);
+            const xMin = 1, xMax = 3, yMin = 3, yMax = 7;
+            const { toX, toY } = drawAxes(ctx, w, h, xMin, xMax, yMin, yMax);
+
+            const eps = 0.5, a = 2, L = 5;
+
+            // Epsilon band (green)
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.15)';
+            ctx.fillRect(0, toY(L + eps), w, toY(L - eps) - toY(L + eps));
+
+            // Delta band (blue)
+            ctx.fillStyle = 'rgba(59, 130, 246, 0.15)';
+            ctx.fillRect(toX(a - delta), 0, toX(a + delta) - toX(a - delta), h);
+
+            // Function f(x) = 2x + 1
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(toX(xMin), toY(2 * xMin + 1));
+            ctx.lineTo(toX(xMax), toY(2 * xMax + 1));
+            ctx.stroke();
+
+            // Point (2, 5)
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(toX(a), toY(L), 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            const valid = delta <= 0.2501;
+            const info = document.getElementById('canvas-info-1');
+            info.innerHTML = valid
+                ? `<span class="text-emerald-700 font-bold">✓ Hợp lệ!</span> Với $\\delta = ${delta.toFixed(2)}$, mọi $x \\in (${(a-delta).toFixed(2)}, ${(a+delta).toFixed(2)})$ đều cho $f(x)$ nằm trong dải $(4.5, 5.5)$.`
+                : `<span class="text-red-700 font-bold">✗ Vượt quá!</span> Với $\\delta = ${delta.toFixed(2)}$, một phần đồ thị trong vùng xanh dương bị lọt ra ngoài dải $\\varepsilon = 0.5$.`;
+            if (window.renderMathInElement) renderMathInElement(info, { delimiters: [{ left: '$', right: '$', display: false }] });
+        }
+
+        function drawQ2() {
+            const canvas = document.getElementById('canvas-2');
+            let hVal = parseFloat(document.getElementById('slider-2').value);
+            if (Math.abs(hVal) < 0.01) hVal = 0.01;
+            document.getElementById('val-2').textContent = hVal.toFixed(2);
+
+            const { ctx, w, h } = setupCanvas(canvas);
+            const xMin = -0.5, xMax = 3, yMin = -0.5, yMax = 7;
+            const { toX, toY } = drawAxes(ctx, w, h, xMin, xMax, yMin, yMax);
+
+            // Curve s(t) = t^2
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let t = xMin; t <= xMax; t += 0.05) {
+                if (t === xMin) ctx.moveTo(toX(t), toY(t * t));
+                else ctx.lineTo(toX(t), toY(t * t));
+            }
+            ctx.stroke();
+
+            // Secant line through (1, 1) and (1+h, (1+h)^2)
+            const t1 = 1, y1 = 1;
+            const t2 = 1 + hVal, y2 = t2 * t2;
+            const slope = (y2 - y1) / hVal;
+
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(toX(xMin), toY(y1 + slope * (xMin - t1)));
+            ctx.lineTo(toX(xMax), toY(y1 + slope * (xMax - t1)));
+            ctx.stroke();
+
+            // Points
+            ctx.fillStyle = '#b91c1c';
+            ctx.beginPath(); ctx.arc(toX(t1), toY(y1), 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath(); ctx.arc(toX(t2), toY(y2), 5, 0, Math.PI * 2); ctx.fill();
+
+            document.getElementById('canvas-info-2').innerHTML =
+                `Vận tốc trung bình trên $[1, ${(1 + hVal).toFixed(2)}]$: <strong>${slope.toFixed(2)} m/s</strong>. Khi $h \\to 0$, cát tuyến tiến về tiếp tuyến tại $t=1$.`;
+            if (window.renderMathInElement) renderMathInElement(document.getElementById('canvas-info-2'), { delimiters: [{ left: '$', right: '$', display: false }] });
+        }
+
+        function drawQ3() {
+            const canvas = document.getElementById('canvas-3');
+            const a = parseFloat(document.getElementById('slider-3').value);
+            const c = parseFloat(document.getElementById('slider2-3').value);
+            document.getElementById('val-3').textContent = a.toFixed(1);
+            document.getElementById('val2-3').textContent = c.toFixed(1);
+
+            const { ctx, w, h } = setupCanvas(canvas);
+            const xMin = -6, xMax = 6, yMin = -6, yMax = 6;
+            const { toX, toY } = drawAxes(ctx, w, h, xMin, xMax, yMin, yMax);
+
+            // Asymptotes
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(toX(c), 0); ctx.lineTo(toX(c), h); ctx.stroke(); // x = c
+            ctx.strokeStyle = '#16a34a';
+            ctx.beginPath(); ctx.moveTo(0, toY(a)); ctx.lineTo(w, toY(a)); ctx.stroke(); // y = a
+            ctx.setLineDash([]);
+
+            // Function f(x) = (ax - 1)/(x - c)
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 2.5;
+            const drawBranch = (start, end) => {
+                ctx.beginPath();
+                let first = true;
+                for (let x = start; x <= end; x += 0.05) {
+                    if (Math.abs(x - c) < 0.08) { first = true; continue; }
+                    const y = (a * x - 1) / (x - c);
+                    if (y < yMin - 2 || y > yMax + 2) { first = true; continue; }
+                    if (first) { ctx.moveTo(toX(x), toY(y)); first = false; }
+                    else ctx.lineTo(toX(x), toY(y));
+                }
+                ctx.stroke();
+            };
+            drawBranch(xMin, c - 0.08);
+            drawBranch(c + 0.08, xMax);
+
+            document.getElementById('canvas-info-3').innerHTML =
+                `Đồ thị $f(x) = \\frac{${a}x - 1}{x - (${c})}$ có <span class="text-blue-700 font-semibold">TCĐ: $x = ${c}$</span> và <span class="text-emerald-700 font-semibold">TCN: $y = ${a}$</span>.`;
+            if (window.renderMathInElement) renderMathInElement(document.getElementById('canvas-info-3'), { delimiters: [{ left: '$', right: '$', display: false }] });
+        }
+
+        function drawQ4() {
+            const canvas = document.getElementById('canvas-4');
+            const n = parseInt(document.getElementById('slider-4').value, 10);
+            document.getElementById('val-4').textContent = n;
+
+            const { ctx, w, h } = setupCanvas(canvas);
+            const xMin = -4, xMax = 4, yMin = -2, yMax = 2;
+            const { toX, toY } = drawAxes(ctx, w, h, xMin, xMax, yMin, yMax);
+
+            // sin(x)
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = xMin; x <= xMax; x += 0.05) {
+                if (x === xMin) ctx.moveTo(toX(x), toY(Math.sin(x)));
+                else ctx.lineTo(toX(x), toY(Math.sin(x)));
+            }
+            ctx.stroke();
+
+            // Maclaurin P_n(x)
+            const fact = k => (k <= 1 ? 1 : k * fact(k - 1));
+            const poly = x => {
+                let sum = 0;
+                for (let k = 0; 2 * k + 1 <= n; k++) {
+                    const p = 2 * k + 1;
+                    sum += Math.pow(-1, k) * Math.pow(x, p) / fact(p);
+                }
+                return sum;
+            };
+
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            let first = true;
+            for (let x = xMin; x <= xMax; x += 0.05) {
+                const y = poly(x);
+                if (y < yMin - 1 || y > yMax + 1) { first = true; continue; }
+                if (first) { ctx.moveTo(toX(x), toY(y)); first = false; }
+                else ctx.lineTo(toX(x), toY(y));
+            }
+            ctx.stroke();
+
+            document.getElementById('canvas-info-4').innerHTML =
+                `Đường đen: $\\sin(x)$. Đường đỏ: Đa thức Maclaurin bậc $n = ${n}$. Bậc càng cao, đường đỏ càng ôm sát $\\sin(x)$.`;
+            if (window.renderMathInElement) renderMathInElement(document.getElementById('canvas-info-4'), { delimiters: [{ left: '$', right: '$', display: false }] });
+        }
+
+        function drawQ5() {
+            const canvas = document.getElementById('canvas-5');
+            const c = parseFloat(document.getElementById('slider-5').value);
+            document.getElementById('val-5').textContent = c.toFixed(2);
+
+            const { ctx, w, h } = setupCanvas(canvas);
+            const xMin = -0.5, xMax = 2.5, yMin = -2.5, yMax = 3;
+            const { toX, toY } = drawAxes(ctx, w, h, xMin, xMax, yMin, yMax);
+
+            const f = x => x * x * x - 3 * x;
+            const df = x => 3 * x * x - 3;
+
+            // Curve
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            for (let x = xMin; x <= xMax; x += 0.03) {
+                if (x === xMin) ctx.moveTo(toX(x), toY(f(x)));
+                else ctx.lineTo(toX(x), toY(f(x)));
+            }
+            ctx.stroke();
+
+            // Secant line (0,0) to (2,2), slope = 1
+            ctx.strokeStyle = '#2563eb';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(2), toY(2));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Tangent at c
+            const slope = df(c);
+            const yc = f(c);
+            ctx.strokeStyle = '#b91c1c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(toX(c - 0.8), toY(yc - slope * 0.8));
+            ctx.lineTo(toX(c + 0.8), toY(yc + slope * 0.8));
+            ctx.stroke();
+
+            ctx.fillStyle = '#b91c1c';
+            ctx.beginPath(); ctx.arc(toX(c), toY(yc), 5, 0, Math.PI * 2); ctx.fill();
+
+            const isParallel = Math.abs(slope - 1) < 0.15;
+            document.getElementById('canvas-info-5').innerHTML =
+                `Hệ số góc cát tuyến: <strong>1.00</strong> | Hệ số góc tiếp tuyến tại $c = ${c.toFixed(2)}$: <strong>${slope.toFixed(2)}</strong> ${isParallel ? '<span class="text-emerald-700 font-bold">(Gần song song!)</span>' : ''}`;
+            if (window.renderMathInElement) renderMathInElement(document.getElementById('canvas-info-5'), { delimiters: [{ left: '$', right: '$', display: false }] });
+        }
+
+        function initCanvases() {
+            const drawMap = { 1: drawQ1, 2: drawQ2, 3: drawQ3, 4: drawQ4, 5: drawQ5 };
+            [1, 2, 3, 4, 5].forEach(id => {
+                drawMap[id]();
+                const s1 = document.getElementById(`slider-${id}`);
+                if (s1) s1.addEventListener('input', drawMap[id]);
+                const s2 = document.getElementById(`slider2-${id}`);
+                if (s2) s2.addEventListener('input', drawMap[id]);
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            if (document.getElementById('canvas-1')) {
+                drawQ1(); drawQ2(); drawQ3(); drawQ4(); drawQ5();
+            }
+        });
+
+        // ==========================================
+        // 5. TIMER & SUBMISSION LOGIC
+        // ==========================================
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('timer-display').textContent =
+                    `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                if (timeLeft <= 60) {
+                    document.getElementById('timer-box').classList.add('animate-pulse', 'bg-red-100');
+                }
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function openSubmitModal() {
+            if (isSubmitted) return;
+            const unanswered = userAnswers.filter(a => a === null).length;
+            const msg = unanswered > 0
+                ? `Bạn còn <strong>${unanswered}</strong> câu chưa trả lời. Bạn có chắc chắn muốn nộp bài không?`
+                : 'Bạn đã hoàn thành tất cả 15 câu hỏi. Xác nhận nộp bài ngay?';
+            document.getElementById('modal-message').innerHTML = msg;
+            document.getElementById('submit-modal').classList.remove('hidden');
+            document.getElementById('submit-modal').classList.add('flex');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submit-modal').classList.add('hidden');
+            document.getElementById('submit-modal').classList.remove('flex');
+        }
+
+        function submitExam() {
+            closeSubmitModal();
+            if (isSubmitted) return;
+            isSubmitted = true;
+            clearInterval(timerInterval);
+
+            const name = document.getElementById('student-name').value.trim() || 'Sinh viên PTIT';
+            const mssv = document.getElementById('student-id').value.trim().toUpperCase() || 'Chưa nhập MSSV';
+
+            let correctCount = 0;
+            questions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                const isCorrect = userAns === q.correctIndex;
+                if (isCorrect) correctCount++;
+
+                const card = document.getElementById(`question-card-${q.id}`);
+                const feedback = document.getElementById(`feedback-${q.id}`);
+                feedback.classList.remove('hidden');
+
+                // Disable inputs
+                document.querySelectorAll(`input[name="q-${q.id}"]`).forEach(inp => inp.disabled = true);
+                q.options.forEach((_, optIdx) => {
+                    document.getElementById(`opt-label-${q.id}-${optIdx}`).classList.add('disabled-option', 'cursor-default');
+                });
+
+                // Highlight correct option
+                document.getElementById(`opt-label-${q.id}-${q.correctIndex}`).classList.add('bg-emerald-50', 'border-emerald-500');
+
+                if (isCorrect) {
+                    card.classList.add('border-emerald-400', 'ring-1', 'ring-emerald-200');
+                    feedback.className = 'mt-4 p-4 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900';
+                    feedback.innerHTML = `<p class="font-bold mb-1">✓ Chính xác!</p><p>${q.explanation}</p>`;
+                } else {
+                    if (userAns !== null) {
+                        document.getElementById(`opt-label-${q.id}-${userAns}`).classList.add('bg-red-50', 'border-red-400');
+                    }
+                    card.classList.add('border-red-300', 'ring-1', 'ring-red-100');
+                    feedback.className = 'mt-4 p-4 rounded-xl text-sm bg-red-50 border border-red-200 text-red-900';
+                    const statusText = userAns === null ? '✗ Chưa trả lời.' : '✗ Chưa chính xác.';
+                    feedback.innerHTML = `<p class="font-bold mb-1">${statusText} Đáp án đúng là: ${q.options[q.correctIndex]}</p><p>${q.explanation}</p>`;
+                }
+            });
+
+            if (window.renderMathInElement) {
+                renderMathInElement(document.getElementById('questions-container'), {
+                    delimiters: [{ left: '$', right: '$', display: false }],
+                    throwOnError: false
+                });
+            }
+
+            const score = ((correctCount / questions.length) * 10).toFixed(2);
+            const usedSeconds = 30 * 60 - timeLeft;
+            const usedMins = Math.floor(usedSeconds / 60);
+            const usedSecs = usedSeconds % 60;
+
+            document.getElementById('result-student-info').textContent = `${name} (${mssv})`;
+            document.getElementById('result-time-info').textContent = `Thời gian làm bài: ${usedMins} phút ${usedSecs} giây`;
+            document.getElementById('result-correct-count').textContent = `${correctCount}/${questions.length}`;
+            document.getElementById('result-score').textContent = `${score} đ`;
+
+            document.getElementById('result-section').classList.remove('hidden');
+            document.getElementById('header-submit-btn').classList.add('hidden');
+            document.getElementById('bottom-submit-container').classList.add('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetExam() {
+            isSubmitted = false;
+            userAnswers = new Array(questions.length).fill(null);
+            timeLeft = 30 * 60;
+            document.getElementById('timer-display').textContent = '30:00';
+            document.getElementById('timer-box').classList.remove('animate-pulse', 'bg-red-100');
+            document.getElementById('progress-count').textContent = '0/15';
+            document.getElementById('result-section').classList.add('hidden');
+            document.getElementById('header-submit-btn').classList.remove('hidden');
+            document.getElementById('bottom-submit-container').classList.remove('hidden');
+
+            renderQuestions();
+            startTimer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initialize on load
+        window.onload = function () {
+            renderQuestions();
+            startTimer();
+        };
+    </script>
+
+    <!-- ==========================================
+         SOVRAEG HOMEWORK SUBMISSION RAILS (V4.0.2)
+         Isolated IIFE — Preserves 100% of host exam behavior
+         ========================================== -->
+    <script id="hw-rails-script">
+        (function () {
+            'use strict';
+
+            if (window.__SOVRAEG_HW_V4_INITIALIZED__) return;
+            window.__SOVRAEG_HW_V4_INITIALIZED__ = true;
+
+            const HW_CONFIG = Object.freeze({
+                PROMPT_VERSION: '4.0.2',
+                SUBMISSION_VERSION: '4.0.2',
+                REPORT_SCHEMA_VERSION: '1.1',
+                REVIEW_SCHEMA_VERSION: 'sovraeg-review-v1',
+                ACTIVITY_VERSION: '1.0.0',
+                COURSE_ID: 'CAL-01',
+                ACTIVITY_ID: 'midterm-exam',
+                ACTIVITY_TITLE: document.title.trim() || 'KIỂM TRA GIỮA KÌ - MÔN GIẢI TÍCH 1 | PTIT TP.HCM',
+                CANONICAL_ACTIVITY_URL: '',
+                TAGS: ['calculus', 'giai-tich-1'],
+                BILINGUAL_UI: true,
+                ENABLE_REVIEW_MODE: false,
+                REQUIRE_AUDIO: false,
+                REQUIRE_ALL_QUESTIONS: true,
+                ALLOW_PARTIAL_SUBMISSION: true,
+                MAX_UPLOAD_WARNING_MB: 25,
+                STORAGE_NAME_KEY: 'sovraeg_hw_student_name',
+                STORAGE_MSSV_KEY: 'sovraeg_hw_student_id'
+            });
+
+            const CANVAS_SPEC = [
+                { qId: 1, canvasId: 'canvas-1', infoId: 'canvas-info-1', filename: 'canvas-q1-epsilon-delta.png', sliders: [{ id: 'slider-1', key: 'delta', label: 'delta' }] },
+                { qId: 2, canvasId: 'canvas-2', infoId: 'canvas-info-2', filename: 'canvas-q2-tangent-velocity.png', sliders: [{ id: 'slider-2', key: 'h', label: 'h' }] },
+                { qId: 3, canvasId: 'canvas-3', infoId: 'canvas-info-3', filename: 'canvas-q3-asymptotes.png', sliders: [{ id: 'slider-3', key: 'a', label: 'a' }, { id: 'slider2-3', key: 'c', label: 'c' }] },
+                { qId: 4, canvasId: 'canvas-4', infoId: 'canvas-info-4', filename: 'canvas-q4-maclaurin-sin.png', sliders: [{ id: 'slider-4', key: 'n', label: 'n' }] },
+                { qId: 5, canvasId: 'canvas-5', infoId: 'canvas-info-5', filename: 'canvas-q5-lagrange-mvt.png', sliders: [{ id: 'slider-5', key: 'c', label: 'c' }] }
+            ];
+
+            const hwState = {
+                studentName: '',
+                studentId: '',
+                lifecycle: 'IN_PROGRESS',
+                isDirty: false,
+                hasLearnerActivity: false,
+                evidenceRevision: 0,
+                packagedRevision: -1,
+                lastPackage: null,
+                canvasCache: new Map(),
+                sliderTouched: new Set()
+            };
+
+            // ------------------------------------------
+            // Safe Storage & Formatting Helpers
+            // ------------------------------------------
+            function safeGetStorage(key) {
+                try {
+                    return window.localStorage.getItem(key) || '';
+                } catch (_) {
+                    return '';
+                }
+            }
+
+            function safeSetStorage(key, value) {
+                try {
+                    if (value) window.localStorage.setItem(key, value);
+                    else window.localStorage.removeItem(key);
+                } catch (_) {
+                    // Ignore storage restrictions
+                }
+            }
+
+            function sanitizeForFilename(str) {
+                const raw = String(str || '')
+                    .replace(/đ/g, 'd')
+                    .replace(/Đ/g, 'D')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/["*:<>?\/\\|~#%&{}]/g, ' ')
+                    .replace(/[^a-zA-Z0-9._-]+/g, '_')
+                    .replace(/_+/g, '_')
+                    .replace(/^[_\-.]+|[_\-.]+$/g, '');
+                return raw || 'Student';
+            }
+
+            function sanitizeArtifactFilename(name) {
+                const parts = String(name || 'artifact.bin').split('.');
+                const ext = parts.length > 1 ? parts.pop().replace(/[^a-zA-Z0-9]/g, '').toLowerCase() : 'bin';
+                const stem = sanitizeForFilename(parts.join('.'));
+                return `${stem}.${ext || 'bin'}`;
+            }
+
+            function yamlQuote(val) {
+                const s = String(val === undefined || val === null ? '' : val);
+                return '"' + s
+                    .replace(/\\/g, '\\\\')
+                    .replace(/"/g, '\\"')
+                    .replace(/\r/g, '\\r')
+                    .replace(/\n/g, '\\n')
+                    .replace(/\t/g, '\\t') + '"';
+            }
+
+            function escapeMdTable(str) {
+                return String(str === undefined || str === null ? '' : str)
+                    .replace(/\r?\n/g, ' ')
+                    .replace(/\|/g, '\\|')
+                    .trim();
+            }
+
+            function getLocalDateStamp(dateObj) {
+                const d = dateObj || new Date();
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            }
+
+            function generateShortId() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let out = '';
+                try {
+                    const arr = new Uint8Array(6);
+                    window.crypto.getRandomValues(arr);
+                    for (let i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+                } catch (_) {
+                    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+                }
+                return out;
+            }
+
+            function formatBytes(bytes) {
+                if (bytes < 1024) return `${bytes} B`;
+                if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+                return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+            }
+
+            function formatDuration(sec) {
+                const safe = Math.max(0, Math.round(Number(sec) || 0));
+                const m = Math.floor(safe / 60);
+                const s = safe % 60;
+                return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+
+            // ------------------------------------------
+            // Pure Vanilla JS PKZIP (STORE / Method 0) + Validator
+            // ------------------------------------------
+            const CRC32_TABLE = (function buildCrcTable() {
+                const table = new Uint32Array(256);
+                for (let i = 0; i < 256; i++) {
+                    let c = i;
+                    for (let k = 0; k < 8; k++) {
+                        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+                    }
+                    table[i] = c >>> 0;
+                }
+                return table;
+            })();
+
+            function crc32(bytes) {
+                let crc = 0xFFFFFFFF;
+                for (let i = 0; i < bytes.length; i++) {
+                    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+                }
+                return (crc ^ 0xFFFFFFFF) >>> 0;
+            }
+
+            function getDosDateTime(dateObj) {
+                const d = dateObj || new Date();
+                const year = Math.max(1980, Math.min(2107, d.getFullYear()));
+                const dosTime = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() >> 1) & 0x1F);
+                const dosDate = (((year - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+                return { dosTime, dosDate };
+            }
+
+            function validatePkzipBuffer(u8, expectedEntries) {
+                if (!(u8 instanceof Uint8Array) || u8.length < 22) {
+                    throw new Error('ZIP buffer too small.');
+                }
+                const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+                if (expectedEntries > 0 && view.getUint32(0, true) !== 0x04034b50) {
+                    throw new Error('Invalid ZIP local file header signature.');
+                }
+                const eocdOffset = u8.length - 22;
+                if (view.getUint32(eocdOffset, true) !== 0x06054b50) {
+                    throw new Error('Invalid ZIP End of Central Directory signature.');
+                }
+                const totalEntries = view.getUint16(eocdOffset + 10, true);
+                if (totalEntries !== expectedEntries) {
+                    throw new Error(`ZIP entry count mismatch: expected ${expectedEntries}, got ${totalEntries}.`);
+                }
+                const cdSize = view.getUint32(eocdOffset + 12, true);
+                const cdOffset = view.getUint32(eocdOffset + 16, true);
+                if (cdOffset + cdSize !== eocdOffset) {
+                    throw new Error('ZIP Central Directory bounds mismatch.');
+                }
+                if (expectedEntries > 0 && view.getUint32(cdOffset, true) !== 0x02014b50) {
+                    throw new Error('Invalid ZIP Central Directory header signature.');
+                }
+                return true;
+            }
+
+            async function createPkzipBlob(entries) {
+                const encoder = new TextEncoder();
+                const { dosTime, dosDate } = getDosDateTime(new Date());
+                const prepared = [];
+                let offset = 0;
+
+                for (let i = 0; i < entries.length; i++) {
+                    const entry = entries[i];
+                    const nameBytes = encoder.encode(entry.path);
+                    let dataBytes;
+                    if (entry.data instanceof Uint8Array) {
+                        dataBytes = entry.data;
+                    } else if (typeof entry.data === 'string') {
+                        dataBytes = encoder.encode(entry.data);
+                    } else if (entry.data instanceof Blob) {
+                        const buf = await entry.data.arrayBuffer();
+                        dataBytes = new Uint8Array(buf);
+                    } else {
+                        dataBytes = new Uint8Array(0);
+                    }
+
+                    const checksum = crc32(dataBytes);
+                    const localHeader = new Uint8Array(30 + nameBytes.length);
+                    const lv = new DataView(localHeader.buffer);
+                    lv.setUint32(0, 0x04034b50, true);
+                    lv.setUint16(4, 20, true);
+                    lv.setUint16(6, 0x0800, true);
+                    lv.setUint16(8, 0, true);
+                    lv.setUint16(10, dosTime, true);
+                    lv.setUint16(12, dosDate, true);
+                    lv.setUint32(14, checksum, true);
+                    lv.setUint32(18, dataBytes.length, true);
+                    lv.setUint32(22, dataBytes.length, true);
+                    lv.setUint16(26, nameBytes.length, true);
+                    lv.setUint16(28, 0, true);
+                    localHeader.set(nameBytes, 30);
+
+                    const centralHeader = new Uint8Array(46 + nameBytes.length);
+                    const cv = new DataView(centralHeader.buffer);
+                    cv.setUint32(0, 0x02014b50, true);
+                    cv.setUint16(4, 20, true);
+                    cv.setUint16(6, 20, true);
+                    cv.setUint16(8, 0x0800, true);
+                    cv.setUint16(10, 0, true);
+                    cv.setUint16(12, dosTime, true);
+                    cv.setUint16(14, dosDate, true);
+                    cv.setUint32(16, checksum, true);
+                    cv.setUint32(20, dataBytes.length, true);
+                    cv.setUint32(24, dataBytes.length, true);
+                    cv.setUint16(28, nameBytes.length, true);
+                    cv.setUint16(30, 0, true);
+                    cv.setUint16(32, 0, true);
+                    cv.setUint16(34, 0, true);
+                    cv.setUint16(36, 0, true);
+                    cv.setUint32(38, 0, true);
+                    cv.setUint32(42, offset, true);
+                    centralHeader.set(nameBytes, 46);
+
+                    prepared.push({ localHeader, dataBytes, centralHeader });
+                    offset += localHeader.length + dataBytes.length;
+                }
+
+                const cdOffset = offset;
+                let cdSize = 0;
+                for (let i = 0; i < prepared.length; i++) cdSize += prepared[i].centralHeader.length;
+
+                const eocd = new Uint8Array(22);
+                const ev = new DataView(eocd.buffer);
+                ev.setUint32(0, 0x06054b50, true);
+                ev.setUint16(4, 0, true);
+                ev.setUint16(6, 0, true);
+                ev.setUint16(8, prepared.length, true);
+                ev.setUint16(10, prepared.length, true);
+                ev.setUint32(12, cdSize, true);
+                ev.setUint32(16, cdOffset, true);
+                ev.setUint16(20, 0, true);
+
+                const totalLen = cdOffset + cdSize + 22;
+                const zipBytes = new Uint8Array(totalLen);
+                let cursor = 0;
+                for (let i = 0; i < prepared.length; i++) {
+                    zipBytes.set(prepared[i].localHeader, cursor);
+                    cursor += prepared[i].localHeader.length;
+                    zipBytes.set(prepared[i].dataBytes, cursor);
+                    cursor += prepared[i].dataBytes.length;
+                }
+                for (let i = 0; i < prepared.length; i++) {
+                    zipBytes.set(prepared[i].centralHeader, cursor);
+                    cursor += prepared[i].centralHeader.length;
+                }
+                zipBytes.set(eocd, cursor);
+
+                validatePkzipBuffer(zipBytes, prepared.length);
+                return new Blob([zipBytes], { type: 'application/zip' });
+            }
+
+            // ------------------------------------------
+            // Canonical Evidence Adapters (Section 6 & 7)
+            // ------------------------------------------
+            function getHostQuestions() {
+                try {
+                    return typeof questions !== 'undefined' && Array.isArray(questions) ? questions : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function getHostAnswers(qList) {
+                const out = [];
+                for (let i = 0; i < qList.length; i++) {
+                    let ans = null;
+                    try {
+                        if (typeof userAnswers !== 'undefined' && Array.isArray(userAnswers)) {
+                            ans = userAnswers[i];
+                        }
+                    } catch (_) {
+                        ans = null;
+                    }
+                    if (ans === null || ans === undefined) {
+                        const checked = document.querySelector(`input[name="q-${qList[i].id}"]:checked`);
+                        if (checked) ans = parseInt(checked.value, 10);
+                    }
+                    out.push(Number.isInteger(ans) ? ans : null);
+                }
+                return out;
+            }
+
+            function getHostExamMeta() {
+                let remaining = 30 * 60;
+                let submittedFlag = false;
+                try {
+                    if (typeof timeLeft === 'number') remaining = timeLeft;
+                    if (typeof isSubmitted === 'boolean') submittedFlag = isSubmitted;
+                } catch (_) {
+                    // Use defaults
+                }
+                const elapsedSeconds = Math.max(0, 30 * 60 - remaining);
+                return { remainingSeconds: remaining, elapsedSeconds, examFinalized: submittedFlag };
+            }
+
+            function collectObjectiveResponses() {
+                const qList = getHostQuestions();
+                const ansList = getHostAnswers(qList);
+                const items = [];
+                let answeredCount = 0;
+                let correctCount = 0;
+
+                for (let i = 0; i < qList.length; i++) {
+                    const q = qList[i];
+                    const selectedIndex = ansList[i];
+                    const isAnswered = selectedIndex !== null && selectedIndex >= 0 && selectedIndex < q.options.length;
+                    if (isAnswered) answeredCount++;
+                    const isCorrect = isAnswered ? (selectedIndex === q.correctIndex) : null;
+                    if (isCorrect === true) correctCount++;
+
+                    items.push({
+                        id: q.id,
+                        type: q.type,
+                        topic: q.topic,
+                        prompt: q.question,
+                        selectedIndex: isAnswered ? selectedIndex : null,
+                        selectedOption: isAnswered ? q.options[selectedIndex] : null,
+                        correctIndex: q.correctIndex,
+                        correctOption: q.options[q.correctIndex],
+                        isCorrect: isCorrect,
+                        status: isAnswered ? 'complete' : 'missing',
+                        explanation: q.explanation
+                    });
+                }
+
+                const total = qList.length;
+                const status = answeredCount === total ? 'complete' : (answeredCount > 0 ? 'incomplete' : 'missing');
+                return {
+                    requirement: HW_CONFIG.REQUIRE_ALL_QUESTIONS ? 'required' : 'optional',
+                    status,
+                    answeredCount,
+                    totalCount: total,
+                    correctCount,
+                    score10: total > 0 ? Number(((correctCount / total) * 10).toFixed(2)) : 0,
+                    items
+                };
+            }
+
+            function collectOpenResponses() {
+                return {
+                    requirement: 'not_applicable',
+                    status: 'complete',
+                    items: []
+                };
+            }
+
+            function collectInteractiveEvidence() {
+                const items = [];
+                for (let i = 0; i < CANVAS_SPEC.length; i++) {
+                    const spec = CANVAS_SPEC[i];
+                    const params = {};
+                    let available = true;
+                    for (let j = 0; j < spec.sliders.length; j++) {
+                        const s = spec.sliders[j];
+                        const el = document.getElementById(s.id);
+                        if (el) {
+                            params[s.key] = Number(el.value);
+                        } else {
+                            available = false;
+                        }
+                    }
+                    const infoEl = document.getElementById(spec.infoId);
+                    const computedText = infoEl ? infoEl.textContent.replace(/\s+/g, ' ').trim() : '';
+                    items.push({
+                        questionId: spec.qId,
+                        touchedByLearner: hwState.sliderTouched.has(spec.qId),
+                        parameters: params,
+                        computedSummary: computedText,
+                        status: available ? 'complete' : 'missing'
+                    });
+                }
+                const examMeta = getHostExamMeta();
+                return {
+                    requirement: 'optional',
+                    status: items.every(x => x.status === 'complete') ? 'complete' : 'incomplete',
+                    examMeta,
+                    items
+                };
+            }
+
+            function collectMediaArtifacts() {
+                return {
+                    requirement: HW_CONFIG.REQUIRE_AUDIO ? 'required' : 'not_applicable',
+                    status: 'complete',
+                    items: []
+                };
+            }
+
+            function captureSingleCanvas(canvasEl) {
+                return new Promise((resolve) => {
+                    if (!canvasEl || canvasEl.width === 0 || canvasEl.height === 0) {
+                        resolve(null);
+                        return;
+                    }
+                    if (typeof canvasEl.toBlob === 'function') {
+                        try {
+                            canvasEl.toBlob((blob) => {
+                                if (blob) {
+                                    resolve(blob);
+                                } else {
+                                    try {
+                                        const dataUrl = canvasEl.toDataURL('image/png');
+                                        const bin = atob(dataUrl.split(',')[1]);
+                                        const arr = new Uint8Array(bin.length);
+                                        for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+                                        resolve(new Blob([arr], { type: 'image/png' }));
+                                    } catch (_) {
+                                        resolve(null);
+                                    }
+                                }
+                            }, 'image/png');
+                        } catch (_) {
+                            resolve(null);
+                        }
+                    } else {
+                        resolve(null);
+                    }
+                });
+            }
+
+            async function collectCanvasArtifacts() {
+                const items = [];
+                const usedNames = new Set();
+
+                for (let i = 0; i < CANVAS_SPEC.length; i++) {
+                    const spec = CANVAS_SPEC[i];
+                    const canvasEl = document.getElementById(spec.canvasId);
+                    let safeName = sanitizeArtifactFilename(spec.filename);
+                    let suffix = 1;
+                    while (usedNames.has(safeName)) {
+                        safeName = sanitizeArtifactFilename(spec.filename.replace(/\.png$/i, `-${suffix}.png`));
+                        suffix++;
+                    }
+                    usedNames.add(safeName);
+
+                    const blob = await captureSingleCanvas(canvasEl);
+                    if (blob) {
+                        hwState.canvasCache.set(spec.qId, blob);
+                        items.push({
+                            questionId: spec.qId,
+                            filename: safeName,
+                            mimeType: 'image/png',
+                            sizeBytes: blob.size,
+                            status: 'complete',
+                            blob
+                        });
+                    } else if (hwState.canvasCache.has(spec.qId)) {
+                        const cached = hwState.canvasCache.get(spec.qId);
+                        items.push({
+                            questionId: spec.qId,
+                            filename: safeName,
+                            mimeType: 'image/png',
+                            sizeBytes: cached.size,
+                            status: 'complete',
+                            blob: cached
+                        });
+                    } else {
+                        items.push({
+                            questionId: spec.qId,
+                            filename: safeName,
+                            mimeType: 'image/png',
+                            sizeBytes: 0,
+                            status: 'capture_failed',
+                            blob: null
+                        });
+                    }
+                }
+
+                const capturedCount = items.filter(x => x.status === 'complete').length;
+                return {
+                    requirement: 'optional',
+                    status: capturedCount === items.length ? 'complete' : (capturedCount > 0 ? 'incomplete' : 'capture_failed'),
+                    capturedCount,
+                    totalCount: items.length,
+                    items
+                };
+            }
+
+            function collectUploadedFiles() {
+                return {
+                    requirement: 'not_applicable',
+                    status: 'complete',
+                    items: []
+                };
+            }
+
+            async function collectActivitySubmission() {
+                const studentName = getActiveStudentName();
+                const studentId = getActiveStudentId();
+                const objective = collectObjectiveResponses();
+                const open = collectOpenResponses();
+                const interactive = collectInteractiveEvidence();
+                const media = collectMediaArtifacts();
+                const canvases = await collectCanvasArtifacts();
+                const uploads = collectUploadedFiles();
+
+                let overallStatus = 'complete';
+                if (objective.answeredCount === 0) overallStatus = 'incomplete';
+                else if (objective.answeredCount < objective.totalCount) overallStatus = 'partial';
+
+                return {
+                    collectedAt: new Date().toISOString(),
+                    studentName,
+                    studentId,
+                    overallStatus,
+                    objective,
+                    open,
+                    interactive,
+                    media,
+                    canvases,
+                    uploads
+                };
+            }
+
+            // ------------------------------------------
+            // V4 State Snapshot & Obsidian Markdown Builders
+            // ------------------------------------------
+            function buildStateSnapshot(evidence, baseName) {
+                const mcqMap = {};
+                evidence.objective.items.forEach(item => {
+                    mcqMap[String(item.id)] = item.selectedIndex;
+                });
+
+                const slidersMap = {};
+                evidence.interactive.items.forEach(item => {
+                    slidersMap[String(item.questionId)] = item.parameters;
+                });
+
+                return {
+                    schema: HW_CONFIG.REVIEW_SCHEMA_VERSION,
+                    courseId: HW_CONFIG.COURSE_ID,
+                    activityId: HW_CONFIG.ACTIVITY_ID,
+                    activityTitle: HW_CONFIG.ACTIVITY_TITLE,
+                    activityVersion: HW_CONFIG.ACTIVITY_VERSION,
+                    submissionId: baseName,
+                    submittedAt: evidence.collectedAt,
+                    studentName: evidence.studentName,
+                    summary: {
+                        status: evidence.overallStatus,
+                        completedItems: `${evidence.objective.answeredCount}/${evidence.objective.totalCount}`,
+                        objectiveScore: `${evidence.objective.correctCount}/${evidence.objective.totalCount}`
+                    },
+                    answers: {
+                        studentId: evidence.studentId || '',
+                        mcq: mcqMap,
+                        sliders: slidersMap,
+                        elapsedSeconds: evidence.interactive.examMeta.elapsedSeconds,
+                        examFinalized: evidence.interactive.examMeta.examFinalized
+                    },
+                    audioMeta: {},
+                    teacherFeedback: {
+                        summary: '',
+                        byQuestion: {}
+                    }
+                };
+            }
+
+            function buildMarkdownReport(evidence, baseName, stateFilename, attachedFiles) {
+                const dateStamp = getLocalDateStamp(new Date(evidence.collectedAt));
+                const obj = evidence.objective;
+                const examMeta = evidence.interactive.examMeta;
+                const lines = [];
+
+                // YAML Frontmatter (Schema 1.1)
+                lines.push('---');
+                lines.push(`schema_version: ${yamlQuote(HW_CONFIG.REPORT_SCHEMA_VERSION)}`);
+                lines.push(`submission_version: ${yamlQuote(HW_CONFIG.SUBMISSION_VERSION)}`);
+                lines.push(`review_schema: ${yamlQuote(HW_CONFIG.REVIEW_SCHEMA_VERSION)}`);
+                lines.push(`review_state_file: ${yamlQuote(stateFilename)}`);
+                lines.push(`submission_id: ${yamlQuote(baseName)}`);
+                lines.push(`submission_status: ${yamlQuote(evidence.overallStatus)}`);
+                lines.push(`title: ${yamlQuote(HW_CONFIG.ACTIVITY_TITLE)}`);
+                lines.push(`activity: ${yamlQuote(HW_CONFIG.ACTIVITY_TITLE)}`);
+                lines.push(`course_id: ${yamlQuote(HW_CONFIG.COURSE_ID)}`);
+                lines.push(`activity_id: ${yamlQuote(HW_CONFIG.ACTIVITY_ID)}`);
+                lines.push(`activity_version: ${yamlQuote(HW_CONFIG.ACTIVITY_VERSION)}`);
+                lines.push(`student: ${yamlQuote(evidence.studentName)}`);
+                lines.push(`student_id: ${yamlQuote(evidence.studentId || 'N/A')}`);
+                lines.push(`date: ${yamlQuote(dateStamp)}`);
+                lines.push(`submitted_at: ${yamlQuote(evidence.collectedAt)}`);
+                lines.push(`completed_items: ${yamlQuote(`${obj.answeredCount}/${obj.totalCount}`)}`);
+                lines.push(`objective_score: ${yamlQuote(`${obj.correctCount}/${obj.totalCount}`)}`);
+                lines.push(`grade_10_scale: ${yamlQuote(`${obj.score10.toFixed(2)}/10`)}`);
+                lines.push(`artifacts_attached: ${attachedFiles.length}`);
+                lines.push('tags:');
+                HW_CONFIG.TAGS.forEach(tag => {
+                    lines.push(`  - ${yamlQuote(tag)}`);
+                });
+                lines.push('---');
+                lines.push('');
+
+                lines.push(`# ${HW_CONFIG.ACTIVITY_TITLE}`);
+                lines.push('');
+
+                // Submission Overview Callout
+                lines.push('> [!summary] Submission Overview');
+                lines.push(`> - **Student:** ${evidence.studentName}${evidence.studentId ? ` (${evidence.studentId})` : ''}`);
+                lines.push(`> - **Course / Activity:** \`${HW_CONFIG.COURSE_ID}\` / \`${HW_CONFIG.ACTIVITY_ID}\``);
+                lines.push(`> - **Submission ID:** \`${baseName}\``);
+                lines.push(`> - **Status:** \`${evidence.overallStatus}\``);
+                lines.push(`> - **Completed Items:** ${obj.answeredCount}/${obj.totalCount}`);
+                lines.push(`> - **Objective Score:** ${obj.correctCount}/${obj.totalCount} (${obj.score10.toFixed(2)} / 10.00)`);
+                lines.push(`> - **Time Elapsed:** ${formatDuration(examMeta.elapsedSeconds)} (Exam finalized in UI: ${examMeta.examFinalized ? 'Yes' : 'No'})`);
+                lines.push(`> - **State Snapshot:** \`${stateFilename}\``);
+                lines.push('');
+
+                // Section 1: Objective Responses Summary Table
+                lines.push('## Objective Responses (15 Questions)');
+                lines.push('');
+                lines.push('| # | Type | Topic | Result | Learner Choice | Correct Answer |');
+                lines.push('|---|---|---|---|---|---|');
+                obj.items.forEach(item => {
+                    const resultLabel = item.status === 'missing'
+                        ? '⬜ Unanswered'
+                        : (item.isCorrect ? '✅ Correct' : '❌ Incorrect');
+                    const choiceText = item.status === 'missing'
+                        ? '*(No answer)*'
+                        : escapeMdTable(item.selectedOption);
+                    lines.push(
+                        `| Q${item.id} | ${item.type} | ${escapeMdTable(item.topic)} | ${resultLabel} | ${choiceText} | ${escapeMdTable(item.correctOption)} |`
+                    );
+                });
+                lines.push('');
+
+                // Section 2: Interactive Graph Parameters & Snapshots (Q1-Q5)
+                lines.push('## Interactive Graph Exploration (Q1–Q5)');
+                lines.push('');
+                evidence.interactive.items.forEach(inter => {
+                    const canvasItem = evidence.canvases.items.find(c => c.questionId === inter.questionId);
+                    const paramPairs = Object.entries(inter.parameters)
+                        .map(([k, v]) => `\`${k} = ${v}\``)
+                        .join(', ');
+                    lines.push(`### Question ${inter.questionId} — Interactive Parameters`);
+                    lines.push(`- **Parameters:** ${paramPairs || 'N/A'}`);
+                    lines.push(`- **Slider Adjusted by Learner:** ${inter.touchedByLearner ? 'Yes' : 'No (default position)'}`);
+                    if (inter.computedSummary) {
+                        lines.push(`- **Computed Graph Readout:** ${inter.computedSummary}`);
+                    }
+                    if (canvasItem && canvasItem.status === 'complete') {
+                        lines.push(`- **Canvas Snapshot:** ![[${canvasItem.filename}]]`);
+                    } else {
+                        lines.push('- **Canvas Snapshot:** *(capture failed)*');
+                    }
+                    lines.push('');
+                });
+
+                // Section 3: Detailed Question Breakdown
+                lines.push('## Detailed Question Review');
+                lines.push('');
+                obj.items.forEach(item => {
+                    const statusBadge = item.status === 'missing'
+                        ? 'UNANSWERED'
+                        : (item.isCorrect ? 'CORRECT' : 'INCORRECT');
+                    lines.push(`### Q${item.id} [${statusBadge}] — ${item.topic}`);
+                    lines.push(`- **Prompt:** ${item.prompt}`);
+                    lines.push(`- **Learner Answer:** ${item.status === 'missing' ? '*(Unanswered)*' : item.selectedOption}`);
+                    lines.push(`- **Correct Answer:** ${item.correctOption}`);
+                    lines.push(`- **Explanation:** ${item.explanation}`);
+                    lines.push('');
+                });
+
+                // Section 4: Attached Artifacts Manifest
+                lines.push('## Attached Artifacts');
+                lines.push('');
+                lines.push('| Filename | Type | Size | Status |');
+                lines.push('|---|---|---|---|');
+                attachedFiles.forEach(f => {
+                    lines.push(`| \`${f.filename}\` | \`${f.blob.type || 'application/octet-stream'}\` | ${formatBytes(f.blob.size)} | complete |`);
+                });
+                lines.push('');
+
+                return lines.join('\n');
+            }
+
+            // ------------------------------------------
+            // Packaging & Download Engine
+            // ------------------------------------------
+            async function packageSubmission() {
+                const evidence = await collectActivitySubmission();
+                if (!evidence.studentName) {
+                    throw new Error('Learner name is required / Vui lòng nhập họ và tên sinh viên.');
+                }
+
+                const dateStamp = getLocalDateStamp(new Date(evidence.collectedAt));
+                const safeStudent = sanitizeForFilename(evidence.studentName);
+                const shortId = generateShortId();
+                const baseName = `${dateStamp}_${safeStudent}_${HW_CONFIG.ACTIVITY_ID}_${shortId}`;
+
+                const stateFilename = `${baseName}.state.json`;
+                const stateObject = buildStateSnapshot(evidence, baseName);
+                const stateJsonText = JSON.stringify(stateObject, null, 2);
+                const stateBlob = new Blob([stateJsonText], { type: 'application/json;charset=utf-8' });
+
+                const files = [{ filename: stateFilename, blob: stateBlob }];
+                evidence.canvases.items.forEach(c => {
+                    if (c.status === 'complete' && c.blob) {
+                        files.push({ filename: c.filename, blob: c.blob });
+                    }
+                });
+
+                const mdText = buildMarkdownReport(evidence, baseName, stateFilename, files);
+                const mdBlob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+
+                const zipEntries = [
+                    { path: `${baseName}/${baseName}.md`, data: mdText }
+                ];
+                files.forEach(f => {
+                    zipEntries.push({ path: `${baseName}/${f.filename}`, data: f.blob });
+                });
+
+                const zipBlob = await createPkzipBlob(zipEntries);
+
+                let totalBytes = mdBlob.size;
+                files.forEach(f => { totalBytes += f.blob.size; });
+
+                const pkg = {
+                    baseName,
+                    studentName: evidence.studentName,
+                    studentId: evidence.studentId,
+                    evidence,
+                    stateFilename,
+                    stateObject,
+                    stateJsonText,
+                    stateBlob,
+                    mdText,
+                    mdBlob,
+                    files,
+                    zipBlob,
+                    totalBytes,
+                    revision: hwState.evidenceRevision
+                };
+
+                hwState.lastPackage = pkg;
+                hwState.packagedRevision = hwState.evidenceRevision;
+                updateSizeWarning(totalBytes);
+                updatePackageMeta(pkg);
+                return pkg;
+            }
+
+            async function ensureFreshPackage() {
+                if (hwState.lastPackage && hwState.packagedRevision === hwState.evidenceRevision) {
+                    return hwState.lastPackage;
+                }
+                return await packageSubmission();
+            }
+
+            function triggerBlobDownload(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 1500);
+            }
+
+            // ------------------------------------------
+            // Identity Sync & UI Updates
+            // ------------------------------------------
+            function getActiveStudentName() {
+                const hostInput = document.getElementById('student-name');
+                const val = (hostInput && hostInput.value.trim()) || hwState.studentName || '';
+                return val.trim();
+            }
+
+            function getActiveStudentId() {
+                const hostMssv = document.getElementById('student-id');
+                const val = (hostMssv && hostMssv.value.trim().toUpperCase()) || hwState.studentId || '';
+                return val.trim();
+            }
+
+            function syncIdentity(name, mssv, persist) {
+                const cleanName = String(name || '').trim();
+                const cleanMssv = mssv !== undefined ? String(mssv || '').trim().toUpperCase() : undefined;
+                hwState.studentName = cleanName;
+                if (cleanMssv !== undefined) hwState.studentId = cleanMssv;
+
+                const hostNameInput = document.getElementById('student-name');
+                if (hostNameInput && hostNameInput.value.trim() !== cleanName) {
+                    hostNameInput.value = cleanName;
+                }
+                const hostMssvInput = document.getElementById('student-id');
+                if (cleanMssv !== undefined && hostMssvInput && hostMssvInput.value.trim().toUpperCase() !== cleanMssv) {
+                    hostMssvInput.value = cleanMssv;
+                }
+
+                const pillName = document.getElementById('hw-learner-pill-name');
+                if (pillName) {
+                    pillName.textContent = cleanName || 'Sign in / Đăng nhập';
+                }
+
+                if (persist) {
+                    safeSetStorage(HW_CONFIG.STORAGE_NAME_KEY, cleanName);
+                    if (cleanMssv !== undefined) safeSetStorage(HW_CONFIG.STORAGE_MSSV_KEY, cleanMssv);
+                }
+
+                markEvidenceDirty(false);
+                updateReadinessUI();
+            }
+
+            function setLifecycle(nextState) {
+                hwState.lifecycle = nextState;
+                const badge = document.getElementById('hw-lifecycle-badge');
+                if (!badge) return;
+                badge.dataset.state = nextState;
+                const labels = {
+                    IN_PROGRESS: 'IN PROGRESS / ĐANG LÀM',
+                    READY_TO_PACKAGE: 'READY / SẴN SÀNG NỘP',
+                    PACKAGED: 'PACKAGED / ĐÃ ĐÓNG GÓI',
+                    DOWNLOADED: 'DOWNLOADED / ĐÃ TẢI VỀ',
+                    SUBMITTING: 'SUBMITTING... / ĐANG GỬI...',
+                    SUBMITTED: 'SUBMITTED / ĐÃ GỬI THÀNH CÔNG',
+                    FAILED: 'FAILED / GỬI THẤT BẠI'
+                };
+                badge.textContent = labels[nextState] || nextState;
+            }
+
+            function showStatusAlert(type, message) {
+                const box = document.getElementById('hw-status-alert');
+                if (!box) return;
+                box.className = `hw-alert hw-visible hw-alert-${type}`;
+                box.textContent = message;
+            }
+
+            function clearStatusAlert() {
+                const box = document.getElementById('hw-status-alert');
+                if (!box) return;
+                box.className = 'hw-alert';
+                box.textContent = '';
+            }
+
+            function updateSizeWarning(totalBytes) {
+                const warnBox = document.getElementById('hw-size-alert');
+                if (!warnBox) return;
+                const thresholdBytes = HW_CONFIG.MAX_UPLOAD_WARNING_MB * 1024 * 1024;
+                if (totalBytes > thresholdBytes) {
+                    warnBox.className = 'hw-alert hw-visible hw-alert-warn';
+                    warnBox.textContent = `Soft warning / Cảnh báo dung lượng: Packaged size (${formatBytes(totalBytes)}) exceeds the ${HW_CONFIG.MAX_UPLOAD_WARNING_MB} MB soft warning threshold. You may also save the local ZIP via the ⚙ menu. / Dung lượng gói (${formatBytes(totalBytes)}) vượt ngưỡng cảnh báo mềm ${HW_CONFIG.MAX_UPLOAD_WARNING_MB} MB. Bạn cũng nên tải bản ZIP dự phòng tại nút ⚙.`;
+                } else {
+                    warnBox.className = 'hw-alert';
+                    warnBox.textContent = '';
+                }
+            }
+
+            function updatePackageMeta(pkg) {
+                const el = document.getElementById('hw-package-meta');
+                if (!el) return;
+                el.textContent = `${pkg.baseName} · ${pkg.files.length + 1} files (${formatBytes(pkg.zipBlob.size)} ZIP)`;
+            }
+
+            function markEvidenceDirty(userTouched) {
+                hwState.evidenceRevision++;
+                if (userTouched) {
+                    hwState.hasLearnerActivity = true;
+                    hwState.isDirty = true;
+                    if (hwState.lifecycle === 'SUBMITTED' || hwState.lifecycle === 'PACKAGED' || hwState.lifecycle === 'DOWNLOADED') {
+                        setLifecycle('IN_PROGRESS');
+                    }
+                }
+            }
+
+            function checkSubmissionReadiness() {
+                const studentName = getActiveStudentName();
+                const obj = collectObjectiveResponses();
+                const missingQuestions = obj.totalCount - obj.answeredCount;
+                const partialCheckbox = document.getElementById('hw-partial-override');
+                const partialChecked = !!(partialCheckbox && partialCheckbox.checked);
+
+                const missingName = !studentName;
+                const blockedByQuestions = HW_CONFIG.REQUIRE_ALL_QUESTIONS && missingQuestions > 0 && !(HW_CONFIG.ALLOW_PARTIAL_SUBMISSION && partialChecked);
+
+                return {
+                    studentName,
+                    answeredCount: obj.answeredCount,
+                    totalCount: obj.totalCount,
+                    missingQuestions,
+                    missingName,
+                    partialChecked,
+                    canProceed: !missingName && !blockedByQuestions
+                };
+            }
+
+            function updateReadinessUI() {
+                const r = checkSubmissionReadiness();
+
+                const nameCard = document.getElementById('hw-chk-name');
+                const nameVal = document.getElementById('hw-chk-name-val');
+                if (nameCard && nameVal) {
+                    nameCard.className = `hw-check-item ${r.missingName ? 'hw-warn' : 'hw-ok'}`;
+                    nameVal.textContent = r.missingName ? 'Missing / Thiếu' : r.studentName;
+                }
+
+                const qCard = document.getElementById('hw-chk-questions');
+                const qVal = document.getElementById('hw-chk-questions-val');
+                if (qCard && qVal) {
+                    qCard.className = `hw-check-item ${r.missingQuestions === 0 ? 'hw-ok' : 'hw-warn'}`;
+                    qVal.textContent = `${r.answeredCount} / ${r.totalCount}`;
+                }
+
+                const canvasVal = document.getElementById('hw-chk-canvases-val');
+                if (canvasVal) {
+                    const existingCanvases = CANVAS_SPEC.filter(c => !!document.getElementById(c.canvasId)).length;
+                    canvasVal.textContent = `${existingCanvases} / ${CANVAS_SPEC.length} ready`;
+                }
+
+                const missingAlert = document.getElementById('hw-missing-alert');
+                const partialRow = document.getElementById('hw-partial-row');
+
+                if (r.missingName || r.missingQuestions > 0) {
+                    const msgs = [];
+                    if (r.missingName) {
+                        msgs.push('Learner name is required. / Cần nhập họ và tên sinh viên.');
+                    }
+                    if (r.missingQuestions > 0) {
+                        msgs.push(`${r.missingQuestions} question(s) still unanswered (${r.answeredCount}/${r.totalCount}). / Còn ${r.missingQuestions} câu chưa trả lời (${r.answeredCount}/${r.totalCount}).`);
+                    }
+                    if (missingAlert) {
+                        missingAlert.className = 'hw-alert hw-visible hw-alert-warn';
+                        missingAlert.textContent = msgs.join(' ');
+                    }
+                } else if (missingAlert) {
+                    missingAlert.className = 'hw-alert';
+                    missingAlert.textContent = '';
+                }
+
+                if (partialRow) {
+                    const showOverride = HW_CONFIG.REQUIRE_ALL_QUESTIONS && HW_CONFIG.ALLOW_PARTIAL_SUBMISSION && r.missingQuestions > 0;
+                    partialRow.classList.toggle('hw-visible', showOverride);
+                }
+
+                const submitBtn = document.getElementById('hw-submit-btn');
+                const pkgBtn = document.getElementById('hw-package-btn');
+                if (submitBtn) submitBtn.disabled = !r.canProceed || hwState.lifecycle === 'SUBMITTING';
+                if (pkgBtn) pkgBtn.disabled = !r.canProceed || hwState.lifecycle === 'SUBMITTING';
+
+                if (r.canProceed && hwState.lifecycle === 'IN_PROGRESS') {
+                    setLifecycle('READY_TO_PACKAGE');
+                } else if (!r.canProceed && hwState.lifecycle === 'READY_TO_PACKAGE') {
+                    setLifecycle('IN_PROGRESS');
+                }
+            }
+
+            // ------------------------------------------
+            // Modal & Popover Controllers
+            // ------------------------------------------
+            function openSignInModal(allowCancel) {
+                const modal = document.getElementById('hw-signin-modal');
+                const nameInput = document.getElementById('hw-signin-name');
+                const mssvInput = document.getElementById('hw-signin-mssv');
+                const cancelBtn = document.getElementById('hw-signin-cancel-btn');
+                const errEl = document.getElementById('hw-signin-error');
+
+                if (!modal || !nameInput) return;
+                nameInput.value = getActiveStudentName() || safeGetStorage(HW_CONFIG.STORAGE_NAME_KEY);
+                if (mssvInput) {
+                    mssvInput.value = getActiveStudentId() || safeGetStorage(HW_CONFIG.STORAGE_MSSV_KEY);
+                }
+                if (errEl) errEl.classList.remove('hw-visible');
+                if (cancelBtn) cancelBtn.style.display = allowCancel ? 'inline-flex' : 'none';
+
+                modal.classList.add('hw-is-open');
+                setTimeout(() => nameInput.focus(), 30);
+            }
+
+            function closeSignInModal() {
+                const modal = document.getElementById('hw-signin-modal');
+                if (modal) modal.classList.remove('hw-is-open');
+            }
+
+            function submitSignInForm() {
+                const signInName = document.getElementById('hw-signin-name');
+                const signInMssv = document.getElementById('hw-signin-mssv');
+                const signInErr = document.getElementById('hw-signin-error');
+
+                const enteredName = signInName ? signInName.value.trim() : '';
+                const enteredMssv = signInMssv ? signInMssv.value.trim().toUpperCase() : '';
+                if (!enteredName) {
+                    if (signInErr) signInErr.classList.add('hw-visible');
+                    if (signInName) signInName.focus();
+                    return false;
+                }
+                if (signInErr) signInErr.classList.remove('hw-visible');
+                closeSignInModal();
+                syncIdentity(enteredName, enteredMssv, true);
+                return true;
+            }
+
+            function toggleGearMenu(forceState) {
+                const popover = document.getElementById('hw-gear-popover');
+                const gearBtn = document.getElementById('hw-gear-btn');
+                if (!popover || !gearBtn) return;
+                const next = typeof forceState === 'boolean' ? forceState : !popover.classList.contains('hw-is-open');
+                popover.classList.toggle('hw-is-open', next);
+                gearBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+            }
+
+            // ------------------------------------------
+            // Action Handlers (Submit & Local Downloads)
+            // ------------------------------------------
+            async function handlePreparePackage() {
+                const r = checkSubmissionReadiness();
+                if (!r.canProceed) {
+                    updateReadinessUI();
+                    return;
+                }
+                clearStatusAlert();
+                try {
+                    const pkg = await packageSubmission();
+                    setLifecycle('PACKAGED');
+                    showStatusAlert(
+                        'info',
+                        `Package ready: ${pkg.baseName} (${pkg.files.length + 1} files, ${formatBytes(pkg.zipBlob.size)} ZIP). Click Submit or use ⚙ to download. / Gói bài nộp đã sẵn sàng (${pkg.files.length + 1} tệp). Nhấn Gửi bài hoặc mở nút ⚙ để tải về.`
+                    );
+                } catch (err) {
+                    setLifecycle('FAILED');
+                    showStatusAlert('error', `Packaging error / Lỗi đóng gói: ${err && err.message ? err.message : String(err)}`);
+                }
+            }
+
+            async function handleCloudSubmit() {
+                const r = checkSubmissionReadiness();
+                if (!r.canProceed) {
+                    updateReadinessUI();
+                    return;
+                }
+
+                setLifecycle('SUBMITTING');
+                updateReadinessUI();
+                showStatusAlert('info', 'Packaging and submitting your work... / Đang đóng gói và gửi bài làm...');
+
+                try {
+                    const pkg = await ensureFreshPackage();
+
+                    if (!window.SovraegSubmit || typeof window.SovraegSubmit.send !== 'function') {
+                        setLifecycle('FAILED');
+                        updateReadinessUI();
+                        showStatusAlert(
+                            'error',
+                            'Online submission service (hw-submit.js) is unavailable offline. Use the ⚙ menu to download your ZIP package instead. / Dịch vụ gửi bài trực tuyến (hw-submit.js) hiện không khả dụng ngoại tuyến. Vui lòng nhấn nút ⚙ để tải gói ZIP về máy.'
+                        );
+                        return;
+                    }
+
+                    await window.SovraegSubmit.send({
+                        config: {
+                            courseId: HW_CONFIG.COURSE_ID,
+                            activityId: HW_CONFIG.ACTIVITY_ID
+                        },
+                        studentName: pkg.studentName,
+                        baseName: pkg.baseName,
+                        mdText: pkg.mdText,
+                        files: pkg.files
+                    });
+
+                    hwState.isDirty = false;
+                    setLifecycle('SUBMITTED');
+                    updateReadinessUI();
+                    showStatusAlert(
+                        'success',
+                        `Submitted successfully! Submission ID: ${pkg.baseName}. / Đã gửi bài thành công! Mã bài nộp: ${pkg.baseName}.`
+                    );
+                } catch (err) {
+                    setLifecycle('FAILED');
+                    updateReadinessUI();
+                    showStatusAlert(
+                        'error',
+                        `Submission failed / Gửi bài thất bại: ${err && err.message ? err.message : String(err)}. You can retry or download the ZIP package via ⚙. / Bạn có thể thử lại hoặc tải gói ZIP qua nút ⚙.`
+                    );
+                }
+            }
+
+            async function handleGearDownload(action) {
+                toggleGearMenu(false);
+                const r = checkSubmissionReadiness();
+                if (r.missingName) {
+                    openSignInModal(false);
+                    return;
+                }
+                if (!r.canProceed) {
+                    showStatusAlert(
+                        'warn',
+                        'Please answer all questions or check the partial-submission override before exporting. / Vui lòng trả lời hết các câu hỏi hoặc đánh dấu cho phép nộp thiếu trước khi tải về.'
+                    );
+                    updateReadinessUI();
+                    return;
+                }
+
+                try {
+                    const pkg = await ensureFreshPackage();
+                    if (action === 'zip') {
+                        triggerBlobDownload(pkg.zipBlob, `${pkg.baseName}.zip`);
+                    } else if (action === 'md') {
+                        triggerBlobDownload(pkg.mdBlob, `${pkg.baseName}.md`);
+                    } else if (action === 'json') {
+                        triggerBlobDownload(pkg.stateBlob, pkg.stateFilename);
+                    }
+                    if (hwState.lifecycle !== 'SUBMITTED') {
+                        setLifecycle('DOWNLOADED');
+                    }
+                    showStatusAlert(
+                        'success',
+                        `Downloaded ${action.toUpperCase()} for ${pkg.baseName}. / Đã tải tệp ${action.toUpperCase()} thành công.`
+                    );
+                } catch (err) {
+                    setLifecycle('FAILED');
+                    showStatusAlert('error', `Export failed / Lỗi xuất tệp: ${err && err.message ? err.message : String(err)}`);
+                }
+            }
+
+            // ------------------------------------------
+            // Non-Invasive Host Hooks & Event Wiring
+            // ------------------------------------------
+            function wrapHostFunctions() {
+                if (typeof window.renderQuestions === 'function' && !window.renderQuestions.__hwWrapped) {
+                    const origRenderQuestions = window.renderQuestions;
+                    window.renderQuestions = function () {
+                        const res = origRenderQuestions.apply(this, arguments);
+                        bindSliderListeners();
+                        updateReadinessUI();
+                        return res;
+                    };
+                    window.renderQuestions.__hwWrapped = true;
+                }
+
+                if (typeof window.selectOption === 'function' && !window.selectOption.__hwWrapped) {
+                    const origSelectOption = window.selectOption;
+                    window.selectOption = function (qIdx, optIdx) {
+                        const res = origSelectOption.apply(this, arguments);
+                        markEvidenceDirty(true);
+                        updateReadinessUI();
+                        return res;
+                    };
+                    window.selectOption.__hwWrapped = true;
+                }
+
+                if (typeof window.submitExam === 'function' && !window.submitExam.__hwWrapped) {
+                    const origSubmitExam = window.submitExam;
+                    window.submitExam = function () {
+                        const res = origSubmitExam.apply(this, arguments);
+                        markEvidenceDirty(true);
+                        updateReadinessUI();
+                        const banner = document.getElementById('hw-postgrade-banner');
+                        if (banner) banner.classList.add('hw-visible');
+                        showStatusAlert(
+                            'info',
+                            'Exam graded locally! Enter your class code below and click Submit to send your package to your teacher. / Bài thi đã được chấm điểm tại máy! Nhập mã lớp bên dưới và nhấn Gửi bài để nộp cho giảng viên.'
+                        );
+                        return res;
+                    };
+                    window.submitExam.__hwWrapped = true;
+                }
+
+                if (typeof window.resetExam === 'function' && !window.resetExam.__hwWrapped) {
+                    const origResetExam = window.resetExam;
+                    window.resetExam = function () {
+                        const res = origResetExam.apply(this, arguments);
+                        hwState.sliderTouched.clear();
+                        hwState.canvasCache.clear();
+                        hwState.lastPackage = null;
+                        hwState.packagedRevision = -1;
+                        hwState.isDirty = false;
+                        hwState.hasLearnerActivity = false;
+                        const partialCb = document.getElementById('hw-partial-override');
+                        if (partialCb) partialCb.checked = false;
+                        const banner = document.getElementById('hw-postgrade-banner');
+                        if (banner) banner.classList.remove('hw-visible');
+                        clearStatusAlert();
+                        setLifecycle('IN_PROGRESS');
+                        bindSliderListeners();
+                        updateReadinessUI();
+                        return res;
+                    };
+                    window.resetExam.__hwWrapped = true;
+                }
+            }
+
+            function bindSliderListeners() {
+                CANVAS_SPEC.forEach(spec => {
+                    spec.sliders.forEach(s => {
+                        const el = document.getElementById(s.id);
+                        if (el && !el.dataset.hwSliderBound) {
+                            el.dataset.hwSliderBound = '1';
+                            el.addEventListener('input', () => {
+                                hwState.sliderTouched.add(spec.qId);
+                                markEvidenceDirty(true);
+                            });
+                        }
+                    });
+                });
+            }
+
+            function initRails() {
+                wrapHostFunctions();
+
+                // Prefill from localStorage
+                const savedName = safeGetStorage(HW_CONFIG.STORAGE_NAME_KEY);
+                const savedMssv = safeGetStorage(HW_CONFIG.STORAGE_MSSV_KEY);
+                if (savedName) {
+                    syncIdentity(savedName, savedMssv, false);
+                }
+
+                // Always prompt sign-in modal on initial page load (prefilled if stored)
+                openSignInModal(false);
+
+                // Sign-in modal form
+                const signInForm = document.getElementById('hw-signin-form');
+                const signInModal = document.getElementById('hw-signin-modal');
+                const signInCancel = document.getElementById('hw-signin-cancel-btn');
+
+                if (signInForm) {
+                    signInForm.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        submitSignInForm();
+                    });
+                }
+
+                if (signInCancel) {
+                    signInCancel.addEventListener('click', () => {
+                        if (getActiveStudentName()) closeSignInModal();
+                    });
+                }
+
+                if (signInModal) {
+                    signInModal.addEventListener('click', (e) => {
+                        if (e.target === signInModal && getActiveStudentName()) {
+                            closeSignInModal();
+                        }
+                    });
+                }
+
+                // Header editable learner pill
+                const learnerPill = document.getElementById('hw-learner-pill');
+                if (learnerPill) {
+                    learnerPill.addEventListener('click', () => {
+                        openSignInModal(Boolean(getActiveStudentName()));
+                    });
+                }
+
+                // Post-grade jump button
+                const jumpSubmitBtn = document.getElementById('hw-jump-submit-btn');
+                if (jumpSubmitBtn) {
+                    jumpSubmitBtn.addEventListener('click', () => {
+                        const sec = document.getElementById('hw-submission-section');
+                        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    });
+                }
+
+                // Bi-directional sync with host student info inputs
+                const hostNameInput = document.getElementById('student-name');
+                if (hostNameInput) {
+                    hostNameInput.addEventListener('input', () => {
+                        syncIdentity(hostNameInput.value, undefined, true);
+                    });
+                }
+
+                const hostMssvInput = document.getElementById('student-id');
+                if (hostMssvInput) {
+                    hostMssvInput.addEventListener('input', () => {
+                        hwState.studentId = hostMssvInput.value.trim().toUpperCase();
+                        safeSetStorage(HW_CONFIG.STORAGE_MSSV_KEY, hwState.studentId);
+                        markEvidenceDirty(false);
+                    });
+                }
+
+                // Partial override checkbox
+                const partialCb = document.getElementById('hw-partial-override');
+                if (partialCb) {
+                    partialCb.addEventListener('change', updateReadinessUI);
+                }
+
+                // Submit & Package buttons
+                const submitBtn = document.getElementById('hw-submit-btn');
+                if (submitBtn) submitBtn.addEventListener('click', handleCloudSubmit);
+
+                const pkgBtn = document.getElementById('hw-package-btn');
+                if (pkgBtn) pkgBtn.addEventListener('click', handlePreparePackage);
+
+                // Gear menu
+                const gearBtn = document.getElementById('hw-gear-btn');
+                if (gearBtn) {
+                    gearBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleGearMenu();
+                    });
+                }
+
+                document.querySelectorAll('#hw-gear-popover [data-hw-action]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        handleGearDownload(btn.dataset.hwAction);
+                    });
+                });
+
+                document.addEventListener('click', (e) => {
+                    const wrap = document.querySelector('.hw-gear-wrap');
+                    if (wrap && !wrap.contains(e.target)) {
+                        toggleGearMenu(false);
+                    }
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        toggleGearMenu(false);
+                        if (getActiveStudentName()) closeSignInModal();
+                    }
+                });
+
+                // Data-loss protection (beforeunload)
+                window.addEventListener('beforeunload', (e) => {
+                    if (hwState.isDirty && hwState.hasLearnerActivity && hwState.lifecycle !== 'SUBMITTED') {
+                        e.preventDefault();
+                        e.returnValue = '';
+                    }
+                });
+
+                // Bind slider listeners once host renders questions
+                if (document.readyState === 'complete') {
+                    bindSliderListeners();
+                    updateReadinessUI();
+                } else {
+                    window.addEventListener('load', () => {
+                        bindSliderListeners();
+                        updateReadinessUI();
+                    });
+                }
+
+                updateReadinessUI();
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initRails);
+            } else {
+                initRails();
+            }
+        })();
+    </script>
+</body>
+</html>
