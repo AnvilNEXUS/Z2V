@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="exam-clean">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Academic Writing Task 1 — # of Service Tickets</title>
+
+  <!-- Google Fonts: Inter for crisp UI/charting & Newsreader for authentic academic exam prose -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js v4 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================= */
+    :root,
+    [data-theme="exam-clean"] {
+      --bg-page: #f5f5f2;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-primary: #1a1a1a;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border-outer: #1a1a1a;
+      --border-soft: #e2e8f0;
+      --divider-chart: #d1d5db;
+      --series-teal: #439782;
+      --series-gold: #F5B731;
+      --series-trend: #1F4438;
+      --series-qtr: #d4d8dc;
+      --kpi-up-bad: #D9716E;
+      --kpi-down-good: #429E52;
+      --accent-ui: #1F4438;
+      --accent-ui-hover: #163329;
+      --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    [data-theme="high-contrast"] {
+      --bg-page: #0f172a;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-primary: #09090b;
+      --text-secondary: #1e293b;
+      --text-muted: #475569;
+      --border-outer: #000000;
+      --border-soft: #94a3b8;
+      --divider-chart: #94a3b8;
+      --series-teal: #0d9488;
+      --series-gold: #f59e0b;
+      --series-trend: #064e3b;
+      --series-qtr: #94a3b8;
+      --kpi-up-bad: #dc2626;
+      --kpi-down-good: #16a34a;
+      --accent-ui: #0f172a;
+      --accent-ui-hover: #1e293b;
+      --card-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="print-friendly"] {
+      --bg-page: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #ffffff;
+      --text-primary: #000000;
+      --text-secondary: #1f2937;
+      --text-muted: #4b5563;
+      --border-outer: #000000;
+      --border-soft: #d1d5db;
+      --divider-chart: #9ca3af;
+      --series-teal: #374151;
+      --series-gold: #111827;
+      --series-trend: #000000;
+      --series-qtr: #9ca3af;
+      --kpi-up-bad: #374151;
+      --kpi-down-good: #111827;
+      --accent-ui: #111827;
+      --accent-ui-hover: #374151;
+      --card-shadow: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-exam {
+      font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    }
+
+    /* Authentic Outer Exam Chart Frame */
+    .visual-frame {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-outer);
+      box-shadow: var(--card-shadow);
+    }
+
+    .visual-divider-v {
+      border-top: 2px solid var(--border-outer);
+    }
+    @media (min-width: 900px) {
+      .visual-divider-v {
+        border-top: none;
+        border-left: 2px solid var(--border-outer);
+      }
+    }
+
+    /* Legend interactive chips */
+    .legend-item {
+      transition: opacity 0.2s ease, transform 0.15s ease, background-color 0.15s ease;
+      user-select: none;
+    }
+    .legend-item:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+    .legend-item.is-off {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
+
+    /* KPI interactive comparison buttons */
+    .kpi-metric-btn {
+      transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+    }
+    .kpi-metric-btn:hover {
+      background-color: rgba(67, 151, 130, 0.08);
+      transform: translateY(-1px);
+    }
+    .kpi-metric-btn.is-active {
+      background-color: rgba(67, 151, 130, 0.14);
+      box-shadow: inset 0 0 0 1.5px var(--series-teal);
+    }
+
+    /* Slide-over Configurator Drawer */
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-panel.is-open {
+      transform: translateX(0);
+    }
+
+    /* Annotation Canvas Overlay */
+    #annotation-canvas {
+      touch-action: none;
+      pointer-events: none;
+    }
+    #annotation-canvas.is-drawing {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* Blurred Model Overview Reveal */
+    .blur-reveal {
+      filter: blur(5px);
+      user-select: none;
+      transition: filter 0.3s ease;
+    }
+    .blur-reveal.is-revealed {
+      filter: blur(0);
+      user-select: auto;
+    }
+
+    /* Subtle scrollbar for drawer & essay pad */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    /* Print optimization */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .visual-frame { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen py-5 px-3 sm:px-6 lg:px-8">
+
+  <!-- =========================================================================
+       TOAST NOTIFICATION BANNER (replaces alert/confirm)
+       ========================================================================= -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- =========================================================================
+       MAIN EXAM CONTAINER
+       ========================================================================= -->
+  <main class="max-w-5xl mx-auto space-y-5">
+
+    <!-- Top Discrete Workspace Controls Bar -->
+    <div class="flex items-center justify-between gap-3 no-print">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide uppercase bg-white/80 text-slate-700 border border-slate-200/90 shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-700"></span>
+          Academic Writing Task 1
+        </span>
+        <span class="hidden sm:inline text-xs text-slate-500 font-medium">20 minutes &nbsp;&bull;&nbsp; At least 150 words</span>
+      </div>
+
+      <!-- Subtle top-right controls (low-contrast until hovered) -->
+      <div class="flex items-center gap-2">
+        <button id="btn-toggle-studio" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-white/75 hover:bg-white hover:text-slate-900 border border-slate-200/80 shadow-sm transition"
+          aria-expanded="false" aria-controls="learning-studio-panel">
+          <svg class="w-3.5 h-3.5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Learning Studio</span>
+          <span id="studio-chevron" class="text-[10px] opacity-70 transition-transform duration-200">▼</span>
+        </button>
+
+        <button id="btn-open-config" type="button" title="Configure Data, Focus & Export"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 bg-white/75 hover:bg-white hover:text-slate-900 border border-slate-200/80 shadow-sm transition"
+          aria-label="Open Configurator">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- =======================================================================
+         QUESTION HEADER CARD
+         ======================================================================= -->
+    <section class="bg-white rounded-xl border border-slate-200/90 px-5 py-4 sm:px-7 sm:py-5 shadow-sm">
+      <div class="sm:hidden text-xs font-medium text-slate-500 mb-2">
+        20 minutes &nbsp;&bull;&nbsp; At least 150 words
+      </div>
+      <div id="prompt-container" class="font-exam text-[15.5px] sm:text-[16.5px] leading-relaxed text-slate-800 space-y-2">
+        <!-- Populated by renderPrompt() -->
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         ACTIVE SPOTLIGHT / ANNOTATION STATUS BAR (only visible when active)
+         ======================================================================= -->
+    <div id="active-status-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-lg bg-emerald-950 text-white text-xs no-print">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="active-status-text" class="font-medium">Spotlight active</span>
+      </div>
+      <button id="btn-clear-spotlight" type="button" class="px-2.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white font-medium transition">
+        Clear Focus
+      </button>
+    </div>
+
+    <!-- =======================================================================
+         MAIN VISUALIZATION FRAME (Left Chart ~76% | Right KPI Panel ~24%)
+         ======================================================================= -->
+    <section id="visual-stage" class="relative visual-frame rounded-none overflow-hidden">
+      <!-- Transparent Annotation Drawing Layer (Classroom Mode) -->
+      <canvas id="annotation-canvas" class="absolute inset-0 z-20 w-full h-full"></canvas>
+
+      <div id="visual-grid" class="flex flex-col min-[900px]:flex-row w-full">
+
+        <!-- LEFT PANEL: # of Service Tickets Line Graph (~76%) -->
+        <div id="left-chart-panel" class="w-full min-[900px]:w-[76%] flex flex-col bg-white">
+          <!-- Top Header -->
+          <div class="px-4 sm:px-6 pt-3.5 pb-2.5 border-b border-[#d1d5db] flex items-center justify-between gap-2">
+            <h1 id="chart-title-display" class="text-[17px] sm:text-[19px] font-bold tracking-tight text-[#1a1a1a]">
+              # of Service Tickets
+            </h1>
+            <span id="recall-badge" class="hidden text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-900">
+              Recall Drill Mode
+            </span>
+          </div>
+
+          <!-- Interactive Legend Row -->
+          <div class="px-4 sm:px-6 pt-2.5 pb-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] sm:text-[14px] text-[#1a1a1a] font-medium">
+            <button type="button" data-legend="line" class="legend-item inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded cursor-pointer">
+              <span class="inline-block w-3.5 h-[2.5px] rounded-full" style="background-color: var(--series-teal);"></span>
+              <span># of STs</span>
+            </button>
+
+            <button type="button" data-legend="maxMin" class="legend-item inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded cursor-pointer">
+              <span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: var(--series-gold);"></span>
+              <span>MAX &amp; MIN</span>
+            </button>
+
+            <button type="button" data-legend="trendline" class="legend-item inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded cursor-pointer">
+              <span class="inline-block w-4 h-[3px] rounded-full" style="background-color: var(--series-trend);"></span>
+              <span>Trendline</span>
+            </button>
+
+            <button type="button" data-legend="qtrMarkers" class="legend-item inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded cursor-pointer">
+              <span class="text-[#1a1a1a] font-semibold leading-none">+</span>
+              <span>QTR Marker</span>
+            </button>
+          </div>
+
+          <!-- Chart.js Canvas Container -->
+          <div class="relative w-full px-3 sm:px-5 pt-2 pb-4" style="height: 330px;">
+            <canvas id="tickets-chart" aria-label="Monthly number of service tickets line graph"></canvas>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: # of STs KPI Summary Card (~24%) -->
+        <aside id="right-kpi-panel" class="w-full min-[900px]:w-[24%] visual-divider-v bg-white flex flex-col justify-between px-4 py-5 sm:py-6 text-center select-none">
+          <!-- KPI Header -->
+          <div>
+            <h2 id="kpi-title-display" class="text-[17px] sm:text-[18px] font-bold tracking-tight text-[#1a1a1a]">
+              # of STs
+            </h2>
+          </div>
+
+          <!-- Hero Figure -->
+          <div class="my-5 min-[900px]:my-0">
+            <div id="kpi-hero-value" class="text-[38px] sm:text-[42px] font-extrabold leading-none tracking-tight text-[#1a1a1a]">
+              55.6K
+            </div>
+            <div class="mt-1.5 text-[15px] sm:text-[16px] font-bold leading-snug text-[#1a1a1a]">
+              tickets last<br />month
+            </div>
+          </div>
+
+          <!-- M/M and Y/Y Comparison Grid -->
+          <div class="grid grid-cols-2 gap-2 pt-2 max-w-[240px] min-[900px]:max-w-none mx-auto w-full">
+            <!-- M/M Button -->
+            <button id="kpi-mm-btn" type="button" title="Click to spotlight M/M comparison on chart"
+              class="kpi-metric-btn flex flex-col items-center justify-center rounded-lg py-2 px-1 cursor-pointer">
+              <span class="text-[14px] font-bold text-[#1a1a1a] mb-1.5">M/M</span>
+              <div id="kpi-mm-arrow" class="mb-2 flex items-center justify-center h-9">
+                <!-- SVG Triangle injected dynamically -->
+              </div>
+              <span id="kpi-mm-val" class="text-[15px] font-semibold text-[#1a1a1a]">+0.9%</span>
+            </button>
+
+            <!-- Y/Y Button -->
+            <button id="kpi-yy-btn" type="button" title="Click to spotlight Y/Y comparison on chart"
+              class="kpi-metric-btn flex flex-col items-center justify-center rounded-lg py-2 px-1 cursor-pointer">
+              <span class="text-[14px] font-bold text-[#1a1a1a] mb-1.5">Y/Y</span>
+              <div id="kpi-yy-arrow" class="mb-2 flex items-center justify-center h-9">
+                <!-- SVG Triangle injected dynamically -->
+              </div>
+              <span id="kpi-yy-val" class="text-[15px] font-semibold text-[#1a1a1a]">-4.6%</span>
+            </button>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         IELTS LEARNING STUDIO EXTENSION (Collapsed by default)
+         ======================================================================= -->
+    <section id="learning-studio-panel" class="hidden bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden no-print">
+      <!-- Studio Header & Tabs -->
+      <div class="border-b border-slate-200 bg-slate-50/80 px-4 sm:px-6 pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-2 pb-2 sm:pb-3">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-emerald-900 text-white text-xs font-bold">LS</span>
+          <h2 class="text-sm font-bold text-slate-900">IELTS Learning Studio</h2>
+        </div>
+
+        <div class="flex items-center gap-1 overflow-x-auto" role="tablist">
+          <button type="button" data-studio-tab="practice" role="tab" aria-selected="true"
+            class="studio-tab-btn px-3.5 py-2 text-xs sm:text-sm font-semibold border-b-2 border-emerald-800 text-emerald-900 whitespace-nowrap transition">
+            Exam Practice &amp; Essay Pad
+          </button>
+          <button type="button" data-studio-tab="guided" role="tab" aria-selected="false"
+            class="studio-tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+            Guided Analysis &amp; Classroom
+          </button>
+          <button type="button" data-studio-tab="language" role="tab" aria-selected="false"
+            class="studio-tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap transition">
+            Academic Language &amp; Overview
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: EXAM PRACTICE & ESSAY PAD -->
+      <div id="studio-tab-practice" class="studio-tab-content p-4 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Timer & Writing Pad -->
+          <div class="lg:col-span-8 space-y-3">
+            <!-- Timer & Word Count Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center gap-2.5">
+                <div id="timer-display" class="font-mono text-lg font-bold px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-900">
+                  20:00
+                </div>
+                <button id="btn-timer-start" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white transition">
+                  Start
+                </button>
+                <button id="btn-timer-pause" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                  Pause
+                </button>
+                <button id="btn-timer-reset" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                  Reset
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button id="btn-copy-essay" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                  Copy Essay
+                </button>
+                <button id="btn-download-essay" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                  Download .txt
+                </button>
+              </div>
+            </div>
+
+            <!-- Essay Textarea -->
+            <textarea id="essay-textarea" rows="10"
+              placeholder="Write your IELTS Academic Writing Task 1 response here (aim for 150–190 words). Your draft auto-saves locally..."
+              class="w-full rounded-lg border border-slate-300 p-4 text-[14.5px] leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700/30 focus:border-emerald-700 resize-y"></textarea>
+
+            <!-- Live Word Counter & Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between text-xs text-slate-600">
+                <div class="flex items-center gap-3">
+                  <span>Words: <strong id="word-count" class="text-slate-900">0</strong> / 150 min</span>
+                  <span>Characters: <strong id="char-count" class="text-slate-900">0</strong></span>
+                  <span>Paragraphs: <strong id="para-count" class="text-slate-900">0</strong></span>
+                </div>
+                <span id="word-status-badge" class="font-semibold text-amber-700">150 words remaining</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div id="word-progress-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Band 7+ Task 1 Checklist -->
+          <div class="lg:col-span-4">
+            <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-4 space-y-3 h-full">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Band 7+ Task 1 Checklist</h3>
+              <p class="text-xs text-slate-500">Tick off each criterion as you review your response.</p>
+              <div class="space-y-2.5 text-xs text-slate-700">
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input type="checkbox" class="checklist-item mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+                  <span><strong>Paraphrased Introduction:</strong> Restated the timeframe (Sep 2024–Sep 2025) and metrics without copying the prompt word-for-word.</span>
+                </label>
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input type="checkbox" class="checklist-item mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+                  <span><strong>Clear Overview:</strong> Identified the gentle downward trendline alongside sharp mid-year volatility (no raw data needed in overview).</span>
+                </label>
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input type="checkbox" class="checklist-item mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+                  <span><strong>Peak &amp; Trough Figures:</strong> Highlighted the April 2025 peak (~66.8K) and June 2025 trough (~52.4K).</span>
+                </label>
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input type="checkbox" class="checklist-item mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+                  <span><strong>KPI Comparisons:</strong> Accurately reported the final month (55.6K), +0.9% M/M rise, and -4.6% Y/Y decline.</span>
+                </label>
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input type="checkbox" class="checklist-item mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+                  <span><strong>&ge;150 Words &amp; Objective Tone:</strong> Met minimum length with zero speculation about *why* tickets rose or fell.</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GUIDED ANALYSIS & CLASSROOM MODE -->
+      <div id="studio-tab-guided" class="studio-tab-content hidden p-4 sm:p-6 space-y-6">
+        <!-- Step-by-Step Reveal & Annotation Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Progressive Reveal Slider -->
+          <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Step-by-Step Reveal</h3>
+              <span id="reveal-label" class="text-xs font-semibold text-emerald-800">All 13 Months Visible</span>
+            </div>
+            <input id="reveal-slider" type="range" min="1" max="13" value="13" class="w-full accent-emerald-800 cursor-pointer" />
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-reveal-step="1" class="reveal-step-btn px-2.5 py-1 rounded text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100">Start</button>
+              <button type="button" data-reveal-step="4" class="reveal-step-btn px-2.5 py-1 rounded text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100">+ Q4 2024</button>
+              <button type="button" data-reveal-step="7" class="reveal-step-btn px-2.5 py-1 rounded text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100">+ Q1 2025</button>
+              <button type="button" data-reveal-step="10" class="reveal-step-btn px-2.5 py-1 rounded text-[11px] font-medium bg-white border border-slate-300 hover:bg-slate-100">+ Q2 2025</button>
+              <button type="button" data-reveal-step="13" class="reveal-step-btn px-2.5 py-1 rounded text-[11px] font-semibold bg-emerald-800 text-white border border-emerald-800">Full + KPI</button>
+            </div>
+          </div>
+
+          <!-- Classroom Canvas Annotation Overlay -->
+          <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Classroom Annotation Layer</h3>
+              <span id="ink-status" class="text-xs font-medium text-slate-500">Drawing Off</span>
+            </div>
+            <p class="text-xs text-slate-600">Draw directly over the chart and KPI panel during live walkthroughs.</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-ink-highlighter" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 transition">
+                Yellow Highlighter
+              </button>
+              <button id="btn-ink-pen" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 transition">
+                Coral Pen
+              </button>
+              <button id="btn-ink-off" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                Pointer Mode
+              </button>
+              <button id="btn-ink-clear" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+                Clear Ink
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Feature Spotlight Cards -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Key Feature Spotlight Cards (Click to Highlight on Chart)</h3>
+            <button type="button" onclick="applyHighlight('none')" class="text-xs text-emerald-800 hover:underline font-medium">Reset Highlight</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <button type="button" data-spotlight-card="trendline"
+              class="text-left p-3.5 rounded-lg border border-slate-200 hover:border-emerald-700 hover:bg-emerald-50/40 transition space-y-1.5">
+              <div class="text-xs font-bold text-emerald-900">1. Overall Trajectory (Overview)</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Gradual downward trendline from ~60.1K to ~55.7K despite sharp mid-year volatility.
+              </p>
+            </button>
+
+            <button type="button" data-spotlight-card="peakTrough"
+              class="text-left p-3.5 rounded-lg border border-slate-200 hover:border-amber-500 hover:bg-amber-50/40 transition space-y-1.5">
+              <div class="text-xs font-bold text-amber-800">2. Extreme Volatility in Q2 2025</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Sharp surge to the annual peak in April (66.8K) followed by a steep drop to June's trough (52.4K, a 14.4K / -21.6% swing).
+              </p>
+            </button>
+
+            <button type="button" data-spotlight-card="q4"
+              class="text-left p-3.5 rounded-lg border border-slate-200 hover:border-emerald-700 hover:bg-emerald-50/40 transition space-y-1.5">
+              <div class="text-xs font-bold text-slate-900">3. Early Rise &amp; Winter Dip</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Initial uptick across Q4 2024 (58.3K &rarr; 62.3K) before falling to a winter low in January 2025 (53.5K).
+              </p>
+            </button>
+
+            <button type="button" data-spotlight-card="yy"
+              class="text-left p-3.5 rounded-lg border border-slate-200 hover:border-emerald-700 hover:bg-emerald-50/40 transition space-y-1.5">
+              <div class="text-xs font-bold text-slate-900">4. Recent Performance (KPI)</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Final month (55.6K) edged up slightly M/M (+0.9%) yet remained 4.6% lower year-over-year.
+              </p>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: ACADEMIC LANGUAGE & OVERVIEW BANK -->
+      <div id="studio-tab-language" class="studio-tab-content hidden p-4 sm:p-6 space-y-5">
+        <p class="text-xs text-slate-500">Click any phrase chip below to copy it and insert it directly into your Essay Pad.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Category 1 -->
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Paraphrasing &amp; Opening Frames</h4>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">The line graph and accompanying summary panel illustrate...</button>
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">monthly volume of service tickets recorded over a 13-month period</button>
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">from September 2024 to September 2025</button>
+            </div>
+          </div>
+
+          <!-- Category 2 -->
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Overall Trends &amp; Trendlines</h4>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">followed a gentle downward trajectory overall</button>
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">despite pronounced mid-year fluctuations</button>
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">exhibited notable cyclical volatility</button>
+            </div>
+          </div>
+
+          <!-- Category 3 -->
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Peaks, Troughs &amp; Volatility</h4>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">peaked sharply at approximately 66.8K in April 2025</button>
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">plummeted to a 13-month low of 52.4K two months later</button>
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">experienced its widest quarterly swing in Q2 2025</button>
+            </div>
+          </div>
+
+          <!-- Category 4 -->
+          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/60 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Reporting KPI Comparisons (M/M &amp; Y/Y)</h4>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">registered a marginal 0.9% month-on-month uptick</button>
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">stood 4.6% below the figure recorded a year earlier</button>
+              <button type="button" class="phrase-chip px-2.5 py-1 rounded-md text-xs bg-white border border-slate-200 hover:border-emerald-700 hover:text-emerald-900 transition text-left">closed the period at 55.6K tickets</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Band 8 Model Overview Preview (Blurred until clicked) -->
+        <div class="p-4 rounded-lg border border-emerald-200 bg-emerald-50/40 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-900">Band 8 Model Overview Preview</h4>
+            <button id="btn-reveal-overview" type="button" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white transition">
+              Reveal Model Overview
+            </button>
+          </div>
+          <p id="model-overview-text" class="blur-reveal font-exam text-[15px] leading-relaxed text-slate-800 pt-1">
+            Overall, although monthly service ticket volumes fluctuated considerably across the 13-month timeframe, the underlying trendline declined steadily from just over 60K to under 56K. The most dramatic movement occurred during the second quarter of 2025, which encompassed both the annual peak in April and the lowest point in June. By the end of the period, ticket numbers had edged up marginally compared with the previous month, yet remained noticeably lower than a year earlier.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================================
+       CONCEALED GEAR-ICON CONFIGURATOR DRAWER (Hidden on initial load)
+       ========================================================================= -->
+  <div id="config-backdrop" class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] hidden transition-opacity no-print"></div>
+
+  <aside id="config-drawer" class="drawer-panel fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col no-print" aria-hidden="true">
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">Visualization Configurator</h2>
+        <p class="text-[11px] text-slate-500">Live data editor, spotlight focus &amp; export tools</p>
+      </div>
+      <button id="btn-close-config" type="button" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-900 transition" aria-label="Close Configurator">
+        ✕
+      </button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="grid grid-cols-3 border-b border-slate-200 text-xs font-semibold bg-white">
+      <button type="button" data-config-tab="data" class="config-tab-btn py-2.5 border-b-2 border-emerald-800 text-emerald-900">Data &amp; Labels</button>
+      <button type="button" data-config-tab="focus" class="config-tab-btn py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Visibility &amp; Focus</button>
+      <button type="button" data-config-tab="display" class="config-tab-btn py-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Display &amp; Export</button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+      <!-- CONFIG TAB 1: DATA & LABELS -->
+      <div id="config-tab-data" class="config-tab-content space-y-4">
+        <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-[11.5px] leading-relaxed text-amber-950">
+          <strong>Data Precision Note:</strong> Sep 2024 (58.3K), Aug 2025 (55.1K), and Sep 2025 (55.6K) are mathematically anchored to the KPI card (+0.9% M/M, -4.6% Y/Y). Intermediate monthly points (Oct 2024–Jul 2025) were visually estimated from the 3K grid scale and can be fine-tuned below.
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-generate-variant" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white transition">
+            Generate Practice Variant
+          </button>
+          <button id="btn-reset-original" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+            Reset to Original
+          </button>
+        </div>
+
+        <!-- 13-Month Editable Numeric Table -->
+        <div class="border border-slate-200 rounded-lg overflow-hidden">
+          <table class="w-full text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="text-left py-2 px-3 font-semibold">Month</th>
+                <th class="text-left py-2 px-2 font-semibold">QTR</th>
+                <th class="text-right py-2 px-3 font-semibold">Tickets (K)</th>
+              </tr>
+            </thead>
+            <tbody id="data-editor-tbody" class="divide-y divide-slate-100">
+              <!-- Populated dynamically by renderConfigurator() -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Editable Titles & Prompt -->
+        <div class="space-y-3 pt-2 border-t border-slate-200">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Chart Title</label>
+            <input id="input-chart-title" type="text" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 focus:outline-none focus:border-emerald-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">KPI Panel Header</label>
+            <input id="input-kpi-title" type="text" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 focus:outline-none focus:border-emerald-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Task Prompt Description</label>
+            <textarea id="input-prompt-body" rows="3" class="w-full px-3 py-1.5 text-xs rounded-md border border-slate-300 focus:outline-none focus:border-emerald-700"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIG TAB 2: VISIBILITY & FOCUS -->
+      <div id="config-tab-focus" class="config-tab-content hidden space-y-5">
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Layer Visibility</h3>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800"># of STs Line</span>
+            <input type="checkbox" data-vis-toggle="line" class="w-4 h-4 accent-emerald-800" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">MAX &amp; MIN Markers</span>
+            <input type="checkbox" data-vis-toggle="maxMin" class="w-4 h-4 accent-emerald-800" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">OLS Trendline</span>
+            <input type="checkbox" data-vis-toggle="trendline" class="w-4 h-4 accent-emerald-800" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">QTR Marker Dividers</span>
+            <input type="checkbox" data-vis-toggle="qtrMarkers" class="w-4 h-4 accent-emerald-800" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">KPI Summary Panel</span>
+            <input type="checkbox" data-vis-toggle="kpiPanel" class="w-4 h-4 accent-emerald-800" />
+          </label>
+        </div>
+
+        <div class="space-y-2.5 pt-2 border-t border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">One-Click Spotlight Focus</h3>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-focus-chip="none" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">All Clear</button>
+            <button type="button" data-focus-chip="peakTrough" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">Peak &amp; Trough (Apr/Jun)</button>
+            <button type="button" data-focus-chip="trendline" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">Overall Trendline</button>
+            <button type="button" data-focus-chip="q4" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">Q4 2024 (Oct–Dec)</button>
+            <button type="button" data-focus-chip="q1" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">Q1 2025 (Jan–Mar)</button>
+            <button type="button" data-focus-chip="q2" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">Q2 2025 (Apr–Jun)</button>
+            <button type="button" data-focus-chip="q3" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">Q3 2025 (Jul–Sep)</button>
+            <button type="button" data-focus-chip="mm" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">M/M Pair (Aug&rarr;Sep)</button>
+            <button type="button" data-focus-chip="yy" class="focus-chip px-2.5 py-1.5 rounded-md text-xs font-medium border border-slate-300 bg-white hover:bg-slate-100">Y/Y Pair (Sep 24&rarr;Sep 25)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIG TAB 3: DISPLAY & EXPORT -->
+      <div id="config-tab-display" class="config-tab-content hidden space-y-5">
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Display Options</h3>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">Show Exact Data Labels</span>
+            <input type="checkbox" data-disp-toggle="showDataLabels" class="w-4 h-4 accent-emerald-800" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">Show Horizontal Gridlines</span>
+            <input type="checkbox" data-disp-toggle="showGridlines" class="w-4 h-4 accent-emerald-800" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">Smooth Curve Segments</span>
+            <input type="checkbox" data-disp-toggle="smoothCurve" class="w-4 h-4 accent-emerald-800" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">Show Quarter Banner Labels</span>
+            <input type="checkbox" data-disp-toggle="showQuarterBanners" class="w-4 h-4 accent-emerald-800" />
+          </label>
+          <label class="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <span class="text-xs font-medium text-slate-800">Hide Values (Recall Drill)</span>
+            <input type="checkbox" data-disp-toggle="recallMode" class="w-4 h-4 accent-emerald-800" />
+          </label>
+        </div>
+
+        <!-- Theme Presets -->
+        <div class="space-y-2 pt-2 border-t border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Theme Presets</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-theme-btn="exam-clean" class="theme-btn py-2 px-2 rounded-lg text-xs font-semibold border border-emerald-800 bg-emerald-50 text-emerald-900">Exam Clean</button>
+            <button type="button" data-theme-btn="high-contrast" class="theme-btn py-2 px-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700">Projector</button>
+            <button type="button" data-theme-btn="print-friendly" class="theme-btn py-2 px-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white text-slate-700">Print-Friendly</button>
+          </div>
+        </div>
+
+        <!-- Export / Import Tools -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Export &amp; Import</h3>
+          <button id="btn-download-png" type="button" class="w-full py-2.5 px-3 rounded-lg text-xs font-semibold bg-emerald-800 hover:bg-emerald-900 text-white transition">
+            Download PNG Snapshot (Chart + KPI)
+          </button>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-export-json" type="button" class="py-2 px-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">Export JSON</button>
+            <label class="py-2 px-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition text-center cursor-pointer">
+              Import JSON
+              <input id="input-import-json" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="btn-export-csv" type="button" class="py-2 px-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       APPLICATION JAVASCRIPT (Modular Central State Architecture)
+       ========================================================================= -->
+  <script>
+    /* -------------------------------------------------------------------------
+       1. CENTRAL APPLICATION STATE
+       ------------------------------------------------------------------------- */
+    const ORIGINAL_DATA = [
+      { id: 0,  short: 'SEP', year: '2024', label: 'Sep 2024', quarter: 'Q3 2024', value: 58.3 },
+      { id: 1,  short: 'OCT', year: '2024', label: 'Oct 2024', quarter: 'Q4 2024', value: 61.9 },
+      { id: 2,  short: 'NOV', year: '2024', label: 'Nov 2024', quarter: 'Q4 2024', value: 62.3 },
+      { id: 3,  short: 'DEC', year: '2024', label: 'Dec 2024', quarter: 'Q4 2024', value: 57.6 },
+      { id: 4,  short: 'JAN', year: '2025', label: 'Jan 2025', quarter: 'Q1 2025', value: 53.5 },
+      { id: 5,  short: 'FEB', year: '2025', label: 'Feb 2025', quarter: 'Q1 2025', value: 56.8 },
+      { id: 6,  short: 'MAR', year: '2025', label: 'Mar 2025', quarter: 'Q1 2025', value: 57.8 },
+      { id: 7,  short: 'APR', year: '2025', label: 'Apr 2025', quarter: 'Q2 2025', value: 66.8 },
+      { id: 8,  short: 'MAY', year: '2025', label: 'May 2025', quarter: 'Q2 2025', value: 56.2 },
+      { id: 9,  short: 'JUN', year: '2025', label: 'Jun 2025', quarter: 'Q2 2025', value: 52.4 },
+      { id: 10, short: 'JUL', year: '2025', label: 'Jul 2025', quarter: 'Q3 2025', value: 58.5 },
+      { id: 11, short: 'AUG', year: '2025', label: 'Aug 2025', quarter: 'Q3 2025', value: 55.1 },
+      { id: 12, short: 'SEP', year: '2025', label: 'Sep 2025', quarter: 'Q3 2025', value: 55.6 }
+    ];
+
+    const APP_STATE = {
+      visualType: 'mixed',
+      prompt: {
+        lead: 'You should spend about 20 minutes on this task.',
+        body: 'The line graph and summary panel below show the monthly number of service tickets (STs) recorded between September 2024 and September 2025, together with the overall trendline, quarterly markers, and recent month-over-month (M/M) and year-over-year (Y/Y) changes.',
+        instruction: 'Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.'
+      },
+      titles: {
+        chart: '# of Service Tickets',
+        kpi: '# of STs'
+      },
+      originalData: ORIGINAL_DATA.map(d => ({ ...d })),
+      currentData: ORIGINAL_DATA.map(d => ({ ...d })),
+      visibility: {
+        line: true,
+        maxMin: true,
+        trendline: true,
+        qtrMarkers: true,
+        kpiPanel: true
+      },
+      highlighted: {
+        mode: 'none',       // 'none' | 'peakTrough' | 'trendline' | 'q4' | 'q1' | 'q2' | 'q3' | 'mm' | 'yy' | 'point'
+        indices: []
+      },
+      display: {
+        showDataLabels: false,
+        showGridlines: false,
+        smoothCurve: false,
+        showQuarterBanners: false,
+        recallMode: false,
+        theme: 'exam-clean',
+        revealCount: 13
+      },
+      studio: {
+        isOpen: false,
+        activeTab: 'practice',
+        timerSeconds: 1200,
+        timerRunning: false,
+        inkMode: 'off' // 'off' | 'highlighter' | 'pen'
+      },
+      modules: {}
+    };
+
+    let chartInstance = null;
+    let timerInterval = null;
+    let hoverX = null;
+
+    /* -------------------------------------------------------------------------
+       2. UTILITY HELPERS & MATH (OLS REGRESSION, TOASTS, CLIPBOARD)
+       ------------------------------------------------------------------------- */
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg pointer-events-auto transition-all duration-300 opacity-0 translate-y-2';
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    /**
+     * Computes Ordinary Least Squares (OLS) linear regression across active points.
+     */
+    function computeOLS(values) {
+      const valid = [];
+      values.forEach((v, i) => {
+        if (v !== null && !Number.isNaN(v)) valid.push({ x: i, y: v });
+      });
+      const n = valid.length;
+      if (n < 2) return values.map(v => v);
+
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (const p of valid) {
+        sumX += p.x;
+        sumY += p.y;
+        sumXY += p.x * p.y;
+        sumXX += p.x * p.x;
+      }
+      const denom = n * sumXX - sumX * sumX;
+      const slope = denom === 0 ? 0 : (n * sumXY - sumX * sumY) / denom;
+      const intercept = (sumY - slope * sumX) / n;
+
+      return values.map((v, i) => (v === null ? null : +(intercept + slope * i).toFixed(2)));
+    }
+
+    /**
+     * Finds MAX and MIN indices among currently visible points.
+     */
+    function getMaxMinIndices(values) {
+      let maxIdx = -1, minIdx = -1;
+      let maxVal = -Infinity, minVal = Infinity;
+      values.forEach((v, i) => {
+        if (v === null || Number.isNaN(v)) return;
+        if (v > maxVal) { maxVal = v; maxIdx = i; }
+        if (v < minVal) { minVal = v; minIdx = i; }
+      });
+      return { maxIdx, minIdx, maxVal, minVal };
+    }
+
+    /* -------------------------------------------------------------------------
+       3. CORE RENDERING FUNCTIONS
+       ------------------------------------------------------------------------- */
+    function renderPrompt() {
+      const container = document.getElementById('prompt-container');
+      container.innerHTML = `
+        <p class="italic text-slate-600">${APP_STATE.prompt.lead}</p>
+        <p class="font-medium text-slate-900">${APP_STATE.prompt.body}</p>
+        <p class="text-slate-700">${APP_STATE.prompt.instruction}</p>
+      `;
+    }
+
+    function renderKPIPanel() {
+      const panel = document.getElementById('right-kpi-panel');
+      const leftPanel = document.getElementById('left-chart-panel');
+
+      if (!APP_STATE.visibility.kpiPanel) {
+        panel.classList.add('hidden');
+        leftPanel.classList.remove('min-[900px]:w-[76%]');
+        leftPanel.classList.add('min-[900px]:w-full');
+        return;
+      } else {
+        panel.classList.remove('hidden');
+        leftPanel.classList.add('min-[900px]:w-[76%]');
+        leftPanel.classList.remove('min-[900px]:w-full');
+      }
+
+      document.getElementById('kpi-title-display').textContent = APP_STATE.titles.kpi;
+
+      const data = APP_STATE.currentData;
+      const lastVal = data[12].value;
+      const prevVal = data[11].value;
+      const yearAgoVal = data[0].value;
+
+      const mmPct = prevVal ? ((lastVal - prevVal) / prevVal) * 100 : 0;
+      const yyPct = yearAgoVal ? ((lastVal - yearAgoVal) / yearAgoVal) * 100 : 0;
+
+      const recall = APP_STATE.display.recallMode;
+      document.getElementById('kpi-hero-value').textContent = recall ? '—' : `${lastVal.toFixed(1)}K`;
+      document.getElementById('kpi-mm-val').textContent = recall ? '—' : `${mmPct >= 0 ? '+' : ''}${mmPct.toFixed(1)}%`;
+      document.getElementById('kpi-yy-val').textContent = recall ? '—' : `${yyPct >= 0 ? '+' : ''}${yyPct.toFixed(1)}%`;
+
+      const colorUpBad = getCSSVar('--kpi-up-bad');
+      const colorDownGood = getCSSVar('--kpi-down-good');
+
+      const upTriangle = (color) => `
+        <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
+          <polygon points="17,2 32,28 2,28" fill="${color}" />
+        </svg>`;
+      const downTriangle = (color) => `
+        <svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true">
+          <polygon points="2,2 32,2 17,28" fill="${color}" />
+        </svg>`;
+
+      document.getElementById('kpi-mm-arrow').innerHTML = mmPct >= 0 ? upTriangle(colorUpBad) : downTriangle(colorDownGood);
+      document.getElementById('kpi-yy-arrow').innerHTML = yyPct >= 0 ? upTriangle(colorUpBad) : downTriangle(colorDownGood);
+
+      // Active button highlight states
+      document.getElementById('kpi-mm-btn').classList.toggle('is-active', APP_STATE.highlighted.mode === 'mm');
+      document.getElementById('kpi-yy-btn').classList.toggle('is-active', APP_STATE.highlighted.mode === 'yy');
+    }
+
+    /**
+     * Custom Chart.js Plugin: QTR Marker lines, Quarter Banners, Spotlight Band, Hover Crosshair & Data Labels
+     */
+    const customVisualPlugin = {
+      id: 'customVisualPlugin',
+      beforeDatasetsDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea) return;
+        const xScale = scales.x;
+
+        ctx.save();
+
+        // 1. Vertical QTR Marker lines at exact half-step boundaries (0.5, 3.5, 6.5, 9.5)
+        if (APP_STATE.visibility.qtrMarkers) {
+          const boundaries = [
+            { pos: 0.5, label: 'Q4 2024', start: 0.5, end: 3.5 },
+            { pos: 3.5, label: 'Q1 2025', start: 3.5, end: 6.5 },
+            { pos: 6.5, label: 'Q2 2025', start: 6.5, end: 9.5 },
+            { pos: 9.5, label: 'Q3 2025', start: 9.5, end: 12.2 }
+          ];
+          ctx.strokeStyle = getCSSVar('--series-qtr');
+          ctx.lineWidth = 1;
+
+          boundaries.forEach(b => {
+            const xPx = xScale.getPixelForValue(b.pos);
+            ctx.beginPath();
+            ctx.moveTo(xPx, chartArea.top);
+            ctx.lineTo(xPx, chartArea.bottom);
+            ctx.stroke();
+
+            // Optional Quarter Banner Labels
+            if (APP_STATE.display.showQuarterBanners) {
+              const xStart = xScale.getPixelForValue(b.start);
+              const xEnd = Math.min(chartArea.right, xScale.getPixelForValue(b.end));
+              const center = (xStart + xEnd) / 2;
+              ctx.fillStyle = '#64748b';
+              ctx.font = '600 10.5px Inter, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(b.label, center, chartArea.top + 12);
+            }
+          });
+        }
+
+        // 2. Spotlight Region Shading for Quarter modes
+        const qRanges = {
+          q4: [0.5, 3.5],
+          q1: [3.5, 6.5],
+          q2: [6.5, 9.5],
+          q3: [9.5, 12.2]
+        };
+        if (qRanges[APP_STATE.highlighted.mode]) {
+          const [s, e] = qRanges[APP_STATE.highlighted.mode];
+          const x1 = xScale.getPixelForValue(s);
+          const x2 = Math.min(chartArea.right, xScale.getPixelForValue(e));
+          ctx.fillStyle = 'rgba(67, 151, 130, 0.09)';
+          ctx.fillRect(x1, chartArea.top, x2 - x1, chartArea.bottom - chartArea.top);
+        }
+
+        // 3. Smooth Hover Crosshair
+        if (hoverX !== null && hoverX >= chartArea.left && hoverX <= chartArea.right) {
+          ctx.strokeStyle = 'rgba(31, 68, 56, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(hoverX, chartArea.top);
+          ctx.lineTo(hoverX, chartArea.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.restore();
+      },
+
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || meta.hidden || APP_STATE.display.recallMode) return;
+
+        const showAllLabels = APP_STATE.display.showDataLabels;
+        const hlMode = APP_STATE.highlighted.mode;
+        const hlIndices = APP_STATE.highlighted.indices;
+
+        ctx.save();
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+
+        meta.data.forEach((pt, idx) => {
+          const val = chart.data.datasets[0].data[idx];
+          if (val === null || val === undefined) return;
+
+          const isHighlighted = hlIndices.includes(idx);
+          if (!showAllLabels && !(hlMode !== 'none' && hlMode !== 'trendline' && isHighlighted)) return;
+
+          ctx.fillStyle = isHighlighted ? '#1F4438' : '#334155';
+          const yOffset = idx === 9 ? 18 : -11; // Place June trough label neatly below point
+          ctx.fillText(`${val.toFixed(1)}K`, pt.x, pt.y + yOffset);
+        });
+
+        ctx.restore();
+      }
+    };
+
+    function renderVisual() {
+      document.getElementById('chart-title-display').textContent = APP_STATE.titles.chart;
+      document.getElementById('recall-badge').classList.toggle('hidden', !APP_STATE.display.recallMode);
+
+      // Sync legend button states
+      document.querySelectorAll('.legend-item').forEach(btn => {
+        const key = btn.getAttribute('data-legend');
+        btn.classList.toggle('is-off', !APP_STATE.visibility[key]);
+      });
+
+      renderKPIPanel();
+
+      const revealCount = APP_STATE.display.revealCount;
+      const activeValues = APP_STATE.currentData.map((d, i) => (i < revealCount ? d.value : null));
+      const trendValues = computeOLS(activeValues);
+      const { maxIdx, minIdx } = getMaxMinIndices(activeValues);
+
+      // Auto-adjust Y-axis gracefully if edited values exceed 49K-70K
+      const validVals = activeValues.filter(v => v !== null);
+      const dataMin = validVals.length ? Math.min(...validVals) : 49;
+      const dataMax = validVals.length ? Math.max(...validVals) : 70;
+      const yMin = dataMin < 49 ? Math.floor((dataMin - 2) / 3) * 3 : 49;
+      const yMax = dataMax > 70 ? Math.ceil((dataMax + 2) / 3) * 3 : 70;
+
+      const xLabels = APP_STATE.currentData.map((d, i) => {
+        if (i === 0) return ['SEP', '2024'];
+        if (i === 4) return ['JAN', '2025'];
+        return d.short;
+      });
+
+      const teal = getCSSVar('--series-teal');
+      const gold = getCSSVar('--series-gold');
+      const trendColor = getCSSVar('--series-trend');
+
+      const hlMode = APP_STATE.highlighted.mode;
+      const hlIndices = APP_STATE.highlighted.indices;
+      const isDimming = hlMode !== 'none';
+
+      // Point radius & color logic for main series + MAX/MIN
+      const pointRadii = activeValues.map((v, i) => {
+        if (v === null) return 0;
+        if (APP_STATE.visibility.maxMin && (i === maxIdx || i === minIdx)) return 6.5;
+        if (isDimming && hlIndices.includes(i)) return 5.5;
+        return 0;
+      });
+
+      const pointBg = activeValues.map((v, i) => {
+        if (APP_STATE.visibility.maxMin && (i === maxIdx || i === minIdx)) return gold;
+        if (isDimming && hlIndices.includes(i)) return teal;
+        return teal;
+      });
+
+      const lineColor = (hlMode === 'trendline') ? 'rgba(67, 151, 130, 0.25)' : teal;
+      const trendLineColor = (isDimming && hlMode !== 'trendline') ? 'rgba(31, 68, 56, 0.22)' : trendColor;
+
+      const datasets = [
+        {
+          label: '# of STs',
+          data: activeValues,
+          hidden: !APP_STATE.visibility.line,
+          borderColor: lineColor,
+          backgroundColor: teal,
+          borderWidth: 2.6,
+          tension: APP_STATE.display.smoothCurve ? 0.32 : 0,
+          pointRadius: pointRadii,
+          pointHoverRadius: 6.5,
+          pointBackgroundColor: pointBg,
+          pointBorderColor: pointBg,
+          pointBorderWidth: 1.5,
+          segment: {
+            borderColor: ctx => {
+              if (!isDimming || hlMode === 'trendline') return lineColor;
+              if (hlMode === 'mm' || hlMode === 'yy' || hlMode === 'peakTrough' || hlMode === 'point') {
+                return 'rgba(67, 151, 130, 0.35)';
+              }
+              const inRegion = hlIndices.includes(ctx.p0DataIndex) && hlIndices.includes(ctx.p1DataIndex);
+              return inRegion ? teal : 'rgba(67, 151, 130, 0.22)';
+            }
+          },
+          order: 2
+        },
+        {
+          label: 'Trendline',
+          data: trendValues,
+          hidden: !APP_STATE.visibility.trendline,
+          borderColor: trendLineColor,
+          borderWidth: hlMode === 'trendline' ? 4 : 3,
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          tension: 0,
+          order: 1
+        }
+      ];
+
+      const ctx = document.getElementById('tickets-chart').getContext('2d');
+
+      if (chartInstance) {
+        chartInstance.data.labels = xLabels;
+        chartInstance.data.datasets = datasets;
+        chartInstance.options.scales.y.min = yMin;
+        chartInstance.options.scales.y.max = yMax;
+        chartInstance.options.scales.y.grid.display = APP_STATE.display.showGridlines;
+        chartInstance.options.scales.y.ticks.callback = (v) => APP_STATE.display.recallMode ? '' : `${v}K`;
+        chartInstance.update();
+        return;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: xLabels, datasets },
+        plugins: [customVisualPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          layout: {
+            padding: { top: 14, right: 14, left: 2, bottom: 2 }
+          },
+          onHover: (event, elements, chart) => {
+            if (event.x !== undefined) {
+              hoverX = event.x;
+              chart.draw();
+            }
+          },
+          onClick: (event, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              if (APP_STATE.highlighted.mode === 'point' && APP_STATE.highlighted.indices[0] === idx) {
+                applyHighlight('none');
+              } else {
+                applyHighlight('point', [idx]);
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: true,
+              backgroundColor: 'rgba(15, 23, 42, 0.94)',
+              titleFont: { family: 'Inter', size: 12.5, weight: '700' },
+              bodyFont: { family: 'Inter', size: 12 },
+              padding: 11,
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  const d = APP_STATE.currentData[idx];
+                  return `${d.label}  (${d.quarter})`;
+                },
+                label: (item) => {
+                  if (item.datasetIndex !== 0) return null;
+                  if (APP_STATE.display.recallMode) return 'Values hidden (Recall Drill Mode)';
+                  const idx = item.dataIndex;
+                  const val = item.parsed.y;
+                  const baseline = APP_STATE.currentData[0].value;
+                  const prev = idx > 0 ? APP_STATE.currentData[idx - 1].value : null;
+                  const mm = prev ? (((val - prev) / prev) * 100).toFixed(1) : null;
+                  const vsBase = (((val - baseline) / baseline) * 100).toFixed(1);
+
+                  const lines = [`Tickets: ${val.toFixed(1)}K`];
+                  if (mm !== null) lines.push(`M/M Change: ${mm >= 0 ? '+' : ''}${mm}%`);
+                  if (idx > 0) lines.push(`vs Sep 2024: ${vsBase >= 0 ? '+' : ''}${vsBase}%`);
+
+                  const { maxIdx: mx, minIdx: mn } = getMaxMinIndices(
+                    APP_STATE.currentData.map((d, i) => (i < APP_STATE.display.revealCount ? d.value : null))
+                  );
+                  if (idx === mx) lines.push('★ Annual Maximum (Peak)');
+                  if (idx === mn) lines.push('★ Annual Minimum (Trough)');
+                  return lines;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: true, color: '#9ca3af', width: 1 },
+              ticks: {
+                color: '#1a1a1a',
+                font: { family: 'Inter', size: 12, weight: '500' },
+                padding: 6,
+                maxRotation: 0,
+                autoSkip: false
+              }
+            },
+            y: {
+              min: yMin,
+              max: yMax,
+              border: { display: true, color: '#9ca3af', width: 1 },
+              grid: {
+                display: APP_STATE.display.showGridlines,
+                color: '#e5e7eb'
+              },
+              ticks: {
+                stepSize: 3,
+                color: '#1a1a1a',
+                font: { family: 'Inter', size: 12, weight: '500' },
+                padding: 8,
+                callback: (v) => APP_STATE.display.recallMode ? '' : `${v}K`
+              }
+            }
+          }
+        }
+      });
+
+      // Clear hover crosshair on mouseleave
+      document.getElementById('tickets-chart').addEventListener('mouseleave', () => {
+        hoverX = null;
+        if (chartInstance) chartInstance.draw();
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       4. SPOTLIGHT / HIGHLIGHT CONTROLLER
+       ------------------------------------------------------------------------- */
+    function applyHighlight(mode, customIndices = []) {
+      const { maxIdx, minIdx } = getMaxMinIndices(
+        APP_STATE.currentData.map((d, i) => (i < APP_STATE.display.revealCount ? d.value : null))
+      );
+
+      let indices = [];
+      let label = '';
+
+      switch (mode) {
+        case 'peakTrough':
+          indices = [maxIdx, minIdx];
+          label = `Spotlight: Peak (${APP_STATE.currentData[maxIdx].label}) & Trough (${APP_STATE.currentData[minIdx].label})`;
+          break;
+        case 'trendline':
+          indices = [];
+          label = 'Spotlight: Overall OLS Downward Trendline';
+          break;
+        case 'q4':
+          indices = [1, 2, 3];
+          label = 'Spotlight: Q4 2024 (Oct–Dec 2024)';
+          break;
+        case 'q1':
+          indices = [4, 5, 6];
+          label = 'Spotlight: Q1 2025 (Jan–Mar 2025)';
+          break;
+        case 'q2':
+          indices = [7, 8, 9];
+          label = 'Spotlight: Q2 2025 (Apr–Jun 2025)';
+          break;
+        case 'q3':
+          indices = [10, 11, 12];
+          label = 'Spotlight: Q3 2025 (Jul–Sep 2025)';
+          break;
+        case 'mm':
+          indices = [11, 12];
+          label = 'Spotlight: Month-over-Month Pair (Aug 2025 → Sep 2025)';
+          break;
+        case 'yy':
+          indices = [0, 12];
+          label = 'Spotlight: Year-over-Year Pair (Sep 2024 → Sep 2025)';
+          break;
+        case 'point':
+          indices = customIndices;
+          label = `Spotlight: ${APP_STATE.currentData[customIndices[0]].label} (${APP_STATE.currentData[customIndices[0]].value.toFixed(1)}K)`;
+          break;
+        default:
+          mode = 'none';
+          indices = [];
+          label = '';
+      }
+
+      APP_STATE.highlighted = { mode, indices };
+
+      const bar = document.getElementById('active-status-bar');
+      if (mode === 'none') {
+        bar.classList.add('hidden');
+      } else {
+        document.getElementById('active-status-text').textContent = label;
+        bar.classList.remove('hidden');
+      }
+
+      // Update focus chips in configurator
+      document.querySelectorAll('.focus-chip').forEach(chip => {
+        const active = chip.getAttribute('data-focus-chip') === mode;
+        chip.classList.toggle('bg-emerald-800', active);
+        chip.classList.toggle('text-white', active);
+        chip.classList.toggle('border-emerald-800', active);
+        chip.classList.toggle('bg-white', !active);
+      });
+
+      renderVisual();
+    }
+
+    /* -------------------------------------------------------------------------
+       5. CONFIGURATOR DRAWER RENDERING & BINDINGS
+       ------------------------------------------------------------------------- */
+    function renderConfigurator() {
+      const tbody = document.getElementById('data-editor-tbody');
+      tbody.innerHTML = '';
+
+      APP_STATE.currentData.forEach((d, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="py-1.5 px-3 font-medium text-slate-800">${d.label}</td>
+          <td class="py-1.5 px-2 text-slate-500">${d.quarter}</td>
+          <td class="py-1.5 px-3 text-right">
+            <input type="number" step="0.1" min="0" max="200" value="${d.value.toFixed(1)}" data-month-idx="${idx}"
+              class="w-20 text-right px-2 py-1 rounded border border-slate-300 text-xs font-mono focus:outline-none focus:border-emerald-700" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Live numeric input listeners
+      tbody.querySelectorAll('input[data-month-idx]').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.getAttribute('data-month-idx'), 10);
+          const val = parseFloat(e.target.value);
+          if (!Number.isNaN(val) && val >= 0) {
+            APP_STATE.currentData[idx].value = val;
+            renderVisual();
+          }
+        });
+      });
+
+      // Titles & prompt inputs
+      document.getElementById('input-chart-title').value = APP_STATE.titles.chart;
+      document.getElementById('input-kpi-title').value = APP_STATE.titles.kpi;
+      document.getElementById('input-prompt-body').value = APP_STATE.prompt.body;
+
+      // Visibility checkboxes
+      document.querySelectorAll('[data-vis-toggle]').forEach(cb => {
+        cb.checked = APP_STATE.visibility[cb.getAttribute('data-vis-toggle')];
+      });
+
+      // Display checkboxes
+      document.querySelectorAll('[data-disp-toggle]').forEach(cb => {
+        cb.checked = APP_STATE.display[cb.getAttribute('data-disp-toggle')];
+      });
+    }
+
+    function openConfigurator() {
+      document.getElementById('config-backdrop').classList.remove('hidden');
+      const drawer = document.getElementById('config-drawer');
+      drawer.classList.add('is-open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeConfigurator() {
+      document.getElementById('config-backdrop').classList.add('hidden');
+      const drawer = document.getElementById('config-drawer');
+      drawer.classList.remove('is-open');
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    /* -------------------------------------------------------------------------
+       6. EXPORT PNG SNAPSHOT (COMPOSITES CHART CANVAS + KPI PANEL)
+       ------------------------------------------------------------------------- */
+    function downloadCompositePNG() {
+      const chartCanvas = document.getElementById('tickets-chart');
+      const outW = 1240;
+      const outH = 520;
+      const off = document.createElement('canvas');
+      off.width = outW;
+      off.height = outH;
+      const ctx = off.getContext('2d');
+
+      // White background + outer 2px border
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.strokeStyle = '#1a1a1a';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, outW - 4, outH - 4);
+
+      const splitX = APP_STATE.visibility.kpiPanel ? Math.round(outW * 0.76) : outW;
+
+      // Left Panel Header
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = 'bold 24px Inter, sans-serif';
+      ctx.fillText(APP_STATE.titles.chart, 28, 42);
+
+      // Thin horizontal divider
+      ctx.strokeStyle = '#d1d5db';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(4, 58);
+      ctx.lineTo(splitX - 2, 58);
+      ctx.stroke();
+
+      // Legend Row
+      ctx.font = '500 16px Inter, sans-serif';
+      ctx.fillStyle = getCSSVar('--series-teal');
+      ctx.fillRect(30, 80, 18, 3);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillText('# of STs', 56, 87);
+
+      ctx.fillStyle = getCSSVar('--series-gold');
+      ctx.beginPath();
+      ctx.arc(170, 82, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillText('MAX & MIN', 184, 87);
+
+      ctx.fillStyle = getCSSVar('--series-trend');
+      ctx.fillRect(310, 80, 20, 3.5);
+      ctx.fillStyle = '#1a1a1a';
+      ctx.fillText('Trendline', 338, 87);
+
+      ctx.fillText('+ QTR Marker', 460, 87);
+
+      // Draw Chart.js canvas
+      ctx.drawImage(chartCanvas, 18, 108, splitX - 36, outH - 126);
+
+      // Right KPI Panel
+      if (APP_STATE.visibility.kpiPanel) {
+        ctx.strokeStyle = '#1a1a1a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(splitX, 2);
+        ctx.lineTo(splitX, outH - 2);
+        ctx.stroke();
+
+        const cx = splitX + (outW - splitX) / 2;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1a1a1a';
+        ctx.font = 'bold 24px Inter, sans-serif';
+        ctx.fillText(APP_STATE.titles.kpi, cx, 46);
+
+        const data = APP_STATE.currentData;
+        const lastVal = data[12].value;
+        const mmPct = ((lastVal - data[11].value) / data[11].value) * 100;
+        const yyPct = ((lastVal - data[0].value) / data[0].value) * 100;
+
+        ctx.font = '800 50px Inter, sans-serif';
+        ctx.fillText(`${lastVal.toFixed(1)}K`, cx, 210);
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText('tickets last', cx, 244);
+        ctx.fillText('month', cx, 270);
+
+        // M/M & Y/Y
+        const leftCol = splitX + (outW - splitX) * 0.28;
+        const rightCol = splitX + (outW - splitX) * 0.72;
+        ctx.font = 'bold 18px Inter, sans-serif';
+        ctx.fillText('M/M', leftCol, 345);
+        ctx.fillText('Y/Y', rightCol, 345);
+
+        const drawTri = (x, y, isUp, color) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          if (isUp) {
+            ctx.moveTo(x, y - 16);
+            ctx.lineTo(x + 18, y + 16);
+            ctx.lineTo(x - 18, y + 16);
+          } else {
+            ctx.moveTo(x - 18, y - 16);
+            ctx.lineTo(x + 18, y - 16);
+            ctx.lineTo(x, y + 16);
+          }
+          ctx.closePath();
+          ctx.fill();
+        };
+
+        drawTri(leftCol, 385, mmPct >= 0, mmPct >= 0 ? getCSSVar('--kpi-up-bad') : getCSSVar('--kpi-down-good'));
+        drawTri(rightCol, 385, yyPct >= 0, yyPct >= 0 ? getCSSVar('--kpi-up-bad') : getCSSVar('--kpi-down-good'));
+
+        ctx.fillStyle = '#1a1a1a';
+        ctx.font = '600 19px Inter, sans-serif';
+        ctx.fillText(`${mmPct >= 0 ? '+' : ''}${mmPct.toFixed(1)}%`, leftCol, 434);
+        ctx.fillText(`${yyPct >= 0 ? '+' : ''}${yyPct.toFixed(1)}%`, rightCol, 434);
+      }
+
+      const link = document.createElement('a');
+      link.download = 'ielts-service-tickets-chart.png';
+      link.href = off.toDataURL('image/png');
+      link.click();
+      showToast('PNG Snapshot downloaded');
+    }
+
+    /* -------------------------------------------------------------------------
+       7. IELTS LEARNING STUDIO MODULE REGISTRATION
+       ------------------------------------------------------------------------- */
+    function registerModule(name, initFn) {
+      APP_STATE.modules[name] = initFn;
+      initFn();
+    }
+
+    function initLearningStudio() {
+      // Toggle Studio Panel
+      const btnToggle = document.getElementById('btn-toggle-studio');
+      const panel = document.getElementById('learning-studio-panel');
+      const chevron = document.getElementById('studio-chevron');
+
+      btnToggle.addEventListener('click', () => {
+        APP_STATE.studio.isOpen = !APP_STATE.studio.isOpen;
+        panel.classList.toggle('hidden', !APP_STATE.studio.isOpen);
+        btnToggle.setAttribute('aria-expanded', String(APP_STATE.studio.isOpen));
+        chevron.style.transform = APP_STATE.studio.isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // Studio Tabs
+      document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-studio-tab');
+          document.querySelectorAll('.studio-tab-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('border-emerald-800', active);
+            b.classList.toggle('text-emerald-900', active);
+            b.classList.toggle('font-semibold', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-slate-600', !active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          document.querySelectorAll('.studio-tab-content').forEach(c => {
+            c.classList.toggle('hidden', c.id !== `studio-tab-${target}`);
+          });
+        });
+      });
+
+      // --- 20:00 Countdown Timer ---
+      const timerDisplay = document.getElementById('timer-display');
+      function updateTimerUI() {
+        const s = APP_STATE.studio.timerSeconds;
+        const mins = Math.floor(s / 60).toString().padStart(2, '0');
+        const secs = (s % 60).toString().padStart(2, '0');
+        timerDisplay.textContent = `${mins}:${secs}`;
+
+        timerDisplay.classList.remove('text-slate-900', 'text-amber-700', 'bg-amber-50', 'text-red-700', 'bg-red-50');
+        if (s <= 60) {
+          timerDisplay.classList.add('text-red-700', 'bg-red-50');
+        } else if (s <= 300) {
+          timerDisplay.classList.add('text-amber-700', 'bg-amber-50');
+        } else {
+          timerDisplay.classList.add('text-slate-900');
+        }
+      }
+
+      document.getElementById('btn-timer-start').addEventListener('click', () => {
+        if (APP_STATE.studio.timerRunning) return;
+        APP_STATE.studio.timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (APP_STATE.studio.timerSeconds > 0) {
+            APP_STATE.studio.timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            APP_STATE.studio.timerRunning = false;
+            showToast('20 minutes elapsed! Review your Task 1 response.');
+          }
+        }, 1000);
+      });
+
+      document.getElementById('btn-timer-pause').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        APP_STATE.studio.timerRunning = false;
+      });
+
+      document.getElementById('btn-timer-reset').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        APP_STATE.studio.timerRunning = false;
+        APP_STATE.studio.timerSeconds = 1200;
+        updateTimerUI();
+      });
+
+      // --- Essay Pad, Word Counter & Auto-save ---
+      const essayEl = document.getElementById('essay-textarea');
+      const STORAGE_KEY = 'ielts_st_essay_draft_v1';
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) essayEl.value = saved;
+      } catch (e) {}
+
+      function updateWordStats() {
+        const text = essayEl.value;
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        const chars = text.length;
+        const paras = text.trim() ? text.trim().split(/\n\s*\n/).filter(Boolean).length : 0;
+
+        document.getElementById('word-count').textContent = words;
+        document.getElementById('char-count').textContent = chars;
+        document.getElementById('para-count').textContent = paras;
+
+        const pct = Math.min(100, (words / 150) * 100);
+        const bar = document.getElementById('word-progress-bar');
+        const badge = document.getElementById('word-status-badge');
+        bar.style.width = `${pct}%`;
+
+        if (words >= 150) {
+          bar.classList.remove('bg-amber-500');
+          bar.classList.add('bg-emerald-600');
+          badge.className = 'font-semibold text-emerald-700';
+          badge.textContent = 'Minimum 150 words reached ✓';
+        } else {
+          bar.classList.add('bg-amber-500');
+          bar.classList.remove('bg-emerald-600');
+          badge.className = 'font-semibold text-amber-700';
+          badge.textContent = `${150 - words} words remaining`;
+        }
+
+        try { localStorage.setItem(STORAGE_KEY, text); } catch (e) {}
+      }
+
+      essayEl.addEventListener('input', updateWordStats);
+      updateWordStats();
+
+      document.getElementById('btn-copy-essay').addEventListener('click', () => {
+        if (!essayEl.value.trim()) {
+          showToast('Essay pad is currently empty');
+          return;
+        }
+        copyTextSafe(essayEl.value);
+        showToast('Essay copied to clipboard');
+      });
+
+      document.getElementById('btn-download-essay').addEventListener('click', () => {
+        const blob = new Blob([essayEl.value || ''], { type: 'text/plain;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'ielts-task1-service-tickets-essay.txt';
+        link.click();
+        showToast('Essay downloaded as .txt');
+      });
+
+      // --- Step-by-Step Reveal Slider ---
+      const revealSlider = document.getElementById('reveal-slider');
+      const revealLabel = document.getElementById('reveal-label');
+
+      function setRevealCount(count) {
+        APP_STATE.display.revealCount = count;
+        revealSlider.value = count;
+        const lastLabel = APP_STATE.currentData[count - 1].label;
+        revealLabel.textContent = count === 13 ? 'All 13 Months Visible' : `Showing 1–${count} (through ${lastLabel})`;
+        renderVisual();
+      }
+
+      revealSlider.addEventListener('input', (e) => setRevealCount(parseInt(e.target.value, 10)));
+      document.querySelectorAll('.reveal-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => setRevealCount(parseInt(btn.getAttribute('data-reveal-step'), 10)));
+      });
+
+      // --- Key Feature Spotlight Cards ---
+      document.querySelectorAll('[data-spotlight-card]').forEach(card => {
+        card.addEventListener('click', () => {
+          const mode = card.getAttribute('data-spotlight-card');
+          applyHighlight(APP_STATE.highlighted.mode === mode ? 'none' : mode);
+        });
+      });
+
+      // --- Classroom Canvas Annotation Layer ---
+      const inkCanvas = document.getElementById('annotation-canvas');
+      const inkCtx = inkCanvas.getContext('2d');
+      let drawing = false;
+
+      function resizeInkCanvas() {
+        const stage = document.getElementById('visual-stage');
+        const rect = stage.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        inkCanvas.width = rect.width;
+        inkCanvas.height = rect.height;
+      }
+      window.addEventListener('resize', resizeInkCanvas);
+      setTimeout(resizeInkCanvas, 150);
+
+      function setInkMode(mode) {
+        APP_STATE.studio.inkMode = mode;
+        inkCanvas.classList.toggle('is-drawing', mode !== 'off');
+        const status = document.getElementById('ink-status');
+        status.textContent = mode === 'off' ? 'Drawing Off' : (mode === 'highlighter' ? 'Yellow Highlighter Active' : 'Coral Pen Active');
+        if (mode !== 'off') resizeInkCanvas();
+      }
+
+      function getPos(e) {
+        const rect = inkCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function startDraw(e) {
+        if (APP_STATE.studio.inkMode === 'off') return;
+        drawing = true;
+        const pos = getPos(e);
+        inkCtx.beginPath();
+        inkCtx.moveTo(pos.x, pos.y);
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        const pos = getPos(e);
+        inkCtx.lineCap = 'round';
+        inkCtx.lineJoin = 'round';
+        if (APP_STATE.studio.inkMode === 'highlighter') {
+          inkCtx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+          inkCtx.lineWidth = 16;
+        } else {
+          inkCtx.strokeStyle = 'rgba(217, 113, 110, 0.9)';
+          inkCtx.lineWidth = 3;
+        }
+        inkCtx.lineTo(pos.x, pos.y);
+        inkCtx.stroke();
+      }
+
+      function endDraw() { drawing = false; }
+
+      inkCanvas.addEventListener('mousedown', startDraw);
+      inkCanvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      inkCanvas.addEventListener('touchstart', startDraw, { passive: true });
+      inkCanvas.addEventListener('touchmove', moveDraw, { passive: true });
+      window.addEventListener('touchend', endDraw);
+
+      document.getElementById('btn-ink-highlighter').addEventListener('click', () => setInkMode('highlighter'));
+      document.getElementById('btn-ink-pen').addEventListener('click', () => setInkMode('pen'));
+      document.getElementById('btn-ink-off').addEventListener('click', () => setInkMode('off'));
+      document.getElementById('btn-ink-clear').addEventListener('click', () => {
+        inkCtx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+        showToast('Annotation ink cleared');
+      });
+
+      // --- Academic Language Chips & Model Overview ---
+      document.querySelectorAll('.phrase-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const phrase = chip.textContent.trim();
+          copyTextSafe(phrase);
+          const sep = essayEl.value && !essayEl.value.endsWith(' ') ? ' ' : '';
+          essayEl.value += sep + phrase;
+          updateWordStats();
+          showToast('Phrase copied & inserted into Essay Pad');
+        });
+      });
+
+      const overviewText = document.getElementById('model-overview-text');
+      const btnRevealOverview = document.getElementById('btn-reveal-overview');
+      btnRevealOverview.addEventListener('click', () => {
+        const revealed = overviewText.classList.toggle('is-revealed');
+        btnRevealOverview.textContent = revealed ? 'Hide Model Overview' : 'Reveal Model Overview';
+      });
+    }
+
+    /* -------------------------------------------------------------------------
+       8. WIRE UP GLOBAL EVENT LISTENERS & INITIALIZE
+       ------------------------------------------------------------------------- */
+    function initEventListeners() {
+      // Legend toggles
+      document.querySelectorAll('.legend-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-legend');
+          APP_STATE.visibility[key] = !APP_STATE.visibility[key];
+          renderConfigurator();
+          renderVisual();
+        });
+      });
+
+      // KPI M/M and Y/Y direct spotlight clicks
+      document.getElementById('kpi-mm-btn').addEventListener('click', () => {
+        applyHighlight(APP_STATE.highlighted.mode === 'mm' ? 'none' : 'mm');
+      });
+      document.getElementById('kpi-yy-btn').addEventListener('click', () => {
+        applyHighlight(APP_STATE.highlighted.mode === 'yy' ? 'none' : 'yy');
+      });
+
+      // Clear Spotlight button
+      document.getElementById('btn-clear-spotlight').addEventListener('click', () => applyHighlight('none'));
+
+      // Configurator Open / Close
+      document.getElementById('btn-open-config').addEventListener('click', openConfigurator);
+      document.getElementById('btn-close-config').addEventListener('click', closeConfigurator);
+      document.getElementById('config-backdrop').addEventListener('click', closeConfigurator);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeConfigurator();
+      });
+
+      // Configurator Tabs
+      document.querySelectorAll('.config-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-config-tab');
+          document.querySelectorAll('.config-tab-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('border-emerald-800', active);
+            b.classList.toggle('text-emerald-900', active);
+            b.classList.toggle('border-transparent', !active);
+            b.classList.toggle('text-slate-500', !active);
+          });
+          document.querySelectorAll('.config-tab-content').forEach(c => {
+            c.classList.toggle('hidden', c.id !== `config-tab-${tab}`);
+          });
+        });
+      });
+
+      // Generate Practice Variant
+      document.getElementById('btn-generate-variant').addEventListener('click', () => {
+        APP_STATE.currentData = APP_STATE.originalData.map(d => {
+          const delta = (Math.random() * 6.4) - 3.2;
+          const next = Math.max(49.5, Math.min(69.5, +(d.value + delta).toFixed(1)));
+          return { ...d, value: next };
+        });
+        renderConfigurator();
+        renderVisual();
+        showToast('Generated new practice variant');
+      });
+
+      // Reset to Original
+      document.getElementById('btn-reset-original').addEventListener('click', () => {
+        APP_STATE.currentData = APP_STATE.originalData.map(d => ({ ...d }));
+        APP_STATE.titles = { chart: '# of Service Tickets', kpi: '# of STs' };
+        APP_STATE.prompt.body = 'The line graph and summary panel below show the monthly number of service tickets (STs) recorded between September 2024 and September 2025, together with the overall trendline, quarterly markers, and recent month-over-month (M/M) and year-over-year (Y/Y) changes.';
+        APP_STATE.display.revealCount = 13;
+        document.getElementById('reveal-slider').value = 13;
+        document.getElementById('reveal-label').textContent = 'All 13 Months Visible';
+        applyHighlight('none');
+        renderPrompt();
+        renderConfigurator();
+        renderVisual();
+        showToast('Reset to original exam data');
+      });
+
+      // Editable Titles & Prompt
+      document.getElementById('input-chart-title').addEventListener('input', (e) => {
+        APP_STATE.titles.chart = e.target.value;
+        renderVisual();
+      });
+      document.getElementById('input-kpi-title').addEventListener('input', (e) => {
+        APP_STATE.titles.kpi = e.target.value;
+        renderVisual();
+      });
+      document.getElementById('input-prompt-body').addEventListener('input', (e) => {
+        APP_STATE.prompt.body = e.target.value;
+        renderPrompt();
+      });
+
+      // Visibility Checkboxes
+      document.querySelectorAll('[data-vis-toggle]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          APP_STATE.visibility[cb.getAttribute('data-vis-toggle')] = cb.checked;
+          renderVisual();
+        });
+      });
+
+      // Spotlight Chips
+      document.querySelectorAll('.focus-chip').forEach(chip => {
+        chip.addEventListener('click', () => applyHighlight(chip.getAttribute('data-focus-chip')));
+      });
+
+      // Display Checkboxes
+      document.querySelectorAll('[data-disp-toggle]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          APP_STATE.display[cb.getAttribute('data-disp-toggle')] = cb.checked;
+          renderVisual();
+        });
+      });
+
+      // Theme Presets
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const theme = btn.getAttribute('data-theme-btn');
+          APP_STATE.display.theme = theme;
+          document.documentElement.setAttribute('data-theme', theme);
+          document.querySelectorAll('.theme-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('border-emerald-800', active);
+            b.classList.toggle('bg-emerald-50', active);
+            b.classList.toggle('text-emerald-900', active);
+            b.classList.toggle('border-slate-300', !active);
+            b.classList.toggle('bg-white', !active);
+            b.classList.toggle('text-slate-700', !active);
+          });
+          renderVisual();
+        });
+      });
+
+      // Export PNG, JSON, CSV & Import JSON
+      document.getElementById('btn-download-png').addEventListener('click', downloadCompositePNG);
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = JSON.stringify({
+          titles: APP_STATE.titles,
+          prompt: APP_STATE.prompt,
+          data: APP_STATE.currentData
+        }, null, 2);
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+        link.download = 'ielts-service-tickets-data.json';
+        link.click();
+        showToast('Exported JSON');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.data) && parsed.data.length === 13) {
+              APP_STATE.currentData = parsed.data;
+              if (parsed.titles) APP_STATE.titles = parsed.titles;
+              if (parsed.prompt) APP_STATE.prompt = parsed.prompt;
+              renderPrompt();
+              renderConfigurator();
+              renderVisual();
+              showToast('Imported JSON successfully');
+            } else {
+              showToast('Invalid JSON format (expected 13 months)');
+            }
+          } catch (err) {
+            showToast('Could not parse JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const rows = [['Month', 'Quarter', 'Tickets (K)']];
+        APP_STATE.currentData.forEach(d => rows.push([d.label, d.quarter, d.value.toFixed(1)]));
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        link.download = 'ielts-service-tickets.csv';
+        link.click();
+        showToast('Exported CSV');
+      });
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPrompt();
+      renderConfigurator();
+      renderVisual();
+      initEventListeners();
+      registerModule('learningStudio', initLearningStudio);
+    });
+  </script>
+</body>
+</html>
