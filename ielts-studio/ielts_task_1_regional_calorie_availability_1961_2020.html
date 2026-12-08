@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Academic Writing Task 1 — Daily Per Capita Calorie Availability (1961–2020)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Source Serif 4 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js v4.4.4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Source Serif 4"', 'Georgia', 'Cambria', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Theme-specific surface and typography tokens */
+    body[data-theme="exam-clean"] {
+      background-color: #f8f9fa;
+      color: #0f172a;
+    }
+
+    body[data-theme="projector"] {
+      background-color: #ffffff;
+      color: #020617;
+    }
+
+    body[data-theme="projector"] .exam-sheet {
+      max-width: 1100px;
+    }
+
+    body[data-theme="projector"] .prompt-text {
+      font-size: 1.125rem;
+      line-height: 1.75;
+    }
+
+    body[data-theme="print"] {
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    body[data-theme="print"] .exam-card {
+      box-shadow: none !important;
+      border-color: #94a3b8 !important;
+    }
+
+    /* Subtle scrollbar for data table */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Hide number input spinners for cleaner editable grid */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Print media optimization */
+    @media print {
+      #configurator-trigger,
+      #configurator-backdrop,
+      #configurator-drawer,
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .exam-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="exam-clean" class="font-sans antialiased min-h-screen py-6 sm:py-10 px-4 sm:px-6 transition-colors duration-200">
+
+  <!-- Main Centered Academic Exam Sheet -->
+  <main class="exam-sheet mx-auto max-w-[980px] space-y-6 transition-all duration-200">
+
+    <!-- 1. QUESTION HEADER CARD -->
+    <section id="prompt-card" class="exam-card bg-white border border-slate-200/90 rounded-xl shadow-sm p-6 sm:p-8">
+      <!-- Metadata Badge Row -->
+      <div class="flex flex-wrap items-center gap-2 mb-4 pb-3.5 border-b border-slate-100">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wider uppercase bg-slate-900 text-white">
+          ACADEMIC WRITING TASK 1
+        </span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600">
+          20 minutes
+        </span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-600">
+          At least 150 words
+        </span>
+      </div>
+
+      <!-- Verbatim IELTS Prompt Text -->
+      <div id="prompt-content" class="prompt-text font-serif text-[16.5px] leading-relaxed text-slate-800 space-y-3">
+        <!-- Populated dynamically by renderPrompt() -->
+      </div>
+    </section>
+
+    <!-- 2. PRIMARY VISUALIZATION STAGE -->
+    <section id="visual-card" class="exam-card relative bg-white border border-slate-200/90 rounded-xl shadow-sm p-6 sm:p-8">
+      <!-- Discrete Top-Right Gear Icon Button (Configurator Trigger) -->
+      <button
+        id="configurator-trigger"
+        type="button"
+        aria-label="Open Configurator"
+        title="Open Configurator"
+        class="absolute top-5 right-5 sm:top-6 sm:right-6 p-2.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-colors"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+
+      <!-- Chart Header -->
+      <header class="pr-12 mb-5">
+        <h1 id="chart-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+          Daily Per Capita Calorie Availability by World Region, 1961–2020
+        </h1>
+        <p id="chart-subtitle" class="text-sm text-slate-500 mt-1">
+          Average daily kilocalories (kcal) available per person
+        </p>
+      </header>
+
+      <!-- Interactive Custom HTML Legend -->
+      <div id="custom-legend" class="flex flex-wrap items-center gap-2 mb-5" role="group" aria-label="Region filter and spotlight legend">
+        <!-- Populated dynamically by renderLegend() -->
+      </div>
+
+      <!-- Responsive Chart Canvas Container -->
+      <div class="relative w-full h-[360px] sm:h-[430px] md:h-[460px]">
+        <canvas id="calorieChart" aria-label="Line graph of daily per capita calorie availability by world region from 1961 to 2020" role="img"></canvas>
+      </div>
+
+      <!-- Subtle Footer & Source Attribution -->
+      <footer class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+        <p id="chart-source">
+          Source: UN Food and Agriculture Organization (FAO), adapted from Spears &amp; Geruso, <em>After the Spike</em> (Figure 5.1).
+        </p>
+        <p class="text-[11px] text-slate-400 no-print">
+          Tip: Click any region pill or line to spotlight it.
+        </p>
+      </footer>
+    </section>
+
+  </main>
+
+  <!-- 3. CONCEALED CONFIGURATOR SLIDE-OVER DRAWER -->
+  <!-- Backdrop -->
+  <div
+    id="configurator-backdrop"
+    class="fixed inset-0 bg-slate-900/25 backdrop-blur-[1px] z-40 opacity-0 pointer-events-none transition-opacity duration-200"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Slide-Over Panel -->
+  <aside
+    id="configurator-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-title"
+    class="fixed inset-y-0 right-0 w-full max-w-[460px] bg-white shadow-2xl border-l border-slate-200 z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+      <div>
+        <h2 id="drawer-title" class="text-base font-semibold text-slate-900">Visual Configurator</h2>
+        <p class="text-xs text-slate-500">Customize data, focus, and display settings</p>
+      </div>
+      <button
+        id="configurator-close"
+        type="button"
+        aria-label="Close Configurator"
+        class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-colors"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="flex border-b border-slate-200 px-6 bg-slate-50/70" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        data-tab="data"
+        aria-selected="true"
+        class="drawer-tab flex-1 py-3 text-xs font-semibold border-b-2 border-slate-900 text-slate-900 transition-colors"
+      >
+        Data &amp; Labels
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-tab="series"
+        aria-selected="false"
+        class="drawer-tab flex-1 py-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors"
+      >
+        Series &amp; Focus
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-tab="display"
+        aria-selected="false"
+        class="drawer-tab flex-1 py-3 text-xs font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition-colors"
+      >
+        Display
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div id="drawer-body" class="flex-1 overflow-y-auto thin-scroll p-6 space-y-6">
+      <!-- TAB 1: DATA & LABELS -->
+      <div id="tab-panel-data" class="tab-panel space-y-5">
+        <!-- Subtle Info Callout -->
+        <div class="rounded-lg bg-slate-50 border border-slate-200/80 p-3.5 text-xs text-slate-600 leading-relaxed">
+          <strong class="font-semibold text-slate-800">Note:</strong> Exact point values were visually estimated from the printed gridlines in Figure 5.1 (p. 94) and can be fine-tuned below.
+        </div>
+
+        <!-- Title & Subtitle Inputs -->
+        <div class="space-y-3">
+          <div>
+            <label for="input-chart-title" class="block text-xs font-medium text-slate-700 mb-1">Chart Title</label>
+            <input
+              id="input-chart-title"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-slate-400"
+            />
+          </div>
+          <div>
+            <label for="input-chart-subtitle" class="block text-xs font-medium text-slate-700 mb-1">Subtitle</label>
+            <input
+              id="input-chart-subtitle"
+              type="text"
+              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-slate-400"
+            />
+          </div>
+        </div>
+
+        <!-- Region Names Editor -->
+        <div>
+          <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wider mb-2.5">Region Labels</h3>
+          <div id="region-names-editor" class="grid grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Editable Numeric Data Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">Values (kcal / person / day)</h3>
+            <span class="text-[11px] text-slate-400">Instant redraw</span>
+          </div>
+          <div class="border border-slate-200 rounded-lg overflow-hidden">
+            <div class="overflow-x-auto max-h-[300px] thin-scroll">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead id="data-grid-head" class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 text-slate-600 font-semibold">
+                  <!-- Populated dynamically -->
+                </thead>
+                <tbody id="data-grid-body" class="divide-y divide-slate-100 bg-white">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reset Action -->
+        <div class="pt-2 flex items-center justify-between">
+          <span id="reset-status" class="text-xs text-emerald-600 font-medium opacity-0 transition-opacity duration-200">
+            Restored original data
+          </span>
+          <button
+            id="btn-reset-original"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-colors"
+          >
+            Reset to Original
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: SERIES & FOCUS -->
+      <div id="tab-panel-series" class="tab-panel hidden space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            id="btn-show-all"
+            type="button"
+            class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors"
+          >
+            Show All
+          </button>
+          <button
+            id="btn-clear-highlights"
+            type="button"
+            class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 transition-colors"
+          >
+            Clear Highlights
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Toggle regions on/off to scaffold classroom walkthroughs, or spotlight one or more regions to dim the others to 15% opacity.
+        </p>
+
+        <div id="series-controls-list" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- TAB 3: DISPLAY -->
+      <div id="tab-panel-display" class="tab-panel hidden space-y-6">
+        <!-- Display Toggles -->
+        <div class="space-y-3.5">
+          <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">Chart Overlays &amp; Style</h3>
+
+          <!-- Toggle: Data Labels -->
+          <label class="flex items-center justify-between gap-4 p-3 rounded-lg border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Data Value Labels</div>
+              <div class="text-[11px] text-slate-500">Display exact kcal numbers above points</div>
+            </div>
+            <input id="toggle-datalabels" type="checkbox" class="sr-only peer" />
+            <div class="relative w-9 h-5 bg-slate-200 peer-focus:ring-2 peer-focus:ring-slate-300 rounded-full peer peer-checked:bg-slate-900 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <!-- Toggle: Gridlines -->
+          <label class="flex items-center justify-between gap-4 p-3 rounded-lg border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Gridlines</div>
+              <div class="text-[11px] text-slate-500">Horizontal reference gridlines every 250 kcal</div>
+            </div>
+            <input id="toggle-gridlines" type="checkbox" class="sr-only peer" />
+            <div class="relative w-9 h-5 bg-slate-200 peer-focus:ring-2 peer-focus:ring-slate-300 rounded-full peer peer-checked:bg-slate-900 after:content-[''] after:top-[2px] after:left-[2px] after:absolute after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <!-- Toggle: Smooth vs Straight -->
+          <label class="flex items-center justify-between gap-4 p-3 rounded-lg border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Smooth Curve Interpolation</div>
+              <div class="text-[11px] text-slate-500">Off uses crisp straight exam-style segments</div>
+            </div>
+            <input id="toggle-smooth" type="checkbox" class="sr-only peer" />
+            <div class="relative w-9 h-5 bg-slate-200 peer-focus:ring-2 peer-focus:ring-slate-300 rounded-full peer peer-checked:bg-slate-900 after:content-[''] after:top-[2px] after:left-[2px] after:absolute after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+
+          <!-- Toggle: 5-Region Average Reference Line -->
+          <label class="flex items-center justify-between gap-4 p-3 rounded-lg border border-slate-200/80 hover:bg-slate-50 cursor-pointer transition-colors">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">5-Region Average Reference Line</div>
+              <div class="text-[11px] text-slate-500">Dashed mean line across currently visible regions</div>
+            </div>
+            <input id="toggle-average" type="checkbox" class="sr-only peer" />
+            <div class="relative w-9 h-5 bg-slate-200 peer-focus:ring-2 peer-focus:ring-slate-300 rounded-full peer peer-checked:bg-slate-900 after:content-[''] after:top-[2px] after:left-[2px] after:absolute after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+          </label>
+        </div>
+
+        <!-- Theme Presets Selector -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-semibold text-slate-800 uppercase tracking-wider">Theme Presets</h3>
+          <div class="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Theme presets">
+            <button
+              type="button"
+              data-theme-preset="exam-clean"
+              class="theme-preset-btn text-left p-3 rounded-lg border transition-all"
+            >
+              <div class="text-xs font-semibold text-slate-900">Exam Clean (Default)</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Soft paper backdrop, academic palette, balanced legibility</div>
+            </button>
+
+            <button
+              type="button"
+              data-theme-preset="projector"
+              class="theme-preset-btn text-left p-3 rounded-lg border transition-all"
+            >
+              <div class="text-xs font-semibold text-slate-900">High-Contrast Projector</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Thicker strokes, bolder labels, optimized for classroom screens</div>
+            </button>
+
+            <button
+              type="button"
+              data-theme-preset="print"
+              class="theme-preset-btn text-left p-3 rounded-lg border transition-all"
+            >
+              <div class="text-xs font-semibold text-slate-900">Print-Friendly Monochrome</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">Grayscale lines with distinct dash patterns and point markers</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * =========================================================================
+     * CENTRAL STATE ARCHITECTURE
+     * =========================================================================
+     */
+    const INITIAL_DATA = {
+      years: ["1961", "1965", "1970", "1975", "1980", "1985", "1990", "1995", "2000", "2005", "2010", "2015", "2020"],
+      series: [
+        {
+          id: "europe",
+          label: "Europe",
+          color: "#1d4ed8",
+          printColor: "#111827",
+          printDash: [],
+          printPointStyle: "circle",
+          values: [3040, 3140, 3240, 3290, 3330, 3340, 3360, 3160, 3220, 3320, 3360, 3370, 3450]
+        },
+        {
+          id: "americas",
+          label: "Americas",
+          color: "#0f172a",
+          printColor: "#1f2937",
+          printDash: [8, 4],
+          printPointStyle: "rect",
+          values: [2550, 2600, 2690, 2720, 2870, 2930, 2950, 3060, 3130, 3210, 3260, 3300, 3370]
+        },
+        {
+          id: "oceania",
+          label: "Oceania",
+          color: "#0d9488",
+          printColor: "#4b5563",
+          printDash: [3, 3],
+          printPointStyle: "triangle",
+          values: [3020, 3090, 3090, 3040, 3000, 3060, 3140, 3050, 3000, 3080, 3160, 3150, 3110]
+        },
+        {
+          id: "asia",
+          label: "Asia",
+          color: "#d97706",
+          printColor: "#374151",
+          printDash: [10, 3, 2, 3],
+          printPointStyle: "rectRot",
+          values: [1790, 1970, 2050, 2060, 2200, 2360, 2430, 2530, 2590, 2630, 2700, 2810, 2910]
+        },
+        {
+          id: "africa",
+          label: "Africa",
+          color: "#be123c",
+          printColor: "#6b7280",
+          printDash: [2, 2],
+          printPointStyle: "crossRot",
+          values: [1990, 2040, 2110, 2130, 2220, 2230, 2300, 2380, 2440, 2530, 2570, 2580, 2570]
+        }
+      ]
+    };
+
+    const APP_STATE = {
+      prompt: {
+        rubricTop: "You should spend about 20 minutes on this task.",
+        question: "The line graph below shows the average daily calorie availability per person (in kilocalories) across five global regions between 1961 and 2020.",
+        instruction: "Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+        rubricBottom: "Write at least 150 words.",
+        title: "Daily Per Capita Calorie Availability by World Region, 1961–2020",
+        subtitle: "Average daily kilocalories (kcal) available per person",
+        unit: "kcal/person/day",
+        source: "Source: UN Food and Agriculture Organization (FAO), adapted from Spears & Geruso, <em>After the Spike</em> (Figure 5.1)."
+      },
+      visualType: "line",
+      originalData: JSON.parse(JSON.stringify(INITIAL_DATA)),
+      currentData: JSON.parse(JSON.stringify(INITIAL_DATA)),
+      visibility: {
+        europe: true,
+        americas: true,
+        oceania: true,
+        asia: true,
+        africa: true
+      },
+      highlighted: [],
+      display: {
+        showDataLabels: false,
+        showGridlines: true,
+        smoothLines: false,
+        showAverageLine: false,
+        theme: "exam-clean" // "exam-clean" | "projector" | "print"
+      },
+      modules: {}
+    };
+
+    let chartInstance = null;
+    let activeTab = "data";
+
+    /**
+     * =========================================================================
+     * UTILITY HELPERS
+     * =========================================================================
+     */
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function formatNumber(num) {
+      return Number(num).toLocaleString("en-US");
+    }
+
+    function computeAverageSeries() {
+      const visibleSeries = APP_STATE.currentData.series.filter(s => APP_STATE.visibility[s.id]);
+      if (visibleSeries.length === 0) return [];
+      return APP_STATE.currentData.years.map((_, idx) => {
+        const sum = visibleSeries.reduce((acc, s) => acc + (Number(s.values[idx]) || 0), 0);
+        return Math.round(sum / visibleSeries.length);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * CUSTOM CHART.JS PLUGIN: END-OF-LINE LABELS & OPTIONAL POINT VALUE LABELS
+     * =========================================================================
+     */
+    const academicOverlayPlugin = {
+      id: "academicOverlay",
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+
+        const isProjector = APP_STATE.display.theme === "projector";
+        const isPrint = APP_STATE.display.theme === "print";
+        const hasHighlights = APP_STATE.highlighted.length > 0;
+
+        // 1. Optional exact point value labels
+        if (APP_STATE.display.showDataLabels) {
+          ctx.save();
+          ctx.font = `${isProjector ? "600 11px" : "500 10px"} Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+
+          chart.data.datasets.forEach((dataset, dsIndex) => {
+            const meta = chart.getDatasetMeta(dsIndex);
+            if (meta.hidden) return;
+            const isAvg = dataset.seriesId === "__average__";
+            const isDimmed = !isAvg && hasHighlights && !APP_STATE.highlighted.includes(dataset.seriesId);
+            if (isDimmed) return;
+
+            ctx.fillStyle = isAvg ? "#64748b" : (isPrint ? "#111827" : dataset.baseColor);
+            meta.data.forEach((point, i) => {
+              // Show every other point on very narrow screens to prevent overlap
+              if (chart.width < 520 && i % 2 !== 0 && i !== meta.data.length - 1) return;
+              const val = dataset.data[i];
+              if (val == null) return;
+              ctx.fillText(formatNumber(val), point.x, point.y - 7);
+            });
+          });
+          ctx.restore();
+        }
+
+        // 2. Clean end-of-line direct region labels on the right margin
+        const labelItems = [];
+        chart.data.datasets.forEach((dataset, dsIndex) => {
+          const meta = chart.getDatasetMeta(dsIndex);
+          if (meta.hidden || !meta.data.length) return;
+          const lastPoint = meta.data[meta.data.length - 1];
+          if (!lastPoint) return;
+
+          const isAvg = dataset.seriesId === "__average__";
+          const isDimmed = !isAvg && hasHighlights && !APP_STATE.highlighted.includes(dataset.seriesId);
+
+          labelItems.push({
+            text: dataset.label,
+            y: lastPoint.y,
+            x: lastPoint.x + 10,
+            color: isAvg
+              ? "#64748b"
+              : (isPrint ? "#111827" : dataset.baseColor),
+            alpha: isDimmed ? 0.18 : 1,
+            bold: !isAvg && (!hasHighlights || APP_STATE.highlighted.includes(dataset.seriesId))
+          });
+        });
+
+        // Sort top-to-bottom and nudge apart if colliding
+        labelItems.sort((a, b) => a.y - b.y);
+        const minGap = isProjector ? 18 : 15;
+        for (let i = 1; i < labelItems.length; i++) {
+          if (labelItems[i].y - labelItems[i - 1].y < minGap) {
+            labelItems[i].y = labelItems[i - 1].y + minGap;
+          }
+        }
+
+        ctx.save();
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        labelItems.forEach(item => {
+          ctx.globalAlpha = item.alpha;
+          ctx.font = `${item.bold ? "600" : "500"} ${isProjector ? "13px" : "12px"} Inter, sans-serif`;
+          ctx.fillStyle = item.color;
+          ctx.fillText(item.text, item.x, item.y);
+        });
+        ctx.restore();
+      }
+    };
+
+    /**
+     * =========================================================================
+     * CORE RENDER FUNCTIONS
+     * =========================================================================
+     */
+    function renderPrompt() {
+      const container = document.getElementById("prompt-content");
+      const { rubricTop, question, instruction, rubricBottom } = APP_STATE.prompt;
+      container.innerHTML = `
+        <p class="text-slate-600">${rubricTop}</p>
+        <p class="font-semibold text-slate-900">${question}</p>
+        <p class="font-semibold text-slate-900">${instruction}</p>
+        <p class="text-slate-600">${rubricBottom}</p>
+      `;
+
+      document.getElementById("chart-title").textContent = APP_STATE.prompt.title;
+      document.getElementById("chart-subtitle").textContent = APP_STATE.prompt.subtitle;
+      document.getElementById("chart-source").innerHTML = APP_STATE.prompt.source;
+    }
+
+    function renderLegend() {
+      const legendEl = document.getElementById("custom-legend");
+      const hasHighlights = APP_STATE.highlighted.length > 0;
+      const isPrint = APP_STATE.display.theme === "print";
+
+      legendEl.innerHTML = "";
+
+      APP_STATE.currentData.series.forEach(series => {
+        const isVisible = APP_STATE.visibility[series.id];
+        const isHighlighted = APP_STATE.highlighted.includes(series.id);
+        const isDimmed = hasHighlights && !isHighlighted;
+        const swatchColor = isPrint ? series.printColor : series.color;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", String(isHighlighted));
+        btn.className = [
+          "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-slate-300",
+          !isVisible
+            ? "opacity-40 bg-slate-50 border-slate-200 text-slate-400 line-through"
+            : isHighlighted
+              ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+              : isDimmed
+                ? "bg-white border-slate-200 text-slate-400 opacity-50 hover:opacity-80"
+                : "bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+        ].join(" ");
+
+        btn.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${isHighlighted ? "#ffffff" : swatchColor}"></span>
+          <span>${series.label}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          if (!APP_STATE.visibility[series.id]) {
+            APP_STATE.visibility[series.id] = true;
+          }
+          applyHighlight(series.id);
+        });
+
+        legendEl.appendChild(btn);
+      });
+
+      // Add subtle Clear Highlight chip if any series is spotlighted
+      if (hasHighlights) {
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "text-xs font-medium text-slate-500 hover:text-slate-800 underline underline-offset-2 ml-1 px-1.5 py-1";
+        clearBtn.textContent = "Reset focus";
+        clearBtn.addEventListener("click", () => {
+          APP_STATE.highlighted = [];
+          renderVisual();
+          renderConfiguratorSeriesTab();
+        });
+        legendEl.appendChild(clearBtn);
+      }
+    }
+
+    function buildDatasets() {
+      const hasHighlights = APP_STATE.highlighted.length > 0;
+      const isProjector = APP_STATE.display.theme === "projector";
+      const isPrint = APP_STATE.display.theme === "print";
+
+      const datasets = APP_STATE.currentData.series.map(series => {
+        const isVisible = APP_STATE.visibility[series.id];
+        const isHighlighted = APP_STATE.highlighted.includes(series.id);
+        const isDimmed = hasHighlights && !isHighlighted;
+        const baseColor = isPrint ? series.printColor : series.color;
+
+        const strokeWidth = isHighlighted
+          ? (isProjector ? 4.5 : 3.5)
+          : isDimmed
+            ? 1.75
+            : (isProjector ? 3.25 : 2.35);
+
+        const strokeColor = isDimmed ? hexToRgba(baseColor, 0.15) : baseColor;
+        const pointRadius = isPrint
+          ? (isDimmed ? 2 : 4)
+          : isHighlighted
+            ? (isProjector ? 4.5 : 3.5)
+            : isDimmed
+              ? 0
+              : (isProjector ? 3 : 2.25);
+
+        return {
+          seriesId: series.id,
+          label: series.label,
+          baseColor: series.color,
+          data: series.values,
+          hidden: !isVisible,
+          borderColor: strokeColor,
+          backgroundColor: strokeColor,
+          borderWidth: strokeWidth,
+          borderDash: isPrint ? series.printDash : [],
+          pointStyle: isPrint ? series.printPointStyle : "circle",
+          pointRadius: pointRadius,
+          pointHoverRadius: isDimmed ? 3 : 6,
+          pointHoverBackgroundColor: baseColor,
+          pointHoverBorderColor: "#ffffff",
+          pointHoverBorderWidth: 2,
+          tension: APP_STATE.display.smoothLines ? 0.32 : 0.05,
+          fill: false
+        };
+      });
+
+      // Optional 5-Region Average Reference Line
+      if (APP_STATE.display.showAverageLine) {
+        const avgData = computeAverageSeries();
+        if (avgData.length > 0) {
+          datasets.push({
+            seriesId: "__average__",
+            label: "Mean",
+            baseColor: "#64748b",
+            data: avgData,
+            hidden: false,
+            borderColor: "#64748b",
+            backgroundColor: "#64748b",
+            borderWidth: isProjector ? 2.5 : 1.75,
+            borderDash: [6, 5],
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: APP_STATE.display.smoothLines ? 0.32 : 0.05,
+            fill: false
+          });
+        }
+      }
+
+      return datasets;
+    }
+
+    function renderVisual() {
+      // Apply body theme attribute
+      document.body.setAttribute("data-theme", APP_STATE.display.theme);
+      renderLegend();
+
+      const ctx = document.getElementById("calorieChart").getContext("2d");
+      const isProjector = APP_STATE.display.theme === "projector";
+      const isPrint = APP_STATE.display.theme === "print";
+      const datasets = buildDatasets();
+
+      const tickFontSize = isProjector ? 13 : 12;
+      const gridColor = isPrint ? "#d1d5db" : (isProjector ? "#cbd5e1" : "#e2e8f0");
+      const axisTextColor = isPrint ? "#111827" : (isProjector ? "#0f172a" : "#475569");
+
+      const config = {
+        type: "line",
+        data: {
+          labels: APP_STATE.currentData.years,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 240
+          },
+          layout: {
+            padding: {
+              top: 16,
+              right: isProjector ? 88 : 78,
+              bottom: 6,
+              left: 4
+            }
+          },
+          interaction: {
+            mode: "index",
+            intersect: false
+          },
+          onClick: (event, elements) => {
+            if (!elements || elements.length === 0) return;
+            // Find nearest dataset to click
+            const clickedDatasetIndex = elements[0].datasetIndex;
+            const ds = chartInstance.data.datasets[clickedDatasetIndex];
+            if (ds && ds.seriesId && ds.seriesId !== "__average__") {
+              applyHighlight(ds.seriesId);
+            }
+          },
+          onHover: (event, elements) => {
+            event.native.target.style.cursor = elements.length ? "pointer" : "default";
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              enabled: true,
+              backgroundColor: "rgba(15, 23, 42, 0.96)",
+              titleColor: "#f8fafc",
+              bodyColor: "#e2e8f0",
+              borderColor: "rgba(148, 163, 184, 0.25)",
+              borderWidth: 1,
+              padding: 12,
+              cornerRadius: 8,
+              titleFont: {
+                family: "Inter, sans-serif",
+                size: 13,
+                weight: "700"
+              },
+              bodyFont: {
+                family: "Inter, sans-serif",
+                size: 12
+              },
+              displayColors: true,
+              boxPadding: 5,
+              itemSort: (a, b) => b.parsed.y - a.parsed.y,
+              callbacks: {
+                title: (items) => items.length ? `Year: ${items[0].label}` : "",
+                label: (context) => {
+                  const val = context.parsed.y;
+                  const ds = context.dataset;
+                  const baseline = ds.data[0];
+                  let pctText = "";
+                  if (baseline && baseline > 0) {
+                    const pct = ((val - baseline) / baseline) * 100;
+                    const sign = pct >= 0 ? "+" : "";
+                    pctText = ` (${sign}${pct.toFixed(1)}% since 1961)`;
+                  }
+                  return ` ${ds.label}: ${formatNumber(val)} kcal/person/day${pctText}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              },
+              border: {
+                color: isPrint ? "#374151" : "#cbd5e1"
+              },
+              ticks: {
+                color: axisTextColor,
+                font: {
+                  family: "Inter, sans-serif",
+                  size: tickFontSize,
+                  weight: isProjector ? "600" : "500"
+                },
+                padding: 8
+              }
+            },
+            y: {
+              min: 1750,
+              max: 3500,
+              border: {
+                display: false
+              },
+              grid: {
+                display: APP_STATE.display.showGridlines,
+                color: gridColor,
+                lineWidth: 1
+              },
+              ticks: {
+                stepSize: 250,
+                color: axisTextColor,
+                font: {
+                  family: "Inter, sans-serif",
+                  size: tickFontSize,
+                  weight: isProjector ? "600" : "500"
+                },
+                padding: 10,
+                callback: (value) => formatNumber(value)
+              },
+              title: {
+                display: true,
+                text: "Kilocalories (kcal) per person per day",
+                color: axisTextColor,
+                font: {
+                  family: "Inter, sans-serif",
+                  size: isProjector ? 13 : 12,
+                  weight: "600"
+                },
+                padding: { bottom: 10 }
+              }
+            }
+          }
+        },
+        plugins: [academicOverlayPlugin]
+      };
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+      chartInstance = new Chart(ctx, config);
+    }
+
+    /**
+     * =========================================================================
+     * SPOTLIGHT HIGHLIGHTING
+     * =========================================================================
+     */
+    function applyHighlight(seriesId) {
+      const idx = APP_STATE.highlighted.indexOf(seriesId);
+      if (idx === -1) {
+        APP_STATE.highlighted.push(seriesId);
+      } else {
+        APP_STATE.highlighted.splice(idx, 1);
+      }
+      renderVisual();
+      renderConfiguratorSeriesTab();
+    }
+
+    /**
+     * =========================================================================
+     * CONFIGURATOR RENDERING & BINDING
+     * =========================================================================
+     */
+    function renderConfigurator() {
+      renderConfiguratorDataTab();
+      renderConfiguratorSeriesTab();
+      renderConfiguratorDisplayTab();
+    }
+
+    function renderConfiguratorDataTab() {
+      const titleInput = document.getElementById("input-chart-title");
+      const subtitleInput = document.getElementById("input-chart-subtitle");
+      titleInput.value = APP_STATE.prompt.title;
+      subtitleInput.value = APP_STATE.prompt.subtitle;
+
+      // Region names editor
+      const namesEl = document.getElementById("region-names-editor");
+      namesEl.innerHTML = "";
+      APP_STATE.currentData.series.forEach((series, sIdx) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex items-center gap-2";
+        wrapper.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${series.color}"></span>
+          <input
+            type="text"
+            value="${series.label}"
+            data-series-name-idx="${sIdx}"
+            aria-label="Edit label for ${series.label}"
+            class="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          />
+        `;
+        namesEl.appendChild(wrapper);
+      });
+
+      namesEl.querySelectorAll("input[data-series-name-idx]").forEach(input => {
+        input.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.seriesNameIdx);
+          APP_STATE.currentData.series[idx].label = e.target.value || `Region ${idx + 1}`;
+          renderVisual();
+          renderConfiguratorSeriesTab();
+          // Update table header text in place
+          const th = document.querySelector(`th[data-col-idx="${idx}"]`);
+          if (th) th.textContent = APP_STATE.currentData.series[idx].label;
+        });
+      });
+
+      // Editable Numeric Grid
+      const thead = document.getElementById("data-grid-head");
+      const tbody = document.getElementById("data-grid-body");
+
+      thead.innerHTML = `
+        <tr>
+          <th class="px-2.5 py-2 text-left text-[11px] font-semibold text-slate-500">Year</th>
+          ${APP_STATE.currentData.series.map((s, idx) => `
+            <th data-col-idx="${idx}" class="px-2 py-2 text-right text-[11px] font-semibold text-slate-700">${s.label}</th>
+          `).join("")}
+        </tr>
+      `;
+
+      tbody.innerHTML = APP_STATE.currentData.years.map((year, yIdx) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="px-2.5 py-1.5 font-semibold text-slate-700 whitespace-nowrap">${year}</td>
+          ${APP_STATE.currentData.series.map((s, sIdx) => `
+            <td class="px-1 py-1">
+              <input
+                type="number"
+                step="10"
+                min="1000"
+                max="5000"
+                value="${s.values[yIdx]}"
+                data-s-idx="${sIdx}"
+                data-y-idx="${yIdx}"
+                aria-label="${s.label} ${year}"
+                class="w-full text-right rounded border border-transparent hover:border-slate-300 focus:border-slate-500 focus:bg-white bg-transparent px-1.5 py-1 text-xs text-slate-800 focus:outline-none"
+              />
+            </td>
+          `).join("")}
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("input[type='number']").forEach(input => {
+        input.addEventListener("input", (e) => {
+          const sIdx = Number(e.target.dataset.sIdx);
+          const yIdx = Number(e.target.dataset.yIdx);
+          const parsed = Number(e.target.value);
+          if (!Number.isNaN(parsed) && parsed > 0) {
+            APP_STATE.currentData.series[sIdx].values[yIdx] = parsed;
+            renderVisual();
+          }
+        });
+      });
+    }
+
+    function renderConfiguratorSeriesTab() {
+      const listEl = document.getElementById("series-controls-list");
+      listEl.innerHTML = "";
+
+      APP_STATE.currentData.series.forEach(series => {
+        const isVisible = APP_STATE.visibility[series.id];
+        const isHighlighted = APP_STATE.highlighted.includes(series.id);
+
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-200/80 bg-white";
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${series.color}"></span>
+            <span class="text-xs font-semibold text-slate-800 truncate">${series.label}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              data-spotlight-id="${series.id}"
+              class="px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-colors ${
+                isHighlighted
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50"
+              }"
+            >
+              ${isHighlighted ? "Spotlighted" : "Spotlight"}
+            </button>
+            <label class="inline-flex items-center cursor-pointer" title="Toggle visibility">
+              <input
+                type="checkbox"
+                data-vis-id="${series.id}"
+                class="sr-only peer"
+                ${isVisible ? "checked" : ""}
+              />
+              <div class="relative w-9 h-5 bg-slate-200 peer-focus:ring-2 peer-focus:ring-slate-300 rounded-full peer peer-checked:bg-slate-900 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      listEl.querySelectorAll("button[data-spotlight-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.spotlightId;
+          if (!APP_STATE.visibility[id]) {
+            APP_STATE.visibility[id] = true;
+          }
+          applyHighlight(id);
+        });
+      });
+
+      listEl.querySelectorAll("input[data-vis-id]").forEach(chk => {
+        chk.addEventListener("change", (e) => {
+          const id = e.target.dataset.visId;
+          APP_STATE.visibility[id] = e.target.checked;
+          if (!e.target.checked) {
+            APP_STATE.highlighted = APP_STATE.highlighted.filter(h => h !== id);
+          }
+          renderVisual();
+          renderConfiguratorSeriesTab();
+        });
+      });
+    }
+
+    function renderConfiguratorDisplayTab() {
+      document.getElementById("toggle-datalabels").checked = APP_STATE.display.showDataLabels;
+      document.getElementById("toggle-gridlines").checked = APP_STATE.display.showGridlines;
+      document.getElementById("toggle-smooth").checked = APP_STATE.display.smoothLines;
+      document.getElementById("toggle-average").checked = APP_STATE.display.showAverageLine;
+
+      document.querySelectorAll(".theme-preset-btn").forEach(btn => {
+        const isSelected = btn.dataset.themePreset === APP_STATE.display.theme;
+        btn.classList.toggle("border-slate-900", isSelected);
+        btn.classList.toggle("bg-slate-50", isSelected);
+        btn.classList.toggle("ring-1", isSelected);
+        btn.classList.toggle("ring-slate-900", isSelected);
+        btn.classList.toggle("border-slate-200", !isSelected);
+        btn.classList.toggle("bg-white", !isSelected);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * DRAWER OPEN / CLOSE & TAB NAVIGATION
+     * =========================================================================
+     */
+    function openDrawer() {
+      const backdrop = document.getElementById("configurator-backdrop");
+      const drawer = document.getElementById("configurator-drawer");
+      backdrop.classList.remove("opacity-0", "pointer-events-none");
+      drawer.classList.remove("translate-x-full");
+      document.getElementById("configurator-close").focus();
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById("configurator-backdrop");
+      const drawer = document.getElementById("configurator-drawer");
+      backdrop.classList.add("opacity-0", "pointer-events-none");
+      drawer.classList.add("translate-x-full");
+      document.getElementById("configurator-trigger").focus();
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".drawer-tab").forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.setAttribute("aria-selected", String(isActive));
+        btn.classList.toggle("border-slate-900", isActive);
+        btn.classList.toggle("text-slate-900", isActive);
+        btn.classList.toggle("font-semibold", isActive);
+        btn.classList.toggle("border-transparent", !isActive);
+        btn.classList.toggle("text-slate-500", !isActive);
+        btn.classList.toggle("font-medium", !isActive);
+      });
+
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("hidden", panel.id !== `tab-panel-${tabName}`);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * EXTENSIBLE MODULE REGISTRATION HOOK (Disabled by default)
+     * =========================================================================
+     */
+    function registerModule(name, moduleObj) {
+      APP_STATE.modules[name] = moduleObj;
+      if (typeof moduleObj.init === "function") {
+        moduleObj.init(APP_STATE);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    function bindStaticEvents() {
+      // Drawer open/close
+      document.getElementById("configurator-trigger").addEventListener("click", openDrawer);
+      document.getElementById("configurator-close").addEventListener("click", closeDrawer);
+      document.getElementById("configurator-backdrop").addEventListener("click", closeDrawer);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDrawer();
+      });
+
+      // Tabs
+      document.querySelectorAll(".drawer-tab").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Title & subtitle editing
+      document.getElementById("input-chart-title").addEventListener("input", (e) => {
+        APP_STATE.prompt.title = e.target.value;
+        document.getElementById("chart-title").textContent = APP_STATE.prompt.title;
+      });
+
+      document.getElementById("input-chart-subtitle").addEventListener("input", (e) => {
+        APP_STATE.prompt.subtitle = e.target.value;
+        document.getElementById("chart-subtitle").textContent = APP_STATE.prompt.subtitle;
+      });
+
+      // Reset to Original
+      document.getElementById("btn-reset-original").addEventListener("click", () => {
+        APP_STATE.currentData = JSON.parse(JSON.stringify(APP_STATE.originalData));
+        APP_STATE.prompt.title = "Daily Per Capita Calorie Availability by World Region, 1961–2020";
+        APP_STATE.prompt.subtitle = "Average daily kilocalories (kcal) available per person";
+        renderPrompt();
+        renderVisual();
+        renderConfigurator();
+
+        const status = document.getElementById("reset-status");
+        status.classList.remove("opacity-0");
+        setTimeout(() => status.classList.add("opacity-0"), 2000);
+      });
+
+      // Series quick actions
+      document.getElementById("btn-show-all").addEventListener("click", () => {
+        Object.keys(APP_STATE.visibility).forEach(k => (APP_STATE.visibility[k] = true));
+        renderVisual();
+        renderConfiguratorSeriesTab();
+      });
+
+      document.getElementById("btn-clear-highlights").addEventListener("click", () => {
+        APP_STATE.highlighted = [];
+        renderVisual();
+        renderConfiguratorSeriesTab();
+      });
+
+      // Display toggles
+      document.getElementById("toggle-datalabels").addEventListener("change", (e) => {
+        APP_STATE.display.showDataLabels = e.target.checked;
+        renderVisual();
+      });
+
+      document.getElementById("toggle-gridlines").addEventListener("change", (e) => {
+        APP_STATE.display.showGridlines = e.target.checked;
+        renderVisual();
+      });
+
+      document.getElementById("toggle-smooth").addEventListener("change", (e) => {
+        APP_STATE.display.smoothLines = e.target.checked;
+        renderVisual();
+      });
+
+      document.getElementById("toggle-average").addEventListener("change", (e) => {
+        APP_STATE.display.showAverageLine = e.target.checked;
+        renderVisual();
+      });
+
+      // Theme presets
+      document.querySelectorAll(".theme-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          APP_STATE.display.theme = btn.dataset.themePreset;
+          renderVisual();
+          renderConfiguratorDisplayTab();
+        });
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderPrompt();
+      renderVisual();
+      renderConfigurator();
+      bindStaticEvents();
+    });
+  </script>
+</body>
+</html>
