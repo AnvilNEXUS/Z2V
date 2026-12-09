@@ -1,0 +1,3378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Academic Writing Task 1 — Global Hybrid Vehicle Sales</title>
+
+  <!-- Fonts: Inter for crisp UI/chart labels, Source Serif 4 for authentic academic exam typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Source Serif 4"', 'Georgia', 'Cambria', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js v4.4.3 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Theme variables for Exam Clean (default), High-Contrast Projector, and Print-Friendly */
+    :root {
+      --bg-page: #f7f6f2;
+      --bg-card: #ffffff;
+      --border-card: #e2e0d8;
+      --text-primary: #1e242b;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --prompt-bg: #faf9f6;
+      --prompt-border: #d6d3c9;
+      --badge-bg: #f1f0eb;
+      --badge-text: #374151;
+    }
+
+    body[data-theme="projector"] {
+      --bg-page: #eef1f5;
+      --bg-card: #ffffff;
+      --border-card: #1e293b;
+      --text-primary: #090d16;
+      --text-secondary: #1e293b;
+      --text-muted: #334155;
+      --prompt-bg: #f8fafc;
+      --prompt-border: #334155;
+      --badge-bg: #0f172a;
+      --badge-text: #ffffff;
+    }
+
+    body[data-theme="print"] {
+      --bg-page: #ffffff;
+      --bg-card: #ffffff;
+      --border-card: #111827;
+      --text-primary: #000000;
+      --text-secondary: #1f2937;
+      --text-muted: #374151;
+      --prompt-bg: #ffffff;
+      --prompt-border: #374151;
+      --badge-bg: #f3f4f6;
+      --badge-text: #111827;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .exam-card {
+      background-color: var(--bg-card);
+      border-color: var(--border-card);
+      transition: background-color 0.2s ease, border-color 0.2s ease, padding 0.2s ease;
+    }
+
+    .prompt-block {
+      background-color: var(--prompt-bg);
+      border-left-color: var(--prompt-border);
+    }
+
+    .rubric-badge {
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    /* Drawer smooth slide-over animation */
+    #config-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    #config-drawer {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Hide number input spinners for cleaner compact grid */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.45;
+    }
+
+    /* Subtle studio-linked chart ring when Learning Studio is driving the chart */
+    .studio-driven-ring {
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.14), 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+    }
+    .hunt-mode-ring {
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35), 0 4px 16px -4px rgba(16, 185, 129, 0.12);
+    }
+
+    /* Clean Print Output: always print full verbatim prompt & chart, hide interactive controls */
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        padding: 0 !important;
+      }
+      #gear-trigger,
+      #standalone-chart-controls,
+      #workspace-tab-header,
+      #studio-cue-banner,
+      #studio-inline-mount,
+      #extension-modules-root,
+      #config-backdrop,
+      #config-drawer,
+      #highlight-banner,
+      .prompt-collapse-btn,
+      .prompt-collapsed-summary {
+        display: none !important;
+      }
+      .prompt-full-body {
+        display: block !important;
+      }
+      #chart-panel-wrapper {
+        display: block !important;
+      }
+      .exam-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen py-5 px-4 sm:py-8 sm:px-6 lg:px-8" data-theme="exam-clean">
+
+  <!-- Main Exam Sheet Container -->
+  <main class="max-w-5xl mx-auto space-y-5">
+
+    <!-- 1. COLLAPSIBLE VERBATIM IELTS QUESTION HEADER CARD -->
+    <section id="prompt-card" class="exam-card rounded-2xl border shadow-sm">
+      <!-- Populated dynamically by renderPrompt() -->
+    </section>
+
+    <!-- 2. PRIMARY WORKSPACE CARD (UNIFIED TABBED CARD OR STANDALONE CHART CARD) -->
+    <section id="workspace-card" class="exam-card relative rounded-2xl border shadow-sm overflow-hidden transition-shadow">
+
+      <!-- A. UNIFIED TABBED WORKSPACE HEADER (Visible only when Studio is Open AND Layout = Tabbed) -->
+      <div id="workspace-tab-header" class="hidden bg-slate-50/95 border-b border-slate-200 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Left: Primary Panel Switcher Tabs -->
+        <div class="flex items-center gap-1.5" role="tablist" aria-label="Workspace View">
+          <button
+            id="panel-tab-chart"
+            type="button"
+            role="tab"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all focus:outline-none focus:ring-2 focus:ring-slate-300"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+            <span>Chart Display</span>
+            <span id="chart-tab-status-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold"></span>
+          </button>
+
+          <button
+            id="panel-tab-studio"
+            type="button"
+            role="tab"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all focus:outline-none focus:ring-2 focus:ring-slate-300"
+          >
+            <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span class="hidden sm:inline">Learning Studio</span>
+            <span class="sm:hidden">Studio</span>
+            <span id="tab-studio-progress-pill" class="px-1.5 py-0.5 rounded-full bg-slate-200/80 text-slate-700 text-[10px] font-bold">0/17</span>
+          </button>
+        </div>
+
+        <!-- Right: Layout Switcher + Hide Studio + Gear Configurator -->
+        <div class="flex items-center gap-2">
+          <!-- Segmented Layout Mode Switch -->
+          <div class="inline-flex p-0.5 rounded-lg bg-slate-200/75 border border-slate-200" role="group" aria-label="Layout Mode">
+            <button
+              type="button"
+              data-layout-mode="tabbed"
+              title="Single Card Tabbed View (Maximizes display space)"
+              class="layout-mode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M3 9h18M9 4v5" />
+              </svg>
+              <span class="hidden md:inline">Tabbed (Single Card)</span>
+              <span class="md:hidden">Tabbed</span>
+            </button>
+            <button
+              type="button"
+              data-layout-mode="stacked"
+              title="Separate Stacked Cards (Chart above Studio)"
+              class="layout-mode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="8" rx="2" />
+                <rect x="3" y="13" width="18" height="8" rx="2" />
+              </svg>
+              <span class="hidden md:inline">Split (2 Cards)</span>
+              <span class="md:hidden">Split</span>
+            </button>
+          </div>
+
+          <!-- Hide Studio (Return to Exam View) -->
+          <button
+            id="tab-header-hide-studio"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            title="Switch to clean Exam View"
+          >
+            Hide Studio
+          </button>
+
+          <!-- Discrete Configurator Trigger inside Tabbed Header -->
+          <button
+            id="gear-trigger-tabbed"
+            type="button"
+            aria-label="Open Configurator"
+            title="Configurator (Ctrl + ,)"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- B. CHART DISPLAY PANEL WRAPPER -->
+      <div id="chart-panel-wrapper" class="relative p-5 sm:p-8">
+
+        <!-- Standalone Top Controls (Visible in Exam View OR Stacked Mode) -->
+        <div id="standalone-chart-controls" class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Toggleable Learning Studio Trigger -->
+            <button
+              id="studio-toggle-btn"
+              type="button"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-300 bg-white/95 text-slate-700 hover:bg-slate-100 hover:text-slate-900 shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-slate-300"
+              title="Toggle IELTS Learning Studio"
+            >
+              <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              <span id="studio-toggle-label">Learning Studio</span>
+              <span id="studio-progress-pill" class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">0/17</span>
+            </button>
+
+            <!-- Stacked-mode Layout Switcher (Shown only when Studio is Open in Stacked Mode) -->
+            <div id="stacked-layout-switcher" class="hidden inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200" role="group" aria-label="Layout Mode">
+              <button
+                type="button"
+                data-layout-mode="tabbed"
+                title="Switch to Single Card Tabbed View"
+                class="layout-mode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 9h18M9 4v5" />
+                </svg>
+                <span>Tabbed (Single Card)</span>
+              </button>
+              <button
+                type="button"
+                data-layout-mode="stacked"
+                title="Keep Separate Stacked Cards"
+                class="layout-mode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="8" rx="2" />
+                  <rect x="3" y="13" width="18" height="8" rx="2" />
+                </svg>
+                <span>Split (2 Cards)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Discrete Concealed Configurator Trigger (Top-Right) -->
+          <button
+            id="gear-trigger"
+            type="button"
+            aria-label="Open Configurator"
+            title="Configurator (Ctrl + ,)"
+            class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100/80 focus:outline-none focus:ring-2 focus:ring-slate-300 transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Chart Title & Contextual Studio / Highlight Banners -->
+        <div class="text-center mb-4 sm:mb-5 px-2">
+          <h2 id="chart-title-heading" class="text-lg sm:text-xl font-bold tracking-tight">
+            Global hybrid vehicle sales
+          </h2>
+
+          <!-- Studio Context Cue Banner (shown when Learning Studio is driving chart focus or Chart Hunt) -->
+          <div id="studio-cue-banner" class="hidden mt-2.5 inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-2xl text-xs font-semibold border transition-colors">
+            <span class="w-2 h-2 rounded-full animate-pulse shrink-0" id="studio-cue-dot"></span>
+            <span id="studio-cue-text"></span>
+            <button
+              id="studio-cue-return-btn"
+              type="button"
+              class="hidden ml-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/95 text-slate-900 hover:bg-white border border-black/10 shadow-xs transition-colors"
+            >
+              ← Return to Learning Studio
+            </button>
+          </div>
+
+          <!-- Active Highlight Indicator Pill (hidden unless a highlight is active) -->
+          <div id="highlight-banner" class="hidden mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
+            <span id="highlight-banner-text">Focused</span>
+            <button
+              id="clear-focus-inline"
+              type="button"
+              class="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900 font-semibold focus:outline-none"
+              title="Clear focus"
+            >
+              <span>Clear focus</span>
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Chart Canvas Container (dynamically taller in Single-Card Tabbed Mode) -->
+        <div id="chart-canvas-container" class="relative w-full h-[340px] sm:h-[410px] md:h-[440px] transition-all">
+          <canvas id="hybrid-sales-chart" aria-label="Global hybrid vehicle sales bar chart" role="img"></canvas>
+        </div>
+
+        <!-- Interactive Custom HTML Legend (Pill Container matching Cambridge layout) -->
+        <div class="mt-5 flex justify-center">
+          <div
+            id="custom-legend"
+            class="inline-flex flex-wrap items-center justify-center gap-3 sm:gap-5 px-5 py-2 rounded-full border border-slate-300/90 bg-white/90 shadow-xs"
+            role="list"
+            aria-label="Chart legend"
+          >
+            <!-- Populated dynamically by renderLegend() -->
+          </div>
+        </div>
+      </div>
+
+      <!-- C. INLINE STUDIO MOUNT (Used when Studio is Open AND Layout = Tabbed AND activePanel = studio) -->
+      <div id="studio-inline-mount" class="hidden"></div>
+    </section>
+
+    <!-- 3. SEPARATE STACKED STUDIO MOUNT (Used when Studio is Open AND Layout = Stacked) -->
+    <div id="extension-modules-root" class="space-y-6 hidden"></div>
+  </main>
+
+  <!-- 4. CONCEALED SLIDE-OVER CONFIGURATOR DRAWER -->
+  <div
+    id="config-backdrop"
+    class="fixed inset-0 bg-slate-900/30 backdrop-blur-[1px] z-40 hidden opacity-0"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="config-drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 z-50 translate-x-full flex flex-col"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="config-drawer-title"
+  >
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+      <div>
+        <h3 id="config-drawer-title" class="text-sm font-bold text-slate-900 tracking-tight">
+          Visualization Configurator
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">Edit figures, toggle visibility, or adjust display</p>
+      </div>
+      <button
+        id="close-drawer-btn"
+        type="button"
+        aria-label="Close Configurator"
+        class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div id="config-tabs" class="flex border-b border-slate-200 bg-white px-3 pt-2 gap-1" role="tablist">
+      <button type="button" role="tab" data-tab="data" class="config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors">
+        Data &amp; Labels
+      </button>
+      <button type="button" role="tab" data-tab="visibility" class="config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors">
+        Visibility &amp; Focus
+      </button>
+      <button type="button" role="tab" data-tab="display" class="config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors">
+        Display
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div id="config-body" class="flex-1 overflow-y-auto p-5 space-y-5 text-sm">
+      <!-- Rendered dynamically by renderConfigurator() -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3">
+      <button
+        id="reset-original-btn"
+        type="button"
+        class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+      >
+        Reset to Original
+      </button>
+      <button
+        id="done-drawer-btn"
+        type="button"
+        class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+      >
+        Done
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. CENTRALIZED EXTENSIBLE STATE ARCHITECTURE (APP_STATE)
+     * ============================================================================
+     */
+    const INITIAL_DATA = {
+      title: "Global hybrid vehicle sales",
+      yAxisLabel: "number of sales",
+      categories: [
+        { id: "y2006", label: "2006" },
+        { id: "y2007", label: "2007" },
+        { id: "y2008", label: "2008" },
+        { id: "y2009", label: "2009" }
+      ],
+      series: [
+        {
+          id: "japan",
+          label: "Japan",
+          color: "#2E83A6",
+          printColor: "#334155",
+          values: [55000, 70000, 95000, 330000],
+          estimated: true
+        },
+        {
+          id: "us",
+          label: "US",
+          color: "#B95C96",
+          printColor: "#64748b",
+          values: [250000, 350000, 315000, 290000],
+          estimated: true
+        },
+        {
+          id: "other",
+          label: "other",
+          color: "#F7B917",
+          printColor: "#cbd5e1",
+          values: [55000, 85000, 110000, 120000],
+          estimated: true
+        }
+      ]
+    };
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    const APP_STATE = {
+      prompt: {
+        rubric: "WRITING TASK 1",
+        timeGuide: "About 20 minutes",
+        wordGuide: "At least 150 words",
+        instructionLine: "You should spend about 20 minutes on this task.",
+        questionLines: [
+          "The chart below gives information on the global sale of hybrid vehicles* between 2006 and 2009.",
+          "Summarise the information by selecting and reporting the main features, and make comparisons where relevant."
+        ],
+        footnote: "* vehicles that use both fuel and electricity",
+        closingRubric: "Write at least 150 words.",
+        collapsedSummary: "Global hybrid vehicle sales between 2006 and 2009 — Summarise the main features and make comparisons where relevant. (At least 150 words)"
+      },
+      visualType: "bar",
+      originalData: Object.freeze(deepClone(INITIAL_DATA)),
+      currentData: deepClone(INITIAL_DATA),
+      visibility: {
+        series: { japan: true, us: true, other: true },
+        categories: { y2006: true, y2007: true, y2008: true, y2009: true }
+      },
+      highlighted: {
+        series: [],     // array of series IDs
+        categories: []  // array of category IDs
+      },
+      display: {
+        showDataLabels: false,
+        showGridlines: true,
+        orientation: "vertical",       // "vertical" | "horizontal"
+        totalBadgesMode: "original",   // "original" | "all" | "hidden"
+        showAverageLine: false,
+        showStudioTrigger: true,       // Teacher lock for pure exam mode
+        theme: "exam-clean"            // "exam-clean" | "projector" | "print"
+      },
+      ui: {
+        drawerOpen: false,
+        activeTab: "data",      // "data" | "visibility" | "display" | custom module tab
+        promptCollapsed: false  // Collapsible Question Prompt state
+      },
+      studio: {
+        open: true,
+        layoutMode: "tabbed",   // "tabbed" (Single Card) | "stacked" (2 Separate Cards)
+        activePanel: "chart",   // "chart" | "studio" (used in tabbed mode)
+        activeTab: "spotlight", // "spotlight" | "hunt" | "upgrade" | "traps" | "writing"
+        selectionMode: false,
+        selectedBars: [],       // Array of "seriesId|categoryId" keys
+        huntFeedbackState: null // null | "correct" | "wrong"
+      },
+      modules: {}
+    };
+
+    let chartInstance = null;
+
+    /**
+     * ============================================================================
+     * 2. UTILITY HELPERS
+     * ============================================================================
+     */
+    function formatNumber(num) {
+      return Number(num || 0).toLocaleString("en-US");
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getSeriesColor(seriesObj, isDimmed) {
+      const baseHex = APP_STATE.display.theme === "print" ? seriesObj.printColor : seriesObj.color;
+      return hexToRgba(baseHex, isDimmed ? 0.15 : 1);
+    }
+
+    function isBarHighlighted(seriesId, categoryId) {
+      const hasSeriesFocus = APP_STATE.highlighted.series.length > 0;
+      const hasCatFocus = APP_STATE.highlighted.categories.length > 0;
+      if (!hasSeriesFocus && !hasCatFocus) return true;
+      const matchSeries = !hasSeriesFocus || APP_STATE.highlighted.series.includes(seriesId);
+      const matchCat = !hasCatFocus || APP_STATE.highlighted.categories.includes(categoryId);
+      return matchSeries && matchCat;
+    }
+
+    function getVisibleCategories() {
+      return APP_STATE.currentData.categories
+        .map((cat, idx) => ({ ...cat, originalIndex: idx }))
+        .filter((cat) => APP_STATE.visibility.categories[cat.id]);
+    }
+
+    function getVisibleSeries() {
+      return APP_STATE.currentData.series.filter((s) => APP_STATE.visibility.series[s.id]);
+    }
+
+    function getYearTotalVisible(catOriginalIndex) {
+      return getVisibleSeries().reduce((sum, s) => sum + (Number(s.values[catOriginalIndex]) || 0), 0);
+    }
+
+    /**
+     * ============================================================================
+     * 3. RENDER COLLAPSIBLE QUESTION PROMPT (VERBATIM ACADEMIC HEADER)
+     * ============================================================================
+     */
+    function togglePromptCollapsed() {
+      APP_STATE.ui.promptCollapsed = !APP_STATE.ui.promptCollapsed;
+      renderPrompt();
+      if (APP_STATE.ui.drawerOpen) renderConfigurator();
+    }
+
+    function renderPrompt() {
+      const p = APP_STATE.prompt;
+      const collapsed = APP_STATE.ui.promptCollapsed;
+      const container = document.getElementById("prompt-card");
+
+      container.className = `exam-card rounded-2xl border shadow-sm ${
+        collapsed
+          ? "p-4 sm:px-6 sm:py-4 cursor-pointer hover:border-slate-400/80"
+          : "p-6 sm:p-8 lg:p-9"
+      }`;
+
+      container.innerHTML = `
+        <!-- Top Header Row: Rubric Badges + Collapse/Expand Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-2 ${collapsed ? "mb-1.5" : "mb-4"}">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rubric-badge inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold tracking-wider uppercase">
+              ${p.rubric}
+            </span>
+            <span class="text-slate-300 select-none" aria-hidden="true">|</span>
+            <span class="text-xs font-medium text-slate-600">${p.timeGuide}</span>
+            <span class="text-slate-300 select-none" aria-hidden="true">|</span>
+            <span class="text-xs font-medium text-slate-600">${p.wordGuide}</span>
+          </div>
+
+          <button
+            id="prompt-collapse-btn"
+            type="button"
+            aria-expanded="${!collapsed}"
+            aria-controls="prompt-full-body"
+            class="prompt-collapse-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-300"
+          >
+            <span>${collapsed ? "Expand Prompt" : "Collapse Prompt"}</span>
+            <svg
+              class="w-3.5 h-3.5 transition-transform duration-200 ${collapsed ? "-rotate-90" : "rotate-0"}"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Compact Single-Line Summary (Visible only when collapsed; hidden in print) -->
+        <p class="prompt-collapsed-summary ${collapsed ? "block" : "hidden"} text-xs sm:text-sm text-slate-700 truncate pr-2">
+          ${p.collapsedSummary}
+        </p>
+
+        <!-- Full Verbatim Prompt Body (Always visible in @media print) -->
+        <div id="prompt-full-body" class="prompt-full-body ${collapsed ? "hidden" : "block"}">
+          <p class="font-serif text-base sm:text-[17px] text-slate-800 mb-4">
+            ${p.instructionLine}
+          </p>
+
+          <div class="prompt-block border-l-4 rounded-r-xl pl-5 pr-4 py-4 my-4 space-y-3 font-serif italic text-base sm:text-[17.5px] leading-relaxed text-slate-900">
+            ${p.questionLines.map((line) => `<p>${line}</p>`).join("")}
+          </div>
+
+          <p class="font-serif italic text-sm text-slate-600 mt-3 mb-4 pl-1">
+            ${p.footnote}
+          </p>
+
+          <p class="font-serif text-base sm:text-[17px] font-semibold text-slate-900">
+            ${p.closingRubric}
+          </p>
+        </div>
+      `;
+
+      const toggleBtn = container.querySelector("#prompt-collapse-btn");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          togglePromptCollapsed();
+        });
+      }
+
+      // Clicking anywhere on the collapsed bar expands it smoothly
+      container.onclick = collapsed ? () => togglePromptCollapsed() : null;
+    }
+
+    /**
+     * ============================================================================
+     * 4. CUSTOM CHART.JS PLUGINS (ALL 5 PRESERVED)
+     * ============================================================================
+     */
+
+    // Plugin A: Pill-framed X-Axis category labels
+    const categoryPillPlugin = {
+      id: "categoryPillPlugin",
+      afterDraw(chart) {
+        if (APP_STATE.display.orientation !== "vertical") return;
+        const { ctx, scales } = chart;
+        const xAxis = scales.x;
+        if (!xAxis || !xAxis.ticks || xAxis.ticks.length === 0) return;
+
+        ctx.save();
+        const isProjector = APP_STATE.display.theme === "projector";
+        const isPrint = APP_STATE.display.theme === "print";
+        const pillW = isProjector ? 76 : 64;
+        const pillH = isProjector ? 28 : 24;
+        const radius = 8;
+
+        xAxis.ticks.forEach((tick, i) => {
+          const xCenter = xAxis.getPixelForTick(i);
+          const yCenter = xAxis.top + 18;
+          const x = xCenter - pillW / 2;
+          const y = yCenter - pillH / 2;
+
+          ctx.beginPath();
+          ctx.roundRect(x, y, pillW, pillH, radius);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = isProjector ? 1.6 : 1.1;
+          ctx.strokeStyle = isPrint ? "#374151" : (isProjector ? "#1e293b" : "#d8a8c4");
+          ctx.stroke();
+
+          ctx.fillStyle = isPrint ? "#000000" : "#1e242b";
+          ctx.font = `${isProjector ? "700 13px" : "600 12px"} Inter, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tick.label, xCenter, yCenter + 0.5);
+        });
+        ctx.restore();
+      }
+    };
+
+    // Plugin B: Dynamic Total Sales Callout Pills (2006 & 2009 by default, or All Years)
+    const totalSalesBadgePlugin = {
+      id: "totalSalesBadgePlugin",
+      afterDatasetsDraw(chart) {
+        const mode = APP_STATE.display.totalBadgesMode;
+        if (mode === "hidden") return;
+
+        const visibleCats = getVisibleCategories();
+        const visibleSeries = getVisibleSeries();
+        if (visibleCats.length === 0 || visibleSeries.length === 0) return;
+
+        const { ctx, chartArea, scales } = chart;
+        const isHorizontal = APP_STATE.display.orientation === "horizontal";
+        const isProjector = APP_STATE.display.theme === "projector";
+
+        ctx.save();
+        ctx.font = `${isProjector ? "700 11.5px" : "600 10.5px"} Inter, sans-serif`;
+
+        visibleCats.forEach((cat, visIdx) => {
+          const isOriginalTarget = cat.id === "y2006" || cat.id === "y2009";
+          if (mode === "original" && !isOriginalTarget) return;
+
+          const total = getYearTotalVisible(cat.originalIndex);
+          const text = `total sales: ${formatNumber(total)}`;
+          const textMetrics = ctx.measureText(text);
+          const padX = isProjector ? 10 : 8;
+          const boxW = textMetrics.width + padX * 2;
+          const boxH = isProjector ? 24 : 21;
+
+          let cx, cy;
+          if (!isHorizontal) {
+            cx = scales.x.getPixelForTick(visIdx);
+            cy = chartArea.bottom - 20;
+            const halfW = boxW / 2;
+            if (cx - halfW < chartArea.left + 4) cx = chartArea.left + halfW + 4;
+            if (cx + halfW > chartArea.right - 4) cx = chartArea.right - halfW - 4;
+          } else {
+            cy = scales.y.getPixelForTick(visIdx);
+            cx = chartArea.left + boxW / 2 + 10;
+          }
+
+          const x = cx - boxW / 2;
+          const y = cy - boxH / 2;
+
+          ctx.shadowColor = "rgba(15, 23, 42, 0.14)";
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetY = 1;
+
+          ctx.beginPath();
+          ctx.roundRect(x, y, boxW, boxH, 999);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+
+          ctx.shadowColor = "transparent";
+          ctx.lineWidth = isProjector ? 1.5 : 1;
+          ctx.strokeStyle = APP_STATE.display.theme === "print" ? "#111827" : "#64748b";
+          ctx.stroke();
+
+          ctx.fillStyle = "#111827";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, cx, cy + 0.5);
+        });
+
+        ctx.restore();
+      }
+    };
+
+    // Plugin C: Optional Exact Data Labels above/beside bars
+    const exactDataLabelsPlugin = {
+      id: "exactDataLabelsPlugin",
+      afterDatasetsDraw(chart) {
+        if (!APP_STATE.display.showDataLabels) return;
+        const { ctx } = chart;
+        const isHorizontal = APP_STATE.display.orientation === "horizontal";
+        const isProjector = APP_STATE.display.theme === "projector";
+
+        ctx.save();
+        ctx.font = `${isProjector ? "700 11px" : "600 10px"} Inter, sans-serif`;
+
+        chart.data.datasets.forEach((dataset, dsIndex) => {
+          const meta = chart.getDatasetMeta(dsIndex);
+          if (meta.hidden) return;
+
+          meta.data.forEach((bar, dataIndex) => {
+            const val = dataset.data[dataIndex];
+            if (val === null || val === undefined) return;
+
+            const compact = val >= 1000 ? `${Math.round(val / 1000)}k` : `${val}`;
+            const cat = getVisibleCategories()[dataIndex];
+            const highlighted = isBarHighlighted(dataset.seriesId, cat ? cat.id : "");
+
+            ctx.fillStyle = highlighted ? "#1e293b" : "rgba(30, 41, 59, 0.25)";
+            if (!isHorizontal) {
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              ctx.fillText(compact, bar.x, bar.y - 4);
+            } else {
+              ctx.textAlign = "left";
+              ctx.textBaseline = "middle";
+              ctx.fillText(compact, bar.x + 5, bar.y);
+            }
+          });
+        });
+
+        ctx.restore();
+      }
+    };
+
+    // Plugin D: Optional Average Reference Line across visible data points
+    const averageLinePlugin = {
+      id: "averageLinePlugin",
+      afterDatasetsDraw(chart) {
+        if (!APP_STATE.display.showAverageLine) return;
+        const visibleCats = getVisibleCategories();
+        const visibleSeries = getVisibleSeries();
+        const values = [];
+
+        visibleSeries.forEach((s) => {
+          visibleCats.forEach((c) => {
+            values.push(Number(s.values[c.originalIndex]) || 0);
+          });
+        });
+
+        if (values.length === 0) return;
+        const mean = values.reduce((a, b) => a + b, 0) / values.length;
+
+        const { ctx, chartArea, scales } = chart;
+        const isHorizontal = APP_STATE.display.orientation === "horizontal";
+        const valScale = isHorizontal ? scales.x : scales.y;
+        const pos = valScale.getPixelForValue(mean);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = APP_STATE.display.theme === "print" ? "#111827" : "#dc2626";
+
+        if (!isHorizontal) {
+          ctx.moveTo(chartArea.left, pos);
+          ctx.lineTo(chartArea.right, pos);
+        } else {
+          ctx.moveTo(pos, chartArea.top);
+          ctx.lineTo(pos, chartArea.bottom);
+        }
+        ctx.stroke();
+
+        const labelText = `Mean: ${formatNumber(Math.round(mean))}`;
+        ctx.setLineDash([]);
+        ctx.font = "600 10.5px Inter, sans-serif";
+        const tw = ctx.measureText(labelText).width;
+        const bw = tw + 12;
+        const bh = 19;
+
+        const lx = !isHorizontal ? chartArea.right - bw - 4 : Math.min(pos + 6, chartArea.right - bw - 4);
+        const ly = !isHorizontal ? pos - bh - 4 : chartArea.top + 6;
+
+        ctx.beginPath();
+        ctx.roundRect(lx, ly, bw, bh, 5);
+        ctx.fillStyle = APP_STATE.display.theme === "print" ? "#111827" : "#dc2626";
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(labelText, lx + bw / 2, ly + bh / 2 + 0.5);
+        ctx.restore();
+      }
+    };
+
+    // Plugin E: Selection Halo & Checkmark Badge for "Chart Hunt" Mode
+    const selectionHaloPlugin = {
+      id: "selectionHaloPlugin",
+      afterDatasetsDraw(chart) {
+        if (!APP_STATE.studio.selectionMode || APP_STATE.studio.selectedBars.length === 0) return;
+        const { ctx } = chart;
+        const visibleCats = getVisibleCategories();
+        const isHorizontal = APP_STATE.display.orientation === "horizontal";
+        const fbState = APP_STATE.studio.huntFeedbackState;
+
+        let strokeColor = "#0f172a";
+        let badgeBg = "#0f172a";
+        let badgeSymbol = "✓";
+        if (fbState === "correct") {
+          strokeColor = "#059669";
+          badgeBg = "#059669";
+          badgeSymbol = "✓";
+        } else if (fbState === "wrong") {
+          strokeColor = "#e11d48";
+          badgeBg = "#e11d48";
+          badgeSymbol = "!";
+        }
+
+        ctx.save();
+        chart.data.datasets.forEach((dataset, dsIndex) => {
+          const meta = chart.getDatasetMeta(dsIndex);
+          if (meta.hidden) return;
+
+          meta.data.forEach((bar, dataIndex) => {
+            const cat = visibleCats[dataIndex];
+            if (!cat) return;
+            const key = `${dataset.seriesId}|${cat.id}`;
+            if (!APP_STATE.studio.selectedBars.includes(key)) return;
+
+            const props = bar.getProps(["x", "y", "base", "width", "height"], true);
+            let rx, ry, rw, rh, bx, by;
+            if (!isHorizontal) {
+              rw = props.width;
+              rx = props.x - rw / 2;
+              ry = Math.min(props.y, props.base);
+              rh = Math.abs(props.base - props.y);
+              bx = props.x;
+              by = ry - 12;
+            } else {
+              rh = props.height;
+              rx = Math.min(props.x, props.base);
+              ry = props.y - rh / 2;
+              rw = Math.abs(props.x - props.base);
+              bx = rx + rw + 12;
+              by = props.y;
+            }
+
+            ctx.beginPath();
+            ctx.roundRect(rx - 2, ry - 2, rw + 4, rh + 4, 4);
+            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = strokeColor;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(bx, by, 9, 0, Math.PI * 2);
+            ctx.fillStyle = badgeBg;
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "700 10.5px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(badgeSymbol, bx, by + 0.5);
+          });
+        });
+        ctx.restore();
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 5. WORKSPACE LAYOUT ORCHESTRATION (TABBED SINGLE CARD VS STACKED 2 CARDS)
+     * ============================================================================
+     */
+    function syncWorkspaceLayout() {
+      const studioOpen = APP_STATE.studio.open;
+      const isTabbed = studioOpen && APP_STATE.studio.layoutMode === "tabbed";
+      const isStacked = studioOpen && APP_STATE.studio.layoutMode === "stacked";
+      const activePanel = APP_STATE.studio.activePanel;
+
+      const tabHeader = document.getElementById("workspace-tab-header");
+      const standaloneControls = document.getElementById("standalone-chart-controls");
+      const stackedSwitcher = document.getElementById("stacked-layout-switcher");
+      const chartWrapper = document.getElementById("chart-panel-wrapper");
+      const canvasContainer = document.getElementById("chart-canvas-container");
+      const inlineStudioMount = document.getElementById("studio-inline-mount");
+      const stackedStudioMount = document.getElementById("extension-modules-root");
+
+      // 1. Toggle Tabbed Header vs Standalone Controls
+      tabHeader.classList.toggle("hidden", !isTabbed);
+      standaloneControls.classList.toggle("hidden", isTabbed);
+      stackedSwitcher.classList.toggle("hidden", !isStacked);
+
+      // 2. Toggle Chart Panel visibility & expanded height in Tabbed Mode
+      const showChart = !isTabbed || activePanel === "chart";
+      chartWrapper.classList.toggle("hidden", !showChart);
+
+      if (isTabbed) {
+        canvasContainer.className = "relative w-full h-[410px] sm:h-[490px] md:h-[520px] transition-all";
+      } else {
+        canvasContainer.className = "relative w-full h-[340px] sm:h-[410px] md:h-[440px] transition-all";
+      }
+
+      // 3. Toggle Studio mount containers (Inline inside single card vs Stacked separate card)
+      inlineStudioMount.classList.toggle("hidden", !(isTabbed && activePanel === "studio"));
+      stackedStudioMount.classList.toggle("hidden", !isStacked);
+
+      // 4. Update Tabbed Header active tab styles
+      const chartTabBtn = document.getElementById("panel-tab-chart");
+      const studioTabBtn = document.getElementById("panel-tab-studio");
+      if (chartTabBtn && studioTabBtn) {
+        chartTabBtn.setAttribute("aria-selected", activePanel === "chart");
+        studioTabBtn.setAttribute("aria-selected", activePanel === "studio");
+
+        chartTabBtn.className = `inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all focus:outline-none focus:ring-2 focus:ring-slate-300 ${
+          activePanel === "chart"
+            ? "bg-slate-900 text-white shadow-xs"
+            : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/70"
+        }`;
+
+        studioTabBtn.className = `inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all focus:outline-none focus:ring-2 focus:ring-slate-300 ${
+          activePanel === "studio"
+            ? "bg-slate-900 text-white shadow-xs"
+            : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/70"
+        }`;
+      }
+
+      // 5. Update Chart Tab Status Badge (Focused / Hunt Active)
+      const statusBadge = document.getElementById("chart-tab-status-badge");
+      if (statusBadge) {
+        const hasFocus = APP_STATE.highlighted.series.length > 0 || APP_STATE.highlighted.categories.length > 0;
+        if (APP_STATE.studio.selectionMode) {
+          statusBadge.textContent = "Hunt Active";
+          statusBadge.className = "px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white";
+          statusBadge.classList.remove("hidden");
+        } else if (hasFocus) {
+          statusBadge.textContent = "Focused";
+          statusBadge.className = "px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-slate-950";
+          statusBadge.classList.remove("hidden");
+        } else {
+          statusBadge.classList.add("hidden");
+        }
+      }
+
+      // 6. Update Segmented Layout Mode Buttons (both in Tabbed header & Stacked bar)
+      document.querySelectorAll(".layout-mode-btn").forEach((btn) => {
+        const isCurrent = btn.getAttribute("data-layout-mode") === APP_STATE.studio.layoutMode;
+        btn.className = `layout-mode-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all ${
+          isCurrent
+            ? "bg-white text-slate-900 shadow-xs"
+            : "text-slate-600 hover:text-slate-900"
+        }`;
+      });
+
+      // 7. Re-render studio in active mount and safely resize Chart.js when chart is visible
+      if (APP_STATE.modules.learningStudio && typeof APP_STATE.modules.learningStudio.renderStudio === "function") {
+        APP_STATE.modules.learningStudio.renderStudio();
+      }
+      if (showChart) {
+        requestAnimationFrame(() => {
+          renderVisual();
+        });
+      }
+    }
+
+    function setLayoutMode(mode) {
+      if (mode !== "tabbed" && mode !== "stacked") return;
+      APP_STATE.studio.layoutMode = mode;
+      syncWorkspaceLayout();
+      if (APP_STATE.ui.drawerOpen) renderConfigurator();
+    }
+
+    function setActivePanel(panel) {
+      if (panel !== "chart" && panel !== "studio") return;
+      APP_STATE.studio.activePanel = panel;
+      syncWorkspaceLayout();
+    }
+
+    /**
+     * ============================================================================
+     * 6. RENDER VISUALIZATION STAGE (CHART.JS + CUSTOM LEGEND)
+     * ============================================================================
+     */
+    function renderVisual() {
+      document.body.setAttribute("data-theme", APP_STATE.display.theme);
+
+      // Show/hide Learning Studio trigger based on teacher lock setting
+      const studioBtn = document.getElementById("studio-toggle-btn");
+      if (studioBtn) {
+        studioBtn.classList.toggle("hidden", !APP_STATE.display.showStudioTrigger);
+      }
+
+      // Visual ring cue on workspace card when studio is driving focus or hunt mode
+      const workspaceCard = document.getElementById("workspace-card");
+      if (workspaceCard) {
+        const chartVisible = !(APP_STATE.studio.open && APP_STATE.studio.layoutMode === "tabbed" && APP_STATE.studio.activePanel === "studio");
+        workspaceCard.classList.toggle("hunt-mode-ring", chartVisible && APP_STATE.studio.open && APP_STATE.studio.selectionMode);
+        workspaceCard.classList.toggle(
+          "studio-driven-ring",
+          chartVisible && APP_STATE.studio.open && !APP_STATE.studio.selectionMode && (APP_STATE.highlighted.series.length > 0 || APP_STATE.highlighted.categories.length > 0)
+        );
+      }
+
+      // Update chart title heading
+      const titleEl = document.getElementById("chart-title-heading");
+      titleEl.textContent = APP_STATE.currentData.title;
+      titleEl.className = APP_STATE.display.theme === "projector"
+        ? "text-xl sm:text-2xl font-bold tracking-tight"
+        : "text-lg sm:text-xl font-bold tracking-tight";
+
+      // If chart container is currently hidden (e.g., Tabbed mode -> Studio tab), skip canvas redraw until visible
+      const chartWrapper = document.getElementById("chart-panel-wrapper");
+      if (chartWrapper && chartWrapper.classList.contains("hidden")) {
+        renderLegend();
+        renderHighlightBanner();
+        return;
+      }
+
+      const visibleCats = getVisibleCategories();
+      const visibleSeries = getVisibleSeries();
+      const isHorizontal = APP_STATE.display.orientation === "horizontal";
+      const isProjector = APP_STATE.display.theme === "projector";
+      const isPrint = APP_STATE.display.theme === "print";
+
+      let maxVal = 400000;
+      visibleSeries.forEach((s) => {
+        visibleCats.forEach((c) => {
+          if (s.values[c.originalIndex] > maxVal) maxVal = s.values[c.originalIndex];
+        });
+      });
+      const axisMax = Math.ceil(maxVal / 50000) * 50000;
+
+      const datasets = visibleSeries.map((s) => {
+        const data = visibleCats.map((c) => Number(s.values[c.originalIndex]) || 0);
+        const bgColors = visibleCats.map((c) => {
+          const active = isBarHighlighted(s.id, c.id);
+          return getSeriesColor(s, !active);
+        });
+        const borderColors = visibleCats.map((c) => {
+          const active = isBarHighlighted(s.id, c.id);
+          if (isPrint) return active ? "#111827" : "rgba(17, 24, 39, 0.2)";
+          if (isProjector) return active ? "#0f172a" : "rgba(15, 23, 42, 0.15)";
+          return "transparent";
+        });
+
+        return {
+          seriesId: s.id,
+          label: s.label,
+          data,
+          backgroundColor: bgColors,
+          borderColor: borderColors,
+          borderWidth: isPrint || isProjector ? 1.5 : 0,
+          borderRadius: 2,
+          barPercentage: 0.92,
+          categoryPercentage: 0.72
+        };
+      });
+
+      const canvas = document.getElementById("hybrid-sales-chart");
+      const ctx = canvas.getContext("2d");
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      const tickFont = {
+        family: "Inter, sans-serif",
+        size: isProjector ? 13 : 11.5,
+        weight: isProjector ? "700" : "500"
+      };
+
+      const valueAxisConfig = {
+        min: 0,
+        max: axisMax,
+        ticks: {
+          stepSize: 50000,
+          color: isPrint ? "#000000" : "#334155",
+          font: tickFont,
+          callback: (val) => formatNumber(val)
+        },
+        grid: {
+          display: APP_STATE.display.showGridlines,
+          color: isProjector ? "#cbd5e1" : "#e2e8f0",
+          lineWidth: isProjector ? 1.2 : 1
+        },
+        border: {
+          color: "#64748b",
+          width: isProjector ? 1.8 : 1.2
+        },
+        title: {
+          display: true,
+          text: APP_STATE.currentData.yAxisLabel,
+          color: isPrint ? "#000000" : "#1e242b",
+          font: {
+            family: "Inter, sans-serif",
+            size: isProjector ? 14 : 12.5,
+            weight: "700"
+          },
+          padding: { bottom: 8, top: 4 }
+        }
+      };
+
+      const categoryAxisConfig = {
+        grid: { display: false },
+        border: {
+          color: "#64748b",
+          width: isProjector ? 1.8 : 1.2
+        },
+        ticks: {
+          color: isHorizontal ? (isPrint ? "#000000" : "#1e242b") : "transparent",
+          font: { ...tickFont, weight: "600" },
+          padding: isHorizontal ? 8 : 12
+        }
+      };
+
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: visibleCats.map((c) => c.label),
+          datasets
+        },
+        options: {
+          indexAxis: isHorizontal ? "y" : "x",
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 220 },
+          layout: {
+            padding: {
+              top: APP_STATE.display.showDataLabels || APP_STATE.studio.selectionMode ? 24 : 10,
+              right: isHorizontal && (APP_STATE.display.showDataLabels || APP_STATE.studio.selectionMode) ? 36 : 12,
+              bottom: isHorizontal ? 4 : 14,
+              left: 4
+            }
+          },
+          scales: {
+            x: isHorizontal ? valueAxisConfig : categoryAxisConfig,
+            y: isHorizontal ? categoryAxisConfig : valueAxisConfig
+          },
+          onClick(event, elements) {
+            if (!elements || elements.length === 0) return;
+            const clickedDsIndex = elements[0].datasetIndex;
+            const clickedDataIndex = elements[0].index;
+            const clickedSeriesId = chartInstance.data.datasets[clickedDsIndex].seriesId;
+            const clickedCat = visibleCats[clickedDataIndex];
+
+            if (APP_STATE.studio.selectionMode && clickedCat) {
+              if (APP_STATE.modules.learningStudio && typeof APP_STATE.modules.learningStudio.handleChartBarClick === "function") {
+                APP_STATE.modules.learningStudio.handleChartBarClick(clickedSeriesId, clickedCat.id);
+              }
+              return;
+            }
+            toggleSeriesHighlight(clickedSeriesId);
+          },
+          onHover(event, elements) {
+            if (APP_STATE.studio.selectionMode) {
+              event.native.target.style.cursor = elements.length > 0 ? "pointer" : "crosshair";
+            } else {
+              event.native.target.style.cursor = elements.length > 0 ? "pointer" : "default";
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "rgba(15, 23, 42, 0.94)",
+              titleFont: { family: "Inter, sans-serif", size: 13, weight: "700" },
+              bodyFont: { family: "Inter, sans-serif", size: 12 },
+              padding: 12,
+              cornerRadius: 10,
+              displayColors: true,
+              callbacks: {
+                title(items) {
+                  if (!items.length) return "";
+                  const item = items[0];
+                  return `${item.dataset.label} — ${item.label}`;
+                },
+                label(item) {
+                  const val = Number(item.raw) || 0;
+                  return ` ${formatNumber(val)} sales`;
+                },
+                afterLabel(item) {
+                  const visCat = visibleCats[item.dataIndex];
+                  const seriesObj = APP_STATE.currentData.series.find((s) => s.id === item.dataset.seriesId);
+                  if (!visCat || !seriesObj) return [];
+
+                  const val = Number(item.raw) || 0;
+                  const yearTotal = getYearTotalVisible(visCat.originalIndex);
+                  const sharePct = yearTotal > 0 ? ((val / yearTotal) * 100).toFixed(1) : "0.0";
+
+                  const lines = [`Share: ${sharePct}% of ${visCat.label} total`];
+
+                  const baseVal = Number(seriesObj.values[0]) || 0;
+                  if (visCat.originalIndex === 0) {
+                    lines.push(`Baseline year (${APP_STATE.currentData.categories[0].label})`);
+                  } else if (baseVal > 0) {
+                    const diffPct = ((val - baseVal) / baseVal) * 100;
+                    const sign = diffPct >= 0 ? "+" : "";
+                    lines.push(`Change: ${sign}${diffPct.toFixed(1)}% vs. ${APP_STATE.currentData.categories[0].label}`);
+                  }
+                  return lines;
+                }
+              }
+            }
+          }
+        },
+        plugins: [
+          categoryPillPlugin,
+          totalSalesBadgePlugin,
+          exactDataLabelsPlugin,
+          averageLinePlugin,
+          selectionHaloPlugin
+        ]
+      });
+
+      renderLegend();
+      renderHighlightBanner();
+    }
+
+    /**
+     * Render Custom HTML Pill Legend below chart
+     */
+    function renderLegend() {
+      const legendEl = document.getElementById("custom-legend");
+      legendEl.innerHTML = APP_STATE.currentData.series.map((s) => {
+        const isVisible = APP_STATE.visibility.series[s.id];
+        const isFocused = APP_STATE.highlighted.series.includes(s.id);
+        const color = APP_STATE.display.theme === "print" ? s.printColor : s.color;
+
+        return `
+          <button
+            type="button"
+            data-series-id="${s.id}"
+            title="Click to toggle visibility • Shift+Click to spotlight"
+            class="legend-item inline-flex items-center gap-2 px-2 py-0.5 rounded-md text-xs sm:text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-slate-300 ${
+              !isVisible ? "opacity-40 line-through text-slate-400" : "text-slate-800 hover:bg-slate-100"
+            } ${isFocused ? "ring-2 ring-slate-800 bg-slate-100" : ""}"
+          >
+            <span
+              class="w-3.5 h-3.5 rounded-[3px] inline-block shrink-0 border border-black/10"
+              style="background-color: ${color};"
+            ></span>
+            <span>${s.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      legendEl.querySelectorAll(".legend-item").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const id = btn.getAttribute("data-series-id");
+          if (e.shiftKey) {
+            toggleSeriesHighlight(id);
+          } else {
+            APP_STATE.visibility.series[id] = !APP_STATE.visibility.series[id];
+            renderVisual();
+            if (APP_STATE.ui.drawerOpen) renderConfigurator();
+          }
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 7. SPOTLIGHT HIGHLIGHTING LOGIC
+     * ============================================================================
+     */
+    function toggleSeriesHighlight(seriesId) {
+      const idx = APP_STATE.highlighted.series.indexOf(seriesId);
+      if (idx > -1) {
+        APP_STATE.highlighted.series.splice(idx, 1);
+      } else {
+        APP_STATE.highlighted.series.push(seriesId);
+      }
+      applyHighlight();
+    }
+
+    function toggleCategoryHighlight(catId) {
+      const idx = APP_STATE.highlighted.categories.indexOf(catId);
+      if (idx > -1) {
+        APP_STATE.highlighted.categories.splice(idx, 1);
+      } else {
+        APP_STATE.highlighted.categories.push(catId);
+      }
+      applyHighlight();
+    }
+
+    function clearHighlights() {
+      APP_STATE.highlighted.series = [];
+      APP_STATE.highlighted.categories = [];
+      applyHighlight();
+    }
+
+    function applyHighlight() {
+      renderVisual();
+      if (APP_STATE.ui.drawerOpen) renderConfigurator();
+    }
+
+    function renderHighlightBanner() {
+      const banner = document.getElementById("highlight-banner");
+      const textEl = document.getElementById("highlight-banner-text");
+      const sCount = APP_STATE.highlighted.series.length;
+      const cCount = APP_STATE.highlighted.categories.length;
+
+      if (sCount === 0 && cCount === 0) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const parts = [];
+      if (sCount > 0) {
+        const names = APP_STATE.highlighted.series
+          .map((id) => APP_STATE.currentData.series.find((s) => s.id === id)?.label)
+          .filter(Boolean);
+        parts.push(names.join(", "));
+      }
+      if (cCount > 0) {
+        const years = APP_STATE.highlighted.categories
+          .map((id) => APP_STATE.currentData.categories.find((c) => c.id === id)?.label)
+          .filter(Boolean);
+        parts.push(years.join(", "));
+      }
+
+      textEl.textContent = `Focused: ${parts.join(" • ")}`;
+      banner.classList.remove("hidden");
+    }
+
+    /**
+     * ============================================================================
+     * 8. CONCEALED CONFIGURATOR DRAWER
+     * ============================================================================
+     */
+    function openDrawer() {
+      APP_STATE.ui.drawerOpen = true;
+      const backdrop = document.getElementById("config-backdrop");
+      const drawer = document.getElementById("config-drawer");
+
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        backdrop.classList.remove("opacity-0");
+        drawer.classList.remove("translate-x-full");
+      });
+
+      renderConfigurator();
+    }
+
+    function closeDrawer() {
+      APP_STATE.ui.drawerOpen = false;
+      const backdrop = document.getElementById("config-backdrop");
+      const drawer = document.getElementById("config-drawer");
+
+      backdrop.classList.add("opacity-0");
+      drawer.classList.add("translate-x-full");
+      setTimeout(() => {
+        if (!APP_STATE.ui.drawerOpen) backdrop.classList.add("hidden");
+      }, 260);
+    }
+
+    function renderConfigurator() {
+      document.querySelectorAll(".config-tab").forEach((btn) => {
+        const isActive = btn.getAttribute("data-tab") === APP_STATE.ui.activeTab;
+        btn.className = `config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors ${
+          isActive
+            ? "border-slate-900 text-slate-900 bg-slate-50/70"
+            : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50/40"
+        }`;
+      });
+
+      const body = document.getElementById("config-body");
+      const tab = APP_STATE.ui.activeTab;
+
+      if (tab === "data") {
+        renderDataTab(body);
+      } else if (tab === "visibility") {
+        renderVisibilityTab(body);
+      } else if (tab === "display") {
+        renderDisplayTab(body);
+      } else if (APP_STATE.modules[tab] && typeof APP_STATE.modules[tab].renderTab === "function") {
+        APP_STATE.modules[tab].renderTab(body, APP_STATE);
+      }
+    }
+
+    // TAB 1: Data & Labels
+    function renderDataTab(container) {
+      const d = APP_STATE.currentData;
+      container.innerHTML = `
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+          Individual regional figures were estimated visually from the 50,000-unit gridlines while matching the printed 2006 (360,000) and 2009 (740,000) totals. Edit any value below to update the chart live.
+        </div>
+
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Chart Title</label>
+            <input id="input-chart-title" type="text" value="${d.title}" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Y-Axis Label</label>
+            <input id="input-yaxis-label" type="text" value="${d.yAxisLabel}" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Region Labels</label>
+          <div class="grid grid-cols-3 gap-2">
+            ${d.series.map((s, idx) => `
+              <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+                <span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background-color:${s.color}"></span>
+                <input data-series-name-idx="${idx}" type="text" value="${s.label}" class="series-name-input w-full bg-transparent text-xs font-medium text-slate-800 focus:outline-none" />
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Sales Figures (step: 5,000)</label>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="py-2 px-2 font-semibold">Year</th>
+                  ${d.series.map((s) => `<th class="py-2 px-1.5 font-semibold text-right">${s.label}</th>`).join("")}
+                  <th class="py-2 px-2 font-semibold text-right bg-slate-100/70">Total</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${d.categories.map((cat, cIdx) => {
+                  const rowTotal = d.series.reduce((sum, s) => sum + (Number(s.values[cIdx]) || 0), 0);
+                  return `
+                    <tr>
+                      <td class="py-1.5 px-1.5">
+                        <input data-cat-label-idx="${cIdx}" type="text" value="${cat.label}" class="cat-label-input w-12 px-1 py-1 text-xs font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-slate-400" />
+                      </td>
+                      ${d.series.map((s, sIdx) => `
+                        <td class="py-1.5 px-1">
+                          <input
+                            type="number"
+                            step="5000"
+                            min="0"
+                            data-s-idx="${sIdx}"
+                            data-c-idx="${cIdx}"
+                            value="${s.values[cIdx]}"
+                            class="data-val-input w-full text-right px-1.5 py-1 text-xs border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-slate-400"
+                          />
+                        </td>
+                      `).join("")}
+                      <td id="row-total-${cIdx}" class="py-1.5 px-2 text-right font-semibold text-slate-700 bg-slate-50/80 whitespace-nowrap">
+                        ${formatNumber(rowTotal)}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      container.querySelector("#input-chart-title").addEventListener("input", (e) => {
+        APP_STATE.currentData.title = e.target.value;
+        renderVisual();
+      });
+
+      container.querySelector("#input-yaxis-label").addEventListener("input", (e) => {
+        APP_STATE.currentData.yAxisLabel = e.target.value;
+        renderVisual();
+      });
+
+      container.querySelectorAll(".series-name-input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.getAttribute("data-series-name-idx"));
+          APP_STATE.currentData.series[idx].label = e.target.value;
+          renderVisual();
+        });
+      });
+
+      container.querySelectorAll(".cat-label-input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.getAttribute("data-cat-label-idx"));
+          APP_STATE.currentData.categories[idx].label = e.target.value;
+          renderVisual();
+        });
+      });
+
+      container.querySelectorAll(".data-val-input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const sIdx = Number(e.target.getAttribute("data-s-idx"));
+          const cIdx = Number(e.target.getAttribute("data-c-idx"));
+          const val = Math.max(0, Number(e.target.value) || 0);
+          APP_STATE.currentData.series[sIdx].values[cIdx] = val;
+
+          const newTotal = APP_STATE.currentData.series.reduce((sum, s) => sum + (Number(s.values[cIdx]) || 0), 0);
+          const totalCell = document.getElementById(`row-total-${cIdx}`);
+          if (totalCell) totalCell.textContent = formatNumber(newTotal);
+
+          renderVisual();
+        });
+      });
+    }
+
+    // TAB 2: Visibility & Focus
+    function renderVisibilityTab(container) {
+      const d = APP_STATE.currentData;
+      container.innerHTML = `
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Series Visibility</h4>
+          <div class="space-y-2">
+            ${d.series.map((s) => `
+              <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:bg-slate-50">
+                <span class="flex items-center gap-2.5 text-xs font-semibold text-slate-800">
+                  <span class="w-3 h-3 rounded-xs" style="background-color:${s.color}"></span>
+                  ${s.label}
+                </span>
+                <input type="checkbox" data-vis-series="${s.id}" ${APP_STATE.visibility.series[s.id] ? "checked" : ""} class="vis-series-toggle w-4 h-4 accent-slate-900 rounded" />
+              </label>
+            `).join("")}
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Year Visibility</h4>
+          <div class="grid grid-cols-2 gap-2">
+            ${d.categories.map((c) => `
+              <label class="flex items-center justify-between p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer hover:bg-slate-50">
+                <span class="text-xs font-semibold text-slate-800">${c.label}</span>
+                <input type="checkbox" data-vis-cat="${c.id}" ${APP_STATE.visibility.categories[c.id] ? "checked" : ""} class="vis-cat-toggle w-4 h-4 accent-slate-900 rounded" />
+              </label>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Spotlight Highlighting</h4>
+            <button id="drawer-clear-highlights" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline">
+              Clear Highlights
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">Select one or more regions or years to spotlight. Non-highlighted bars dim to 15% opacity.</p>
+
+          <div class="space-y-3">
+            <div>
+              <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">By Region</span>
+              <div class="flex flex-wrap gap-2">
+                ${d.series.map((s) => {
+                  const active = APP_STATE.highlighted.series.includes(s.id);
+                  return `
+                    <button type="button" data-focus-series="${s.id}" class="focus-series-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                      active
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                    }">
+                      <span class="w-2.5 h-2.5 rounded-full" style="background-color:${s.color}"></span>
+                      ${s.label}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">By Year</span>
+              <div class="flex flex-wrap gap-2">
+                ${d.categories.map((c) => {
+                  const active = APP_STATE.highlighted.categories.includes(c.id);
+                  return `
+                    <button type="button" data-focus-cat="${c.id}" class="focus-cat-pill px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                      active
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                    }">
+                      ${c.label}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".vis-series-toggle").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          APP_STATE.visibility.series[e.target.getAttribute("data-vis-series")] = e.target.checked;
+          renderVisual();
+        });
+      });
+
+      container.querySelectorAll(".vis-cat-toggle").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          APP_STATE.visibility.categories[e.target.getAttribute("data-vis-cat")] = e.target.checked;
+          renderVisual();
+        });
+      });
+
+      container.querySelectorAll(".focus-series-pill").forEach((btn) => {
+        btn.addEventListener("click", () => toggleSeriesHighlight(btn.getAttribute("data-focus-series")));
+      });
+
+      container.querySelectorAll(".focus-cat-pill").forEach((btn) => {
+        btn.addEventListener("click", () => toggleCategoryHighlight(btn.getAttribute("data-focus-cat")));
+      });
+
+      container.querySelector("#drawer-clear-highlights").addEventListener("click", clearHighlights);
+    }
+
+    // TAB 3: Display Options, Workspace Layout & Themes
+    function renderDisplayTab(container) {
+      const disp = APP_STATE.display;
+      container.innerHTML = `
+        <!-- Workspace Layout Mode (Tabbed Single Card vs Stacked 2 Cards) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Workspace Layout Mode</label>
+          <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button type="button" data-drawer-layout="tabbed" class="drawer-layout-btn py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+              APP_STATE.studio.layoutMode === "tabbed" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+            }">Tabbed (Single Card)</button>
+            <button type="button" data-drawer-layout="stacked" class="drawer-layout-btn py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+              APP_STATE.studio.layoutMode === "stacked" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+            }">Split (2 Cards)</button>
+          </div>
+        </div>
+
+        <!-- Toggles -->
+        <div class="space-y-2.5">
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Collapse Question Prompt</div>
+              <div class="text-[11px] text-slate-500">Shrink prompt card into a compact summary bar</div>
+            </div>
+            <input id="toggle-prompt-collapsed" type="checkbox" ${APP_STATE.ui.promptCollapsed ? "checked" : ""} class="w-4 h-4 accent-slate-900 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Exact Data Labels</div>
+              <div class="text-[11px] text-slate-500">Display compact figures above/beside bars</div>
+            </div>
+            <input id="toggle-datalabels" type="checkbox" ${disp.showDataLabels ? "checked" : ""} class="w-4 h-4 accent-slate-900 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Gridlines</div>
+              <div class="text-[11px] text-slate-500">50,000-unit reference gridlines</div>
+            </div>
+            <input id="toggle-gridlines" type="checkbox" ${disp.showGridlines ? "checked" : ""} class="w-4 h-4 accent-slate-900 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Average Reference Line</div>
+              <div class="text-[11px] text-slate-500">Dashed mean line across visible values</div>
+            </div>
+            <input id="toggle-avgline" type="checkbox" ${disp.showAverageLine ? "checked" : ""} class="w-4 h-4 accent-slate-900 rounded" />
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+            <div>
+              <div class="text-xs font-semibold text-slate-800">Show Learning Studio Trigger</div>
+              <div class="text-[11px] text-slate-500">Disable to lock pure exam mode for tests</div>
+            </div>
+            <input id="toggle-studio-trigger" type="checkbox" ${disp.showStudioTrigger ? "checked" : ""} class="w-4 h-4 accent-slate-900 rounded" />
+          </label>
+        </div>
+
+        <!-- Orientation Segmented Switch -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bar Orientation</label>
+          <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button type="button" data-orient="vertical" class="orient-btn py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+              disp.orientation === "vertical" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+            }">Vertical</button>
+            <button type="button" data-orient="horizontal" class="orient-btn py-1.5 text-xs font-semibold rounded-lg transition-colors ${
+              disp.orientation === "horizontal" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+            }">Horizontal</button>
+          </div>
+        </div>
+
+        <!-- Total Sales Badges Selector -->
+        <div>
+          <label for="select-badges-mode" class="block text-xs font-semibold text-slate-600 mb-1.5">Total Sales Callout Badges</label>
+          <select id="select-badges-mode" class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-400">
+            <option value="original" ${disp.totalBadgesMode === "original" ? "selected" : ""}>Original (2006 &amp; 2009)</option>
+            <option value="all" ${disp.totalBadgesMode === "all" ? "selected" : ""}>All Years</option>
+            <option value="hidden" ${disp.totalBadgesMode === "hidden" ? "selected" : ""}>Hidden</option>
+          </select>
+        </div>
+
+        <!-- Theme Presets -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Theme Preset</label>
+          <div class="grid grid-cols-1 gap-2">
+            ${[
+              { id: "exam-clean", name: "Exam Clean", desc: "Crisp off-white paper look (default)" },
+              { id: "projector", name: "High-Contrast Projector", desc: "Bold dark strokes & larger labels for classrooms" },
+              { id: "print", name: "Print-Friendly", desc: "Monochrome-friendly borders & pure white background" }
+            ].map((t) => `
+              <button type="button" data-theme-id="${t.id}" class="theme-preset-btn text-left p-3 rounded-xl border transition-colors ${
+                disp.theme === t.id
+                  ? "border-slate-900 bg-slate-900/5 ring-1 ring-slate-900"
+                  : "border-slate-200 bg-white hover:bg-slate-50"
+              }">
+                <div class="text-xs font-bold text-slate-900">${t.name}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${t.desc}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll(".drawer-layout-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setLayoutMode(btn.getAttribute("data-drawer-layout"));
+        });
+      });
+
+      container.querySelector("#toggle-prompt-collapsed").addEventListener("change", (e) => {
+        APP_STATE.ui.promptCollapsed = e.target.checked;
+        renderPrompt();
+      });
+
+      container.querySelector("#toggle-datalabels").addEventListener("change", (e) => {
+        APP_STATE.display.showDataLabels = e.target.checked;
+        renderVisual();
+      });
+
+      container.querySelector("#toggle-gridlines").addEventListener("change", (e) => {
+        APP_STATE.display.showGridlines = e.target.checked;
+        renderVisual();
+      });
+
+      container.querySelector("#toggle-avgline").addEventListener("change", (e) => {
+        APP_STATE.display.showAverageLine = e.target.checked;
+        renderVisual();
+      });
+
+      container.querySelector("#toggle-studio-trigger").addEventListener("change", (e) => {
+        APP_STATE.display.showStudioTrigger = e.target.checked;
+        if (!e.target.checked && APP_STATE.studio.open && APP_STATE.modules.learningStudio) {
+          APP_STATE.modules.learningStudio.setOpen(false);
+        }
+        renderVisual();
+      });
+
+      container.querySelectorAll(".orient-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          APP_STATE.display.orientation = btn.getAttribute("data-orient");
+          renderVisual();
+          renderConfigurator();
+        });
+      });
+
+      container.querySelector("#select-badges-mode").addEventListener("change", (e) => {
+        APP_STATE.display.totalBadgesMode = e.target.value;
+        renderVisual();
+      });
+
+      container.querySelectorAll(".theme-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          APP_STATE.display.theme = btn.getAttribute("data-theme-id");
+          renderVisual();
+          renderConfigurator();
+        });
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 9. RESET & EXTENSIBLE MODULE REGISTRATION
+     * ============================================================================
+     */
+    function resetToOriginal() {
+      APP_STATE.currentData = deepClone(APP_STATE.originalData);
+      APP_STATE.visibility = {
+        series: { japan: true, us: true, other: true },
+        categories: { y2006: true, y2007: true, y2008: true, y2009: true }
+      };
+      APP_STATE.highlighted = { series: [], categories: [] };
+      APP_STATE.display = {
+        showDataLabels: false,
+        showGridlines: true,
+        orientation: "vertical",
+        totalBadgesMode: "original",
+        showAverageLine: false,
+        showStudioTrigger: true,
+        theme: "exam-clean"
+      };
+      APP_STATE.ui.promptCollapsed = false;
+      APP_STATE.studio.layoutMode = "tabbed";
+      APP_STATE.studio.activePanel = "chart";
+      APP_STATE.studio.selectionMode = false;
+      APP_STATE.studio.selectedBars = [];
+      APP_STATE.studio.huntFeedbackState = null;
+
+      renderPrompt();
+      syncWorkspaceLayout();
+      renderConfigurator();
+    }
+
+    function registerModule(id, moduleDef) {
+      APP_STATE.modules[id] = moduleDef;
+      if (moduleDef.tabLabel) {
+        const tabsEl = document.getElementById("config-tabs");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("data-tab", id);
+        btn.className = "config-tab flex-1 py-2.5 px-2 text-xs font-semibold rounded-t-lg border-b-2 transition-colors";
+        btn.textContent = moduleDef.tabLabel;
+        btn.addEventListener("click", () => {
+          APP_STATE.ui.activeTab = id;
+          renderConfigurator();
+        });
+        tabsEl.appendChild(btn);
+      }
+      if (typeof moduleDef.mount === "function") {
+        moduleDef.mount(APP_STATE);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 10. IELTS LEARNING STUDIO MODULE (5 INTERACTIVE TABS)
+     * ============================================================================
+     */
+    const LearningStudioModule = (() => {
+      // --- TAB 1 DATA: Spotlight Match (Visual -> Language) ---
+      const SPOTLIGHT_ROUNDS = [
+        {
+          id: "sm1",
+          title: "Japan's 2008 → 2009 Surge",
+          focus: { series: ["japan"], categories: ["y2008", "y2009"] },
+          prompt: "Look at Japan's sales from 2008 (95,000) to 2009 (330,000). Which Band 8 expression most accurately describes this movement?",
+          options: [
+            {
+              text: "more than tripled in a single year, surging by roughly 235,000 to overtake the US",
+              correct: true,
+              feedback: "Exact Band 8–9 precision! 95k × 3 = 285k, so 330k 'more than tripled', and 'by' correctly denotes the amount of increase."
+            },
+            {
+              text: "edged up moderately to 235,000 vehicles in 2009",
+              correct: false,
+              feedback: "Two errors: 'edged up moderately' understates a >240% jump (Lexical Resource), and 'to 235,000' confuses the change with the final figure of 330,000."
+            },
+            {
+              text: "skyrocketed to 330,000 because the government introduced eco-car tax breaks",
+              correct: false,
+              feedback: "Task Achievement penalty: Never speculate on causes ('government tax breaks') that are not shown in the chart."
+            },
+            {
+              text: "plummeted sharply between 2008 and 2009",
+              correct: false,
+              feedback: "Opposite direction! 'Plummeted' means a steep drop, whereas Japan's sales rose sharply."
+            }
+          ],
+          savePhrase: "Japan's sales more than tripled in a single year, surging by roughly 235,000 to overtake the US."
+        },
+        {
+          id: "sm2",
+          title: "US Trajectory (2006–2009)",
+          focus: { series: ["us"], categories: [] },
+          prompt: "Inspect the US bars across all four years (250k → 350k → 315k → 290k). Which description is most accurate?",
+          options: [
+            {
+              text: "peaked at around 350,000 in 2007 before experiencing a gradual two-year decline",
+              correct: true,
+              feedback: "Spot on! Uses a clean Band 8 participle structure ('before experiencing') and accurately calibrates the 350k → 290k drop as 'gradual'."
+            },
+            {
+              text: "crashed dramatically after 2007, losing almost all of its market",
+              correct: false,
+              feedback: "Miscalibrated intensity: Falling from 350,000 to 290,000 is a modest ~17% decline, not a dramatic crash."
+            },
+            {
+              text: "remained completely unchanged throughout the four-year period",
+              correct: false,
+              feedback: "Inaccurate reporting: The US rose by 100,000 in 2007 before declining in 2008 and 2009."
+            },
+            {
+              text: "declined steadily from 2006 to 2009 without any increase",
+              correct: false,
+              feedback: "Misses the major 2006 → 2007 rise from 250,000 to its peak of 350,000."
+            }
+          ],
+          savePhrase: "US sales peaked at around 350,000 in 2007 before experiencing a gradual two-year decline."
+        },
+        {
+          id: "sm3",
+          title: "Other Countries (2006–2009)",
+          focus: { series: ["other"], categories: [] },
+          prompt: "Look at the 'other' category from 2006 (55k) to 2009 (120k). Which expression best summarizes this pattern?",
+          options: [
+            {
+              text: "recorded steady, uninterrupted growth, more than doubling over the four-year period",
+              correct: true,
+              feedback: "Excellent Band 8 synthesis! 55k → 85k → 110k → 120k rises every year and exceeds 2× its starting level (110k)."
+            },
+            {
+              text: "fluctuated wildly from 2006 to 2009",
+              correct: false,
+              feedback: "Classic IELTS trap: 'Fluctuate' requires repeated ups and downs. This series only moves upward."
+            },
+            {
+              text: "grew by 120,000 units between 2006 and 2009",
+              correct: false,
+              feedback: "Faulty preposition: It grew TO 120,000 (an increase BY roughly 65,000)."
+            },
+            {
+              text: "overtook the US by the end of 2009",
+              correct: false,
+              feedback: "Factual error: At 120,000, 'other' remained well below both Japan (330k) and the US (290k)."
+            }
+          ],
+          savePhrase: "Sales in other countries recorded steady, uninterrupted growth, more than doubling over the four-year period."
+        },
+        {
+          id: "sm4",
+          title: "2006 Starting Baseline (Japan vs. Other)",
+          focus: { series: ["japan", "other"], categories: ["y2006"] },
+          prompt: "Compare Japan and 'other' in 2006. Which comparative phrase is most natural and precise?",
+          options: [
+            {
+              text: "started from an identical baseline of approximately 55,000 sales each",
+              correct: true,
+              feedback: "Concise and accurate! Grouping equal values together avoids repetitive sentence-by-sentence listing."
+            },
+            {
+              text: "Japan was significantly higher than other countries in 2006",
+              correct: false,
+              feedback: "Inaccurate: Both bars stand at virtually the same height (~55,000)."
+            },
+            {
+              text: "accounted for the vast majority of global hybrid sales in 2006",
+              correct: false,
+              feedback: "Inaccurate: Together they made up ~110k out of 360k (~30%), while the US dominated at 250k (~69%)."
+            },
+            {
+              text: "started at 55,000 sales, which proves hybrid cars were unpopular",
+              correct: false,
+              feedback: "Avoid subjective interpretation ('proves hybrid cars were unpopular'). Stick strictly to factual data."
+            }
+          ],
+          savePhrase: "Japan and other countries started from an identical baseline of approximately 55,000 sales each."
+        },
+        {
+          id: "sm5",
+          title: "Overall Global Growth (2006 vs. 2009)",
+          focus: { series: [], categories: ["y2006", "y2009"] },
+          prompt: "Compare the total sales callout badges for 2006 (360,000) and 2009 (740,000). Which overview-ready statement is best?",
+          options: [
+            {
+              text: "overall global sales slightly more than doubled between 2006 and 2009",
+              correct: true,
+              feedback: "Ideal Band 8–9 framing! 360,000 × 2 = 720,000, so 740,000 is 'slightly more than double'."
+            },
+            {
+              text: "global sales tripled over the four-year timeframe",
+              correct: false,
+              feedback: "Mathematical error: Tripling 360,000 would be 1,080,000, not 740,000."
+            },
+            {
+              text: "global sales increased slightly by 2009",
+              correct: false,
+              feedback: "Understatement: A >105% increase is substantial, not 'slight'."
+            },
+            {
+              text: "global sales rose by 740,000 vehicles in 2009",
+              correct: false,
+              feedback: "Preposition error: Total sales rose TO 740,000 (an increase BY 380,000)."
+            }
+          ],
+          savePhrase: "Overall, global hybrid vehicle sales slightly more than doubled between 2006 and 2009."
+        },
+        {
+          id: "sm6",
+          title: "2009 Market Leadership (Japan vs. US)",
+          focus: { series: ["japan", "us"], categories: ["y2009"] },
+          prompt: "Look at Japan (330k) and the US (290k) in 2009. Which Band 8 comparative expression fits best?",
+          options: [
+            {
+              text: "surpassed the US to become the single largest market by a margin of roughly 40,000 vehicles",
+              correct: true,
+              feedback: "High-scoring precision! Combines a strong comparative verb ('surpassed') with an exact gap measurement ('by a margin of roughly 40,000')."
+            },
+            {
+              text: "was twice as high as the US in 2009",
+              correct: false,
+              feedback: "Inaccurate multiplier: 330k is only ~14% higher than 290k, nowhere near twice as high."
+            },
+            {
+              text: "trailed behind the US at the end of the period",
+              correct: false,
+              feedback: "Reversed comparison: Japan led the US in 2009; the US trailed behind Japan."
+            },
+            {
+              text: "remained the market leader throughout all four years",
+              correct: false,
+              feedback: "Inaccurate: The US led from 2006 to 2008; Japan only overtook it in 2009."
+            }
+          ],
+          savePhrase: "In 2009, Japan surpassed the US to become the single largest market by a margin of roughly 40,000 vehicles."
+        }
+      ];
+
+      // --- TAB 2 DATA: Chart Hunt (Language -> Visual) ---
+      const HUNT_ROUNDS = [
+        {
+          id: "ch1",
+          phrase: "“reached the highest single-year figure recorded on the chart”",
+          instruction: "Click the 1 bar on the chart that matches this expression.",
+          expected: ["us|y2007"],
+          hint: "Look for the tallest bar across all four years (around 350,000).",
+          explanation: "Correct! The US peaked at approximately 350,000 sales in 2007 — the highest bar on the entire chart."
+        },
+        {
+          id: "ch2",
+          phrase: "“overtook the previous market leader to claim the top spot”",
+          instruction: "Select the 2 bars in 2009 that show this crossover.",
+          expected: ["japan|y2009", "us|y2009"],
+          hint: "Focus on the final year (2009), where Japan (blue) moved ahead of the US (magenta).",
+          explanation: "Spot on! Comparing Japan (330k) and the US (290k) in 2009 shows the exact leadership reversal."
+        },
+        {
+          id: "ch3",
+          phrase: "“shared the lowest starting level at the outset of the period”",
+          instruction: "Select the 2 bars that share this starting baseline.",
+          expected: ["japan|y2006", "other|y2006"],
+          hint: "Look at 2006 ('at the outset') for two bars of identical height (~55,000).",
+          explanation: "Correct! Both Japan and 'other' began at approximately 55,000 sales in 2006."
+        },
+        {
+          id: "ch4",
+          phrase: "“experienced the steepest single-year jump on the entire graph”",
+          instruction: "Select the 2 consecutive bars showing this dramatic jump.",
+          expected: ["japan|y2008", "japan|y2009"],
+          hint: "Look at the blue bars (Japan) in the final two years.",
+          explanation: "Exact match! Japan leaped from 95,000 in 2008 to 330,000 in 2009 (+235,000 in one year)."
+        },
+        {
+          id: "ch5",
+          phrase: "“trailed behind both Japan and the US at the end of the timeframe”",
+          instruction: "Select the 1 bar that matches this description.",
+          expected: ["other|y2009"],
+          hint: "Check the shortest bar in the final year (2009).",
+          explanation: "Correct! At 120,000 in 2009, 'other' remained well behind Japan (330k) and the US (290k)."
+        },
+        {
+          id: "ch6",
+          phrase: "“underwent a continuous, steady upward trajectory across all four years”",
+          instruction: "Select all 4 bars of the region that grew steadily without a sudden spike or drop.",
+          expected: ["other|y2006", "other|y2007", "other|y2008", "other|y2009"],
+          hint: "Look at the yellow bars ('other') from 2006 through 2009.",
+          explanation: "Well done! 'Other' climbed steadily every year (55k → 85k → 110k → 120k)."
+        }
+      ];
+
+      // --- TAB 3 DATA: Multi-Band Upgrade Explorer & Sentence Frame Lab ---
+      const UPGRADE_CARDS = [
+        {
+          id: "u1",
+          section: "1. Introduction Paraphrase",
+          focus: { series: [], categories: [] },
+          bands: {
+            "6": {
+              text: "The bar chart shows information about how many hybrid cars were sold in Japan, the US, and other countries from 2006 to 2009.",
+              tags: ["Basic Paraphrase", "Simple Clause"],
+              note: "Clear and accurate, but relies on high-frequency verbs ('shows') and basic phrasing ('how many hybrid cars')."
+            },
+            "7": {
+              text: "The bar chart illustrates global sales figures for hybrid vehicles across Japan, the United States, and the rest of the world between 2006 and 2009.",
+              tags: ["Academic Reporting Verb", "Lexical Variety"],
+              note: "Upgrades 'shows' to 'illustrates' and naturally paraphrases 'other' as 'the rest of the world'."
+            },
+            "8": {
+              text: "The chart compares annual hybrid vehicle sales in Japan, the US, and other nations over a four-year period from 2006 to 2009.",
+              tags: ["Concise Academic Precision", "Timeframe Framing"],
+              note: "Band 8–9 conciseness: uses 'compares', adds 'annual', and packages the dates cleanly as 'over a four-year period'."
+            }
+          }
+        },
+        {
+          id: "u2",
+          section: "2. Figure-Free Overview",
+          focus: { series: [], categories: ["y2006", "y2009"] },
+          bands: {
+            "6": {
+              text: "Overall, total sales went up a lot during this time. The US was the biggest market at first, but Japan became the biggest in 2009.",
+              tags: ["Clear Overview", "Zero Data Rule"],
+              note: "Meets the figure-free overview rule, but uses informal phrasing ('went up a lot', 'biggest')."
+            },
+            "7": {
+              text: "Overall, global hybrid sales increased substantially over the period. Although the US dominated the market for most of the timeframe, Japan overtook it in the final year.",
+              tags: ["Subordination (Although)", "Accurate Collocation"],
+              note: "Strong Band 7 complex sentence contrasting the US's early dominance with Japan's late overtake."
+            },
+            "8": {
+              text: "Overall, worldwide demand for hybrid vehicles more than doubled across the four years, driven primarily by a dramatic late surge in Japan that saw it displace the US as the leading market in 2009.",
+              tags: ["Participle Clause", "Nominalization", "Zero Data Rule"],
+              note: "Band 8–9 synthesis: compresses two big-picture trends into one fluid, objective sentence without citing raw figures."
+            }
+          }
+        },
+        {
+          id: "u3",
+          section: "3. Body 1: Market Leaders (US & Japan)",
+          focus: { series: ["japan", "us"], categories: [] },
+          bands: {
+            "6": {
+              text: "In 2006, the US sold 250,000 cars and Japan sold 55,000. US sales went up to 350,000 in 2007 and then fell to 290,000 in 2009. Japan went up to 330,000 in 2009.",
+              tags: ["Accurate Figures", "Mechanical Listing"],
+              note: "Factual, but choppy sentence-by-sentence listing with repetitive 'went up' verbs."
+            },
+            "7": {
+              text: "In 2006, the US led with 250,000 sales before peaking at 350,000 in 2007 and declining gradually to 290,000 by 2009. In contrast, Japan rose modestly to 95,000 in 2008 before surging to 330,000 in 2009.",
+              tags: ["Participle Compression", "Contrast Linker"],
+              note: "Good Band 7 grouping and contrast, with accurate prepositions ('at 350,000', 'to 290,000')."
+            },
+            "8": {
+              text: "Having peaked at roughly 350,000 in 2007 from an initial 250,000, US sales declined steadily to 290,000 in 2009. Conversely, Japan experienced modest early growth before more than tripling in 2009 to 330,000, outstripping the US by approximately 40,000 units.",
+              tags: ["Perfect Participle", "Exact Preposition", "Gap Quantifier"],
+              note: "Band 8–9 mastery: seamless syntactic compression, natural 'Conversely', and exact comparative gap ('by approximately 40,000 units')."
+            }
+          }
+        },
+        {
+          id: "u4",
+          section: "4. Body 2: Other Countries & Global Totals",
+          focus: { series: ["other"], categories: [] },
+          bands: {
+            "6": {
+              text: "Other countries started at 55,000 in 2006 and grew every year to reach 120,000 in 2009. Total global sales were 360,000 in 2006 and 740,000 in 2009.",
+              tags: ["Accurate Data", "Simple Coordination"],
+              note: "Covers the remaining data accurately, but lacks comparative framing and complex grammar."
+            },
+            "7": {
+              text: "Meanwhile, sales in other countries grew steadily from 55,000 in 2006 to 120,000 in 2009, although they remained the smallest segment. Consequently, combined global sales rose from 360,000 to 740,000.",
+              tags: ["Cohesive Transition", "Concession (Although)"],
+              note: "Smooth transition with 'Meanwhile' and clear link to the global total."
+            },
+            "8": {
+              text: "Meanwhile, the rest of the world recorded uninterrupted growth, climbing from 55,000 in 2006 to 120,000 in 2009, with total global sales more than doubling from 360,000 to 740,000 over the same timeframe.",
+              tags: ["With-Absolute", "Nominalization", "Collocation"],
+              note: "Band 8–9 fluency: 'with + noun + -ing' absolute clause elegantly integrates the total sales figures."
+            }
+          }
+        }
+      ];
+
+      const FRAME_LAB_ITEMS = [
+        {
+          id: "fl1",
+          focus: { series: ["japan"], categories: ["y2008", "y2009"] },
+          parts: [
+            "Between 2008 and 2009, hybrid sales in Japan surged ",
+            { id: "s1", options: ["to", "by", "of"], answer: "by", note: "Use 'by' for the amount of change (+235,000)." },
+            " roughly 235,000 units, rising ",
+            { id: "s2", options: ["by", "at", "to"], answer: "to", note: "Use 'to' for the final figure (330,000)." },
+            " a high of 330,000."
+          ]
+        },
+        {
+          id: "fl2",
+          focus: { series: ["us"], categories: ["y2007", "y2009"] },
+          parts: [
+            "US sales ",
+            { id: "s1", options: ["peaked", "plummeted", "fluctuated"], answer: "peaked", note: "'Peaked' accurately describes reaching the highest point (350k)." },
+            " ",
+            { id: "s2", options: ["to", "at", "by"], answer: "at", note: "Always collocate 'peak' with the preposition 'at'." },
+            " approximately 350,000 in 2007 before declining gradually."
+          ]
+        },
+        {
+          id: "fl3",
+          focus: { series: ["japan", "us"], categories: ["y2009"] },
+          parts: [
+            "In 2009, Japan led the global market, ",
+            { id: "s1", options: ["whereas", "despite", "because"], answer: "whereas", note: "'Whereas' introduces a direct contrasting clause." },
+            " the US trailed behind ",
+            { id: "s2", options: ["by", "of", "in"], answer: "by", note: "'Trail behind by [margin]' expresses the exact numerical gap." },
+            " a margin of around 40,000 vehicles."
+          ]
+        },
+        {
+          id: "fl4",
+          focus: { series: ["other"], categories: [] },
+          parts: [
+            "Sales in other nations experienced a steady increase ",
+            { id: "s1", options: ["by", "of", "at"], answer: "of", note: "After the noun 'increase', use 'of' + amount." },
+            " roughly 65,000 units, ",
+            { id: "s2", options: ["more than doubling", "tripling", "halving"], answer: "more than doubling", note: "55k → 120k is slightly more than 2×." },
+            " over the four-year period."
+          ]
+        }
+      ];
+
+      // --- TAB 4 DATA: Examiner's Trap Detector ---
+      const TRAP_ITEMS = [
+        {
+          id: "t1",
+          sentence: "“Japan's sales soared to 330,000 in 2009 because the Japanese government introduced generous eco-car tax breaks.”",
+          focus: { series: ["japan"], categories: ["y2009"] },
+          answer: "Speculation Trap",
+          options: ["Speculation Trap", "Overview Data Dump", "Faulty Preposition", "Copied Rubric"],
+          explanation: "Task Achievement penalty: Never invent outside reasons ('eco-car tax breaks') not shown in the visual.",
+          rewrite: "Japan's sales soared to 330,000 in 2009, more than tripling the previous year's figure of 95,000."
+        },
+        {
+          id: "t2",
+          sentence: "“Overall, global hybrid sales rose from 360,000 in 2006 to 740,000 in 2009, with Japan hitting 330,000.”",
+          focus: { series: [], categories: ["y2006", "y2009"] },
+          answer: "Overview Data Dump",
+          options: ["Speculation Trap", "Overview Data Dump", "Miscalibrated Intensity", "Copied Rubric"],
+          explanation: "Task Achievement rule: Keep the overview strictly figure-free; save exact numbers for Body Paragraphs 1 & 2.",
+          rewrite: "Overall, global hybrid sales more than doubled over the period, with Japan overtaking the US as the top market in 2009."
+        },
+        {
+          id: "t3",
+          sentence: "“US hybrid sales plummeted dramatically between 2007 and 2009.”",
+          focus: { series: ["us"], categories: ["y2007", "y2008", "y2009"] },
+          answer: "Miscalibrated Intensity",
+          options: ["Speculation Trap", "Miscalibrated Intensity", "Faulty Preposition", "Copied Rubric"],
+          explanation: "Lexical Resource trap: Falling from 350k to 290k (~17%) is a moderate/gradual decline, not a dramatic plummet.",
+          rewrite: "Following its 2007 peak, US hybrid sales experienced a gradual decline over the remaining two years."
+        },
+        {
+          id: "t4",
+          sentence: "“Between 2008 and 2009, sales in Japan increased to approximately 235,000 vehicles.”",
+          focus: { series: ["japan"], categories: ["y2008", "y2009"] },
+          answer: "Faulty Preposition",
+          options: ["Overview Data Dump", "Miscalibrated Intensity", "Faulty Preposition", "Copied Rubric"],
+          explanation: "Grammar/Lexis precision: Use 'by' for the amount of change (235,000) and 'to' for the end figure (330,000).",
+          rewrite: "Between 2008 and 2009, sales in Japan increased by approximately 235,000 vehicles, reaching 330,000."
+        },
+        {
+          id: "t5",
+          sentence: "“The chart below gives information on the global sale of hybrid vehicles between 2006 and 2009.”",
+          focus: { series: [], categories: [] },
+          answer: "Copied Rubric",
+          options: ["Speculation Trap", "Overview Data Dump", "Faulty Preposition", "Copied Rubric"],
+          explanation: "Examiners deduct copied rubric words from your word count and cap Lexical Resource. Always paraphrase!",
+          rewrite: "The bar chart compares annual hybrid vehicle sales across Japan, the US, and other nations from 2006 to 2009."
+        }
+      ];
+
+      // --- MODULE INTERNAL STATE (Preserved across tab & layout switches) ---
+      const state = {
+        smIndex: 0,
+        smAnswers: {},
+        huntIndex: 0,
+        huntSolved: {},
+        huntShowHint: false,
+        huntMessage: null,
+        upgradeCardId: "u1",
+        upgradeBand: "8",
+        frameAnswers: {},
+        frameChecked: false,
+        trapAnswers: {},
+        phraseBank: [
+          "The chart compares annual hybrid vehicle sales across...",
+          "Overall, worldwide demand for hybrid vehicles more than doubled...",
+          "Having peaked at roughly 350,000 in 2007, US sales declined gradually...",
+          "Conversely, Japan's sales more than tripled in 2009 to overtake the US...",
+          "Meanwhile, sales in other countries recorded steady, uninterrupted growth...",
+          "with total global sales rising from 360,000 to 740,000 over the period."
+        ],
+        essayText: "",
+        checklist: {
+          intro: false,
+          overview: false,
+          comparisons: false,
+          units: false,
+          noSpec: false
+        },
+        timerSeconds: 20 * 60,
+        timerRunning: false,
+        timerInterval: null,
+        currentCueText: "",
+        currentCueTone: "dark"
+      };
+
+      function getProgressCount() {
+        let count = 0;
+        SPOTLIGHT_ROUNDS.forEach((r) => {
+          if (state.smAnswers[r.id] !== undefined && r.options[state.smAnswers[r.id]].correct) count++;
+        });
+        HUNT_ROUNDS.forEach((r) => {
+          if (state.huntSolved[r.id]) count++;
+        });
+        TRAP_ITEMS.forEach((t) => {
+          if (state.trapAnswers[t.id] === t.answer) count++;
+        });
+        return count;
+      }
+
+      function updateHeaderControls() {
+        const done = getProgressCount();
+        const labelEl = document.getElementById("studio-toggle-label");
+        const pillEl = document.getElementById("studio-progress-pill");
+        const tabPillEl = document.getElementById("tab-studio-progress-pill");
+
+        if (labelEl) {
+          labelEl.textContent = APP_STATE.studio.open ? "Exam View (Hide Studio)" : "Learning Studio";
+        }
+
+        const pillClass = done === 17
+          ? "px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold"
+          : "px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold";
+
+        if (pillEl) {
+          pillEl.textContent = `${done}/17`;
+          pillEl.className = pillClass;
+        }
+        if (tabPillEl) {
+          tabPillEl.textContent = `${done}/17`;
+          tabPillEl.className = APP_STATE.studio.activePanel === "studio"
+            ? (done === 17 ? "px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold" : "px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold")
+            : pillClass;
+        }
+      }
+
+      function setChartCue(text, tone) {
+        state.currentCueText = text || "";
+        state.currentCueTone = tone || "dark";
+
+        const banner = document.getElementById("studio-cue-banner");
+        const textEl = document.getElementById("studio-cue-text");
+        const dotEl = document.getElementById("studio-cue-dot");
+        const returnBtn = document.getElementById("studio-cue-return-btn");
+        if (!banner || !textEl || !dotEl || !returnBtn) return;
+
+        if (!text || !APP_STATE.studio.open) {
+          banner.classList.add("hidden");
+          return;
+        }
+
+        const isTabbed = APP_STATE.studio.layoutMode === "tabbed";
+        if (APP_STATE.studio.selectionMode) {
+          const r = HUNT_ROUNDS[state.huntIndex];
+          const selCount = APP_STATE.studio.selectedBars.length;
+          textEl.textContent = isTabbed
+            ? `Chart Hunt (${state.huntIndex + 1}/6): ${r.phrase} • ${selCount} bar(s) selected`
+            : "Chart Hunt Active — Click bars on the chart to select your answer";
+          returnBtn.textContent = "Check Selection in Studio →";
+        } else {
+          textEl.textContent = text;
+          returnBtn.textContent = "← Return to Learning Studio";
+        }
+
+        returnBtn.classList.toggle("hidden", !isTabbed);
+        banner.classList.remove("hidden");
+
+        if (tone === "emerald") {
+          banner.className = "mt-2.5 inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-2xl text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-900";
+          dotEl.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0";
+        } else {
+          banner.className = "mt-2.5 inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-2xl text-xs font-semibold border bg-slate-900 text-white border-slate-900";
+          dotEl.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0";
+        }
+      }
+
+      function applyStudioFocus(focusObj, cueText, switchChartIfTabbed = false) {
+        APP_STATE.studio.selectionMode = false;
+        APP_STATE.studio.selectedBars = [];
+        APP_STATE.studio.huntFeedbackState = null;
+        APP_STATE.highlighted.series = focusObj && focusObj.series ? [...focusObj.series] : [];
+        APP_STATE.highlighted.categories = focusObj && focusObj.categories ? [...focusObj.categories] : [];
+        setChartCue(cueText || "", "dark");
+
+        if (switchChartIfTabbed && APP_STATE.studio.layoutMode === "tabbed") {
+          setActivePanel("chart");
+        } else {
+          syncWorkspaceLayout();
+        }
+      }
+
+      function enterHuntMode() {
+        APP_STATE.highlighted.series = [];
+        APP_STATE.highlighted.categories = [];
+        APP_STATE.studio.selectionMode = true;
+        APP_STATE.studio.selectedBars = [];
+        APP_STATE.studio.huntFeedbackState = null;
+        state.huntShowHint = false;
+        state.huntMessage = null;
+        setChartCue("Chart Hunt Active — Click bars on the chart to select your answer", "emerald");
+        syncWorkspaceLayout();
+      }
+
+      function exitStudioModes() {
+        APP_STATE.studio.selectionMode = false;
+        APP_STATE.studio.selectedBars = [];
+        APP_STATE.studio.huntFeedbackState = null;
+        APP_STATE.highlighted.series = [];
+        APP_STATE.highlighted.categories = [];
+        setChartCue("", "dark");
+      }
+
+      function switchTab(tabId) {
+        APP_STATE.studio.activeTab = tabId;
+        if (tabId === "spotlight") {
+          const r = SPOTLIGHT_ROUNDS[state.smIndex];
+          applyStudioFocus(r.focus, `Spotlight Match ${state.smIndex + 1}/6 — ${r.title}`);
+        } else if (tabId === "hunt") {
+          enterHuntMode();
+        } else if (tabId === "upgrade") {
+          const card = UPGRADE_CARDS.find((c) => c.id === state.upgradeCardId) || UPGRADE_CARDS[0];
+          applyStudioFocus(card.focus, `Model Explorer — ${card.section}`);
+        } else {
+          exitStudioModes();
+          syncWorkspaceLayout();
+        }
+      }
+
+      function setOpen(isOpen) {
+        APP_STATE.studio.open = isOpen;
+        if (!isOpen) {
+          exitStudioModes();
+        } else {
+          // Restore active tab's chart focus without forcing away from user's chosen panel
+          if (APP_STATE.studio.activeTab === "spotlight") {
+            const r = SPOTLIGHT_ROUNDS[state.smIndex];
+            APP_STATE.highlighted.series = [...r.focus.series];
+            APP_STATE.highlighted.categories = [...r.focus.categories];
+            setChartCue(`Spotlight Match ${state.smIndex + 1}/6 — ${r.title}`, "dark");
+          } else if (APP_STATE.studio.activeTab === "hunt") {
+            APP_STATE.studio.selectionMode = true;
+            setChartCue("Chart Hunt Active — Click bars on the chart to select your answer", "emerald");
+          } else if (APP_STATE.studio.activeTab === "upgrade") {
+            const card = UPGRADE_CARDS.find((c) => c.id === state.upgradeCardId) || UPGRADE_CARDS[0];
+            APP_STATE.highlighted.series = [...card.focus.series];
+            APP_STATE.highlighted.categories = [...card.focus.categories];
+            setChartCue(`Model Explorer — ${card.section}`, "dark");
+          }
+        }
+        syncWorkspaceLayout();
+        updateHeaderControls();
+      }
+
+      function savePhrase(phrase) {
+        if (!state.phraseBank.includes(phrase)) {
+          state.phraseBank.unshift(phrase);
+        }
+      }
+
+      function handleChartBarClick(seriesId, catId) {
+        if (!APP_STATE.studio.selectionMode) return;
+        const key = `${seriesId}|${catId}`;
+        APP_STATE.studio.huntFeedbackState = null;
+        state.huntMessage = null;
+        const idx = APP_STATE.studio.selectedBars.indexOf(key);
+        if (idx > -1) {
+          APP_STATE.studio.selectedBars.splice(idx, 1);
+        } else {
+          APP_STATE.studio.selectedBars.push(key);
+        }
+        setChartCue("Chart Hunt Active", "emerald");
+        renderVisual();
+        renderStudio();
+      }
+
+      function getActiveMountEl() {
+        if (!APP_STATE.studio.open) return null;
+        if (APP_STATE.studio.layoutMode === "tabbed") {
+          return document.getElementById("studio-inline-mount");
+        }
+        return document.getElementById("extension-modules-root");
+      }
+
+      // --- RENDER STUDIO SHELL ---
+      function renderStudio() {
+        updateHeaderControls();
+        if (state.currentCueText && APP_STATE.studio.open) {
+          setChartCue(state.currentCueText, state.currentCueTone);
+        }
+
+        const inlineMount = document.getElementById("studio-inline-mount");
+        const stackedMount = document.getElementById("extension-modules-root");
+        const targetMount = getActiveMountEl();
+
+        // Clear inactive mount so duplicate IDs never exist in the DOM
+        if (targetMount !== inlineMount && inlineMount) inlineMount.innerHTML = "";
+        if (targetMount !== stackedMount && stackedMount) stackedMount.innerHTML = "";
+        if (!targetMount) return;
+
+        const isTabbed = APP_STATE.studio.layoutMode === "tabbed";
+        const tabs = [
+          { id: "spotlight", label: "1. Spotlight Match", sub: "Visual → Language" },
+          { id: "hunt", label: "2. Chart Hunt", sub: "Language → Visual" },
+          { id: "upgrade", label: "3. Band 6→9 Lab", sub: "Models & Frames" },
+          { id: "traps", label: "4. Trap Detector", sub: "5 Examiner Flaws" },
+          { id: "writing", label: "5. Writing Studio", sub: "Timer & Draft" }
+        ];
+
+        const innerMarkup = `
+          ${!isTabbed ? `
+            <!-- Stacked Mode Studio Header Bar -->
+            <div class="px-5 sm:px-6 py-4 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">Interactive</span>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">IELTS Academic Task 1 Learning Studio</h3>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Bidirectional visual-to-language &amp; language-to-visual training linked live to the chart above</p>
+              </div>
+              <button id="studio-collapse-inner" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-200/60 transition-colors">
+                Hide Studio
+              </button>
+            </div>
+          ` : `
+            <!-- Tabbed Mode Compact Studio Sub-Header -->
+            <div class="px-5 sm:px-6 pt-4 pb-2 bg-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">Interactive</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">IELTS Academic Task 1 Learning Studio</h3>
+              </div>
+              <span class="text-xs text-slate-500">Linked live to Chart Display</span>
+            </div>
+          `}
+
+          <!-- 5 Interactive Tabs -->
+          <div class="flex overflow-x-auto border-b border-slate-200 bg-white px-2 sm:px-4 gap-1" role="tablist">
+            ${tabs.map((t) => {
+              const active = APP_STATE.studio.activeTab === t.id;
+              return `
+                <button type="button" data-studio-tab="${t.id}" class="studio-tab-btn shrink-0 px-3 sm:px-4 py-3 text-left border-b-2 transition-colors ${
+                  active
+                    ? "border-slate-900 text-slate-900 bg-slate-50/70"
+                    : "border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50/40"
+                }">
+                  <div class="text-xs font-bold">${t.label}</div>
+                  <div class="text-[10px] text-slate-400 font-medium">${t.sub}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- Active Tab Body -->
+          <div id="studio-tab-body" class="p-5 sm:p-6"></div>
+
+          ${isTabbed ? `
+            <!-- Quick Chart Reference Strip (Visible in Tabbed Mode -> Studio View) -->
+            <div class="px-5 sm:px-6 py-3 bg-slate-50/90 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-slate-800">Quick Chart Reference:</span>
+                <span>2006 Total <strong>360,000</strong> → 2009 Total <strong>740,000</strong></span>
+                <span class="text-slate-300 hidden sm:inline">•</span>
+                <span class="hidden sm:inline">Japan 55k→330k | US 250k→290k | Other 55k→120k</span>
+              </div>
+              <button id="quick-view-chart-btn" type="button" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-100 transition-colors">
+                <span>View Chart Display →</span>
+              </button>
+            </div>
+          ` : ""}
+        `;
+
+        targetMount.innerHTML = isTabbed
+          ? innerMarkup
+          : `<section class="exam-card rounded-2xl border shadow-sm overflow-hidden">${innerMarkup}</section>`;
+
+        const collapseBtn = targetMount.querySelector("#studio-collapse-inner");
+        if (collapseBtn) collapseBtn.addEventListener("click", () => setOpen(false));
+
+        const quickChartBtn = targetMount.querySelector("#quick-view-chart-btn");
+        if (quickChartBtn) quickChartBtn.addEventListener("click", () => setActivePanel("chart"));
+
+        targetMount.querySelectorAll(".studio-tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.getAttribute("data-studio-tab")));
+        });
+
+        const body = targetMount.querySelector("#studio-tab-body");
+        if (APP_STATE.studio.activeTab === "spotlight") renderSpotlightTab(body);
+        else if (APP_STATE.studio.activeTab === "hunt") renderHuntTab(body);
+        else if (APP_STATE.studio.activeTab === "upgrade") renderUpgradeTab(body);
+        else if (APP_STATE.studio.activeTab === "traps") renderTrapsTab(body);
+        else if (APP_STATE.studio.activeTab === "writing") renderWritingTab(body);
+      }
+
+      // --- TAB 1: SPOTLIGHT MATCH ---
+      function renderSpotlightTab(container) {
+        const r = SPOTLIGHT_ROUNDS[state.smIndex];
+        const chosenIdx = state.smAnswers[r.id];
+        const answered = chosenIdx !== undefined;
+        const chosenOpt = answered ? r.options[chosenIdx] : null;
+        const isSaved = state.phraseBank.includes(r.savePhrase);
+        const isTabbed = APP_STATE.studio.layoutMode === "tabbed";
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">Round ${state.smIndex + 1} / ${SPOTLIGHT_ROUNDS.length}</span>
+              <span class="text-xs font-semibold text-slate-600">${r.title}</span>
+              ${isTabbed ? `
+                <button id="sm-view-chart-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold transition-colors">
+                  View Highlighted Bars on Chart →
+                </button>
+              ` : ""}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${SPOTLIGHT_ROUNDS.map((item, idx) => {
+                const ans = state.smAnswers[item.id];
+                const ok = ans !== undefined && item.options[ans].correct;
+                return `<button type="button" data-sm-jump="${idx}" class="w-6 h-6 rounded-full text-[11px] font-bold border transition-colors ${
+                  idx === state.smIndex
+                    ? "bg-slate-900 text-white border-slate-900"
+                    : ok
+                      ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                      : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+                }">${idx + 1}</button>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <p class="text-sm sm:text-base font-semibold text-slate-900 mb-4 leading-snug">${r.prompt}</p>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            ${r.options.map((opt, idx) => {
+              let cls = "border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50 text-slate-800";
+              if (answered) {
+                if (opt.correct) cls = "border-emerald-500 bg-emerald-50/80 text-emerald-950 ring-1 ring-emerald-500";
+                else if (idx === chosenIdx) cls = "border-rose-400 bg-rose-50/80 text-rose-950";
+                else cls = "border-slate-200 bg-slate-50/50 text-slate-400";
+              }
+              return `
+                <button type="button" data-sm-opt="${idx}" class="sm-opt-btn text-left p-3.5 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-start gap-3 ${cls}">
+                  <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center text-[11px] font-bold shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${answered ? `
+            <div class="mt-4 p-4 rounded-xl border ${chosenOpt.correct ? "bg-emerald-50/70 border-emerald-200 text-emerald-950" : "bg-amber-50/80 border-amber-200 text-amber-950"}">
+              <div class="text-xs font-bold uppercase tracking-wider mb-1">${chosenOpt.correct ? "Examiner Feedback — Accurate Band 8 Expression" : "Examiner Feedback — Watch Out!"}</div>
+              <p class="text-xs sm:text-sm leading-relaxed">${chosenOpt.feedback}</p>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-black/10">
+                <button id="sm-save-phrase" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${
+                  isSaved ? "bg-emerald-700 text-white" : "bg-white border border-slate-300 text-slate-800 hover:bg-slate-100"
+                }">
+                  ${isSaved ? "✓ Saved to Writing Bank" : "+ Save Phrase to Writing Bank"}
+                </button>
+                <div class="flex items-center gap-2">
+                  <button id="sm-prev" type="button" ${state.smIndex === 0 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 disabled:opacity-40">Prev</button>
+                  <button id="sm-next" type="button" ${state.smIndex === SPOTLIGHT_ROUNDS.length - 1 ? "disabled" : ""} class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold disabled:opacity-40">Next Round →</button>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        `;
+
+        const viewChartBtn = container.querySelector("#sm-view-chart-btn");
+        if (viewChartBtn) {
+          viewChartBtn.addEventListener("click", () => setActivePanel("chart"));
+        }
+
+        container.querySelectorAll("[data-sm-jump]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.smIndex = Number(btn.getAttribute("data-sm-jump"));
+            const nextR = SPOTLIGHT_ROUNDS[state.smIndex];
+            applyStudioFocus(nextR.focus, `Spotlight Match ${state.smIndex + 1}/6 — ${nextR.title}`);
+          });
+        });
+
+        container.querySelectorAll(".sm-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.smAnswers[r.id] = Number(btn.getAttribute("data-sm-opt"));
+            renderStudio();
+          });
+        });
+
+        const saveBtn = container.querySelector("#sm-save-phrase");
+        if (saveBtn) {
+          saveBtn.addEventListener("click", () => {
+            savePhrase(r.savePhrase);
+            renderStudio();
+          });
+        }
+        const prevBtn = container.querySelector("#sm-prev");
+        if (prevBtn) {
+          prevBtn.addEventListener("click", () => {
+            if (state.smIndex > 0) {
+              state.smIndex--;
+              const nextR = SPOTLIGHT_ROUNDS[state.smIndex];
+              applyStudioFocus(nextR.focus, `Spotlight Match ${state.smIndex + 1}/6 — ${nextR.title}`);
+            }
+          });
+        }
+        const nextBtn = container.querySelector("#sm-next");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => {
+            if (state.smIndex < SPOTLIGHT_ROUNDS.length - 1) {
+              state.smIndex++;
+              const nextR = SPOTLIGHT_ROUNDS[state.smIndex];
+              applyStudioFocus(nextR.focus, `Spotlight Match ${state.smIndex + 1}/6 — ${nextR.title}`);
+            }
+          });
+        }
+      }
+
+      // --- TAB 2: CHART HUNT ---
+      function renderHuntTab(container) {
+        const r = HUNT_ROUNDS[state.huntIndex];
+        const solved = !!state.huntSolved[r.id];
+        const isTabbed = APP_STATE.studio.layoutMode === "tabbed";
+
+        const formatBarChip = (key) => {
+          const [sId, cId] = key.split("|");
+          const s = APP_STATE.currentData.series.find((x) => x.id === sId);
+          const c = APP_STATE.currentData.categories.find((x) => x.id === cId);
+          return `${s ? s.label : sId} • ${c ? c.label : cId}`;
+        };
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-700 text-white text-xs font-bold">Hunt ${state.huntIndex + 1} / ${HUNT_ROUNDS.length}</span>
+              ${solved ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ Solved</span>' : ""}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${HUNT_ROUNDS.map((item, idx) => `
+                <button type="button" data-hunt-jump="${idx}" class="w-6 h-6 rounded-full text-[11px] font-bold border transition-colors ${
+                  idx === state.huntIndex
+                    ? "bg-emerald-700 text-white border-emerald-700"
+                    : state.huntSolved[item.id]
+                      ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                      : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
+                }">${idx + 1}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Target IELTS Expression</div>
+              <p class="font-serif italic text-base sm:text-lg text-slate-900 font-semibold">${r.phrase}</p>
+              <p class="text-xs text-slate-600 mt-1.5">${r.instruction}</p>
+            </div>
+            ${isTabbed ? `
+              <button id="hunt-select-on-chart-btn" type="button" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors">
+                <span>Select Bars on Chart →</span>
+              </button>
+            ` : ""}
+          </div>
+
+          <div class="mb-4">
+            <div class="text-xs font-semibold text-slate-600 mb-1.5">Your Selected Bars on the Chart (${APP_STATE.studio.selectedBars.length} selected):</div>
+            <div class="flex flex-wrap gap-2 min-h-[34px] p-2 rounded-xl border border-dashed border-slate-300 bg-white">
+              ${APP_STATE.studio.selectedBars.length === 0
+                ? `<span class="text-xs text-slate-400 self-center px-1">${isTabbed ? 'Click "Select Bars on Chart →" to pick bars directly on the chart...' : 'Click directly on any bar in the chart above...'}</span>`
+                : APP_STATE.studio.selectedBars.map((key) => `
+                    <button type="button" data-remove-bar="${key}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 text-white text-xs font-semibold hover:bg-slate-700">
+                      <span>${formatBarChip(key)}</span>
+                      <span aria-hidden="true">&times;</span>
+                    </button>
+                  `).join("")}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="hunt-check-btn" type="button" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors">
+                Check My Selection
+              </button>
+              <button id="hunt-clear-btn" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                Clear Selection
+              </button>
+              <button id="hunt-hint-btn" type="button" class="px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-900 hover:bg-amber-100">
+                Show Hint
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="hunt-prev" type="button" ${state.huntIndex === 0 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 disabled:opacity-40">Prev</button>
+              <button id="hunt-next" type="button" ${state.huntIndex === HUNT_ROUNDS.length - 1 ? "disabled" : ""} class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold disabled:opacity-40">Next →</button>
+            </div>
+          </div>
+
+          ${state.huntShowHint ? `
+            <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+              <strong>Hint:</strong> ${r.hint}
+            </div>
+          ` : ""}
+
+          ${state.huntMessage ? `
+            <div class="mt-3 p-3.5 rounded-xl border text-xs sm:text-sm ${
+              APP_STATE.studio.huntFeedbackState === "correct"
+                ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                : "bg-rose-50 border-rose-200 text-rose-950"
+            }">
+              ${state.huntMessage}
+            </div>
+          ` : ""}
+        `;
+
+        const selectOnChartBtn = container.querySelector("#hunt-select-on-chart-btn");
+        if (selectOnChartBtn) {
+          selectOnChartBtn.addEventListener("click", () => setActivePanel("chart"));
+        }
+
+        container.querySelectorAll("[data-hunt-jump]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.huntIndex = Number(btn.getAttribute("data-hunt-jump"));
+            enterHuntMode();
+          });
+        });
+
+        container.querySelectorAll("[data-remove-bar]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [sId, cId] = btn.getAttribute("data-remove-bar").split("|");
+            handleChartBarClick(sId, cId);
+          });
+        });
+
+        container.querySelector("#hunt-clear-btn").addEventListener("click", () => {
+          APP_STATE.studio.selectedBars = [];
+          APP_STATE.studio.huntFeedbackState = null;
+          state.huntMessage = null;
+          renderVisual();
+          renderStudio();
+        });
+
+        container.querySelector("#hunt-hint-btn").addEventListener("click", () => {
+          state.huntShowHint = true;
+          renderStudio();
+        });
+
+        container.querySelector("#hunt-check-btn").addEventListener("click", () => {
+          const sel = [...APP_STATE.studio.selectedBars].sort();
+          const exp = [...r.expected].sort();
+          const isMatch = sel.length === exp.length && sel.every((v, i) => v === exp[i]);
+
+          if (isMatch) {
+            state.huntSolved[r.id] = true;
+            APP_STATE.studio.huntFeedbackState = "correct";
+            state.huntMessage = `<strong>✓ ${r.explanation}</strong>`;
+          } else {
+            APP_STATE.studio.huntFeedbackState = "wrong";
+            state.huntMessage = `Not quite — you selected ${sel.length} bar(s), and this round expects ${exp.length} specific bar(s). Try adjusting your selection or click <strong>Show Hint</strong>.`;
+          }
+          renderVisual();
+          renderStudio();
+        });
+
+        container.querySelector("#hunt-prev").addEventListener("click", () => {
+          if (state.huntIndex > 0) {
+            state.huntIndex--;
+            enterHuntMode();
+          }
+        });
+        container.querySelector("#hunt-next").addEventListener("click", () => {
+          if (state.huntIndex < HUNT_ROUNDS.length - 1) {
+            state.huntIndex++;
+            enterHuntMode();
+          }
+        });
+      }
+
+      // --- TAB 3: BAND 6 -> 7 -> 8-9 UPGRADE EXPLORER & FRAME LAB ---
+      function renderUpgradeTab(container) {
+        const activeCard = UPGRADE_CARDS.find((c) => c.id === state.upgradeCardId) || UPGRADE_CARDS[0];
+        const bandData = activeCard.bands[state.upgradeBand];
+        const isSaved = state.phraseBank.includes(bandData.text);
+
+        container.innerHTML = `
+          <div class="mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">A. Multi-Band Upgrade Explorer (4-Paragraph Structure)</h4>
+              <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200">
+                ${["6", "7", "8"].map((b) => `
+                  <button type="button" data-band-select="${b}" class="px-2.5 py-1 rounded-md text-xs font-bold transition-colors ${
+                    state.upgradeBand === b ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
+                  }">Band ${b === "8" ? "8–9" : b}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+              ${UPGRADE_CARDS.map((c) => `
+                <button type="button" data-upgrade-card="${c.id}" class="text-left p-2.5 rounded-xl border text-xs font-semibold transition-colors ${
+                  c.id === activeCard.id
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }">${c.section}</button>
+              `).join("")}
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+              <div class="flex flex-wrap gap-1.5 mb-2.5">
+                ${bandData.tags.map((tag) => `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">${tag}</span>`).join("")}
+              </div>
+              <p class="font-serif text-sm sm:text-base text-slate-900 leading-relaxed mb-3">${bandData.text}</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200 text-xs text-slate-600">
+                <span><strong>Examiner Note:</strong> ${bandData.note}</span>
+                <button id="upgrade-save-btn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg border text-xs font-semibold ${
+                  isSaved ? "bg-emerald-700 text-white border-emerald-700" : "bg-white border-slate-300 text-slate-800 hover:bg-slate-100"
+                }">${isSaved ? "✓ Saved" : "+ Save to Bank"}</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-5 border-t border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">B. Interactive Sentence Frame Lab (Slot Builder)</h4>
+              <button id="check-frames-btn" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                Check Frames
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${FRAME_LAB_ITEMS.map((item, fIdx) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+                  <div class="flex items-start justify-between gap-3">
+                    <p class="text-xs sm:text-sm text-slate-800 leading-loose">
+                      <span class="font-bold text-slate-400 mr-1">${fIdx + 1}.</span>
+                      ${item.parts.map((part) => {
+                        if (typeof part === "string") return part;
+                        const key = `${item.id}|${part.id}`;
+                        const val = state.frameAnswers[key] || "";
+                        let selCls = "border-slate-300 bg-slate-50 text-slate-900";
+                        if (state.frameChecked) {
+                          selCls = val === part.answer
+                            ? "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold"
+                            : "border-rose-400 bg-rose-50 text-rose-900 font-bold";
+                        }
+                        return `
+                          <select data-frame-slot="${key}" class="frame-slot-select inline-block mx-0.5 px-2 py-0.5 rounded-md border text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-slate-400 ${selCls}">
+                            <option value="">— select —</option>
+                            ${part.options.map((o) => `<option value="${o}" ${val === o ? "selected" : ""}>${o}</option>`).join("")}
+                          </select>
+                        `;
+                      }).join("")}
+                    </p>
+                    <button type="button" data-frame-focus="${item.id}" class="shrink-0 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">
+                      Focus Data
+                    </button>
+                  </div>
+                  ${state.frameChecked ? `
+                    <div class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-slate-600 space-y-0.5">
+                      ${item.parts.filter((p) => typeof p !== "string").map((p) => {
+                        const key = `${item.id}|${p.id}`;
+                        const ok = state.frameAnswers[key] === p.answer;
+                        return `<div class="${ok ? "text-emerald-700" : "text-rose-700"}">${ok ? "✓" : "✗"} <strong>${p.answer}</strong>: ${p.note}</div>`;
+                      }).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll("[data-band-select]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.upgradeBand = btn.getAttribute("data-band-select");
+            renderStudio();
+          });
+        });
+
+        container.querySelectorAll("[data-upgrade-card]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.upgradeCardId = btn.getAttribute("data-upgrade-card");
+            const c = UPGRADE_CARDS.find((x) => x.id === state.upgradeCardId);
+            if (c) applyStudioFocus(c.focus, `Model Explorer — ${c.section}`);
+          });
+        });
+
+        container.querySelector("#upgrade-save-btn").addEventListener("click", () => {
+          savePhrase(bandData.text);
+          renderStudio();
+        });
+
+        container.querySelectorAll(".frame-slot-select").forEach((sel) => {
+          sel.addEventListener("change", (e) => {
+            state.frameAnswers[sel.getAttribute("data-frame-slot")] = e.target.value;
+            state.frameChecked = false;
+          });
+        });
+
+        container.querySelector("#check-frames-btn").addEventListener("click", () => {
+          state.frameChecked = true;
+          renderStudio();
+        });
+
+        container.querySelectorAll("[data-frame-focus]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = FRAME_LAB_ITEMS.find((x) => x.id === btn.getAttribute("data-frame-focus"));
+            if (item) applyStudioFocus(item.focus, "Sentence Frame Lab — Inspecting target data", true);
+          });
+        });
+      }
+
+      // --- TAB 4: EXAMINER'S TRAP DETECTOR ---
+      function renderTrapsTab(container) {
+        container.innerHTML = `
+          <p class="text-xs text-slate-600 mb-4">Each candidate sentence below contains a classic Band-capping IELTS Task 1 mistake. Identify the flaw to unlock the Band 8.5 rewrite.</p>
+          <div class="space-y-3.5">
+            ${TRAP_ITEMS.map((t, idx) => {
+              const chosen = state.trapAnswers[t.id];
+              const solved = chosen === t.answer;
+              return `
+                <div class="p-4 rounded-xl border ${solved ? "border-emerald-300 bg-emerald-50/30" : "border-slate-200 bg-white"}">
+                  <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Trap #${idx + 1}</span>
+                    <button type="button" data-trap-focus="${t.id}" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">
+                      Inspect on Chart
+                    </button>
+                  </div>
+                  <p class="font-serif italic text-sm sm:text-base text-slate-900 mb-3">${t.sentence}</p>
+                  <div class="flex flex-wrap gap-2">
+                    ${t.options.map((opt) => {
+                      let cls = "border-slate-300 bg-white text-slate-700 hover:bg-slate-100";
+                      if (chosen) {
+                        if (opt === t.answer) cls = "border-emerald-600 bg-emerald-600 text-white";
+                        else if (opt === chosen) cls = "border-rose-400 bg-rose-50 text-rose-800";
+                      }
+                      return `<button type="button" data-trap-id="${t.id}" data-trap-opt="${opt}" class="trap-opt-btn px-3 py-1.5 rounded-full border text-xs font-semibold transition-colors ${cls}">${opt}</button>`;
+                    }).join("")}
+                  </div>
+                  ${chosen ? `
+                    <div class="mt-3 pt-3 border-t border-slate-200/80 text-xs space-y-1.5">
+                      <div class="${solved ? "text-emerald-800" : "text-rose-800"} font-semibold">
+                        ${solved ? "✓ Spot on!" : `✗ That's actually the "${t.answer}".`} ${t.explanation}
+                      </div>
+                      <div class="p-2.5 rounded-lg bg-white border border-emerald-200 text-slate-800">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block mb-0.5">Band 8.5 Rewrite</span>
+                        <span class="font-serif text-sm">${t.rewrite}</span>
+                      </div>
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        container.querySelectorAll("[data-trap-focus]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const t = TRAP_ITEMS.find((x) => x.id === btn.getAttribute("data-trap-focus"));
+            if (t) applyStudioFocus(t.focus, `Trap Detector — Inspecting data for ${t.answer}`, true);
+          });
+        });
+
+        container.querySelectorAll(".trap-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.trapAnswers[btn.getAttribute("data-trap-id")] = btn.getAttribute("data-trap-opt");
+            renderStudio();
+          });
+        });
+      }
+
+      // --- TAB 5: GUIDED WRITING STUDIO ---
+      function formatTimer(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function countWords(str) {
+        const trimmed = (str || "").trim();
+        return trimmed ? trimmed.split(/\s+/).length : 0;
+      }
+
+      function renderWritingTab(container) {
+        const wc = countWords(state.essayText);
+        const wcOk = wc >= 150;
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span id="ws-timer-display" class="font-mono text-base font-bold text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-200">${formatTimer(state.timerSeconds)}</span>
+              <button id="ws-timer-toggle" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                ${state.timerRunning ? "Pause" : "Start"}
+              </button>
+              <button id="ws-timer-reset" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                Reset
+              </button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <span id="ws-word-count" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
+                  wcOk ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                }">${wc} words</span>
+                <span class="block text-[10px] text-slate-500 mt-0.5">Target: 170–190 words</span>
+              </div>
+              <button id="ws-copy-btn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-100">
+                Copy Essay
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 space-y-3">
+              <textarea
+                id="ws-textarea"
+                rows="11"
+                placeholder="Draft your 4-paragraph IELTS Task 1 response here (Introduction, Figure-Free Overview, Body 1, Body 2)..."
+                class="w-full p-4 rounded-xl border border-slate-300 font-serif text-sm sm:text-base leading-relaxed text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+              >${state.essayText}</textarea>
+
+              <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Band 7+ Task 1 Checklist</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  ${[
+                    { k: "intro", label: "Paraphrased Introduction" },
+                    { k: "overview", label: "Figure-Free Overview after Intro" },
+                    { k: "comparisons", label: "Key Comparisons Made" },
+                    { k: "units", label: "Accurate Units & Past Tenses" },
+                    { k: "noSpec", label: "Zero Speculation" }
+                  ].map((item) => `
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-700">
+                      <input type="checkbox" data-ws-check="${item.k}" ${state.checklist[item.k] ? "checked" : ""} class="w-3.5 h-3.5 accent-emerald-600 rounded" />
+                      <span>${item.label}</span>
+                    </label>
+                  `).join("")}
+                  <div class="flex items-center gap-2 font-semibold ${wcOk ? "text-emerald-700" : "text-slate-400"}">
+                    <span>${wcOk ? "✓" : "○"}</span>
+                    <span>150+ Words (${wc}/150)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col max-h-[380px]">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Saved Phrase Bank</div>
+              <p class="text-[11px] text-slate-500 mb-2.5">Click any phrase to insert at your cursor.</p>
+              <div class="flex-1 overflow-y-auto space-y-2 pr-1">
+                ${state.phraseBank.map((p, idx) => `
+                  <button type="button" data-insert-phrase="${idx}" class="w-full text-left p-2.5 rounded-lg border border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50 text-xs text-slate-800 leading-snug transition-colors">
+                    ${p}
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const textarea = container.querySelector("#ws-textarea");
+        textarea.addEventListener("input", (e) => {
+          state.essayText = e.target.value;
+          const count = countWords(state.essayText);
+          const badge = container.querySelector("#ws-word-count");
+          if (badge) {
+            badge.textContent = `${count} words`;
+            badge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
+              count >= 150 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+            }`;
+          }
+        });
+
+        container.querySelectorAll("[data-insert-phrase]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const phrase = state.phraseBank[Number(btn.getAttribute("data-insert-phrase"))];
+            const start = textarea.selectionStart || state.essayText.length;
+            const end = textarea.selectionEnd || state.essayText.length;
+            const prefix = start > 0 && !state.essayText.slice(0, start).endsWith(" ") && !state.essayText.slice(0, start).endsWith("\n") ? " " : "";
+            state.essayText = state.essayText.slice(0, start) + prefix + phrase + " " + state.essayText.slice(end);
+            textarea.value = state.essayText;
+            textarea.focus();
+            textarea.dispatchEvent(new Event("input"));
+          });
+        });
+
+        container.querySelectorAll("[data-ws-check]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            state.checklist[cb.getAttribute("data-ws-check")] = cb.checked;
+          });
+        });
+
+        container.querySelector("#ws-timer-toggle").addEventListener("click", () => {
+          if (state.timerRunning) {
+            clearInterval(state.timerInterval);
+            state.timerRunning = false;
+          } else {
+            state.timerRunning = true;
+            state.timerInterval = setInterval(() => {
+              if (state.timerSeconds > 0) {
+                state.timerSeconds--;
+                const disp = document.getElementById("ws-timer-display");
+                if (disp) disp.textContent = formatTimer(state.timerSeconds);
+              } else {
+                clearInterval(state.timerInterval);
+                state.timerRunning = false;
+                renderStudio();
+              }
+            }, 1000);
+          }
+          renderStudio();
+        });
+
+        container.querySelector("#ws-timer-reset").addEventListener("click", () => {
+          clearInterval(state.timerInterval);
+          state.timerRunning = false;
+          state.timerSeconds = 20 * 60;
+          renderStudio();
+        });
+
+        container.querySelector("#ws-copy-btn").addEventListener("click", () => {
+          textarea.select();
+          document.execCommand("copy");
+          const btn = container.querySelector("#ws-copy-btn");
+          btn.textContent = "✓ Copied!";
+          setTimeout(() => { btn.textContent = "Copy Essay"; }, 1800);
+        });
+      }
+
+      return {
+        mount() {
+          document.getElementById("studio-toggle-btn").addEventListener("click", () => {
+            setOpen(!APP_STATE.studio.open);
+          });
+          document.getElementById("tab-header-hide-studio").addEventListener("click", () => {
+            setOpen(false);
+          });
+          document.getElementById("studio-cue-return-btn").addEventListener("click", () => {
+            setActivePanel("studio");
+          });
+          setOpen(APP_STATE.studio.open);
+        },
+        setOpen,
+        renderStudio,
+        handleChartBarClick
+      };
+    })();
+
+    /**
+     * ============================================================================
+     * 11. INITIALIZATION & EVENT BINDING
+     * ============================================================================
+     */
+    document.addEventListener("DOMContentLoaded", () => {
+      renderPrompt();
+      registerModule("learningStudio", LearningStudioModule);
+
+      // Tabbed Workspace Primary Panel Tabs
+      document.getElementById("panel-tab-chart").addEventListener("click", () => setActivePanel("chart"));
+      document.getElementById("panel-tab-studio").addEventListener("click", () => setActivePanel("studio"));
+
+      // Segmented Layout Mode Switchers (both in Tabbed Header & Stacked Bar)
+      document.querySelectorAll(".layout-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setLayoutMode(btn.getAttribute("data-layout-mode"));
+        });
+      });
+
+      // Drawer triggers (standalone + tabbed header)
+      document.getElementById("gear-trigger").addEventListener("click", openDrawer);
+      document.getElementById("gear-trigger-tabbed").addEventListener("click", openDrawer);
+      document.getElementById("close-drawer-btn").addEventListener("click", closeDrawer);
+      document.getElementById("done-drawer-btn").addEventListener("click", closeDrawer);
+      document.getElementById("config-backdrop").addEventListener("click", closeDrawer);
+      document.getElementById("reset-original-btn").addEventListener("click", resetToOriginal);
+      document.getElementById("clear-focus-inline").addEventListener("click", clearHighlights);
+
+      // Configurator Tab switching
+      document.querySelectorAll(".config-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          APP_STATE.ui.activeTab = btn.getAttribute("data-tab");
+          renderConfigurator();
+        });
+      });
+
+      // Keyboard shortcuts: Escape to close drawer, Ctrl+, to toggle drawer
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && APP_STATE.ui.drawerOpen) {
+          closeDrawer();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === ",") {
+          e.preventDefault();
+          APP_STATE.ui.drawerOpen ? closeDrawer() : openDrawer();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
