@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Academic Reading • Band 7.5 — The Architecture of Yuletide</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM (DARK & LIGHT MODES)
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: Georgia, 'Cambria', 'Times New Roman', Times, serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+      --transition-theme: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      --passage-font-size: 1.04rem;
+    }
+
+    /* Dark Mode: Deep Midnight Slate + Translucent Frosted Glass + Antique Gold */
+    [data-theme="dark"] {
+      --bg-canvas: #0E1626;
+      --bg-canvas-grad: radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.08), transparent 42%),
+                        radial-gradient(circle at 88% 85%, rgba(46, 139, 110, 0.09), transparent 45%),
+                        #0E1626;
+      --bg-surface: rgba(23, 33, 54, 0.82);
+      --bg-surface-solid: #172136;
+      --bg-elevated: rgba(30, 43, 69, 0.9);
+      --bg-input: rgba(14, 22, 38, 0.72);
+      --border-subtle: rgba(212, 175, 55, 0.22);
+      --border-strong: rgba(212, 175, 55, 0.45);
+      --text-primary: #F1F5F9;
+      --text-secondary: #B8C5D9;
+      --text-muted: #7F91AD;
+      --accent-gold: #D4AF37;
+      --accent-gold-bright: #E6C667;
+      --accent-gold-soft: rgba(212, 175, 55, 0.16);
+      --status-correct: #2E8B6E;
+      --status-correct-bg: rgba(46, 139, 110, 0.18);
+      --status-correct-text: #6EE7B7;
+      --status-wrong: #E05A5A;
+      --status-wrong-bg: rgba(224, 90, 90, 0.16);
+      --status-wrong-text: #FCA5A5;
+      --highlight-user: rgba(230, 198, 103, 0.32);
+      --highlight-evidence: rgba(212, 175, 55, 0.42);
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-glow: 0 0 18px rgba(212, 175, 55, 0.24);
+      --glass-blur: blur(12px);
+    }
+
+    /* Light Mode: Warm Antique Parchment + Soft Cream + Burnished Gold */
+    [data-theme="light"] {
+      --bg-canvas: #F6F1E7;
+      --bg-canvas-grad: radial-gradient(circle at 12% 10%, rgba(154, 116, 32, 0.07), transparent 45%),
+                        radial-gradient(circle at 88% 85%, rgba(31, 106, 82, 0.06), transparent 45%),
+                        #F6F1E7;
+      --bg-surface: rgba(255, 253, 248, 0.94);
+      --bg-surface-solid: #FFFDF8;
+      --bg-elevated: #FAF5EB;
+      --bg-input: #F3ECE0;
+      --border-subtle: #DFD5C0;
+      --border-strong: #C4B08A;
+      --text-primary: #1C2536;
+      --text-secondary: #435066;
+      --text-muted: #6C788E;
+      --accent-gold: #9A7420;
+      --accent-gold-bright: #B68A2A;
+      --accent-gold-soft: rgba(154, 116, 32, 0.13);
+      --status-correct: #1F6A52;
+      --status-correct-bg: rgba(31, 106, 82, 0.12);
+      --status-correct-text: #15513E;
+      --status-wrong: #C43E3E;
+      --status-wrong-bg: rgba(196, 62, 62, 0.11);
+      --status-wrong-text: #9E2A2A;
+      --highlight-user: rgba(212, 175, 55, 0.32);
+      --highlight-evidence: rgba(198, 152, 45, 0.38);
+      --shadow-card: 0 8px 24px rgba(28, 37, 54, 0.07);
+      --shadow-glow: 0 0 14px rgba(154, 116, 32, 0.2);
+      --glass-blur: blur(8px);
+    }
+
+    /* ==========================================================================
+       2. GLOBAL RESET & BASE LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas-grad);
+      color: var(--text-primary);
+      transition: var(--transition-theme);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-gold);
+    }
+
+    /* ==========================================================================
+       3. TOP HEADER BAR
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      transition: var(--transition-theme);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-motif {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      color: var(--accent-gold);
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold-bright);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-widget {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: var(--transition-theme);
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+      color: var(--accent-gold-bright);
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .timer-display.urgent {
+      color: var(--status-wrong);
+      animation: pulseText 1s infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold-bright);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-gold);
+      color: #0E1626;
+    }
+
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-gold-bright);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.25s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--accent-gold);
+      color: #0E1626;
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* ==========================================================================
+       4. MAIN SPLIT-PANE WORKSPACE
+       ========================================================================== */
+    .workspace {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 67px);
+      overflow: hidden;
+    }
+
+    .pane-left {
+      width: 48%;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      overflow: hidden;
+    }
+
+    .pane-right {
+      width: 52%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Responsive Stacked Layout on Narrow Screens */
+    @media (max-width: 980px) {
+      .workspace {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+      .pane-left, .pane-right {
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        border-right: none;
+      }
+      .pane-left {
+        border-bottom: 2px solid var(--border-subtle);
+      }
+      .passage-scroll, .activity-scroll {
+        overflow-y: visible !important;
+      }
+    }
+
+    /* ==========================================================================
+       5. LEFT PANE: READING PASSAGE & TOOLS
+       ========================================================================== */
+    .passage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+
+    .jump-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .jump-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .jump-pill {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-solid);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .jump-pill:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold-bright);
+      transform: translateY(-1px);
+    }
+
+    .highlighter-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-solid);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold-bright);
+    }
+
+    .tool-btn.active {
+      background: var(--accent-gold);
+      border-color: var(--accent-gold);
+      color: #0E1626;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .passage-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 26px 28px 40px;
+      scroll-behavior: smooth;
+    }
+
+    .passage-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .passage-title {
+      font-family: var(--font-serif);
+      font-size: 1.58rem;
+      line-height: 1.28;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: var(--text-primary);
+    }
+
+    .passage-divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent-gold), transparent);
+      margin-bottom: 22px;
+      opacity: 0.55;
+    }
+
+    .passage-body {
+      font-family: var(--font-serif);
+      font-size: var(--passage-font-size);
+      line-height: 1.78;
+      color: var(--text-primary);
+    }
+
+    .passage-para {
+      position: relative;
+      margin-bottom: 20px;
+      padding-left: 34px;
+    }
+
+    .para-letter {
+      position: absolute;
+      left: 0;
+      top: 3px;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: var(--accent-gold-soft);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-gold-bright);
+    }
+
+    /* User Highlights & Evidence Locator Pulse */
+    .user-highlight {
+      background: var(--highlight-user);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .evidence-pulse {
+      background: var(--highlight-evidence);
+      border-radius: 4px;
+      padding: 1px 3px;
+      box-shadow: 0 0 0 2px var(--accent-gold);
+      animation: evidenceFlash 1.8s ease-in-out 2;
+    }
+
+    @keyframes evidenceFlash {
+      0%, 100% { box-shadow: 0 0 0 2px var(--accent-gold); }
+      50% { box-shadow: 0 0 16px 4px var(--accent-gold-bright); }
+    }
+
+    /* ==========================================================================
+       6. RIGHT PANE: ACTIVITY TABS, QUESTIONS & FOOTER ACTIONS
+       ========================================================================== */
+    .activity-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent-gold);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-gold-soft);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold-bright);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.45;
+    }
+
+    .tab-dot.partial {
+      background: var(--accent-gold);
+      opacity: 0.85;
+    }
+
+    .tab-dot.complete {
+      background: var(--status-correct);
+      opacity: 1;
+    }
+
+    .activity-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 36px;
+    }
+
+    .activity-panel {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .activity-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .activity-header {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .activity-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .activity-header h2 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .activity-instructions {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Generic Question Card */
+    .q-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition-theme);
+    }
+
+    .q-card.graded-correct {
+      border-color: var(--status-correct);
+      background: linear-gradient(135deg, var(--status-correct-bg), var(--bg-surface));
+    }
+
+    .q-card.graded-wrong {
+      border-color: var(--status-wrong);
+      background: linear-gradient(135deg, var(--status-wrong-bg), var(--bg-surface));
+    }
+
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold-bright);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       7. ACTIVITY 1: MATCHING HEADINGS (DRAG & DROP)
+       ========================================================================== */
+    .example-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-gold-soft);
+      border: 1px dashed var(--border-strong);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .heading-bank {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .bank-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .bank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drag-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: grab;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .drag-heading:hover {
+      border-color: var(--accent-gold);
+      transform: translateX(3px);
+    }
+
+    .drag-heading.selected-chip {
+      border-color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .drag-heading.dragging {
+      opacity: 0.45;
+    }
+
+    .heading-roman {
+      font-weight: 800;
+      color: var(--accent-gold-bright);
+      min-width: 24px;
+    }
+
+    .drop-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drop-zone {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-input);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .drop-zone.drag-over {
+      border-color: var(--accent-gold-bright);
+      background: var(--accent-gold-soft);
+      transform: scale(1.01);
+    }
+
+    .drop-zone.filled {
+      border-style: solid;
+      border-color: var(--accent-gold);
+      background: var(--bg-surface-solid);
+      color: var(--text-primary);
+    }
+
+    .remove-chip-btn {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--status-wrong-bg);
+      color: var(--status-wrong-text);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       8. ACTIVITY 2: TFNG TRI-STATE SLIDERS + CONFIDENCE GAUGE
+       ========================================================================== */
+    .tfng-statement {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .tfng-slider-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .tfng-labels {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .tfng-label-btn {
+      padding: 5px 4px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .tfng-label-btn.active-0 { background: var(--bg-elevated); color: var(--text-secondary); }
+    .tfng-label-btn.active-1 { background: var(--status-correct-bg); color: var(--status-correct-text); box-shadow: 0 0 10px rgba(46,139,110,0.25); }
+    .tfng-label-btn.active-2 { background: var(--status-wrong-bg); color: var(--status-wrong-text); box-shadow: 0 0 10px rgba(224,90,90,0.25); }
+    .tfng-label-btn.active-3 { background: var(--accent-gold-soft); color: var(--accent-gold-bright); box-shadow: var(--shadow-glow); }
+
+    input[type="range"].styled-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--border-subtle);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].styled-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      border: 2px solid var(--bg-surface-solid);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    input[type="range"].styled-range::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .confidence-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding-top: 4px;
+    }
+
+    .confidence-val {
+      min-width: 40px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--accent-gold-bright);
+    }
+
+    /* ==========================================================================
+       9. ACTIVITY 3: INLINE CLOZE DRAG & DROP
+       ========================================================================== */
+    .vocab-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .vocab-chip {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-strong);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: grab;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .vocab-chip:hover {
+      border-color: var(--accent-gold-bright);
+      transform: translateY(-2px);
+    }
+
+    .vocab-chip.selected-chip {
+      background: var(--accent-gold);
+      color: #0E1626;
+      border-color: var(--accent-gold);
+    }
+
+    .vocab-chip.used {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .cloze-paragraph {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      line-height: 2.15;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cloze-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 128px;
+      height: 32px;
+      padding: 0 10px;
+      margin: 0 4px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--accent-gold);
+      background: var(--bg-input);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-gold-bright);
+      vertical-align: middle;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cloze-slot.drag-over {
+      background: var(--accent-gold-soft);
+      transform: scale(1.04);
+    }
+
+    .cloze-slot.filled {
+      border-style: solid;
+      background: var(--accent-gold-soft);
+      color: var(--text-primary);
+    }
+
+    .cloze-slot.graded-correct {
+      border-color: var(--status-correct);
+      background: var(--status-correct-bg);
+      color: var(--status-correct-text);
+    }
+
+    .cloze-slot.graded-wrong {
+      border-color: var(--status-wrong);
+      background: var(--status-wrong-bg);
+      color: var(--status-wrong-text);
+    }
+
+    /* ==========================================================================
+       10. ACTIVITY 4: PRECISION TIMELINE & DUAL-BOUND RANGE SLIDERS
+       ========================================================================== */
+    .slider-readout-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 10px;
+    }
+
+    .big-readout {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-gold-bright);
+    }
+
+    .era-tag {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold-bright);
+    }
+
+    .tick-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dual-Bound Range Slider */
+    .dual-slider-container {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      margin: 10px 0 6px;
+    }
+
+    .dual-track {
+      position: absolute;
+      width: 100%;
+      height: 8px;
+      border-radius: 99px;
+      background: var(--border-subtle);
+    }
+
+    .dual-fill {
+      position: absolute;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold-bright));
+      box-shadow: var(--shadow-glow);
+    }
+
+    .dual-slider-container input[type="range"] {
+      position: absolute;
+      width: 100%;
+      pointer-events: none;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      height: 8px;
+    }
+
+    .dual-slider-container input[type="range"]::-webkit-slider-thumb {
+      pointer-events: auto;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-gold-bright);
+      border: 2.5px solid var(--bg-surface-solid);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      cursor: grab;
+    }
+
+    .dual-slider-container input[type="range"]::-moz-range-thumb {
+      pointer-events: auto;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-gold-bright);
+      border: 2.5px solid var(--bg-surface-solid);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      cursor: grab;
+    }
+
+    /* ==========================================================================
+       11. ACTIVITY 5: SELECTOR CARDS & GLOBAL MCQ
+       ========================================================================== */
+    .feature-options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      font-size: 0.87rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .option-card:hover {
+      border-color: var(--accent-gold);
+      color: var(--text-primary);
+    }
+
+    .option-card.selected {
+      border-color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .option-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-gold-bright);
+      flex-shrink: 0;
+    }
+
+    .option-card.selected .option-letter {
+      background: var(--accent-gold);
+      color: #0E1626;
+      border-color: var(--accent-gold);
+    }
+
+    /* ==========================================================================
+       12. INLINE FEEDBACK & EVIDENCE LOCATOR
+       ========================================================================== */
+    .feedback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      line-height: 1.5;
+      border-left: 3px solid var(--accent-gold);
+      background: var(--bg-elevated);
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .status-badge.ok { color: var(--status-correct-text); }
+    .status-badge.err { color: var(--status-wrong-text); }
+
+    .locate-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-gold-bright);
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .locate-btn:hover {
+      background: var(--accent-gold);
+      color: #0E1626;
+    }
+
+    /* ==========================================================================
+       13. BOTTOM ACTION BAR & RESULTS MODAL
+       ========================================================================== */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .nav-step-group, .exam-action-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold-bright);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-bright));
+      color: #0E1626;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-glow);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger-ghost {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--status-wrong-bg);
+      color: var(--status-wrong-text);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--status-wrong-bg);
+    }
+
+    /* Diagnostic Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(8, 13, 24, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--accent-gold-soft);
+      border: 1px solid var(--border-strong);
+      margin: 14px 0 18px;
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent-gold-bright);
+      line-height: 1;
+    }
+
+    .band-pill {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold);
+      color: #0E1626;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .chart-row {
+      margin-bottom: 10px;
+    }
+
+    .chart-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+    }
+
+    .chart-track {
+      height: 10px;
+      border-radius: 99px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .chart-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--status-correct), var(--accent-gold));
+      transition: width 0.6s ease;
+    }
+
+    .calibration-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 120;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--accent-gold);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER BAR
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="brand-group">
+      <!-- Subtle Geometric Hexagonal Festive Academic SVG Motif -->
+      <svg class="brand-motif" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" stroke="currentColor" stroke-width="2" fill="none" opacity="0.85"/>
+        <polygon points="24,10 36,17 36,31 24,38 12,31 12,17" stroke="currentColor" stroke-width="1.2" fill="none" opacity="0.45"/>
+        <line x1="24" y1="7" x2="24" y2="41" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="9" y1="15.5" x2="39" y2="32.5" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="39" y1="15.5" x2="9" y2="32.5" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="3.5" fill="currentColor"/>
+      </svg>
+      <div class="brand-text">
+        <h1>The Architecture of Yuletide</h1>
+        <div class="brand-badge">IELTS Academic Reading • Band 7.5 Target</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- 20-Minute Countdown Timer -->
+      <div class="pill-widget" aria-label="Exam Countdown Timer">
+        <span id="timerDisplay" class="timer-display">20:00</span>
+        <button id="timerToggleBtn" class="icon-btn" title="Start or Pause Timer">Start</button>
+        <button id="timerResetBtn" class="icon-btn" title="Reset Timer">Reset</button>
+      </div>
+
+      <!-- Progress Pill -->
+      <div class="pill-widget" id="progressPill">
+        <span class="progress-dot"></span>
+        <span id="progressText">0 / 20 Answered</span>
+      </div>
+
+      <!-- Font Size Controller -->
+      <div class="pill-widget" aria-label="Passage Font Size">
+        <button class="icon-btn" id="fontDownBtn" title="Decrease font size">A-</button>
+        <button class="icon-btn active" id="fontResetBtn" title="Default font size">A</button>
+        <button class="icon-btn" id="fontUpBtn" title="Increase font size">A+</button>
+      </div>
+
+      <!-- Light/Dark Mode Toggle -->
+      <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Light and Dark Mode">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       SPLIT-PANE WORKSPACE
+       ======================================================================== -->
+  <main class="workspace">
+    <!-- LEFT PANE: ACADEMIC READING PASSAGE -->
+    <section class="pane-left" aria-label="Reading Passage">
+      <div class="passage-toolbar">
+        <div class="jump-pills">
+          <span class="jump-label">Jump:</span>
+          <button class="jump-pill" data-jump="para-A">A</button>
+          <button class="jump-pill" data-jump="para-B">B</button>
+          <button class="jump-pill" data-jump="para-C">C</button>
+          <button class="jump-pill" data-jump="para-D">D</button>
+          <button class="jump-pill" data-jump="para-E">E</button>
+          <button class="jump-pill" data-jump="para-F">F</button>
+        </div>
+        <div class="highlighter-tools">
+          <button class="tool-btn" id="highlighterToggleBtn" title="Select text in the passage to highlight">
+            🖍️ Highlighter: Off
+          </button>
+          <button class="tool-btn" id="clearHighlightsBtn" title="Remove all user highlights">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <article class="passage-scroll" id="passageScroll">
+        <div class="passage-meta">Reading Passage • Academic Module • 6 Paragraphs (A–F)</div>
+        <h2 class="passage-title">The Architecture of Yuletide: From Winter Botanicals to the Global Economics of Festive Ornamentation</h2>
+        <div class="passage-divider"></div>
+
+        <div class="passage-body" id="passageBody">
+          <!-- Paragraph A -->
+          <div class="passage-para" id="para-A">
+            <span class="para-letter">A</span>
+            <p>
+              Long before the commercial spectacle of modern December, the deliberate adornment of domestic interiors with winter foliage functioned as a quiet act of ecological defiance. Across pre-Christian Northern Europe, communities gathered evergreen boughs—principally holly, ivy, mistletoe, and pine—during the darkest weeks of the winter solstice to assert the persistence of life amid seasonal scarcity. Comparable practices flourished in classical antiquity, notably during the Roman festival of Saturnalia, when citizens garlanded temples and doorways with laurel and greenery. Crucially, <span data-evidence="q6">early ecclesiastical leaders did not immediately embrace these customs; on the contrary, several prominent church fathers actively condemned indoor greenery as a relic of pagan superstition</span>. Only over subsequent centuries, as outright prohibition proved unenforceable, did religious authorities gradually tolerate the foliage and reinterpret its prickly leaves and crimson berries within Christian iconography.
+            </p>
+          </div>
+
+          <!-- Paragraph B -->
+          <div class="passage-para" id="para-B">
+            <span class="para-letter">B</span>
+            <p>
+              For generations, the ornaments suspended from winter evergreens remained resolutely organic and edible: rosy apples, gilded walnuts, paper roses, and spiced gingerbread figures. <span data-evidence="q1">That material vocabulary changed decisively in the late 1840s in Lauscha, a mountainous glassblowing town in Thuringia, Germany, where artisan Hans Greiner began crafting hand-blown glass baubles</span>—initially molded into the shapes of fruits and nuts—and later lined with a reflective silver nitrate solution that lent them an unprecedented luminous sheen. <span data-evidence="q7">While Greiner’s technical innovation established Lauscha as Europe’s pre-eminent ornament hub, historical records focus on the guild’s collective output rather than his personal fortune.</span> The decisive cultural catalyst, however, arrived in <span data-evidence="q15">1848, when the <em>Illustrated London News</em> published an engraving of Queen Victoria and Prince Albert gathered with their children around a richly trimmed tabletop evergreen at Windsor Castle</span>. Almost overnight, <span data-evidence="q1">seasonal adornment was recast from a localized folk custom into curated bourgeois domestic theater</span>, accelerating middle-class adoption across Britain and North America.
+            </p>
+          </div>
+
+          <!-- Paragraph C -->
+          <div class="passage-para" id="para-C">
+            <span class="para-letter">C</span>
+            <p>
+              The next structural transformation in festive aesthetics was driven not by craft guilds, but by electrical engineering. In December <span data-evidence="q8 q18">1882, Edward Hibberd Johnson—a close associate of Thomas Edison—hand-wired eighty red, white, and blue incandescent bulbs onto a revolving spruce in his New York parlor</span>. <span data-evidence="q18">Though reporters marveled at the spectacle, the installation functioned primarily as an audacious publicity demonstration for residential electricity rather than a practical consumer product.</span> Because early electric trees required a dedicated wireman and a private generator—an outlay equivalent to several thousand modern dollars—<span data-evidence="q2 q8">electrified greenery remained confined to wealthy residences and department store window displays for more than three decades</span>. True democratization arrived only in <span data-evidence="q2 q8 q16">1917, when teenager Albert Sadacca, alarmed by a tragic candle-lit tree fire in New York, persuaded his family’s novelty lighting firm to market affordable, pre-wired electric light strings</span>. Within a decade, illuminated garlands reshaped urban winter nightscapes and enabled metropolitan retailers to extend evening trading hours well past dusk.
+            </p>
+          </div>
+
+          <!-- Paragraph D -->
+          <div class="passage-para" id="para-D">
+            <span class="para-letter">D</span>
+            <p>
+              Following the Second World War, industrial chemistry propelled festive ornamentation into an era of mass disposability. Manufacturers pivoted away from fragile hand-blown glass toward <span data-evidence="q3 q11">shatterproof injection-molded plastics, polyvinyl chloride (PVC) tinsel, and—during a brief 1960s craze—metallic aluminum trees illuminated by rotating floor-mounted color wheels</span>. By the late twentieth century, global production centralized dramatically in <span data-evidence="q3 q9 q17">Yiwu, a sprawling commercial city in eastern China frequently dubbed the world’s “Christmas Village,” where hundreds of specialized workshops supply an estimated 60% to 80% of all festive decorations traded internationally</span>. <span data-evidence="q9">Although domestic interest in Western seasonal motifs has fluctuated in urban Chinese centers, Yiwu’s manufacturing ecosystem is overwhelmingly oriented toward export logistics.</span> Ironically, <span data-evidence="q12">peak factory output occurs during the sweltering heat of midsummer</span> so that shipping containers reach Western ports by early autumn—a relentless cycle that has drawn mounting scrutiny from environmental scientists concerned about single-use microplastics and non-recyclable glitter.
+            </p>
+          </div>
+
+          <!-- Paragraph E -->
+          <div class="passage-para" id="para-E">
+            <span class="para-letter">E</span>
+            <p>
+              Beyond economics and material history, festive ornamentation exerts a subtle but measurable influence on social perception. Studies in environmental psychology indicate that households displaying exterior lights and wreaths are routinely judged by passers-by as more approachable, cohesive, and sociable, while enthusiasts who decorate early in the season often report elevated spirits. <span data-evidence="q4 q10">Crucially, however, researchers caution that ornaments do not possess intrinsic mood-altering properties; rather, their emotional resonance is mediated through positive autobiographical nostalgia.</span> By serving as sensory anchors to cherished childhood memories, decorations can briefly buffer against winter lethargy. <span data-evidence="q4 q10">Yet this same mechanism carries a poignant caveat: for individuals navigating recent bereavement, financial strain, or fractured family histories, the ubiquity of cheerful seasonal displays can inadvertently sharpen feelings of alienation rather than provide comfort.</span>
+            </p>
+          </div>
+
+          <!-- Paragraph F -->
+          <div class="passage-para" id="para-F">
+            <span class="para-letter">F</span>
+            <p>
+              In response to both ecological anxiety and aesthetic fatigue, a growing cohort of contemporary designers and households is pushing back against hyper-consumption. <span data-evidence="q5 q13">This counter-movement champions biophilic and circular alternatives: foraged pine cones, dehydrated citrus slices, unbleached beeswax tapers, low-wattage warm LED retrofits</span>, and—increasingly in European cities—<span data-evidence="q19">the leasing of living potted conifers that are collected and replanted in nurseries each January</span>. <span data-evidence="q5 q14 q20">Rather than rejecting celebration altogether, proponents reframe seasonal aesthetics around intentional permanence instead of rapid disposability.</span> In a striking historical irony, <span data-evidence="q20">this twenty-first-century quest for ecological stewardship circles directly back to the organic materiality of ancient winter rituals</span>, albeit now guided by conscious environmental design rather than pre-industrial necessity.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- RIGHT PANE: 5 INTERACTIVE ACTIVITIES -->
+    <section class="pane-right" aria-label="Interactive Exam Activities">
+      <!-- Activity Stepper Tabs -->
+      <nav class="activity-nav" role="tablist">
+        <button class="tab-btn active" data-tab="0" role="tab">
+          <span class="tab-dot" id="dot-0"></span>
+          1. Headings (Q1–5)
+        </button>
+        <button class="tab-btn" data-tab="1" role="tab">
+          <span class="tab-dot" id="dot-1"></span>
+          2. T/F/NG (Q6–10)
+        </button>
+        <button class="tab-btn" data-tab="2" role="tab">
+          <span class="tab-dot" id="dot-2"></span>
+          3. Cloze (Q11–14)
+        </button>
+        <button class="tab-btn" data-tab="3" role="tab">
+          <span class="tab-dot" id="dot-3"></span>
+          4. Sliders (Q15–17)
+        </button>
+        <button class="tab-btn" data-tab="4" role="tab">
+          <span class="tab-dot" id="dot-4"></span>
+          5. Synthesis (Q18–20)
+        </button>
+      </nav>
+
+      <!-- Scrollable Activity Body -->
+      <div class="activity-scroll" id="activityScroll">
+
+        <!-- ================================================================
+             ACTIVITY 1: MATCHING PARAGRAPH HEADINGS (DRAG & DROP) — Q1–Q5
+             ================================================================ -->
+        <div class="activity-panel active" id="panel-0">
+          <div class="activity-header">
+            <div class="activity-kicker">Activity 1 • Questions 1–5 • Drag & Drop</div>
+            <h2>Matching Paragraph Headings</h2>
+            <p class="activity-instructions">
+              Choose the correct heading for <strong>Paragraphs B–F</strong> from the list of headings below. Drag a heading into the matching paragraph box, or click a heading and then click a paragraph box. <em>Two headings are distractors and will not be used.</em>
+            </p>
+          </div>
+
+          <div class="example-box">
+            <div>
+              <strong>Example — Paragraph A:</strong> From condemned folklore to tolerated tradition
+            </div>
+            <span class="era-tag">Locked Example</span>
+          </div>
+
+          <div class="heading-bank">
+            <div class="bank-title">List of Headings (Drag or Click to Select)</div>
+            <div class="bank-list" id="headingBank"></div>
+          </div>
+
+          <div id="headingDropContainer"></div>
+        </div>
+
+        <!-- ================================================================
+             ACTIVITY 2: TRUE / FALSE / NOT GIVEN (TRI-STATE SLIDERS) — Q6–Q10
+             ================================================================ -->
+        <div class="activity-panel" id="panel-1">
+          <div class="activity-header">
+            <div class="activity-kicker">Activity 2 • Questions 6–10 • Interactive Tri-State Sliders</div>
+            <h2>True / False / Not Given + Confidence Gauge</h2>
+            <p class="activity-instructions">
+              Slide each toggle (or click a label) to indicate whether the statement agrees with the passage (<strong>TRUE</strong>), contradicts it (<strong>FALSE</strong>), or is not stated (<strong>NOT GIVEN</strong>). Then calibrate your <strong>Confidence Gauge</strong> for Band 7.5 diagnostic feedback.
+            </p>
+          </div>
+          <div id="tfngContainer"></div>
+        </div>
+
+        <!-- ================================================================
+             ACTIVITY 3: ACADEMIC SUMMARY COMPLETION (INLINE CLOZE) — Q11–Q14
+             ================================================================ -->
+        <div class="activity-panel" id="panel-2">
+          <div class="activity-header">
+            <div class="activity-kicker">Activity 3 • Questions 11–14 • Inline Cloze Drag & Drop</div>
+            <h2>Academic Summary Completion</h2>
+            <p class="activity-instructions">
+              Complete the summary of <strong>Paragraphs D and F</strong> by dragging the correct academic terms into the four blanks (or click a word chip, then click a blank). Click a filled blank to clear it.
+            </p>
+          </div>
+
+          <div class="vocab-bank" id="vocabBank"></div>
+
+          <div class="cloze-paragraph" id="clozeParagraph">
+            In the post-war decades, traditional hand-blown glass was largely displaced by durable
+            <span class="cloze-slot" data-q="q11" tabindex="0">Q11</span>
+            materials, while global manufacturing consolidated in Yiwu, China. Because international shipping demands long lead times, factories reach peak output during
+            <span class="cloze-slot" data-q="q12" tabindex="0">Q12</span>
+            rather than winter. In response to the resulting environmental footprint, contemporary designers increasingly advocate
+            <span class="cloze-slot" data-q="q13" tabindex="0">Q13</span>
+            alternatives—such as dried citrus and leased living conifers—that prioritize intentional
+            <span class="cloze-slot" data-q="q14" tabindex="0">Q14</span>
+            over single-use novelty.
+          </div>
+
+          <div id="clozeFeedbackContainer" style="margin-top: 16px;"></div>
+        </div>
+
+        <!-- ================================================================
+             ACTIVITY 4: CHRONOLOGY & MARKET CALIBRATION SLIDERS — Q15–Q17
+             ================================================================ -->
+        <div class="activity-panel" id="panel-3">
+          <div class="activity-header">
+            <div class="activity-kicker">Activity 4 • Questions 15–17 • Precision Range Sliders</div>
+            <h2>Historical Chronology &amp; Market Calibration</h2>
+            <p class="activity-instructions">
+              Use the precision sliders to pinpoint exact historical turning points and quantitative market shares cited in the passage.
+            </p>
+          </div>
+
+          <!-- Q15 -->
+          <div class="q-card" id="card-q15">
+            <div class="tfng-statement">
+              <span class="q-num">Q15</span>
+              <span>Slide the brass timeline marker to the exact year the <em>Illustrated London News</em> published its influential royal Christmas tree engraving.</span>
+            </div>
+            <div class="slider-readout-row">
+              <span class="big-readout" id="val-q15">1850</span>
+              <span class="era-tag" id="era-q15">Mid-Victorian Era</span>
+            </div>
+            <input type="range" class="styled-range" id="slider-q15" min="1820" max="1880" step="1" value="1850" />
+            <div class="tick-row">
+              <span>1820</span><span>1835</span><span>1850</span><span>1865</span><span>1880</span>
+            </div>
+            <div class="feedback-box" id="fb-q15"></div>
+          </div>
+
+          <!-- Q16 -->
+          <div class="q-card" id="card-q16">
+            <div class="tfng-statement">
+              <span class="q-num">Q16</span>
+              <span>Slide to the exact year Albert Sadacca introduced affordable, pre-wired electric light strings, democratizing residential holiday lighting.</span>
+            </div>
+            <div class="slider-readout-row">
+              <span class="big-readout" id="val-q16">1910</span>
+              <span class="era-tag" id="era-q16">Early 20th Century</span>
+            </div>
+            <input type="range" class="styled-range" id="slider-q16" min="1880" max="1940" step="1" value="1910" />
+            <div class="tick-row">
+              <span>1880</span><span>1895</span><span>1910</span><span>1925</span><span>1940</span>
+            </div>
+            <div class="feedback-box" id="fb-q16"></div>
+          </div>
+
+          <!-- Q17 Dual-Bound Range Slider -->
+          <div class="q-card" id="card-q17">
+            <div class="tfng-statement">
+              <span class="q-num">Q17</span>
+              <span>Calibrate both handles to show the estimated percentage range of global festive decorations supplied by workshops in Yiwu, China.</span>
+            </div>
+            <div class="slider-readout-row">
+              <span class="big-readout" id="val-q17">30% – 50%</span>
+              <span class="era-tag">Global Export Share</span>
+            </div>
+            <div class="dual-slider-container">
+              <div class="dual-track"></div>
+              <div class="dual-fill" id="dualFill"></div>
+              <input type="range" id="slider-q17-min" min="0" max="100" step="5" value="30" aria-label="Minimum Percentage" />
+              <input type="range" id="slider-q17-max" min="0" max="100" step="5" value="50" aria-label="Maximum Percentage" />
+            </div>
+            <div class="tick-row">
+              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+            <div class="feedback-box" id="fb-q17"></div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             ACTIVITY 5: CAUSE-EFFECT PAIRING & GLOBAL SYNTHESIS — Q18–Q20
+             ================================================================ -->
+        <div class="activity-panel" id="panel-4">
+          <div class="activity-header">
+            <div class="activity-kicker">Activity 5 • Questions 18–20 • Analytical Matching &amp; Global MCQ</div>
+            <h2>Cause-to-Consequence Pairing &amp; Writer’s Thesis</h2>
+            <p class="activity-instructions">
+              Select the most accurate analytical significance for each historical or contemporary development (<strong>Q18–Q19</strong>), then identify the writer’s overarching argument (<strong>Q20</strong>).
+            </p>
+          </div>
+          <div id="synthesisContainer"></div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Exam Action Bar -->
+      <div class="action-bar">
+        <div class="nav-step-group">
+          <button class="btn-secondary" id="prevTabBtn" disabled>← Previous</button>
+          <button class="btn-secondary" id="nextTabBtn">Next Activity →</button>
+        </div>
+        <div class="exam-action-group">
+          <button class="btn-secondary" id="checkCurrentBtn">Check Activity</button>
+          <button class="btn-primary" id="submitExamBtn">Submit Full Exam</button>
+          <button class="btn-danger-ghost" id="resetExamBtn">Reset</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       DIAGNOSTIC RESULTS MODAL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="resultsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <div class="activity-kicker">IELTS Academic Reading • Diagnostic Report</div>
+          <h2 id="modalTitle" style="font-size:1.35rem;">Exam Performance Summary</h2>
+        </div>
+        <button class="btn-secondary" id="closeModalBtn">Close ✕</button>
+      </div>
+
+      <div class="score-hero">
+        <div>
+          <div style="font-size:0.8rem; color:var(--text-secondary); font-weight:600;">RAW SCORE</div>
+          <div class="score-big" id="modalRawScore">0 / 20</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.8rem; color:var(--text-secondary); font-weight:600; margin-bottom:6px;">ESTIMATED BAND</div>
+          <div class="band-pill" id="modalBand">Band 7.5</div>
+        </div>
+      </div>
+
+      <div id="modalBreakdown"></div>
+      <div class="calibration-box" id="modalCalibration"></div>
+
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn-primary" id="reviewAnswersBtn">Review Evidence &amp; Explanations</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (100% VANILLA JS)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. EXAM DATA & ANSWER KEY (BAND 7.5 CALIBRATED)
+         ---------------------------------------------------------------------- */
+      const HEADINGS_DATA = [
+        { id: 'i',   text: 'Artisanal glassmaking and the rise of royal-inspired domesticity' },
+        { id: 'ii',  text: 'Why department stores abandoned glass ornaments for aluminum' }, // Distractor
+        { id: 'iii', text: 'From elite electrical novelty to accessible urban illumination' },
+        { id: 'iv',  text: 'Synthetic materials, centralized global supply, and ecological critique' },
+        { id: 'v',   text: 'Scientific proof that festive lighting cures winter depression' }, // Distractor
+        { id: 'vi',  text: 'Social perceptions and the conditional nature of festive nostalgia' },
+        { id: 'vii', text: 'Circular design and a conscious return to organic materiality' }
+      ];
+
+      const HEADING_QUESTIONS = [
+        { q: 'q1', para: 'B', answer: 'i',   evidence: 'q1',  exp: 'Paragraph B traces Hans Greiner’s Lauscha glass baubles and how the 1848 royal engraving transformed ornamentation into bourgeois domestic theater.' },
+        { q: 'q2', para: 'C', answer: 'iii', evidence: 'q2',  exp: 'Paragraph C contrasts Edward Johnson’s expensive 1882 electric tree with Albert Sadacca’s affordable 1917 light strings that reshaped urban nightscapes.' },
+        { q: 'q3', para: 'D', answer: 'iv',  evidence: 'q3',  exp: 'Paragraph D covers post-war plastics/PVC, Yiwu’s 60%–80% global supply share, and environmental criticism over microplastics.' },
+        { q: 'q4', para: 'E', answer: 'vi',  evidence: 'q4',  exp: 'Paragraph E explains social cues of approachability while stressing that mood benefits depend on positive nostalgia and can alienate others (refuting distractor v).' },
+        { q: 'q5', para: 'F', answer: 'vii', evidence: 'q5',  exp: 'Paragraph F details biophilic, circular alternatives (dried citrus, leased conifers) that echo ancient organic rituals through ecological design.' }
+      ];
+
+      const TFNG_QUESTIONS = [
+        {
+          q: 'q6', para: 'A', answer: 'FALSE',
+          statement: 'Early Christian authorities immediately encouraged households to display winter greenery as a symbol of faith.',
+          exp: 'Paragraph A directly contradicts this: early church fathers initially condemned indoor greenery as pagan superstition before tolerating it centuries later.'
+        },
+        {
+          q: 'q7', para: 'B', answer: 'NOT GIVEN',
+          statement: 'Hans Greiner became wealthier than any other glassblower in Thuringia after introducing silver nitrate baubles.',
+          exp: 'Paragraph B notes his pioneering innovation and Lauscha’s prominence, but explicitly states records focus on collective output rather than his personal fortune.'
+        },
+        {
+          q: 'q8', para: 'C', answer: 'TRUE',
+          statement: 'For more than thirty years after 1882, electric Christmas tree lights remained financially inaccessible to average households.',
+          exp: 'Paragraph C confirms electric trees stayed confined to wealthy homes and stores for "more than three decades" between 1882 and Sadacca’s 1917 launch (35 years).'
+        },
+        {
+          q: 'q9', para: 'D', answer: 'NOT GIVEN',
+          statement: 'Most factories in Yiwu manufacture Christmas ornaments primarily for domestic Chinese holiday celebrations.',
+          exp: 'Paragraph D states Yiwu’s ecosystem is overwhelmingly oriented toward global exports (60%–80% internationally) and does not claim domestic sales are primary.'
+        },
+        {
+          q: 'q10', para: 'E', answer: 'FALSE',
+          statement: 'Psychologists have demonstrated that festive decorations automatically improve the emotional well-being of all observers.',
+          exp: 'Paragraph E explicitly refutes "intrinsic mood-altering properties" and warns that displays can intensify alienation for people facing bereavement or strain.'
+        }
+      ];
+
+      const CLOZE_CHIPS = [
+        'synthetic', 'midsummer', 'biophilic', 'permanence',
+        'ecclesiastical', 'hand-blown', 'obsolescence', 'winter'
+      ];
+
+      const CLOZE_ANSWERS = {
+        q11: { answer: 'synthetic',  para: 'D', exp: 'Paragraph D describes the post-war shift to plastics, PVC tinsel, and aluminum—summarized accurately as "synthetic" materials.' },
+        q12: { answer: 'midsummer',  para: 'D', exp: 'Paragraph D notes that peak factory output in Yiwu occurs during "the sweltering heat of midsummer" to meet autumn shipping schedules.' },
+        q13: { answer: 'biophilic',  para: 'F', exp: 'Paragraph F explicitly states that the counter-movement champions "biophilic and circular alternatives" like pine cones and citrus.' },
+        q14: { answer: 'permanence', para: 'F', exp: 'Paragraph F contrasts rapid disposability with "intentional permanence."' }
+      };
+
+      const SYNTHESIS_QUESTIONS = [
+        {
+          q: 'q18', para: 'C', answer: 'B',
+          prompt: 'Edward Hibberd Johnson’s 1882 revolving electric spruce in New York',
+          options: [
+            { id: 'A', text: 'Immediately triggered mass-market adoption of electric holiday lights across America.' },
+            { id: 'B', text: 'Served chiefly as a high-profile promotional showcase for residential electrical power.' },
+            { id: 'C', text: 'Was banned by municipal fire inspectors due to its reliance on wax candles.' },
+            { id: 'D', text: 'Replaced glass ornaments with metallic aluminum branches and color wheels.' },
+            { id: 'E', text: 'Demonstrated that decorative lighting had intrinsic psychological benefits.' }
+          ],
+          exp: 'Paragraph C explains that Johnson’s 1882 display functioned "primarily as an audacious publicity demonstration for residential electricity rather than a practical consumer product."'
+        },
+        {
+          q: 'q19', para: 'F', answer: 'D',
+          prompt: 'The contemporary European practice of leasing living potted conifers',
+          options: [
+            { id: 'A', text: 'Represents a nostalgia-driven attempt to replicate Victorian tabletop engravings.' },
+            { id: 'B', text: 'Has already eliminated the export market for injection-molded decorations in Yiwu.' },
+            { id: 'C', text: 'Was first introduced by early church leaders to replace Saturnalia laurel boughs.' },
+            { id: 'D', text: 'Exemplifies circular seasonal design by returning living trees to nurseries after January.' },
+            { id: 'E', text: 'Requires specialized private generators to maintain indoor winter illumination.' }
+          ],
+          exp: 'Paragraph F cites leased living potted conifers—collected and replanted in nurseries each January—as a key example of biophilic, circular alternatives.'
+        },
+        {
+          q: 'q20', para: 'F', answer: 'C',
+          prompt: 'Global Synthesis: Which statement best captures the writer’s overarching argument across the entire passage?',
+          options: [
+            { id: 'A', text: 'Commercial manufacturing has permanently severed modern holiday celebrations from any meaningful cultural tradition.' },
+            { id: 'B', text: 'Technological breakthroughs in glass and electricity were far more influential than environmental psychology.' },
+            { id: 'C', text: 'Festive decoration has repeatedly evolved alongside technology and commerce, yet modern sustainability movements echo its pre-industrial organic origins.' },
+            { id: 'D', text: 'Because holiday decorations can trigger alienation, designers should abandon winter ornamentation altogether.' }
+          ],
+          exp: 'Across Paragraphs A–F, the author traces the arc from solstice botanicals through craft, electricity, and mass plastics, concluding in Paragraph F that ecological stewardship "circles directly back to the organic materiality of ancient winter rituals."'
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. APPLICATION STATE
+         ---------------------------------------------------------------------- */
+      const state = {
+        activeTab: 0,
+        answers: {
+          q1: null, q2: null, q3: null, q4: null, q5: null,
+          q6: null, q7: null, q8: null, q9: null, q10: null,
+          q11: null, q12: null, q13: null, q14: null,
+          q15: null, q16: null, q17: null,
+          q18: null, q19: null, q20: null
+        },
+        confidence: { q6: 50, q7: 50, q8: 50, q9: 50, q10: 50 },
+        selectedHeadingId: null,
+        selectedVocabChip: null,
+        highlighterOn: false,
+        fontSizeStep: 0,
+        timerSeconds: 20 * 60,
+        timerRunning: false,
+        timerInterval: null
+      };
+
+      /* ----------------------------------------------------------------------
+         3. THEME PERSISTENCE (DARK / LIGHT MODE)
+         ---------------------------------------------------------------------- */
+      const htmlEl = document.documentElement;
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      function applyTheme(theme) {
+        htmlEl.setAttribute('data-theme', theme);
+        localStorage.setItem('ielts_yuletide_theme', theme);
+        if (theme === 'dark') {
+          themeIcon.textContent = '☀️';
+          themeLabel.textContent = 'Light Mode';
+        } else {
+          themeIcon.textContent = '🌙';
+          themeLabel.textContent = 'Dark Mode';
+        }
+      }
+
+      const savedTheme = localStorage.getItem('ielts_yuletide_theme') || 'dark';
+      applyTheme(savedTheme);
+
+      themeToggleBtn.addEventListener('click', () => {
+        const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      /* ----------------------------------------------------------------------
+         4. TOAST HELPER
+         ---------------------------------------------------------------------- */
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      /* ----------------------------------------------------------------------
+         5. TIMER & FONT SIZE CONTROLS
+         ---------------------------------------------------------------------- */
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerToggleBtn = document.getElementById('timerToggleBtn');
+      const timerResetBtn = document.getElementById('timerResetBtn');
+
+      function renderTimer() {
+        const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+        const s = String(state.timerSeconds % 60).padStart(2, '0');
+        timerDisplay.textContent = `${m}:${s}`;
+        timerDisplay.classList.toggle('urgent', state.timerSeconds <= 180 && state.timerSeconds > 0);
+      }
+
+      timerToggleBtn.addEventListener('click', () => {
+        if (state.timerRunning) {
+          clearInterval(state.timerInterval);
+          state.timerRunning = false;
+          timerToggleBtn.textContent = 'Resume';
+        } else {
+          state.timerRunning = true;
+          timerToggleBtn.textContent = 'Pause';
+          state.timerInterval = setInterval(() => {
+            if (state.timerSeconds > 0) {
+              state.timerSeconds--;
+              renderTimer();
+            } else {
+              clearInterval(state.timerInterval);
+              state.timerRunning = false;
+              timerToggleBtn.textContent = 'Done';
+              showToast('Time is up! You may now submit your exam.');
+            }
+          }, 1000);
+        }
+      });
+
+      timerResetBtn.addEventListener('click', () => {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        state.timerSeconds = 20 * 60;
+        timerToggleBtn.textContent = 'Start';
+        renderTimer();
+      });
+
+      // Font size controller
+      const fontSizes = [0.92, 1.04, 1.18]; // A-, A, A+
+      const fontBtns = [
+        document.getElementById('fontDownBtn'),
+        document.getElementById('fontResetBtn'),
+        document.getElementById('fontUpBtn')
+      ];
+      function setFontStep(idx) {
+        state.fontSizeStep = idx;
+        document.documentElement.style.setProperty('--passage-font-size', fontSizes[idx] + 'rem');
+        fontBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      }
+      fontBtns[0].addEventListener('click', () => setFontStep(0));
+      fontBtns[1].addEventListener('click', () => setFontStep(1));
+      fontBtns[2].addEventListener('click', () => setFontStep(2));
+
+      /* ----------------------------------------------------------------------
+         6. PASSAGE JUMP PILLS & INTERACTIVE HIGHLIGHTER
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll('.jump-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.jump);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      const highlighterToggleBtn = document.getElementById('highlighterToggleBtn');
+      const clearHighlightsBtn = document.getElementById('clearHighlightsBtn');
+      const passageBody = document.getElementById('passageBody');
+
+      highlighterToggleBtn.addEventListener('click', () => {
+        state.highlighterOn = !state.highlighterOn;
+        highlighterToggleBtn.classList.toggle('active', state.highlighterOn);
+        highlighterToggleBtn.textContent = state.highlighterOn ? '🖍️ Highlighter: On' : '🖍️ Highlighter: Off';
+        if (state.highlighterOn) {
+          showToast('Highlight mode active: drag across passage text to highlight.');
+        }
+      });
+
+      passageBody.addEventListener('mouseup', () => {
+        if (!state.highlighterOn) return;
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || sel.toString().trim().length < 2) return;
+        try {
+          const range = sel.getRangeAt(0);
+          if (!passageBody.contains(range.commonAncestorContainer)) return;
+          const mark = document.createElement('mark');
+          mark.className = 'user-highlight';
+          range.surroundContents(mark);
+          sel.removeAllRanges();
+        } catch (err) {
+          // Cross-element selection fallback: silently ignore complex spans
+          sel.removeAllRanges();
+        }
+      });
+
+      clearHighlightsBtn.addEventListener('click', () => {
+        passageBody.querySelectorAll('mark.user-highlight').forEach(mark => {
+          const parent = mark.parentNode;
+          while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+          parent.removeChild(mark);
+        });
+        showToast('Passage highlights cleared.');
+      });
+
+      /* ----------------------------------------------------------------------
+         7. EVIDENCE LOCATOR (SCROLL & PULSE GOLD)
+         ---------------------------------------------------------------------- */
+      function locateEvidence(qId, paraLetter) {
+        passageBody.querySelectorAll('.evidence-pulse').forEach(el => el.classList.remove('evidence-pulse'));
+        const spans = passageBody.querySelectorAll(`[data-evidence~="${qId}"]`);
+        if (spans.length > 0) {
+          spans[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+          spans.forEach(s => {
+            // Force reflow to restart animation
+            void s.offsetWidth;
+            s.classList.add('evidence-pulse');
+          });
+        } else if (paraLetter) {
+          const para = document.getElementById(`para-${paraLetter}`);
+          if (para) para.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         8. PROGRESS TRACKING & TAB NAVIGATION
+         ---------------------------------------------------------------------- */
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.activity-panel');
+      const prevTabBtn = document.getElementById('prevTabBtn');
+      const nextTabBtn = document.getElementById('nextTabBtn');
+
+      function switchTab(idx) {
+        state.activeTab = idx;
+        tabBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+        panels.forEach((p, i) => p.classList.toggle('active', i === idx));
+        prevTabBtn.disabled = idx === 0;
+        nextTabBtn.disabled = idx === 4;
+        document.getElementById('activityScroll').scrollTop = 0;
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchTab(Number(btn.dataset.tab)));
+      });
+      prevTabBtn.addEventListener('click', () => { if (state.activeTab > 0) switchTab(state.activeTab - 1); });
+      nextTabBtn.addEventListener('click', () => { if (state.activeTab < 4) switchTab(state.activeTab + 1); });
+
+      function updateProgress() {
+        const allKeys = Object.keys(state.answers);
+        const answeredCount = allKeys.filter(k => state.answers[k] !== null).length;
+        document.getElementById('progressText').textContent = `${answeredCount} / 20 Answered`;
+
+        const groups = [
+          ['q1','q2','q3','q4','q5'],
+          ['q6','q7','q8','q9','q10'],
+          ['q11','q12','q13','q14'],
+          ['q15','q16','q17'],
+          ['q18','q19','q20']
+        ];
+        groups.forEach((qs, i) => {
+          const dot = document.getElementById(`dot-${i}`);
+          const count = qs.filter(k => state.answers[k] !== null).length;
+          dot.className = 'tab-dot';
+          if (count === qs.length) dot.classList.add('complete');
+          else if (count > 0) dot.classList.add('partial');
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         9. BUILD ACTIVITY 1: MATCHING HEADINGS (DRAG & DROP + CLICK)
+         ---------------------------------------------------------------------- */
+      const headingBankEl = document.getElementById('headingBank');
+      const headingDropContainer = document.getElementById('headingDropContainer');
+
+      function renderActivity1() {
+        // Render bank (exclude already placed headings)
+        const placedIds = ['q1','q2','q3','q4','q5'].map(q => state.answers[q]).filter(Boolean);
+        headingBankEl.innerHTML = '';
+
+        HEADINGS_DATA.forEach(h => {
+          if (placedIds.includes(h.id)) return;
+          const div = document.createElement('div');
+          div.className = 'drag-heading' + (state.selectedHeadingId === h.id ? ' selected-chip' : '');
+          div.draggable = true;
+          div.dataset.id = h.id;
+          div.innerHTML = `<span class="heading-roman">${h.id}.</span><span>${h.text}</span>`;
+
+          div.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', h.id);
+            div.classList.add('dragging');
+          });
+          div.addEventListener('dragend', () => div.classList.remove('dragging'));
+          div.addEventListener('click', () => {
+            state.selectedHeadingId = state.selectedHeadingId === h.id ? null : h.id;
+            renderActivity1();
+          });
+
+          headingBankEl.appendChild(div);
+        });
+
+        // Render drop zones
+        headingDropContainer.innerHTML = '';
+        HEADING_QUESTIONS.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'q-card';
+          card.id = `card-${item.q}`;
+
+          const assignedId = state.answers[item.q];
+          const assignedObj = HEADINGS_DATA.find(h => h.id === assignedId);
+
+          card.innerHTML = `
+            <div class="drop-row">
+              <div style="display:flex; align-items:center; font-weight:700; font-size:0.9rem;">
+                <span class="q-num">${item.q.toUpperCase()}</span>
+                <span>Paragraph ${item.para}</span>
+              </div>
+              <div class="drop-zone ${assignedObj ? 'filled' : ''}" data-q="${item.q}">
+                ${assignedObj
+                  ? `<span><strong style="color:var(--accent-gold-bright); margin-right:6px;">${assignedObj.id}.</strong>${assignedObj.text}</span>
+                     <button class="remove-chip-btn" data-remove="${item.q}" title="Return to bank">✕</button>`
+                  : `<span>Drop a heading here or click to place selected heading</span>`
+                }
+              </div>
+            </div>
+            <div class="feedback-box" id="fb-${item.q}"></div>
+          `;
+
+          const dz = card.querySelector('.drop-zone');
+          dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+          dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+          dz.addEventListener('drop', e => {
+            e.preventDefault();
+            dz.classList.remove('drag-over');
+            const hId = e.dataTransfer.getData('text/plain');
+            if (HEADINGS_DATA.some(h => h.id === hId)) {
+              state.answers[item.q] = hId;
+              state.selectedHeadingId = null;
+              renderActivity1();
+              updateProgress();
+            }
+          });
+          dz.addEventListener('click', e => {
+            if (e.target.dataset.remove) {
+              state.answers[item.q] = null;
+              renderActivity1();
+              updateProgress();
+              return;
+            }
+            if (state.selectedHeadingId) {
+              state.answers[item.q] = state.selectedHeadingId;
+              state.selectedHeadingId = null;
+              renderActivity1();
+              updateProgress();
+            }
+          });
+
+          headingDropContainer.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         10. BUILD ACTIVITY 2: TFNG TRI-STATE SLIDERS + CONFIDENCE GAUGE
+         ---------------------------------------------------------------------- */
+      const tfngContainer = document.getElementById('tfngContainer');
+      const tfngMap = [null, 'TRUE', 'FALSE', 'NOT GIVEN'];
+
+      function renderActivity2() {
+        tfngContainer.innerHTML = '';
+        TFNG_QUESTIONS.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'q-card';
+          card.id = `card-${item.q}`;
+
+          const currentIdx = tfngMap.indexOf(state.answers[item.q]);
+          const conf = state.confidence[item.q];
+
+          card.innerHTML = `
+            <div class="tfng-statement">
+              <span class="q-num">${item.q.toUpperCase()}</span>
+              <span>${item.statement}</span>
+            </div>
+            <div class="tfng-slider-wrap">
+              <div class="tfng-labels">
+                <button class="tfng-label-btn ${currentIdx === 0 ? 'active-0' : ''}" data-val="0">Unset</button>
+                <button class="tfng-label-btn ${currentIdx === 1 ? 'active-1' : ''}" data-val="1">TRUE</button>
+                <button class="tfng-label-btn ${currentIdx === 2 ? 'active-2' : ''}" data-val="2">FALSE</button>
+                <button class="tfng-label-btn ${currentIdx === 3 ? 'active-3' : ''}" data-val="3">NOT GIVEN</button>
+              </div>
+              <input type="range" class="styled-range" min="0" max="3" step="1" value="${currentIdx}" aria-label="${item.q} True False Not Given slider" />
+            </div>
+            <div class="confidence-row">
+              <span>Confidence:</span>
+              <input type="range" class="styled-range conf-range" min="0" max="100" step="5" value="${conf}" style="flex:1;" aria-label="${item.q} Confidence slider" />
+              <span class="confidence-val">${conf}%</span>
+            </div>
+            <div class="feedback-box" id="fb-${item.q}"></div>
+          `;
+
+          const rangeInput = card.querySelector('.tfng-slider-wrap input');
+          const labelBtns = card.querySelectorAll('.tfng-label-btn');
+          const confInput = card.querySelector('.conf-range');
+          const confVal = card.querySelector('.confidence-val');
+
+          function setTfng(idx) {
+            rangeInput.value = idx;
+            state.answers[item.q] = tfngMap[idx];
+            labelBtns.forEach((b, i) => {
+              b.className = 'tfng-label-btn' + (i === idx ? ` active-${idx}` : '');
+            });
+            updateProgress();
+          }
+
+          rangeInput.addEventListener('input', e => setTfng(Number(e.target.value)));
+          labelBtns.forEach(b => b.addEventListener('click', () => setTfng(Number(b.dataset.val))));
+          confInput.addEventListener('input', e => {
+            state.confidence[item.q] = Number(e.target.value);
+            confVal.textContent = e.target.value + '%';
+          });
+
+          tfngContainer.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         11. BUILD ACTIVITY 3: INLINE CLOZE DRAG & DROP
+         ---------------------------------------------------------------------- */
+      const vocabBankEl = document.getElementById('vocabBank');
+      const clozeSlots = document.querySelectorAll('.cloze-slot');
+
+      function renderActivity3() {
+        const usedWords = ['q11','q12','q13','q14'].map(k => state.answers[k]).filter(Boolean);
+        vocabBankEl.innerHTML = '';
+
+        CLOZE_CHIPS.forEach(word => {
+          const chip = document.createElement('span');
+          chip.className = 'vocab-chip' +
+            (usedWords.includes(word) ? ' used' : '') +
+            (state.selectedVocabChip === word ? ' selected-chip' : '');
+          chip.textContent = word;
+          chip.draggable = !usedWords.includes(word);
+
+          chip.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', word));
+          chip.addEventListener('click', () => {
+            if (usedWords.includes(word)) return;
+            state.selectedVocabChip = state.selectedVocabChip === word ? null : word;
+            renderActivity3();
+          });
+          vocabBankEl.appendChild(chip);
+        });
+
+        clozeSlots.forEach(slot => {
+          const qId = slot.dataset.q;
+          const val = state.answers[qId];
+          slot.textContent = val || qId.toUpperCase();
+          slot.classList.toggle('filled', Boolean(val));
+        });
+      }
+
+      clozeSlots.forEach(slot => {
+        const qId = slot.dataset.q;
+        slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+        slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+        slot.addEventListener('drop', e => {
+          e.preventDefault();
+          slot.classList.remove('drag-over');
+          const word = e.dataTransfer.getData('text/plain');
+          if (CLOZE_CHIPS.includes(word)) {
+            // If word was in another slot, swap/clear it
+            ['q11','q12','q13','q14'].forEach(k => { if (state.answers[k] === word) state.answers[k] = null; });
+            state.answers[qId] = word;
+            state.selectedVocabChip = null;
+            renderActivity3();
+            updateProgress();
+          }
+        });
+        slot.addEventListener('click', () => {
+          if (state.selectedVocabChip) {
+            state.answers[qId] = state.selectedVocabChip;
+            state.selectedVocabChip = null;
+            renderActivity3();
+            updateProgress();
+          } else if (state.answers[qId]) {
+            state.answers[qId] = null;
+            renderActivity3();
+            updateProgress();
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         12. BUILD ACTIVITY 4: PRECISION TIMELINE & DUAL-BOUND SLIDERS
+         ---------------------------------------------------------------------- */
+      const sliderQ15 = document.getElementById('slider-q15');
+      const valQ15 = document.getElementById('val-q15');
+      const eraQ15 = document.getElementById('era-q15');
+
+      sliderQ15.addEventListener('input', () => {
+        const y = Number(sliderQ15.value);
+        valQ15.textContent = y;
+        state.answers.q15 = y;
+        eraQ15.textContent = y < 1837 ? 'Late Georgian Era' : (y < 1860 ? 'Early Victorian Era' : 'Mid-to-Late Victorian');
+        updateProgress();
+      });
+
+      const sliderQ16 = document.getElementById('slider-q16');
+      const valQ16 = document.getElementById('val-q16');
+      const eraQ16 = document.getElementById('era-q16');
+
+      sliderQ16.addEventListener('input', () => {
+        const y = Number(sliderQ16.value);
+        valQ16.textContent = y;
+        state.answers.q16 = y;
+        eraQ16.textContent = y < 1900 ? 'Gilded Age Electrification' : (y < 1920 ? 'WWI Industrial Era' : 'Interwar Consumer Boom');
+        updateProgress();
+      });
+
+      // Dual-Bound Range Slider (Q17)
+      const sMin = document.getElementById('slider-q17-min');
+      const sMax = document.getElementById('slider-q17-max');
+      const dualFill = document.getElementById('dualFill');
+      const valQ17 = document.getElementById('val-q17');
+
+      function updateDualSlider(markAnswered) {
+        let minV = Number(sMin.value);
+        let maxV = Number(sMax.value);
+        if (minV > maxV - 5) {
+          minV = maxV - 5;
+          sMin.value = minV;
+        }
+        dualFill.style.left = minV + '%';
+        dualFill.style.width = (maxV - minV) + '%';
+        valQ17.textContent = `${minV}% – ${maxV}%`;
+        if (markAnswered) {
+          state.answers.q17 = [minV, maxV];
+          updateProgress();
+        }
+      }
+      sMin.addEventListener('input', () => updateDualSlider(true));
+      sMax.addEventListener('input', () => updateDualSlider(true));
+      updateDualSlider(false);
+
+      /* ----------------------------------------------------------------------
+         13. BUILD ACTIVITY 5: SELECTOR CARDS & GLOBAL MCQ
+         ---------------------------------------------------------------------- */
+      const synthesisContainer = document.getElementById('synthesisContainer');
+
+      function renderActivity5() {
+        synthesisContainer.innerHTML = '';
+        SYNTHESIS_QUESTIONS.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'q-card';
+          card.id = `card-${item.q}`;
+
+          const optsHtml = item.options.map(opt => `
+            <button class="option-card ${state.answers[item.q] === opt.id ? 'selected' : ''}" data-q="${item.q}" data-opt="${opt.id}">
+              <span class="option-letter">${opt.id}</span>
+              <span>${opt.text}</span>
+            </button>
+          `).join('');
+
+          card.innerHTML = `
+            <div class="tfng-statement">
+              <span class="q-num">${item.q.toUpperCase()}</span>
+              <strong>${item.prompt}</strong>
+            </div>
+            <div class="feature-options-grid">${optsHtml}</div>
+            <div class="feedback-box" id="fb-${item.q}"></div>
+          `;
+
+          card.querySelectorAll('.option-card').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.answers[item.q] = btn.dataset.opt;
+              card.querySelectorAll('.option-card').forEach(b => b.classList.toggle('selected', b === btn));
+              updateProgress();
+            });
+          });
+
+          synthesisContainer.appendChild(card);
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         14. GRADING ENGINE & EVIDENCE FEEDBACK
+         ---------------------------------------------------------------------- */
+      function renderFeedback(el, isCorrect, correctLabel, exp, qId, para) {
+        if (!el) return;
+        el.classList.add('visible');
+        el.innerHTML = `
+          <div class="feedback-header">
+            <span class="status-badge ${isCorrect ? 'ok' : 'err'}">
+              ${isCorrect ? '✓ Correct' : `✕ Incorrect — Correct Answer: ${correctLabel}`}
+            </span>
+            <button class="locate-btn" data-locate="${qId}" data-para="${para}">
+              🔍 Locate Evidence (Para ${para})
+            </button>
+          </div>
+          <div style="color:var(--text-secondary);">${exp}</div>
+        `;
+        el.querySelector('.locate-btn').addEventListener('click', () => locateEvidence(qId, para));
+      }
+
+      function gradeActivity(actIdx) {
+        let score = 0;
+        let total = 0;
+
+        if (actIdx === 0) {
+          total = 5;
+          HEADING_QUESTIONS.forEach(item => {
+            const ok = state.answers[item.q] === item.answer;
+            if (ok) score++;
+            const card = document.getElementById(`card-${item.q}`);
+            card.classList.remove('graded-correct', 'graded-wrong');
+            card.classList.add(ok ? 'graded-correct' : 'graded-wrong');
+            const correctText = HEADINGS_DATA.find(h => h.id === item.answer).id + '. ' + HEADINGS_DATA.find(h => h.id === item.answer).text;
+            renderFeedback(document.getElementById(`fb-${item.q}`), ok, correctText, item.exp, item.q, item.para);
+          });
+        } else if (actIdx === 1) {
+          total = 5;
+          TFNG_QUESTIONS.forEach(item => {
+            const ok = state.answers[item.q] === item.answer;
+            if (ok) score++;
+            const card = document.getElementById(`card-${item.q}`);
+            card.classList.remove('graded-correct', 'graded-wrong');
+            card.classList.add(ok ? 'graded-correct' : 'graded-wrong');
+            renderFeedback(document.getElementById(`fb-${item.q}`), ok, item.answer, item.exp, item.q, item.para);
+          });
+        } else if (actIdx === 2) {
+          total = 4;
+          const fbContainer = document.getElementById('clozeFeedbackContainer');
+          fbContainer.innerHTML = '';
+          ['q11','q12','q13','q14'].forEach(qId => {
+            const meta = CLOZE_ANSWERS[qId];
+            const ok = state.answers[qId] === meta.answer;
+            if (ok) score++;
+            const slot = document.querySelector(`.cloze-slot[data-q="${qId}"]`);
+            slot.classList.remove('graded-correct', 'graded-wrong');
+            slot.classList.add(ok ? 'graded-correct' : 'graded-wrong');
+
+            const box = document.createElement('div');
+            box.className = 'feedback-box visible';
+            box.style.marginBottom = '10px';
+            renderFeedback(box, ok, `${qId.toUpperCase()}: ${meta.answer}`, meta.exp, qId, meta.para);
+            fbContainer.appendChild(box);
+          });
+        } else if (actIdx === 3) {
+          total = 3;
+          // Q15: 1848
+          const ok15 = state.answers.q15 === 1848;
+          if (ok15) score++;
+          const c15 = document.getElementById('card-q15');
+          c15.classList.remove('graded-correct', 'graded-wrong');
+          c15.classList.add(ok15 ? 'graded-correct' : 'graded-wrong');
+          renderFeedback(document.getElementById('fb-q15'), ok15, '1848', 'Paragraph B specifies that the Illustrated London News published the Windsor Castle engraving in 1848.', 'q15', 'B');
+
+          // Q16: 1917
+          const ok16 = state.answers.q16 === 1917;
+          if (ok16) score++;
+          const c16 = document.getElementById('card-q16');
+          c16.classList.remove('graded-correct', 'graded-wrong');
+          c16.classList.add(ok16 ? 'graded-correct' : 'graded-wrong');
+          renderFeedback(document.getElementById('fb-q16'), ok16, '1917', 'Paragraph C states that Albert Sadacca launched affordable pre-wired electric light strings in 1917.', 'q16', 'C');
+
+          // Q17: 60% - 80%
+          const val17 = state.answers.q17;
+          const ok17 = Array.isArray(val17) && val17[0] === 60 && val17[1] === 80;
+          if (ok17) score++;
+          const c17 = document.getElementById('card-q17');
+          c17.classList.remove('graded-correct', 'graded-wrong');
+          c17.classList.add(ok17 ? 'graded-correct' : 'graded-wrong');
+          renderFeedback(document.getElementById('fb-q17'), ok17, '60% – 80%', 'Paragraph D reports that workshops in Yiwu supply an estimated 60% to 80% of all festive decorations traded internationally.', 'q17', 'D');
+        } else if (actIdx === 4) {
+          total = 3;
+          SYNTHESIS_QUESTIONS.forEach(item => {
+            const ok = state.answers[item.q] === item.answer;
+            if (ok) score++;
+            const card = document.getElementById(`card-${item.q}`);
+            card.classList.remove('graded-correct', 'graded-wrong');
+            card.classList.add(ok ? 'graded-correct' : 'graded-wrong');
+            renderFeedback(document.getElementById(`fb-${item.q}`), ok, `Option ${item.answer}`, item.exp, item.q, item.para);
+          });
+        }
+        return { score, total };
+      }
+
+      document.getElementById('checkCurrentBtn').addEventListener('click', () => {
+        const res = gradeActivity(state.activeTab);
+        showToast(`Activity ${state.activeTab + 1} Checked: ${res.score} / ${res.total} correct.`);
+      });
+
+      function estimateBand(raw) {
+        if (raw >= 19) return 'Band 8.5 – 9.0';
+        if (raw >= 16) return 'Band 7.5 – 8.0';
+        if (raw >= 13) return 'Band 6.5 – 7.0';
+        if (raw >= 10) return 'Band 5.5 – 6.0';
+        return 'Below Band 5.5';
+      }
+
+      const resultsModal = document.getElementById('resultsModal');
+      document.getElementById('submitExamBtn').addEventListener('click', () => {
+        const labels = [
+          'Activity 1: Matching Headings',
+          'Activity 2: True / False / Not Given',
+          'Activity 3: Academic Summary Cloze',
+          'Activity 4: Chronology & Market Sliders',
+          'Activity 5: Cause-Effect & Global Thesis'
+        ];
+        let totalScore = 0;
+        const breakdownEl = document.getElementById('modalBreakdown');
+        breakdownEl.innerHTML = '';
+
+        let act2Score = 0;
+        for (let i = 0; i < 5; i++) {
+          const res = gradeActivity(i);
+          totalScore += res.score;
+          if (i === 1) act2Score = res.score;
+          const pct = Math.round((res.score / res.total) * 100);
+          breakdownEl.innerHTML += `
+            <div class="chart-row">
+              <div class="chart-label">
+                <span>${labels[i]}</span>
+                <strong>${res.score} / ${res.total} (${pct}%)</strong>
+              </div>
+              <div class="chart-track">
+                <div class="chart-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        document.getElementById('modalRawScore').textContent = `${totalScore} / 20`;
+        document.getElementById('modalBand').textContent = estimateBand(totalScore);
+
+        // Confidence Calibration Insight (Activity 2)
+        const confVals = Object.values(state.confidence);
+        const avgConf = Math.round(confVals.reduce((a, b) => a + b, 0) / confVals.length);
+        const act2Acc = Math.round((act2Score / 5) * 100);
+        const gap = avgConf - act2Acc;
+        let insight = '';
+        if (Math.abs(gap) <= 15) {
+          insight = 'Your metacognitive calibration is strong — your confidence closely matches your actual Band 7.5 accuracy on T/F/NG items.';
+        } else if (gap > 15) {
+          insight = 'Watch for overconfidence on subtle NOT GIVEN distractors — double-check whether the passage explicitly states a comparison before committing.';
+        } else {
+          insight = 'You performed better than your confidence suggested! Trust your close-reading instincts when verifying paraphrases.';
+        }
+
+        document.getElementById('modalCalibration').innerHTML = `
+          <strong style="color:var(--accent-gold-bright);">Band 7.5 Confidence Calibration (Activity 2):</strong><br/>
+          Average Confidence: <strong>${avgConf}%</strong> vs. Actual Accuracy: <strong>${act2Acc}%</strong>.<br/>
+          <span style="color:var(--text-secondary);">${insight}</span>
+        `;
+
+        resultsModal.classList.add('open');
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', () => resultsModal.classList.remove('open'));
+      document.getElementById('reviewAnswersBtn').addEventListener('click', () => resultsModal.classList.remove('open'));
+
+      document.getElementById('resetExamBtn').addEventListener('click', () => {
+        Object.keys(state.answers).forEach(k => state.answers[k] = null);
+        state.confidence = { q6: 50, q7: 50, q8: 50, q9: 50, q10: 50 };
+        state.selectedHeadingId = null;
+        state.selectedVocabChip = null;
+
+        // Reset sliders
+        sliderQ15.value = 1850; valQ15.textContent = '1850'; eraQ15.textContent = 'Mid-Victorian Era';
+        sliderQ16.value = 1910; valQ16.textContent = '1910'; eraQ16.textContent = 'Early 20th Century';
+        sMin.value = 30; sMax.value = 50; updateDualSlider(false);
+
+        // Clear feedback & grading states
+        document.querySelectorAll('.feedback-box').forEach(el => { el.classList.remove('visible'); el.innerHTML = ''; });
+        document.getElementById('clozeFeedbackContainer').innerHTML = '';
+        document.querySelectorAll('.graded-correct, .graded-wrong').forEach(el => el.classList.remove('graded-correct', 'graded-wrong'));
+        passageBody.querySelectorAll('.evidence-pulse').forEach(el => el.classList.remove('evidence-pulse'));
+
+        renderActivity1();
+        renderActivity2();
+        renderActivity3();
+        renderActivity5();
+        updateProgress();
+        showToast('Exam has been reset.');
+      });
+
+      /* ----------------------------------------------------------------------
+         15. INITIALIZE APPLICATION
+         ---------------------------------------------------------------------- */
+      renderActivity1();
+      renderActivity2();
+      renderActivity3();
+      renderActivity5();
+      updateProgress();
+      renderTimer();
+    })();
+  </script>
+</body>
+</html>
