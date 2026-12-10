@@ -1,0 +1,2646 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS 6 → 7+ Studio — 1-on-1 Coaching</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEMES (Light: Cream-to-Parchment | Dark: Obsidian-Slate)
+       ========================================================================== */
+    :root {
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Light Theme (Default) */
+      --bg-start: #FAF6EE;
+      --bg-end: #F1E7D3;
+      --surface: #FFFDF8;
+      --surface-subtle: #F7F1E3;
+      --surface-hover: #EFE6D4;
+      --border: #DFD3BC;
+      --border-strong: #CBB99B;
+      --ink: #24201B;
+      --ink-muted: #5C5347;
+      --ink-faint: #8A7E6E;
+
+      --accent: #96682A;
+      --accent-soft: rgba(150, 104, 42, 0.12);
+      --accent-border: rgba(150, 104, 42, 0.35);
+      --sage: #3B6B5C;
+      --sage-soft: rgba(59, 107, 92, 0.12);
+      --slate: #4A5D73;
+      --slate-soft: rgba(74, 93, 115, 0.12);
+      --crimson: #9E3B33;
+      --crimson-soft: rgba(158, 59, 51, 0.11);
+
+      /* Chart Series Colors */
+      --series-1: #96682A;
+      --series-2: #3B6B5C;
+      --series-3: #4A5D73;
+      --series-4: #A65446;
+
+      --shadow-sm: 0 2px 8px rgba(36, 32, 27, 0.05);
+      --shadow-md: 0 8px 24px rgba(36, 32, 27, 0.08);
+      --shadow-drawer: -8px 0 32px rgba(36, 32, 27, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-start: #13171F;
+      --bg-end: #181D27;
+      --surface: #1F2633;
+      --surface-subtle: #191F2B;
+      --surface-hover: #262F40;
+      --border: #2F3848;
+      --border-strong: #414E64;
+      --ink: #EFEAE0;
+      --ink-muted: #B2ABA0;
+      --ink-faint: #7E7971;
+
+      --accent: #D4AE66;
+      --accent-soft: rgba(212, 174, 102, 0.15);
+      --accent-border: rgba(212, 174, 102, 0.4);
+      --sage: #67A895;
+      --sage-soft: rgba(103, 168, 149, 0.15);
+      --slate: #82A1C2;
+      --slate-soft: rgba(130, 161, 194, 0.16);
+      --crimson: #E07A72;
+      --crimson-soft: rgba(224, 122, 114, 0.15);
+
+      --series-1: #D4AE66;
+      --series-2: #67A895;
+      --series-3: #82A1C2;
+      --series-4: #D98679;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-drawer: -10px 0 36px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ==========================================================================
+       BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    p { margin: 0; }
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .brand-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .nav-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.2rem 0.35rem 0.2rem 0.65rem;
+    }
+
+    .nav-group-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+      margin-right: 0.2rem;
+      white-space: nowrap;
+    }
+
+    .nav-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+
+    .nav-num:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .nav-num.active {
+      background: var(--accent);
+      color: #FFFDF8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    [data-theme="dark"] .nav-num.active {
+      color: #13171F;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: all 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.unlocked {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & SHARED COMPONENTS
+       ========================================================================== */
+    .main-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3.5rem;
+    }
+
+    .activity-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .activity-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .activity-title {
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    /* Collapsed-by-default Learner Instruction Card */
+    .learner-guide {
+      margin-bottom: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .learner-guide-toggle {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: background 0.15s ease;
+    }
+
+    .learner-guide-toggle:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .learner-guide-body {
+      display: none;
+      padding: 0 1rem 0.9rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .learner-guide.open .learner-guide-body {
+      display: block;
+    }
+
+    .learner-guide-body ol {
+      margin: 0.65rem 0 0;
+      padding-left: 1.2rem;
+    }
+
+    .learner-guide-body li {
+      margin-bottom: 0.3rem;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 1rem;
+    }
+
+    .card-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFDF8;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #13171F;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    /* Subtle Reveal Bar */
+    .reveal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .reveal-pill {
+      padding: 0.36rem 0.78rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-pill:hover {
+      border-color: var(--accent-border);
+      color: var(--ink);
+    }
+
+    .reveal-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .reveal-panel {
+      margin-top: 0.85rem;
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Inputs & Textareas */
+    .input, .textarea {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 92px;
+      line-height: 1.6;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 820px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .topbar { padding: 0.55rem 0.75rem; }
+      .main-wrap { padding: 1.15rem 0.85rem 3rem; }
+    }
+
+    /* ==========================================================================
+       ACTIVITY-SPECIFIC STYLES
+       ========================================================================== */
+
+    /* Activity 1: 4-Beat Spine */
+    .cue-card {
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .cue-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .cue-card ul {
+      margin: 0.35rem 0 0;
+      padding-left: 1.15rem;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .timer-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.75rem 1rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      min-width: 74px;
+    }
+
+    .segmented-progress {
+      display: grid;
+      grid-template-columns: 25fr 50fr 25fr 20fr;
+      gap: 4px;
+      height: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .seg-bar {
+      background: var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .seg-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s linear;
+    }
+
+    .beat-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      background: var(--surface);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .beat-card.active-beat {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+      background: var(--surface-subtle);
+    }
+
+    .beat-time {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .beat-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .beat-signpost {
+      font-size: 0.8rem;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 0.35rem 0.55rem;
+      border-radius: 6px;
+      font-style: italic;
+    }
+
+    /* Activity 2: Live Echo & Upgrade */
+    .upgrade-row {
+      padding: 0.95rem 1.05rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      margin-bottom: 0.75rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .upgrade-sentence {
+      font-size: 1.02rem;
+      line-height: 1.7;
+    }
+
+    .phrase-chip {
+      display: inline-block;
+      padding: 0.1rem 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .phrase-chip[data-level="0"] {
+      background: var(--crimson-soft);
+      border-color: color-mix(in srgb, var(--crimson) 40%, transparent);
+      color: var(--crimson);
+    }
+
+    .phrase-chip[data-level="1"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .phrase-chip[data-level="2"] {
+      background: var(--sage-soft);
+      border-color: color-mix(in srgb, var(--sage) 45%, transparent);
+      color: var(--sage);
+    }
+
+    .level-tag {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-left: 0.35rem;
+      opacity: 0.8;
+      font-weight: 700;
+    }
+
+    .micro-note {
+      margin-top: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* Activity 3: Time-Shift Stretcher */
+    .lens-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .lens-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .lens-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .lens-card.done {
+      border-color: var(--sage);
+    }
+
+    /* Activity 4 & 5 & 6: SVG Charts */
+    .chart-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+
+    .legend-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .legend-btn.dimmed { opacity: 0.4; }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: filter 0.2s ease;
+    }
+
+    .digit-warn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Activity 5: Two-Bucket Architect */
+    .cat-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.55rem 0.35rem 0.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .cat-chip.in-p1 {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cat-chip.in-p2 {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .bucket-mini-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.42rem;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .bucket-mini-btn.active-p1 {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFDF8;
+    }
+
+    .bucket-mini-btn.active-p2 {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFDF8;
+    }
+
+    .bucket-box {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      background: var(--surface-subtle);
+      min-height: 118px;
+    }
+
+    .bucket-box.p1 { border-color: var(--accent-border); }
+    .bucket-box.p2 { border-color: color-mix(in srgb, var(--sage) 45%, transparent); }
+
+    /* Activity 6: Sentence Surgery */
+    .case-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .baseline-box {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--crimson-soft);
+      border: 1px solid color-mix(in srgb, var(--crimson) 30%, transparent);
+      font-size: 0.95rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 680px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .compare-card {
+      padding: 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    /* ==========================================================================
+       COACH DRAWER (BEHIND GEAR ICON + SECRET PASSWORD)
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 18, 24, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 90;
+      display: none;
+    }
+
+    .drawer-backdrop.open { display: block; }
+
+    .coach-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(460px, 94vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      z-index: 100;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .coach-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 1rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .drawer-body {
+      padding: 1.2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .coach-brief {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .coach-brief p + p { margin-top: 0.4rem; }
+
+    .field-group {
+      margin-bottom: 0.85rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .drawer-footer {
+      padding: 0.85rem 1.2rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--surface-subtle);
+    }
+
+    .status-toast {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--sage);
+    }
+
+    .muted { color: var(--ink-muted); }
+    .small { font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       MINIMAL ESSENTIAL NAVIGATION BAR
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">IELTS 6 → 7+ Studio</span>
+        <span class="brand-pill" id="activeShortTitle">4-Beat Spine</span>
+      </div>
+
+      <nav class="nav-switcher" aria-label="Activity Switcher">
+        <div class="nav-group">
+          <span class="nav-group-label">Speaking P2</span>
+          <button class="nav-num" data-act="1" title="1. The 4-Beat Spine">1</button>
+          <button class="nav-num" data-act="2" title="2. Live Echo & Upgrade">2</button>
+          <button class="nav-num" data-act="3" title="3. The Time-Shift Stretcher">3</button>
+        </div>
+        <div class="nav-group">
+          <span class="nav-group-label">Writing T1</span>
+          <button class="nav-num" data-act="4" title="4. Blur-to-Overview Studio">4</button>
+          <button class="nav-num" data-act="5" title="5. The Two-Bucket Architect">5</button>
+          <button class="nav-num" data-act="6" title="6. Two-Into-One Sentence Surgery">6</button>
+        </div>
+      </nav>
+
+      <div class="topbar-controls">
+        <button class="icon-btn" id="prevActBtn" title="Previous activity" aria-label="Previous activity">←</button>
+        <button class="icon-btn" id="nextActBtn" title="Next activity" aria-label="Next activity">→</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle light/dark theme" aria-label="Toggle theme">☾</button>
+        <button class="icon-btn" id="coachBtn" title="Coach settings" aria-label="Coach settings">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN ACTIVITY WORKSPACE
+       ======================================================================== -->
+  <main class="main-wrap" id="appRoot"></main>
+
+  <!-- ========================================================================
+       COACH DRAWER (LOCKED BEHIND SECRET PASSWORD)
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="coach-drawer" id="coachDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="serif" style="font-size: 1.15rem;" id="drawerTitle">Coach Access</h2>
+      <div style="display:flex; gap:0.4rem; align-items:center;">
+        <button class="btn btn-sm" id="lockCoachBtn" style="display:none;">Lock</button>
+        <button class="icon-btn" id="closeDrawerBtn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+    <div class="drawer-footer" id="drawerFooter" style="display:none;">
+      <button class="btn btn-sm" id="resetActBtn">Reset Defaults</button>
+      <span class="status-toast" id="coachToast"></span>
+      <button class="btn btn-sm btn-primary" id="applyActBtn">Apply to Activity</button>
+    </div>
+  </aside>
+
+  <script>
+    /* ========================================================================
+       DEFAULT DATA & AUTHENTIC IELTS BAND 6 → 7+ CONTENT
+       ======================================================================== */
+    const STORAGE_KEY = "ielts_studio_v1_data";
+
+    const DEFAULT_DATA = {
+      act1: {
+        shortTitle: "4-Beat Spine",
+        kicker: "Speaking Part 2 • Narrative Arc & Pacing",
+        title: "The 4-Beat Spine",
+        instructions: [
+          "Read the cue card and jot 2–3 anchor keywords (not full sentences) inside each of the 4 Beats during the 1-minute prep.",
+          "Start the 2-minute speaking timer and move through each Beat as the highlight advances.",
+          "If you stall mid-sentence, tap Freeze Rescue at the bottom for a natural recovery pivot."
+        ],
+        coachBrief: {
+          b6: "Reading the 4 cue card bullets mechanically like a checklist and running out of ideas at 50–60 seconds.",
+          b7: "Sustaining a coherent 2-minute narrative with natural transitions, a vivid central scene, and a reflective closing.",
+          script: "Give 60s prep for keywords only. During the 2-minute talk, point silently to the highlighted Beat card if they rush ahead. Debrief one transition they can sharpen."
+        },
+        cueTitle: "Describe a piece of practical advice you received that turned out to be genuinely useful.",
+        bullets: [
+          "who gave you this advice",
+          "when and why you needed it",
+          "what the advice actually was",
+          "and explain how it changed the way you approach things."
+        ],
+        prepSeconds: 60,
+        speakSeconds: 120,
+        vocabChips: ["turning point", "caught off guard", "stuck with me", "in hindsight", "pay off"],
+        beats: [
+          { label: "1. Context", range: "0–25s", signpost: "This goes back to a time when I was..." },
+          { label: "2. Vivid Scene", range: "25–75s", signpost: "What really stands out in my memory is..." },
+          { label: "3. Key Moment", range: "75–100s", signpost: "The real turning point came when..." },
+          { label: "4. Reflection / What If", range: "100–120s", signpost: "Looking back, if I hadn't heard that..." }
+        ],
+        freezeRescues: [
+          "To put that in perspective...",
+          "What I'm trying to get at is...",
+          "Thinking about it now, the main reason was...",
+          "To give you a clearer picture...",
+          "Funny enough, that actually ties into..."
+        ],
+        b6Opening: "Today I want to talk about a good advice my older brother gave me last year. At that time I was very stressed about my university exams and I didn't know what to do.",
+        b7Opening: "One piece of advice that has genuinely stuck with me came from my older brother during the run-up to my final university exams, when I was completely overwhelmed by my workload."
+      },
+
+      act2: {
+        shortTitle: "Live Echo & Upgrade",
+        kicker: "Speaking Part 2 • Lexical Precision Clinic",
+        title: "Live Echo & Upgrade",
+        instructions: [
+          "Read each Band 6 sentence aloud, then click the highlighted phrase to upgrade it step-by-step (Band 6 → 7 → 8).",
+          "Start the 15-second Re-Delivery Timer and immediately say the upgraded sentence naturally from memory.",
+          "Use the Live Scratchpad whenever you want to capture and upgrade a real sentence from today's conversation."
+        ],
+        coachBrief: {
+          b6: "Relying on safe, generic modifiers ('very busy', 'really interesting', 'a lot of problems') that flatten Part 2 stories.",
+          b7: "Using natural, topic-accurate collocations with clear sentence stress—without sounding memorised or over-formal.",
+          script: "Have the student read the Band 6 line first, click once to Band 7, and re-deliver immediately with stress on the bold syllables. Only push to Band 8 if their delivery stays relaxed."
+        },
+        miniPrompt: "Topic focus: Describing a memorable trip or a challenging project you completed.",
+        items: [
+          {
+            before: "The whole weekend was ",
+            after: " because we had never visited the coast before.",
+            levels: ["really interesting", "genuinely **mem**orable", "an absolute **eye**-opener"],
+            note: "Avoid 'really interesting' as a catch-all. 'Genuinely memorable' or 'an eye-opener' carries specific emotional weight."
+          },
+          {
+            before: "By Friday afternoon, the downtown area was ",
+            after: " with commuters and tourists.",
+            levels: ["very busy", "**packed** to capacity", "**buzz**ing with energy"],
+            note: "'Very busy' is flat. Choose 'packed' for crowd density or 'buzzing' for lively atmosphere."
+          },
+          {
+            before: "At the start of the project, we faced ",
+            after: " with the tight deadline.",
+            levels: ["a lot of problems", "a fair share of **set**backs", "a series of **un**foreseen hurdles"],
+            note: "'Setbacks' and 'hurdles' are natural Band 7+ nouns that pair cleanly with 'face' or 'run into'."
+          },
+          {
+            before: "Honestly, the local street food was ",
+            after: " and cost almost nothing.",
+            levels: ["very delicious", "surprisingly **fla**vourful", "well **worth** the hype"],
+            note: "Pairing an adverb like 'surprisingly' with a precise adjective avoids the 'very + strong adjective' trap."
+          },
+          {
+            before: "In the end, finishing on time made me feel ",
+            after: " about my own abilities.",
+            levels: ["very happy", "genuinely **proud**", "a real sense of **ac**complishment"],
+            note: "Shifting to 'a real sense of accomplishment' upgrades both vocabulary and grammatical phrasing."
+          }
+        ]
+      },
+
+      act3: {
+        shortTitle: "Time-Shift Stretcher",
+        kicker: "Speaking Part 2 • Tense Range & Hypotheticals",
+        title: "The Time-Shift Stretcher",
+        instructions: [
+          "Click through the 4 Time-Lenses in order, speaking 2–3 sentences for each lens about the core memory.",
+          "Mark each lens Done once you've nailed the target tense cleanly.",
+          "Finish with the 60-second Full Stitch timer to connect all four lenses into one seamless mini-talk."
+        ],
+        coachBrief: {
+          b6: "Telling an entire Part 2 story in monotonous Past Simple ('I went... I saw... I felt...').",
+          b7: "Demonstrating flexible grammatical range: Past Perfect for backstory, Past Continuous for scene-setting, Present Perfect for ongoing impact, and 2nd/3rd Conditionals.",
+          script: "Do one lens at a time. If the student slips back into Past Simple, reveal only the Grammar Frame first—save the Band 7+ Example for after their attempt."
+        },
+        coreTopic: "A day when an unexpected change of plans turned out surprisingly well.",
+        lenses: [
+          {
+            label: "1. Before It Happened",
+            grammar: "Past Perfect (had + past participle)",
+            prompt: "What had you originally planned or expected before things changed?",
+            frame: "Up until that morning, I had assumed that... / We had already booked...",
+            example: "Up until that morning, we had spent weeks planning a coastal hike, and I had convinced myself that nothing could go wrong."
+          },
+          {
+            label: "2. In the Moment",
+            grammar: "Past Continuous + Sensory Detail",
+            prompt: "Paint the exact scene when the plan fell apart. What was happening around you?",
+            frame: "While we were waiting for..., it suddenly started... / People were rushing...",
+            example: "While we were standing at the station watching the rain pour down, a local café owner was setting up a small acoustic stage right across the street."
+          },
+          {
+            label: "3. Looking Back Now",
+            grammar: "Present Perfect (have/has + pp)",
+            prompt: "How has that experience stayed with you or influenced your habits since then?",
+            frame: "Ever since that afternoon, I've become much more... / It has taught me to...",
+            example: "Ever since that afternoon, I've stopped over-scheduling my trips, and it's genuinely made me more open to spontaneous detours."
+          },
+          {
+            label: "4. What If...",
+            grammar: "3rd / Mixed Conditional",
+            prompt: "How would the day—or your perspective—have been different if the original plan had worked?",
+            frame: "If the weather hadn't forced us inside, we would never have...",
+            example: "If the storm hadn't cancelled our train, we would never have stumbled into that café, and I'd probably still be obsessed with rigid itineraries."
+          }
+        ]
+      },
+
+      act4: {
+        shortTitle: "Blur-to-Overview",
+        kicker: "Writing Task 1 • Macro Synthesis Without Numbers",
+        title: "Blur-to-Overview Studio",
+        instructions: [
+          "Keep the chart blurred at first so exact figures are hidden—focus only on overall direction, leaders, and sharp contrasts.",
+          "Write a concise 2-sentence Overview below without using specific numbers or percentages.",
+          "Slide the blur down to zero to verify your claims, then check the Band 6 vs 7+ models."
+        ],
+        coachBrief: {
+          b6: "Jumping straight into specific figures in the overview, or writing a vague one-liner ('Everything changed from 2000 to 2020').",
+          b7: "Synthesizing 2–3 clear macro trends (direction + dominant leader + notable shift) with zero raw data.",
+          script: "Keep blur at 9px and Hide Numbers ON. Ask the student to state the 2 biggest patterns aloud before typing. If the digit warning triggers, ask them to replace the number with a relative phrase ('by far the highest')."
+        },
+        chartTitle: "Electricity Generation by Source in Eurozone Region (%)",
+        unit: "%",
+        xLabels: ["2000", "2005", "2010", "2015", "2020"],
+        series: [
+          { name: "Fossil Fuels", values: [62, 58, 51, 43, 32] },
+          { name: "Nuclear", values: [26, 25, 24, 22, 20] },
+          { name: "Wind & Solar", values: [4, 9, 16, 25, 38] },
+          { name: "Hydro", values: [8, 8, 9, 10, 10] }
+        ],
+        b6Model: "Overall, fossil fuels went down from 62% in 2000 to 32% in 2020, while wind and solar increased from 4% to 38%. Nuclear decreased slightly from 26% to 20% and hydro stayed around 8–10%.",
+        b7Model: "Overall, the region experienced a marked shift away from traditional fossil fuels toward renewable energy, with wind and solar overtaking fossil fuels to become the dominant source by the end of the period. Meanwhile, nuclear power declined gradually, whereas hydroelectricity remained a stable, minor contributor."
+      },
+
+      act5: {
+        shortTitle: "Two-Bucket Architect",
+        kicker: "Writing Task 1 • Logical Paragraphing Before Writing",
+        title: "The Two-Bucket Architect",
+        instructions: [
+          "Inspect the 6 categories across the two years before writing a single word.",
+          "Assign each category to Body Paragraph 1 (Gold) or Body Paragraph 2 (Sage) using the P1 / P2 buttons—watch the chart recolor live.",
+          "Name your grouping logic for each bucket, then reveal the Topic Sentence Skeleton."
+        ],
+        coachBrief: {
+          b6: "Describing categories mechanically left-to-right ('shopping-list' essay) with no clear rationale for paragraph breaks.",
+          b7: "Grouping data deliberately into two logical body paragraphs (e.g., Risers vs Fallers, or Major Shares vs Minor Shares) to boost Coherence & Cohesion.",
+          script: "Ask the student to sort all 6 categories in 60 seconds and justify their split aloud. Then toggle Topic Sentence Skeleton to show how cleanly their buckets translate into Band 7 paragraph openers."
+        },
+        chartTitle: "Average Monthly Household Spending by Category (%)",
+        period1: "2010",
+        period2: "2025",
+        unit: "%",
+        categories: [
+          { name: "Housing", v1: 28, v2: 36 },
+          { name: "Food", v1: 24, v2: 18 },
+          { name: "Transport", v1: 16, v2: 12 },
+          { name: "Healthcare", v1: 8, v2: 14 },
+          { name: "Leisure", v1: 15, v2: 10 },
+          { name: "Utilities", v1: 9, v2: 10 }
+        ],
+        suggestedSplit: {
+          p1: [0, 3, 5],
+          p2: [1, 2, 4],
+          p1Name: "Categories that grew (Housing, Healthcare, Utilities)",
+          p2Name: "Categories that declined (Food, Transport, Leisure)",
+          rationale: "Splitting by direction of change (Risers vs Fallers) creates an immediate contrast between Body 1 and Body 2 and lets you highlight Housing's dominance naturally."
+        }
+      },
+
+      act6: {
+        shortTitle: "Sentence Surgery",
+        kicker: "Writing Task 1 • Complex Structures & Precision",
+        title: "Two-Into-One Sentence Surgery",
+        instructions: [
+          "Examine the mini sparkline and the choppy Band 6 baseline.",
+          "Combine the two sentences into one smooth, accurate Band 7+ sentence in the box below.",
+          "Reveal Transform Moves, the Approximation Key, or Trap Check to compare your structure."
+        ],
+        coachBrief: {
+          b6: "Repeating [Subject + Verb + Adverb + Number] in short, choppy pairs, or over-correcting with unnatural Band 6.5 thesaurus words ('skyrocketed dramatically').",
+          b7: "Combining clauses cleanly via nominalization, participial clauses ('before dipping to...'), and natural approximation ('just under a quarter').",
+          script: "Have the student write their own combined sentence first. Then click through the 3 Transform Moves to show multiple valid Band 7+ routes, and finish with Trap Check."
+        },
+        cases: [
+          {
+            title: "Case 1: Surge & Slight Dip",
+            points: [{ x: "2010", y: 22 }, { x: "2015", y: 68 }, { x: "2020", y: 61 }],
+            unit: "%",
+            baseline: "Online retail sales rose sharply from 22% in 2010 to 68% in 2015. Then they fell slightly to 61% in 2020.",
+            moves: [
+              { label: "1. Participial Clause", text: "Online retail sales surged from 22% in 2010 to a peak of 68% in 2015, before dipping modestly to 61% five years later." },
+              { label: "2. Nominalization", text: "Online retail saw a threefold surge between 2010 and 2015 (from 22% to 68%), followed by a slight pullback to 61% in 2020." },
+              { label: "3. Approximation", text: "After climbing from just over a fifth in 2010 to more than two-thirds in 2015, online retail eased back to roughly 60% by 2020." }
+            ],
+            trapBad: "Online retail sales skyrocketed dramatically to a huge peak of 68% and then plummeted slightly to 61%.",
+            trapWhy: "'Skyrocketed dramatically' is redundant/informal for Academic Task 1, and 'plummeted slightly' is a direct contradiction."
+          },
+          {
+            title: "Case 2: Steady Decline & Plateau",
+            points: [{ x: "2005", y: 49 }, { x: "2012", y: 26 }, { x: "2020", y: 25 }],
+            unit: "%",
+            baseline: "Print newspaper readership decreased steadily from 49% in 2005 to 26% in 2012. After that, it stayed almost the same at 25% in 2020.",
+            moves: [
+              { label: "1. Participial Clause", text: "Print newspaper readership fell steadily from nearly half of adults in 2005 to 26% in 2012, before levelling off at 25% by 2020." },
+              { label: "2. Nominalization", text: "There was a steady decline in print readership between 2005 and 2012 (49% to 26%), after which the figure plateaued at a quarter." },
+              { label: "3. Approximation", text: "Having dropped from almost half in 2005 to just over a quarter in 2012, print readership remained virtually unchanged through 2020." }
+            ],
+            trapBad: "Print newspaper readership collapsed steadily to 26% and then froze completely at 25%.",
+            trapWhy: "'Collapsed steadily' mixes a sudden verb with a gradual adverb; 'froze' is too informal—use 'levelled off' or 'plateaued'."
+          },
+          {
+            title: "Case 3: Slow Start & Late Spike",
+            points: [{ x: "2012", y: 9 }, { x: "2016", y: 12 }, { x: "2022", y: 48 }],
+            unit: "%",
+            baseline: "Electric vehicle adoption grew slowly from 9% in 2012 to 12% in 2016. Then it increased very rapidly to 48% in 2022.",
+            moves: [
+              { label: "1. Participial Clause", text: "Having edged up modestly from 9% to 12% between 2012 and 2016, electric vehicle adoption accelerated sharply to 48% by 2022." },
+              { label: "2. Nominalization", text: "Following a period of sluggish growth up to 2016 (9% to 12%), electric vehicle adoption experienced a fourfold jump to nearly half by 2022." },
+              { label: "3. Approximation", text: "Electric vehicle uptake hovered around one in ten until 2016, before surging to almost half of all sales six years later." }
+            ],
+            trapBad: "Electric vehicle adoption crawled up a little bit and then exploded massively to 48%.",
+            trapWhy: "'A little bit' and 'exploded massively' are conversational; Academic Task 1 rewards measured precision ('edged up modestly', 'accelerated sharply')."
+          },
+          {
+            title: "Case 4: Mid-Period Dip & Recovery",
+            points: [{ x: "2018", y: 74 }, { x: "2020", y: 34 }, { x: "2024", y: 76 }],
+            unit: "%",
+            baseline: "International tourism fell sharply from 74% in 2018 to 34% in 2020. Then it went back up to 76% in 2024.",
+            moves: [
+              { label: "1. Participial Clause", text: "International tourism plunged from 74% in 2018 to roughly a third in 2020, before rebounding to slightly above its initial level at 76% in 2024." },
+              { label: "2. Nominalization", text: "Despite a steep drop to 34% in 2020, international tourism staged a full recovery, reaching 76% by 2024." },
+              { label: "3. Approximation", text: "After more than halving from nearly three-quarters in 2018 to a third in 2020, international tourism bounced back to just over three-quarters in 2024." }
+            ],
+            trapBad: "International tourism fell down drastically to 34% and then came back up again to 76%.",
+            trapWhy: "'Fell down' and 'came back up again' are redundant phrasal phrasing; 'rebounded' or 'staged a full recovery' is crisp Band 7+."
+          }
+        ]
+      }
+    };
+
+    /* ========================================================================
+       APPLICATION STATE
+       ======================================================================== */
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          act1: { ...structuredClone(DEFAULT_DATA.act1), ...(parsed.act1 || {}) },
+          act2: { ...structuredClone(DEFAULT_DATA.act2), ...(parsed.act2 || {}) },
+          act3: { ...structuredClone(DEFAULT_DATA.act3), ...(parsed.act3 || {}) },
+          act4: { ...structuredClone(DEFAULT_DATA.act4), ...(parsed.act4 || {}) },
+          act5: { ...structuredClone(DEFAULT_DATA.act5), ...(parsed.act5 || {}) },
+          act6: { ...structuredClone(DEFAULT_DATA.act6), ...(parsed.act6 || {}) }
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        console.warn("Storage unavailable", e);
+      }
+    }
+
+    const state = {
+      activeAct: 1,
+      theme: localStorage.getItem("ielts_studio_theme") || "light",
+      coachUnlocked: false,
+      drawerOpen: false,
+      data: loadData(),
+      // Ephemeral UI state per session
+      ui: {
+        guideOpen: {},
+        act1: { notes: ["", "", "", ""], mode: "prep", remaining: 60, running: false, showSignposts: false, rescueIdx: -1, showCompare: false },
+        act2: { levels: {}, timer: 15, running: false, showScratch: false, scratchB6: "", scratchB7: "", reveal: null },
+        act3: { activeLens: 0, done: [false, false, false, false], timer: 60, running: false, reveal: null },
+        act4: { blur: 9, hideNumbers: true, spotlight: null, text: "", warnDigits: true, reveal: null, checks: [false, false, false] },
+        act5: { assignments: {}, p1Label: "", p2Label: "", reveal: null },
+        act6: { caseIdx: 0, text: "", reveal: null, moveIdx: 0 }
+      }
+    };
+
+    let activeInterval = null;
+    function clearAllTimers() {
+      if (activeInterval) {
+        clearInterval(activeInterval);
+        activeInterval = null;
+      }
+      state.ui.act1.running = false;
+      state.ui.act2.running = false;
+      state.ui.act3.running = false;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? "0" : ""}${r}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderBoldStress(text) {
+      return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    /* ========================================================================
+       THEME & NAVIGATION
+       ======================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggleBtn").textContent = state.theme === "light" ? "☾" : "☀";
+      localStorage.setItem("ielts_studio_theme", state.theme);
+    }
+
+    function switchActivity(num) {
+      clearAllTimers();
+      state.activeAct = num;
+      if (num === 1) {
+        state.ui.act1.remaining = state.ui.act1.mode === "prep" ? state.data.act1.prepSeconds : state.data.act1.speakSeconds;
+      }
+      renderApp();
+      if (state.drawerOpen && state.coachUnlocked) renderCoachDrawer();
+    }
+
+    function updateNavBar() {
+      const actData = state.data[`act${state.activeAct}`];
+      document.getElementById("activeShortTitle").textContent = actData.shortTitle;
+      document.querySelectorAll(".nav-num").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.act) === state.activeAct);
+      });
+      document.getElementById("coachBtn").classList.toggle("unlocked", state.coachUnlocked);
+    }
+
+    /* ========================================================================
+       SHARED HEADER & LEARNER GUIDE RENDERER
+       ======================================================================== */
+    function renderActivityChrome(actKey, innerHtml) {
+      const d = state.data[actKey];
+      const isOpen = !!state.ui.guideOpen[actKey];
+      return `
+        <div class="activity-header">
+          <div>
+            <div class="activity-kicker">${escapeHtml(d.kicker)}</div>
+            <h1 class="activity-title">${escapeHtml(d.title)}</h1>
+          </div>
+        </div>
+
+        <div class="learner-guide ${isOpen ? "open" : ""}" id="learnerGuide">
+          <button class="learner-guide-toggle" id="toggleGuideBtn" aria-expanded="${isOpen}">
+            <span>How this works</span>
+            <span>${isOpen ? "▴" : "▾"}</span>
+          </button>
+          <div class="learner-guide-body">
+            <ol>
+              ${d.instructions.map(i => `<li>${escapeHtml(i)}</li>`).join("")}
+            </ol>
+          </div>
+        </div>
+
+        ${innerHtml}
+      `;
+    }
+
+    /* ========================================================================
+       ACTIVITY 1: THE 4-BEAT SPINE (SPEAKING PART 2)
+       ======================================================================== */
+    function renderAct1() {
+      const d = state.data.act1;
+      const u = state.ui.act1;
+      const elapsedSpeak = u.mode === "speak" ? (d.speakSeconds - u.remaining) : 0;
+      const ratio = d.speakSeconds > 0 ? Math.min(1, Math.max(0, elapsedSpeak / d.speakSeconds)) : 0;
+
+      // Determine active beat index during speak mode (0-25s, 25-75s, 75-100s, 100-120s scaled)
+      const bounds = [0, 25/120, 75/120, 100/120, 1];
+      let activeBeatIdx = -1;
+      if (u.mode === "speak" && elapsedSpeak > 0) {
+        for (let i = 0; i < 4; i++) {
+          if (ratio >= bounds[i] && ratio <= bounds[i + 1]) { activeBeatIdx = i; break; }
+        }
+      }
+
+      const segFill = (i) => {
+        if (u.mode !== "speak") return 0;
+        if (ratio <= bounds[i]) return 0;
+        if (ratio >= bounds[i + 1]) return 100;
+        return ((ratio - bounds[i]) / (bounds[i + 1] - bounds[i])) * 100;
+      };
+
+      const html = `
+        <div class="card">
+          <div class="cue-card">
+            <h3>${escapeHtml(d.cueTitle)}</h3>
+            <p class="small muted">You should say:</p>
+            <ul>
+              ${d.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}
+            </ul>
+            ${d.vocabChips && d.vocabChips.length ? `
+              <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.75rem;">
+                ${d.vocabChips.map(v => `<span class="brand-pill" style="text-transform:none; letter-spacing:0; font-size:0.76rem;">${escapeHtml(v)}</span>`).join("")}
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="timer-strip">
+            <div style="display:flex; align-items:center; gap:0.45rem;">
+              <button class="btn btn-sm ${u.mode === "prep" ? "btn-primary" : ""}" id="a1PrepMode">Prep (${formatTime(d.prepSeconds)})</button>
+              <button class="btn btn-sm ${u.mode === "speak" ? "btn-primary" : ""}" id="a1SpeakMode">Speak (${formatTime(d.speakSeconds)})</button>
+            </div>
+            <div class="timer-display" id="a1TimerDisplay">${formatTime(u.remaining)}</div>
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <button class="btn btn-sm btn-primary" id="a1StartPause">${u.running ? "Pause" : "Start"}</button>
+              <button class="btn btn-sm" id="a1Reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="segmented-progress" aria-label="4-Beat speaking progress">
+            ${[0,1,2,3].map(i => `<div class="seg-bar"><div class="seg-fill" style="width:${segFill(i)}%"></div></div>`).join("")}
+          </div>
+
+          <div class="grid-4">
+            ${d.beats.map((b, i) => `
+              <div class="beat-card ${activeBeatIdx === i ? "active-beat" : ""}">
+                <div class="beat-time">${escapeHtml(b.range)}</div>
+                <div class="beat-title">${escapeHtml(b.label)}</div>
+                <input class="input" data-beat-note="${i}" placeholder="2–3 keywords..." value="${escapeHtml(u.notes[i] || "")}" />
+                ${u.showSignposts ? `<div class="beat-signpost">“${escapeHtml(b.signpost)}”</div>` : ""}
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.showSignposts ? "active" : ""}" id="a1ToggleSignposts">Signpost Triggers</button>
+            <button class="reveal-pill ${u.rescueIdx >= 0 ? "active" : ""}" id="a1FreezeRescue">Freeze Rescue</button>
+            <button class="reveal-pill ${u.showCompare ? "active" : ""}" id="a1ToggleCompare">Band 6 vs 7+ Opening</button>
+          </div>
+
+          ${u.rescueIdx >= 0 ? `
+            <div class="reveal-panel" style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
+              <div>
+                <div class="small muted" style="font-weight:700; text-transform:uppercase; font-size:0.7rem;">Natural Recovery Pivot</div>
+                <div class="serif" style="font-size:1.08rem; color:var(--accent); margin-top:0.15rem;">“${escapeHtml(d.freezeRescues[u.rescueIdx])}”</div>
+              </div>
+              <button class="btn btn-sm" id="a1NextRescue">Next Pivot →</button>
+            </div>
+          ` : ""}
+
+          ${u.showCompare ? `
+            <div class="reveal-panel">
+              <div class="compare-grid">
+                <div class="compare-card">
+                  <div class="small" style="font-weight:700; color:var(--crimson); margin-bottom:0.3rem;">Band 6 Baseline Opening</div>
+                  <p class="muted">${escapeHtml(d.b6Opening)}</p>
+                </div>
+                <div class="compare-card">
+                  <div class="small" style="font-weight:700; color:var(--sage); margin-bottom:0.3rem;">Band 7+ Upgraded Opening</div>
+                  <p>${escapeHtml(d.b7Opening)}</p>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      return renderActivityChrome("act1", html);
+    }
+
+    function bindAct1() {
+      const d = state.data.act1;
+      const u = state.ui.act1;
+
+      document.querySelectorAll("[data-beat-note]").forEach(inp => {
+        inp.addEventListener("input", e => {
+          u.notes[Number(e.target.dataset.beatNote)] = e.target.value;
+        });
+      });
+
+      document.getElementById("a1PrepMode").onclick = () => {
+        clearAllTimers(); u.mode = "prep"; u.remaining = d.prepSeconds; renderApp();
+      };
+      document.getElementById("a1SpeakMode").onclick = () => {
+        clearAllTimers(); u.mode = "speak"; u.remaining = d.speakSeconds; renderApp();
+      };
+      document.getElementById("a1Reset").onclick = () => {
+        clearAllTimers(); u.remaining = u.mode === "prep" ? d.prepSeconds : d.speakSeconds; renderApp();
+      };
+      document.getElementById("a1StartPause").onclick = () => {
+        if (u.running) {
+          clearAllTimers(); renderApp();
+        } else {
+          if (u.remaining <= 0) u.remaining = u.mode === "prep" ? d.prepSeconds : d.speakSeconds;
+          u.running = true;
+          renderApp();
+          activeInterval = setInterval(() => {
+            u.remaining--;
+            if (u.remaining <= 0) {
+              u.remaining = 0;
+              clearAllTimers();
+            }
+            renderApp();
+          }, 1000);
+        }
+      };
+
+      document.getElementById("a1ToggleSignposts").onclick = () => { u.showSignposts = !u.showSignposts; renderApp(); };
+      document.getElementById("a1FreezeRescue").onclick = () => {
+        u.rescueIdx = u.rescueIdx < 0 ? 0 : -1;
+        renderApp();
+      };
+      const nextRescue = document.getElementById("a1NextRescue");
+      if (nextRescue) nextRescue.onclick = () => {
+        u.rescueIdx = (u.rescueIdx + 1) % d.freezeRescues.length;
+        renderApp();
+      };
+      document.getElementById("a1ToggleCompare").onclick = () => { u.showCompare = !u.showCompare; renderApp(); };
+    }
+
+    /* ========================================================================
+       ACTIVITY 2: LIVE ECHO & UPGRADE (SPEAKING PART 2)
+       ======================================================================== */
+    function renderAct2() {
+      const d = state.data.act2;
+      const u = state.ui.act2;
+      const levelNames = ["B6", "B7", "B8"];
+
+      const html = `
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <p class="muted small" style="font-weight:600;">${escapeHtml(d.miniPrompt)}</p>
+            <div style="display:flex; align-items:center; gap:0.45rem;">
+              <span class="small muted">Re-delivery:</span>
+              <span class="timer-display" style="font-size:1.1rem; min-width:44px;">${formatTime(u.timer)}</span>
+              <button class="btn btn-sm btn-primary" id="a2TimerBtn">${u.running ? "Pause" : "15s Say It Aloud"}</button>
+              <button class="btn btn-sm" id="a2TimerReset">↺</button>
+            </div>
+          </div>
+
+          <div>
+            ${d.items.map((item, idx) => {
+              const lvl = u.levels[idx] ?? 0;
+              return `
+                <div class="upgrade-row">
+                  <div class="upgrade-sentence">
+                    ${escapeHtml(item.before)}<span class="phrase-chip" data-upgrade-idx="${idx}" data-level="${lvl}" title="Click to cycle Band 6 → 7 → 8">${renderBoldStress(item.levels[lvl])}<span class="level-tag">${levelNames[lvl]}</span></span>${escapeHtml(item.after)}
+                  </div>
+                  ${u.reveal === "why" ? `<div class="micro-note">↳ ${escapeHtml(item.note)}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.reveal === "why" ? "active" : ""}" id="a2WhyBtn">Why Band 7+?</button>
+            <button class="reveal-pill" id="a2CycleAllBtn">Show All Band 7+</button>
+            <button class="reveal-pill ${u.reveal === "tip" ? "active" : ""}" id="a2TipBtn">Fluency Tip</button>
+            <button class="reveal-pill ${u.showScratch ? "active" : ""}" id="a2ScratchBtn">Live Scratchpad</button>
+          </div>
+
+          ${u.reveal === "tip" ? `
+            <div class="reveal-panel">
+              <strong>Delivery beats rare vocabulary:</strong> A Band 7 collocation spoken smoothly with clear stress on the bold syllable scores higher than a Band 8 phrase delivered with hesitation. Always re-say the full sentence aloud.
+            </div>
+          ` : ""}
+
+          ${u.showScratch ? `
+            <div class="reveal-panel">
+              <div class="small muted" style="font-weight:700; text-transform:uppercase; font-size:0.72rem; margin-bottom:0.5rem;">Capture Student Phrase (Live Session)</div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label">What student said (Band 6)</label>
+                  <textarea class="textarea" id="a2ScratchB6" style="min-height:68px;" placeholder="Type student's exact sentence...">${escapeHtml(u.scratchB6)}</textarea>
+                </div>
+                <div>
+                  <label class="field-label">Upgraded version (Band 7+)</label>
+                  <textarea class="textarea" id="a2ScratchB7" style="min-height:68px;" placeholder="Co-write the natural Band 7+ upgrade...">${escapeHtml(u.scratchB7)}</textarea>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      return renderActivityChrome("act2", html);
+    }
+
+    function bindAct2() {
+      const d = state.data.act2;
+      const u = state.ui.act2;
+
+      document.querySelectorAll("[data-upgrade-idx]").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const i = Number(chip.dataset.upgradeIdx);
+          u.levels[i] = ((u.levels[i] ?? 0) + 1) % 3;
+          renderApp();
+        });
+      });
+
+      document.getElementById("a2TimerBtn").onclick = () => {
+        if (u.running) {
+          clearAllTimers(); renderApp();
+        } else {
+          if (u.timer <= 0) u.timer = 15;
+          u.running = true;
+          renderApp();
+          activeInterval = setInterval(() => {
+            u.timer--;
+            if (u.timer <= 0) { u.timer = 0; clearAllTimers(); }
+            renderApp();
+          }, 1000);
+        }
+      };
+      document.getElementById("a2TimerReset").onclick = () => { clearAllTimers(); u.timer = 15; renderApp(); };
+      document.getElementById("a2WhyBtn").onclick = () => { u.reveal = u.reveal === "why" ? null : "why"; renderApp(); };
+      document.getElementById("a2TipBtn").onclick = () => { u.reveal = u.reveal === "tip" ? null : "tip"; renderApp(); };
+      document.getElementById("a2CycleAllBtn").onclick = () => {
+        const allUpgraded = d.items.every((_, i) => (u.levels[i] ?? 0) >= 1);
+        d.items.forEach((_, i) => { u.levels[i] = allUpgraded ? 0 : 1; });
+        renderApp();
+      };
+      document.getElementById("a2ScratchBtn").onclick = () => { u.showScratch = !u.showScratch; renderApp(); };
+
+      const sb6 = document.getElementById("a2ScratchB6");
+      const sb7 = document.getElementById("a2ScratchB7");
+      if (sb6) sb6.addEventListener("input", e => { u.scratchB6 = e.target.value; });
+      if (sb7) sb7.addEventListener("input", e => { u.scratchB7 = e.target.value; });
+    }
+
+    /* ========================================================================
+       ACTIVITY 3: THE TIME-SHIFT STRETCHER (SPEAKING PART 2)
+       ======================================================================== */
+    function renderAct3() {
+      const d = state.data.act3;
+      const u = state.ui.act3;
+      const active = d.lenses[u.activeLens] || d.lenses[0];
+      const doneCount = u.done.filter(Boolean).length;
+
+      const html = `
+        <div class="card">
+          <div class="cue-card" style="margin-bottom:1rem;">
+            <div class="small muted" style="font-weight:700; text-transform:uppercase; font-size:0.7rem;">Core Part 2 Memory</div>
+            <h3 style="margin-top:0.2rem;">${escapeHtml(d.coreTopic)}</h3>
+          </div>
+
+          <div class="grid-4" style="margin-bottom:1rem;">
+            ${d.lenses.map((l, i) => `
+              <button class="lens-card ${u.activeLens === i ? "active" : ""} ${u.done[i] ? "done" : ""}" data-lens="${i}">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="beat-time">${u.done[i] ? "✓ Done" : `Lens ${i + 1}`}</span>
+                </div>
+                <div class="beat-title" style="margin-top:0.2rem;">${escapeHtml(l.label.replace(/^\d+\.\s*/, ""))}</div>
+                <div class="small muted" style="font-size:0.76rem; margin-top:0.2rem;">${escapeHtml(l.grammar)}</div>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="card-subtle">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap;">
+              <div>
+                <div class="beat-time">${escapeHtml(active.grammar)}</div>
+                <h3 class="serif" style="font-size:1.18rem; margin:0.25rem 0;">${escapeHtml(active.prompt)}</h3>
+              </div>
+              <button class="btn btn-sm ${u.done[u.activeLens] ? "btn-primary" : ""}" id="a3MarkDone">
+                ${u.done[u.activeLens] ? "✓ Marked Done" : "Mark Done ✓"}
+              </button>
+            </div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-top:1rem; padding:0.75rem 1rem; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface);">
+            <div class="small muted"><strong>Full 60s Stitch:</strong> Speak all 4 lenses smoothly (${doneCount}/4 ready)</div>
+            <div style="display:flex; align-items:center; gap:0.45rem;">
+              <span class="timer-display" style="font-size:1.15rem; min-width:48px;">${formatTime(u.timer)}</span>
+              <button class="btn btn-sm btn-primary" id="a3TimerBtn">${u.running ? "Pause" : "Start 60s"}</button>
+              <button class="btn btn-sm" id="a3TimerReset">↺</button>
+            </div>
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.reveal === "frame" ? "active" : ""}" data-a3-rev="frame">Grammar Frame</button>
+            <button class="reveal-pill ${u.reveal === "example" ? "active" : ""}" data-a3-rev="example">Band 7+ Example</button>
+            <button class="reveal-pill ${u.reveal === "check" ? "active" : ""}" data-a3-rev="check">Naturalness Check</button>
+          </div>
+
+          ${u.reveal === "frame" ? `
+            <div class="reveal-panel">
+              <div class="small muted" style="font-weight:700; text-transform:uppercase; font-size:0.7rem;">Starter Frame (${escapeHtml(active.grammar)})</div>
+              <p class="serif" style="font-size:1.05rem; margin-top:0.25rem; color:var(--accent);">“${escapeHtml(active.frame)}”</p>
+            </div>
+          ` : ""}
+
+          ${u.reveal === "example" ? `
+            <div class="reveal-panel">
+              <div class="small muted" style="font-weight:700; text-transform:uppercase; font-size:0.7rem;">Band 7+ Spoken Model</div>
+              <p style="margin-top:0.25rem;">“${escapeHtml(active.example)}”</p>
+            </div>
+          ` : ""}
+
+          ${u.reveal === "check" ? `
+            <div class="reveal-panel">
+              <strong>Examiner Lens:</strong> You do not need complex tenses in every single sentence. One clean Past Perfect backstory + one natural Conditional at the end is enough to signal Band 7+ Grammatical Range.
+            </div>
+          ` : ""}
+        </div>
+      `;
+      return renderActivityChrome("act3", html);
+    }
+
+    function bindAct3() {
+      const u = state.ui.act3;
+      document.querySelectorAll("[data-lens]").forEach(btn => {
+        btn.onclick = () => { u.activeLens = Number(btn.dataset.lens); u.reveal = null; renderApp(); };
+      });
+      document.getElementById("a3MarkDone").onclick = () => {
+        u.done[u.activeLens] = !u.done[u.activeLens];
+        renderApp();
+      };
+      document.querySelectorAll("[data-a3-rev]").forEach(btn => {
+        btn.onclick = () => {
+          const r = btn.dataset.a3Rev;
+          u.reveal = u.reveal === r ? null : r;
+          renderApp();
+        };
+      });
+      document.getElementById("a3TimerBtn").onclick = () => {
+        if (u.running) {
+          clearAllTimers(); renderApp();
+        } else {
+          if (u.timer <= 0) u.timer = 60;
+          u.running = true;
+          renderApp();
+          activeInterval = setInterval(() => {
+            u.timer--;
+            if (u.timer <= 0) { u.timer = 0; clearAllTimers(); }
+            renderApp();
+          }, 1000);
+        }
+      };
+      document.getElementById("a3TimerReset").onclick = () => { clearAllTimers(); u.timer = 60; renderApp(); };
+    }
+
+    /* ========================================================================
+       ACTIVITY 4: BLUR-TO-OVERVIEW STUDIO (WRITING TASK 1)
+       ======================================================================== */
+    function buildLineChartSVG(d, hideNumbers, spotlight) {
+      const W = 720, H = 290;
+      const pad = { top: 26, right: 28, bottom: 36, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const allVals = d.series.flatMap(s => s.values);
+      const maxVal = Math.max(10, Math.ceil(Math.max(...allVals, 10) / 10) * 10);
+      const steps = 4;
+      const colors = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+
+      const xPos = (i) => pad.left + (d.xLabels.length > 1 ? (i / (d.xLabels.length - 1)) * plotW : plotW / 2);
+      const yPos = (v) => pad.top + plotH - (v / maxVal) * plotH;
+
+      let grid = "";
+      for (let i = 0; i <= steps; i++) {
+        const val = Math.round((maxVal / steps) * i);
+        const y = yPos(val);
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" />`;
+        if (!hideNumbers) {
+          grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-faint)">${val}${escapeHtml(d.unit)}</text>`;
+        }
+      }
+
+      let xAxis = "";
+      d.xLabels.forEach((lbl, i) => {
+        xAxis += `<text x="${xPos(i)}" y="${H - 12}" text-anchor="middle" font-size="11" fill="var(--ink-muted)">${escapeHtml(lbl)}</text>`;
+      });
+
+      let paths = "";
+      d.series.forEach((s, si) => {
+        const col = colors[si % colors.length];
+        const dimmed = spotlight !== null && spotlight !== si;
+        const pts = s.values.map((v, i) => `${xPos(i)},${yPos(v)}`).join(" ");
+        paths += `<g opacity="${dimmed ? 0.16 : 1}" style="transition:opacity 0.2s;">`;
+        paths += `<polyline fill="none" stroke="${col}" stroke-width="${spotlight === si ? 3.5 : 2.6}" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
+        s.values.forEach((v, i) => {
+          paths += `<circle cx="${xPos(i)}" cy="${yPos(v)}" r="4" fill="var(--surface)" stroke="${col}" stroke-width="2.2" />`;
+          if (!hideNumbers) {
+            paths += `<text x="${xPos(i)}" y="${yPos(v) - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="${col}">${v}</text>`;
+          }
+        });
+        paths += `</g>`;
+      });
+
+      return `
+        <svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(d.chartTitle)}">
+          ${grid}
+          ${xAxis}
+          ${paths}
+        </svg>
+      `;
+    }
+
+    function renderAct4() {
+      const d = state.data.act4;
+      const u = state.ui.act4;
+      const colors = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)"];
+      const words = u.text.trim() ? u.text.trim().split(/\s+/).length : 0;
+      const hasDigits = /\d/.test(u.text);
+
+      const html = `
+        <div class="card">
+          <div class="chart-box">
+            <div class="chart-controls">
+              <h3 class="serif" style="font-size:1.05rem;">${escapeHtml(d.chartTitle)}</h3>
+              <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+                <label class="small muted" style="display:inline-flex; align-items:center; gap:0.45rem;">
+                  Blur: <strong style="min-width:30px;">${u.blur}px</strong>
+                  <input type="range" min="0" max="12" step="1" value="${u.blur}" id="a4BlurSlider" style="accent-color:var(--accent);" />
+                </label>
+                <button class="btn btn-sm ${u.hideNumbers ? "btn-primary" : ""}" id="a4HideNumBtn">
+                  ${u.hideNumbers ? "Numbers Hidden" : "Numbers Visible"}
+                </button>
+              </div>
+            </div>
+
+            <div style="filter: blur(${u.blur}px); transition: filter 0.2s ease;">
+              ${buildLineChartSVG(d, u.hideNumbers, u.spotlight)}
+            </div>
+
+            <div class="legend-row">
+              ${d.series.map((s, i) => `
+                <button class="legend-btn ${u.spotlight !== null && u.spotlight !== i ? "dimmed" : ""}" data-spot="${i}">
+                  <span class="legend-dot" style="background:${colors[i % colors.length]}"></span>
+                  ${escapeHtml(s.name)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.4rem; flex-wrap:wrap;">
+              <label class="field-label" style="margin:0;">Your 2-Sentence Overview (No specific data)</label>
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                ${u.warnDigits && hasDigits ? `<span class="digit-warn">⚠ Number detected — keep Overview macro</span>` : ""}
+                <label class="small muted" style="display:inline-flex; align-items:center; gap:0.3rem; cursor:pointer;">
+                  <input type="checkbox" id="a4WarnToggle" ${u.warnDigits ? "checked" : ""} /> Digit guard
+                </label>
+                <span class="small muted">${words} words</span>
+              </div>
+            </div>
+            <textarea class="textarea" id="a4OverviewInput" placeholder="Overall, it is evident that...">${escapeHtml(u.text)}</textarea>
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.reveal === "starters" ? "active" : ""}" data-a4-rev="starters">Overview Starters</button>
+            <button class="reveal-pill ${u.reveal === "checklist" ? "active" : ""}" data-a4-rev="checklist">Band 7 Checklist</button>
+            <button class="reveal-pill ${u.reveal === "models" ? "active" : ""}" data-a4-rev="models">Band 6 vs 7+ Models</button>
+          </div>
+
+          ${u.reveal === "starters" ? `
+            <div class="reveal-panel">
+              <ul style="margin:0; padding-left:1.15rem;">
+                <li><em>Overall, it is evident that...</em></li>
+                <li><em>Taken as a whole, the most striking trend is that...</em></li>
+                <li><em>Broadly speaking, while X experienced a marked decline, Y...</em></li>
+              </ul>
+            </div>
+          ` : ""}
+
+          ${u.reveal === "checklist" ? `
+            <div class="reveal-panel">
+              ${[
+                "Captures the main overall direction (upward / downward / crossover)?",
+                "Highlights the dominant leader or sharpest contrast?",
+                "Contains zero specific figures, percentages, or raw data points?"
+              ].map((lbl, i) => `
+                <label style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.35rem; cursor:pointer;">
+                  <input type="checkbox" data-a4-chk="${i}" ${u.checks[i] ? "checked" : ""} />
+                  <span>${lbl}</span>
+                </label>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${u.reveal === "models" ? `
+            <div class="reveal-panel">
+              <div class="compare-grid">
+                <div class="compare-card">
+                  <div class="small" style="font-weight:700; color:var(--crimson); margin-bottom:0.3rem;">Band 6 (Number-Dump Overview)</div>
+                  <p class="muted">${escapeHtml(d.b6Model)}</p>
+                </div>
+                <div class="compare-card">
+                  <div class="small" style="font-weight:700; color:var(--sage); margin-bottom:0.3rem;">Band 7+ (Synthesized Macro Overview)</div>
+                  <p>${escapeHtml(d.b7Model)}</p>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      return renderActivityChrome("act4", html);
+    }
+
+    function bindAct4() {
+      const u = state.ui.act4;
+      document.getElementById("a4BlurSlider").addEventListener("input", e => {
+        u.blur = Number(e.target.value);
+        renderApp();
+      });
+      document.getElementById("a4HideNumBtn").onclick = () => { u.hideNumbers = !u.hideNumbers; renderApp(); };
+      document.querySelectorAll("[data-spot]").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.spot);
+          u.spotlight = u.spotlight === i ? null : i;
+          renderApp();
+        };
+      });
+      document.getElementById("a4OverviewInput").addEventListener("input", e => {
+        u.text = e.target.value;
+        // Update word count & digit warning without losing cursor focus
+        const words = u.text.trim() ? u.text.trim().split(/\s+/).length : 0;
+        const hasDigits = /\d/.test(u.text);
+        const parent = e.target.previousElementSibling;
+        if (parent) {
+          const spans = parent.querySelectorAll("span");
+          const wordSpan = spans[spans.length - 1];
+          if (wordSpan) wordSpan.textContent = `${words} words`;
+          const existingWarn = parent.querySelector(".digit-warn");
+          if (u.warnDigits && hasDigits && !existingWarn) {
+            const w = document.createElement("span");
+            w.className = "digit-warn";
+            w.textContent = "⚠ Number detected — keep Overview macro";
+            parent.lastElementChild.prepend(w);
+          } else if ((!u.warnDigits || !hasDigits) && existingWarn) {
+            existingWarn.remove();
+          }
+        }
+      });
+      document.getElementById("a4WarnToggle").addEventListener("change", e => {
+        u.warnDigits = e.target.checked;
+        renderApp();
+      });
+      document.querySelectorAll("[data-a4-rev]").forEach(btn => {
+        btn.onclick = () => {
+          const r = btn.dataset.a4Rev;
+          u.reveal = u.reveal === r ? null : r;
+          renderApp();
+        };
+      });
+      document.querySelectorAll("[data-a4-chk]").forEach(chk => {
+        chk.addEventListener("change", e => {
+          u.checks[Number(e.target.dataset.a4Chk)] = e.target.checked;
+        });
+      });
+    }
+
+    /* ========================================================================
+       ACTIVITY 5: THE TWO-BUCKET ARCHITECT (WRITING TASK 1)
+       ======================================================================== */
+    function buildGroupedBarSVG(d, assignments) {
+      const W = 720, H = 270;
+      const pad = { top: 24, right: 20, bottom: 40, left: 42 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxVal = Math.max(10, Math.ceil(Math.max(...d.categories.flatMap(c => [c.v1, c.v2]), 10) / 10) * 10);
+      const yPos = (v) => pad.top + plotH - (v / maxVal) * plotH;
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((maxVal / 4) * i);
+        const y = yPos(val);
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" />`;
+        grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-faint)">${val}${escapeHtml(d.unit)}</text>`;
+      }
+
+      const groupW = plotW / d.categories.length;
+      const barW = Math.min(26, groupW * 0.28);
+      let bars = "";
+
+      d.categories.forEach((c, i) => {
+        const cx = pad.left + groupW * i + groupW / 2;
+        const bucket = assignments[i];
+        const baseColor = bucket === "p1" ? "var(--accent)" : bucket === "p2" ? "var(--sage)" : "var(--slate)";
+        const h1 = (c.v1 / maxVal) * plotH;
+        const h2 = (c.v2 / maxVal) * plotH;
+
+        // Period 1 bar (lighter opacity)
+        bars += `<rect x="${cx - barW - 2}" y="${yPos(c.v1)}" width="${barW}" height="${h1}" rx="3" fill="${baseColor}" opacity="0.48" />`;
+        bars += `<text x="${cx - barW/2 - 2}" y="${yPos(c.v1) - 5}" text-anchor="middle" font-size="10" fill="var(--ink-muted)">${c.v1}</text>`;
+
+        // Period 2 bar (solid)
+        bars += `<rect x="${cx + 2}" y="${yPos(c.v2)}" width="${barW}" height="${h2}" rx="3" fill="${baseColor}" opacity="0.95" />`;
+        bars += `<text x="${cx + barW/2 + 2}" y="${yPos(c.v2) - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="${baseColor}">${c.v2}</text>`;
+
+        // Label
+        bars += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">${escapeHtml(c.name)}</text>`;
+      });
+
+      return `
+        <svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(d.chartTitle)}">
+          ${grid}
+          ${bars}
+        </svg>
+      `;
+    }
+
+    function renderAct5() {
+      const d = state.data.act5;
+      const u = state.ui.act5;
+
+      const p1Items = d.categories.filter((_, i) => u.assignments[i] === "p1").map(c => c.name);
+      const p2Items = d.categories.filter((_, i) => u.assignments[i] === "p2").map(c => c.name);
+
+      const html = `
+        <div class="card">
+          <div class="chart-box">
+            <div class="chart-controls">
+              <h3 class="serif" style="font-size:1.05rem;">${escapeHtml(d.chartTitle)}</h3>
+              <div class="small muted" style="display:flex; gap:0.8rem; align-items:center;">
+                <span><strong style="opacity:0.55;">■</strong> ${escapeHtml(d.period1)}</span>
+                <span><strong>■</strong> ${escapeHtml(d.period2)}</span>
+              </div>
+            </div>
+            ${buildGroupedBarSVG(d, u.assignments)}
+          </div>
+
+          <div class="cat-chip-row">
+            ${d.categories.map((c, i) => {
+              const b = u.assignments[i];
+              return `
+                <div class="cat-chip ${b === "p1" ? "in-p1" : b === "p2" ? "in-p2" : ""}">
+                  <span>${escapeHtml(c.name)}</span>
+                  <button class="bucket-mini-btn ${b === "p1" ? "active-p1" : ""}" data-assign="${i}:p1">P1</button>
+                  <button class="bucket-mini-btn ${b === "p2" ? "active-p2" : ""}" data-assign="${i}:p2">P2</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="grid-2">
+            <div class="bucket-box p1">
+              <div class="beat-time" style="margin-bottom:0.4rem;">Body Paragraph 1 (Gold)</div>
+              <input class="input" id="a5P1Label" placeholder="Grouping logic (e.g. Categories that rose)..." value="${escapeHtml(u.p1Label)}" style="margin-bottom:0.6rem;" />
+              <div class="small muted">${p1Items.length ? p1Items.join(" • ") : "Assign categories using P1 buttons above."}</div>
+            </div>
+            <div class="bucket-box p2">
+              <div class="beat-time" style="color:var(--sage); margin-bottom:0.4rem;">Body Paragraph 2 (Sage)</div>
+              <input class="input" id="a5P2Label" placeholder="Grouping logic (e.g. Categories that declined)..." value="${escapeHtml(u.p2Label)}" style="margin-bottom:0.6rem;" />
+              <div class="small muted">${p2Items.length ? p2Items.join(" • ") : "Assign categories using P2 buttons above."}</div>
+            </div>
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.reveal === "hints" ? "active" : ""}" data-a5-rev="hints">Grouping Hints</button>
+            <button class="reveal-pill ${u.reveal === "skeleton" ? "active" : ""}" data-a5-rev="skeleton">Topic Sentence Skeleton</button>
+            <button class="reveal-pill" id="a5SuggestBtn">Preview Coach's Split</button>
+          </div>
+
+          ${u.reveal === "hints" ? `
+            <div class="reveal-panel">
+              <strong>Two reliable Band 7+ splits:</strong>
+              <ul style="margin:0.35rem 0 0; padding-left:1.15rem;">
+                <li><strong>Direction of change:</strong> Put everything that increased in Body 1, and everything that fell in Body 2.</li>
+                <li><strong>Scale / Dominance:</strong> Put the 2–3 largest categories in Body 1, and the smaller niche categories in Body 2.</li>
+              </ul>
+            </div>
+          ` : ""}
+
+          ${u.reveal === "skeleton" ? `
+            <div class="reveal-panel">
+              <p style="margin-bottom:0.5rem;"><strong>Body 1 Opener:</strong> “Turning first to ${escapeHtml(u.p1Label || "the first group")} (${p1Items.length ? escapeHtml(p1Items.join(", ")) : "assign P1 categories"}), ...”</p>
+              <p><strong>Body 2 Opener:</strong> “In contrast, ${escapeHtml(u.p2Label || "the remaining categories")} (${p2Items.length ? escapeHtml(p2Items.join(", ")) : "assign P2 categories"}) followed a different pattern, ...”</p>
+            </div>
+          ` : ""}
+
+          ${u.reveal === "suggested" ? `
+            <div class="reveal-panel">
+              <strong>Suggested Split Applied:</strong> ${escapeHtml(d.suggestedSplit.rationale)}
+            </div>
+          ` : ""}
+        </div>
+      `;
+      return renderActivityChrome("act5", html);
+    }
+
+    function bindAct5() {
+      const d = state.data.act5;
+      const u = state.ui.act5;
+
+      document.querySelectorAll("[data-assign]").forEach(btn => {
+        btn.onclick = () => {
+          const [idx, bucket] = btn.dataset.assign.split(":");
+          const i = Number(idx);
+          u.assignments[i] = u.assignments[i] === bucket ? null : bucket;
+          renderApp();
+        };
+      });
+
+      document.getElementById("a5P1Label").addEventListener("input", e => { u.p1Label = e.target.value; });
+      document.getElementById("a5P2Label").addEventListener("input", e => { u.p2Label = e.target.value; });
+
+      document.querySelectorAll("[data-a5-rev]").forEach(btn => {
+        btn.onclick = () => {
+          const r = btn.dataset.a5Rev;
+          u.reveal = u.reveal === r ? null : r;
+          renderApp();
+        };
+      });
+
+      document.getElementById("a5SuggestBtn").onclick = () => {
+        u.assignments = {};
+        d.suggestedSplit.p1.forEach(i => { u.assignments[i] = "p1"; });
+        d.suggestedSplit.p2.forEach(i => { u.assignments[i] = "p2"; });
+        u.p1Label = d.suggestedSplit.p1Name;
+        u.p2Label = d.suggestedSplit.p2Name;
+        u.reveal = "suggested";
+        renderApp();
+      };
+    }
+
+    /* ========================================================================
+       ACTIVITY 6: TWO-INTO-ONE SENTENCE SURGERY (WRITING TASK 1)
+       ======================================================================== */
+    function buildSparklineSVG(c) {
+      const W = 420, H = 120;
+      const pad = { top: 24, right: 34, bottom: 26, left: 34 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const vals = c.points.map(p => p.y);
+      const minV = Math.max(0, Math.min(...vals) - 10);
+      const maxV = Math.max(...vals) + 10;
+
+      const xPos = (i) => pad.left + (c.points.length > 1 ? (i / (c.points.length - 1)) * plotW : plotW / 2);
+      const yPos = (v) => pad.top + plotH - ((v - minV) / Math.max(1, maxV - minV)) * plotH;
+
+      const pts = c.points.map((p, i) => `${xPos(i)},${yPos(p.y)}`).join(" ");
+      let nodes = "";
+      c.points.forEach((p, i) => {
+        const x = xPos(i), y = yPos(p.y);
+        nodes += `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" />`;
+        nodes += `<text x="${x}" y="${y - 9}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--accent)">${p.y}${escapeHtml(c.unit)}</text>`;
+        nodes += `<text x="${x}" y="${H - 7}" text-anchor="middle" font-size="11" fill="var(--ink-muted)">${escapeHtml(p.x)}</text>`;
+      });
+
+      return `
+        <svg class="svg-chart" viewBox="0 0 ${W} ${H}" style="max-height:130px;">
+          <line x1="${pad.left}" y1="${H - pad.bottom}" x2="${W - pad.right}" y2="${H - pad.bottom}" stroke="var(--border)" />
+          <polyline fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+          ${nodes}
+        </svg>
+      `;
+    }
+
+    function renderAct6() {
+      const d = state.data.act6;
+      const u = state.ui.act6;
+      const c = d.cases[u.caseIdx] || d.cases[0];
+
+      const html = `
+        <div class="card">
+          <div class="case-tabs">
+            ${d.cases.map((item, i) => `
+              <button class="btn btn-sm ${u.caseIdx === i ? "btn-primary" : ""}" data-case="${i}">${escapeHtml(item.title)}</button>
+            `).join("")}
+          </div>
+
+          <div class="grid-2" style="align-items:center; margin-bottom:1rem;">
+            <div class="chart-box" style="margin:0;">
+              ${buildSparklineSVG(c)}
+            </div>
+            <div class="baseline-box" style="margin:0;">
+              <div class="small" style="font-weight:700; color:var(--crimson); text-transform:uppercase; font-size:0.7rem; margin-bottom:0.3rem;">Band 6 Choppy Baseline</div>
+              <p>${escapeHtml(c.baseline)}</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Your Combined Band 7+ Sentence</label>
+            <textarea class="textarea" id="a6Input" style="min-height:78px;" placeholder="Fuse the two sentences cleanly into one...">${escapeHtml(u.text)}</textarea>
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.reveal === "moves" ? "active" : ""}" data-a6-rev="moves">Transform Moves</button>
+            <button class="reveal-pill ${u.reveal === "approx" ? "active" : ""}" data-a6-rev="approx">Approximation Key</button>
+            <button class="reveal-pill ${u.reveal === "trap" ? "active" : ""}" data-a6-rev="trap">Band 6.5 Trap Check</button>
+          </div>
+
+          ${u.reveal === "moves" ? `
+            <div class="reveal-panel">
+              <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.7rem;">
+                ${c.moves.map((m, mi) => `
+                  <button class="btn btn-sm ${u.moveIdx === mi ? "btn-primary" : ""}" data-move="${mi}">${escapeHtml(m.label)}</button>
+                `).join("")}
+              </div>
+              <p style="font-size:0.98rem;">${escapeHtml(c.moves[u.moveIdx]?.text || "")}</p>
+            </div>
+          ` : ""}
+
+          ${u.reveal === "approx" ? `
+            <div class="reveal-panel" style="display:flex; flex-wrap:wrap; gap:0.6rem 1.2rem; font-size:0.86rem;">
+              <span><strong>24%</strong> → just under a quarter</span>
+              <span><strong>33%</strong> → a third</span>
+              <span><strong>48%</strong> → nearly half</span>
+              <span><strong>67%</strong> → two-thirds</span>
+              <span><strong>76%</strong> → just over three-quarters</span>
+            </div>
+          ` : ""}
+
+          ${u.reveal === "trap" ? `
+            <div class="reveal-panel" style="border-color:color-mix(in srgb, var(--crimson) 35%, transparent); background:var(--crimson-soft);">
+              <div class="small" style="font-weight:700; color:var(--crimson); margin-bottom:0.25rem;">Avoid This Band 6.5 Thesaurus Trap:</div>
+              <p style="font-style:italic; margin-bottom:0.4rem;">“${escapeHtml(c.trapBad)}”</p>
+              <p class="small muted"><strong>Why examiners penalize it:</strong> ${escapeHtml(c.trapWhy)}</p>
+            </div>
+          ` : ""}
+        </div>
+      `;
+      return renderActivityChrome("act6", html);
+    }
+
+    function bindAct6() {
+      const u = state.ui.act6;
+      document.querySelectorAll("[data-case]").forEach(btn => {
+        btn.onclick = () => { u.caseIdx = Number(btn.dataset.case); u.moveIdx = 0; u.text = ""; renderApp(); };
+      });
+      document.getElementById("a6Input").addEventListener("input", e => { u.text = e.target.value; });
+      document.querySelectorAll("[data-a6-rev]").forEach(btn => {
+        btn.onclick = () => {
+          const r = btn.dataset.a6Rev;
+          u.reveal = u.reveal === r ? null : r;
+          renderApp();
+        };
+      });
+      document.querySelectorAll("[data-move]").forEach(btn => {
+        btn.onclick = () => { u.moveIdx = Number(btn.dataset.move); renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       COACH DRAWER (LOCKED BEHIND SECRET PASSWORD "rb")
+       ======================================================================== */
+    function openCoachDrawer() {
+      state.drawerOpen = true;
+      document.getElementById("drawerBackdrop").classList.add("open");
+      const drawer = document.getElementById("coachDrawer");
+      drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+      renderCoachDrawer();
+    }
+
+    function closeCoachDrawer() {
+      state.drawerOpen = false;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      const drawer = document.getElementById("coachDrawer");
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+
+    function renderCoachDrawer() {
+      const body = document.getElementById("drawerBody");
+      const footer = document.getElementById("drawerFooter");
+      const lockBtn = document.getElementById("lockCoachBtn");
+      const title = document.getElementById("drawerTitle");
+      document.getElementById("coachToast").textContent = "";
+
+      if (!state.coachUnlocked) {
+        title.textContent = "Coach Access";
+        lockBtn.style.display = "none";
+        footer.style.display = "none";
+        body.innerHTML = `
+          <form id="coachUnlockForm" style="margin-top:2rem;">
+            <label class="field-label" for="coachPwdInput">Passcode</label>
+            <input class="input" type="password" id="coachPwdInput" autocomplete="off" autofocus />
+            <div id="coachPwdErr" class="small" style="color:var(--crimson); min-height:1.2rem; margin-top:0.4rem;"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%; margin-top:0.4rem;">Unlock</button>
+          </form>
+        `;
+        const inp = document.getElementById("coachPwdInput");
+        setTimeout(() => inp && inp.focus(), 60);
+        document.getElementById("coachUnlockForm").onsubmit = (e) => {
+          e.preventDefault();
+          if (inp.value === "rb") {
+            state.coachUnlocked = true;
+            updateNavBar();
+            renderCoachDrawer();
+          } else {
+            document.getElementById("coachPwdErr").textContent = "Incorrect passcode.";
+            inp.value = "";
+            inp.focus();
+          }
+        };
+        return;
+      }
+
+      const actKey = `act${state.activeAct}`;
+      const d = state.data[actKey];
+      title.textContent = `Coach — ${d.shortTitle}`;
+      lockBtn.style.display = "inline-flex";
+      footer.style.display = "flex";
+
+      let editorHtml = `
+        <div class="coach-brief">
+          <p><strong>Band 6 Habit:</strong> ${escapeHtml(d.coachBrief.b6)}</p>
+          <p><strong>Band 7+ Target:</strong> ${escapeHtml(d.coachBrief.b7)}</p>
+          <p><strong>1-on-1 Pacing:</strong> ${escapeHtml(d.coachBrief.script)}</p>
+        </div>
+      `;
+
+      if (state.activeAct === 1) {
+        editorHtml += `
+          <div class="field-group">
+            <label class="field-label">Cue Card Prompt</label>
+            <textarea class="textarea" id="c1Title" style="min-height:64px;">${escapeHtml(d.cueTitle)}</textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label">4 Bullets (one per line)</label>
+            <textarea class="textarea" id="c1Bullets" style="min-height:86px;">${escapeHtml(d.bullets.join("\n"))}</textarea>
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Prep Seconds</label>
+              <input class="input" type="number" id="c1Prep" value="${d.prepSeconds}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Speak Seconds</label>
+              <input class="input" type="number" id="c1Speak" value="${d.speakSeconds}" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Target Vocab Chips (comma-separated)</label>
+            <input class="input" id="c1Vocab" value="${escapeHtml((d.vocabChips || []).join(", "))}" />
+          </div>
+        `;
+      } else if (state.activeAct === 2) {
+        editorHtml += `
+          <div class="field-group">
+            <label class="field-label">Mini-Prompt</label>
+            <input class="input" id="c2Prompt" value="${escapeHtml(d.miniPrompt)}" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Upgrade Deck (format per line: before | B6 | B7 | B8 | after | note)</label>
+            <textarea class="textarea" id="c2Items" style="min-height:190px; font-size:0.8rem; font-family:var(--font-mono);">${escapeHtml(d.items.map(it => `${it.before} | ${it.levels[0]} | ${it.levels[1]} | ${it.levels[2]} | ${it.after} | ${it.note}`).join("\n"))}</textarea>
+          </div>
+        `;
+      } else if (state.activeAct === 3) {
+        editorHtml += `
+          <div class="field-group">
+            <label class="field-label">Core Part 2 Memory Topic</label>
+            <textarea class="textarea" id="c3Topic" style="min-height:60px;">${escapeHtml(d.coreTopic)}</textarea>
+          </div>
+          ${d.lenses.map((l, i) => `
+            <div class="card-subtle" style="margin-bottom:0.75rem;">
+              <div class="field-label">Lens ${i + 1}</div>
+              <input class="input" id="c3L_${i}_label" value="${escapeHtml(l.label)}" style="margin-bottom:0.4rem;" placeholder="Label" />
+              <input class="input" id="c3L_${i}_gram" value="${escapeHtml(l.grammar)}" style="margin-bottom:0.4rem;" placeholder="Grammar target" />
+              <input class="input" id="c3L_${i}_prompt" value="${escapeHtml(l.prompt)}" style="margin-bottom:0.4rem;" placeholder="Prompt" />
+              <input class="input" id="c3L_${i}_frame" value="${escapeHtml(l.frame)}" style="margin-bottom:0.4rem;" placeholder="Starter frame" />
+              <textarea class="textarea" id="c3L_${i}_ex" style="min-height:56px;" placeholder="Band 7+ example">${escapeHtml(l.example)}</textarea>
+            </div>
+          `).join("")}
+        `;
+      } else if (state.activeAct === 4) {
+        editorHtml += `
+          <div class="field-group">
+            <label class="field-label">Chart Title</label>
+            <input class="input" id="c4Title" value="${escapeHtml(d.chartTitle)}" />
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Y-Axis Unit</label>
+              <input class="input" id="c4Unit" value="${escapeHtml(d.unit)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">X-Axis Labels (comma-separated)</label>
+              <input class="input" id="c4X" value="${escapeHtml(d.xLabels.join(", "))}" />
+            </div>
+          </div>
+          ${d.series.map((s, i) => `
+            <div class="grid-2" style="margin-bottom:0.5rem;">
+              <input class="input" id="c4S_${i}_name" value="${escapeHtml(s.name)}" placeholder="Series name" />
+              <input class="input" id="c4S_${i}_vals" value="${escapeHtml(s.values.join(", "))}" placeholder="Comma-separated numbers" />
+            </div>
+          `).join("")}
+          <div class="field-group" style="margin-top:0.75rem;">
+            <label class="field-label">Band 6 Model Overview</label>
+            <textarea class="textarea" id="c4B6" style="min-height:66px;">${escapeHtml(d.b6Model)}</textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Band 7+ Model Overview</label>
+            <textarea class="textarea" id="c4B7" style="min-height:76px;">${escapeHtml(d.b7Model)}</textarea>
+          </div>
+        `;
+      } else if (state.activeAct === 5) {
+        editorHtml += `
+          <div class="field-group">
+            <label class="field-label">Chart Title</label>
+            <input class="input" id="c5Title" value="${escapeHtml(d.chartTitle)}" />
+          </div>
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label">Period 1 Label</label>
+              <input class="input" id="c5P1" value="${escapeHtml(d.period1)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Period 2 Label</label>
+              <input class="input" id="c5P2" value="${escapeHtml(d.period2)}" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Categories (Name | Val1 | Val2 — one per line)</label>
+            <textarea class="textarea" id="c5Cats" style="min-height:130px; font-family:var(--font-mono); font-size:0.82rem;">${escapeHtml(d.categories.map(c => `${c.name} | ${c.v1} | ${c.v2}`).join("\n"))}</textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Suggested Split Rationale</label>
+            <textarea class="textarea" id="c5Rat" style="min-height:62px;">${escapeHtml(d.suggestedSplit.rationale)}</textarea>
+          </div>
+        `;
+      } else if (state.activeAct === 6) {
+        const c = d.cases[state.ui.act6.caseIdx] || d.cases[0];
+        editorHtml += `
+          <p class="small muted" style="margin-bottom:0.75rem;">Editing active case: <strong>${escapeHtml(c.title)}</strong></p>
+          <div class="field-group">
+            <label class="field-label">Case Title</label>
+            <input class="input" id="c6Title" value="${escapeHtml(c.title)}" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Sparkline Points (label:value, comma-separated)</label>
+            <input class="input" id="c6Pts" value="${escapeHtml(c.points.map(p => `${p.x}:${p.y}`).join(", "))}" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Band 6 Baseline</label>
+            <textarea class="textarea" id="c6Base" style="min-height:60px;">${escapeHtml(c.baseline)}</textarea>
+          </div>
+          ${c.moves.map((m, i) => `
+            <div class="field-group">
+              <label class="field-label">${escapeHtml(m.label)}</label>
+              <textarea class="textarea" id="c6M_${i}" style="min-height:54px;">${escapeHtml(m.text)}</textarea>
+            </div>
+          `).join("")}
+          <div class="field-group">
+            <label class="field-label">Trap Check Bad Example</label>
+            <input class="input" id="c6TrapBad" value="${escapeHtml(c.trapBad)}" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Trap Check Explanation</label>
+            <input class="input" id="c6TrapWhy" value="${escapeHtml(c.trapWhy)}" />
+          </div>
+        `;
+      }
+
+      body.innerHTML = editorHtml;
+    }
+
+    function applyCoachEdits() {
+      const actKey = `act${state.activeAct}`;
+      const d = state.data[actKey];
+
+      if (state.activeAct === 1) {
+        d.cueTitle = document.getElementById("c1Title").value.trim() || d.cueTitle;
+        d.bullets = document.getElementById("c1Bullets").value.split("\n").map(s => s.trim()).filter(Boolean);
+        d.prepSeconds = Math.max(10, Number(document.getElementById("c1Prep").value) || 60);
+        d.speakSeconds = Math.max(20, Number(document.getElementById("c1Speak").value) || 120);
+        d.vocabChips = document.getElementById("c1Vocab").value.split(",").map(s => s.trim()).filter(Boolean);
+        state.ui.act1.remaining = state.ui.act1.mode === "prep" ? d.prepSeconds : d.speakSeconds;
+      } else if (state.activeAct === 2) {
+        d.miniPrompt = document.getElementById("c2Prompt").value.trim() || d.miniPrompt;
+        const lines = document.getElementById("c2Items").value.split("\n").map(s => s.trim()).filter(Boolean);
+        const parsed = lines.map(line => {
+          const p = line.split("|").map(x => x.trim());
+          if (p.length < 5) return null;
+          return { before: p[0] + " ", levels: [p[1], p[2], p[3]], after: " " + p[4], note: p[5] || "" };
+        }).filter(Boolean);
+        if (parsed.length) d.items = parsed;
+      } else if (state.activeAct === 3) {
+        d.coreTopic = document.getElementById("c3Topic").value.trim() || d.coreTopic;
+        d.lenses.forEach((l, i) => {
+          l.label = document.getElementById(`c3L_${i}_label`).value.trim() || l.label;
+          l.grammar = document.getElementById(`c3L_${i}_gram`).value.trim() || l.grammar;
+          l.prompt = document.getElementById(`c3L_${i}_prompt`).value.trim() || l.prompt;
+          l.frame = document.getElementById(`c3L_${i}_frame`).value.trim() || l.frame;
+          l.example = document.getElementById(`c3L_${i}_ex`).value.trim() || l.example;
+        });
+      } else if (state.activeAct === 4) {
+        d.chartTitle = document.getElementById("c4Title").value.trim() || d.chartTitle;
+        d.unit = document.getElementById("c4Unit").value.trim();
+        d.xLabels = document.getElementById("c4X").value.split(",").map(s => s.trim()).filter(Boolean);
+        d.series.forEach((s, i) => {
+          s.name = document.getElementById(`c4S_${i}_name`).value.trim() || s.name;
+          const nums = document.getElementById(`c4S_${i}_vals`).value.split(",").map(n => Number(n.trim())).filter(n => !Number.isNaN(n));
+          if (nums.length) s.values = nums;
+        });
+        d.b6Model = document.getElementById("c4B6").value.trim();
+        d.b7Model = document.getElementById("c4B7").value.trim();
+      } else if (state.activeAct === 5) {
+        d.chartTitle = document.getElementById("c5Title").value.trim() || d.chartTitle;
+        d.period1 = document.getElementById("c5P1").value.trim() || d.period1;
+        d.period2 = document.getElementById("c5P2").value.trim() || d.period2;
+        const cats = document.getElementById("c5Cats").value.split("\n").map(l => {
+          const p = l.split("|").map(x => x.trim());
+          if (p.length < 3) return null;
+          return { name: p[0], v1: Number(p[1]) || 0, v2: Number(p[2]) || 0 };
+        }).filter(Boolean);
+        if (cats.length) d.categories = cats;
+        d.suggestedSplit.rationale = document.getElementById("c5Rat").value.trim();
+      } else if (state.activeAct === 6) {
+        const c = d.cases[state.ui.act6.caseIdx];
+        c.title = document.getElementById("c6Title").value.trim() || c.title;
+        const pts = document.getElementById("c6Pts").value.split(",").map(pair => {
+          const [x, y] = pair.split(":").map(s => s.trim());
+          if (!x || Number.isNaN(Number(y))) return null;
+          return { x, y: Number(y) };
+        }).filter(Boolean);
+        if (pts.length >= 2) c.points = pts;
+        c.baseline = document.getElementById("c6Base").value.trim();
+        c.moves.forEach((m, i) => { m.text = document.getElementById(`c6M_${i}`).value.trim(); });
+        c.trapBad = document.getElementById("c6TrapBad").value.trim();
+        c.trapWhy = document.getElementById("c6TrapWhy").value.trim();
+      }
+
+      saveData();
+      renderApp();
+      document.getElementById("coachToast").textContent = "Applied ✓";
+    }
+
+    function resetActiveActivity() {
+      const actKey = `act${state.activeAct}`;
+      state.data[actKey] = structuredClone(DEFAULT_DATA[actKey]);
+      saveData();
+      renderApp();
+      renderCoachDrawer();
+      document.getElementById("coachToast").textContent = "Reset ✓";
+    }
+
+    /* ========================================================================
+       MAIN RENDER LOOP & INITIALIZATION
+       ======================================================================== */
+    function renderApp() {
+      updateNavBar();
+      const root = document.getElementById("appRoot");
+      const renderers = { 1: renderAct1, 2: renderAct2, 3: renderAct3, 4: renderAct4, 5: renderAct5, 6: renderAct6 };
+      const binders = { 1: bindAct1, 2: bindAct2, 3: bindAct3, 4: bindAct4, 5: bindAct5, 6: bindAct6 };
+
+      root.innerHTML = renderers[state.activeAct]();
+
+      const guideBtn = document.getElementById("toggleGuideBtn");
+      if (guideBtn) {
+        guideBtn.onclick = () => {
+          const k = `act${state.activeAct}`;
+          state.ui.guideOpen[k] = !state.ui.guideOpen[k];
+          renderApp();
+        };
+      }
+
+      binders[state.activeAct]();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyTheme();
+
+      document.querySelectorAll(".nav-num").forEach(btn => {
+        btn.addEventListener("click", () => switchActivity(Number(btn.dataset.act)));
+      });
+
+      document.getElementById("prevActBtn").onclick = () => switchActivity(state.activeAct > 1 ? state.activeAct - 1 : 6);
+      document.getElementById("nextActBtn").onclick = () => switchActivity(state.activeAct < 6 ? state.activeAct + 1 : 1);
+
+      document.getElementById("themeToggleBtn").onclick = () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        applyTheme();
+      };
+
+      document.getElementById("coachBtn").onclick = openCoachDrawer;
+      document.getElementById("closeDrawerBtn").onclick = closeCoachDrawer;
+      document.getElementById("drawerBackdrop").onclick = closeCoachDrawer;
+      document.getElementById("lockCoachBtn").onclick = () => {
+        state.coachUnlocked = false;
+        updateNavBar();
+        renderCoachDrawer();
+      };
+      document.getElementById("applyActBtn").onclick = applyCoachEdits;
+      document.getElementById("resetActBtn").onclick = resetActiveActivity;
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && state.drawerOpen) closeCoachDrawer();
+      });
+
+      renderApp();
+    });
+  </script>
+</body>
+</html>
