@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVEL WRAP — The Hound of the Baskervilles (Ch. 1)</title>
+  <style>
+    /* ========================================================================
+       DESIGN TOKENS: LIGHT (ANTIQUE PARCHMENT) & DARK (DEEP SLATE-GOLD)
+       ======================================================================== */
+    :root {
+      --bg-canvas: #F6F1E7;
+      --bg-card: #FFFDF8;
+      --bg-subtle: #EFE8D9;
+      --bg-muted: #E9E0CE;
+      --text-primary: #1E252B;
+      --text-secondary: #545F69;
+      --text-muted: #76808A;
+      --accent: #9A6B2F;
+      --accent-hover: #7E5522;
+      --accent-soft: #F7ECDC;
+      --border: #E2D7C5;
+      --border-strong: #CEBEA5;
+
+      /* Semantic Status Colors */
+      --know-bg: #E5F0EC;
+      --know-text: #1B5446;
+      --know-border: #BBD8CE;
+
+      --keep-bg: #FBF0DC;
+      --keep-text: #8F5614;
+      --keep-border: #EAD0A3;
+
+      --use-bg: #ECEEFF;
+      --use-text: #3B39A8;
+      --use-border: #C9CDF9;
+
+      --danger-bg: #FDECEC;
+      --danger-text: #9E2A2B;
+      --danger-border: #F5C2C2;
+
+      /* Syntax Diagram Colors */
+      --syn-s-bg: #E5F0EC;
+      --syn-s-text: #1B5446;
+      --syn-v-bg: #FBF0DC;
+      --syn-v-text: #8F5614;
+      --syn-o-bg: #ECEEFF;
+      --syn-o-text: #3B39A8;
+
+      --shadow-sm: 0 2px 6px rgba(30, 37, 43, 0.05);
+      --shadow-md: 0 8px 24px rgba(30, 37, 43, 0.08);
+      --shadow-drawer: -8px 0 32px rgba(15, 23, 42, 0.18);
+
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, Cambria, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0F172A;
+      --bg-card: #1E293B;
+      --bg-subtle: #162032;
+      --bg-muted: #263449;
+      --text-primary: #F1ECE1;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #D4AF37;
+      --accent-hover: #E5C158;
+      --accent-soft: rgba(212, 175, 55, 0.14);
+      --border: #334155;
+      --border-strong: #475569;
+
+      --know-bg: rgba(16, 185, 129, 0.15);
+      --know-text: #6EE7B7;
+      --know-border: rgba(16, 185, 129, 0.35);
+
+      --keep-bg: rgba(212, 175, 55, 0.16);
+      --keep-text: #F5D57A;
+      --keep-border: rgba(212, 175, 55, 0.4);
+
+      --use-bg: rgba(129, 140, 248, 0.16);
+      --use-text: #A5B4FC;
+      --use-border: rgba(129, 140, 248, 0.4);
+
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-text: #FCA5A5;
+      --danger-border: rgba(239, 68, 68, 0.35);
+
+      --syn-s-bg: rgba(16, 185, 129, 0.16);
+      --syn-s-text: #6EE7B7;
+      --syn-v-bg: rgba(212, 175, 55, 0.18);
+      --syn-v-text: #F5D57A;
+      --syn-o-bg: rgba(129, 140, 248, 0.18);
+      --syn-o-text: #A5B4FC;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --shadow-drawer: -10px 0 36px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ========================================================================
+       BASE & TYPOGRAPHY
+       ======================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: var(--font-serif);
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    p {
+      margin: 0;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* ========================================================================
+       STICKY HEADER & GLOBAL CONTROLS
+       ======================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      padding: 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #FFFDF8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .brand-mark {
+      color: #0F172A;
+    }
+
+    .brand-kicker {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+
+    .vault-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+      color: #FFFDF8;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    [data-theme="dark"] .vault-badge {
+      color: #0F172A;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 8px;
+    }
+
+    .seg-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn.active-accent {
+      background: var(--accent);
+      color: #FFFDF8;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .seg-btn.active-accent {
+      color: #0F172A;
+    }
+
+    .controls-spacer {
+      margin-left: auto;
+    }
+
+    /* ========================================================================
+       MAIN 3-TAB NAVIGATION
+       ======================================================================== */
+    .tabs-nav {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ========================================================================
+       MAIN CONTENT & CARDS
+       ======================================================================== */
+    .main-content {
+      padding: 28px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .section-title svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .pill-know { background: var(--know-bg); color: var(--know-text); border-color: var(--know-border); }
+    .pill-keep { background: var(--keep-bg); color: var(--keep-text); border-color: var(--keep-border); }
+    .pill-use  { background: var(--use-bg);  color: var(--use-text);  border-color: var(--use-border); }
+
+    /* Orientation Grid */
+    .orientation-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    .bullet-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 1rem;
+    }
+
+    .pov-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .compass-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .compass-kicker {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .compass-text {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    /* ========================================================================
+       VOCABULARY DECK & 3D FLIPPABLE CARDS
+       ======================================================================== */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      transition: all 0.18s;
+    }
+
+    .filter-pill:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--accent);
+      color: #FFFDF8;
+      border-color: var(--accent);
+    }
+
+    [data-theme="dark"] .filter-pill.active {
+      color: #0F172A;
+    }
+
+    .filter-pill:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card-scene {
+      perspective: 1100px;
+      height: 360px;
+    }
+
+    .card-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .card-3d.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-face.status-know { border-color: var(--know-border); }
+    .card-face.status-keep { border-color: var(--keep-border); box-shadow: 0 0 0 1px var(--keep-border); }
+    .card-face.status-use  { border-color: var(--use-border);  box-shadow: 0 0 0 1px var(--use-border); }
+
+    .card-back {
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    .card-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-front-center {
+      text-align: center;
+      margin: auto 0;
+      padding: 12px 4px;
+    }
+
+    .card-term-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .card-term {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .audio-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.18s, transform 0.15s;
+    }
+
+    .audio-btn:hover {
+      background: var(--accent-soft);
+      transform: scale(1.06);
+    }
+
+    .card-pos {
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    .card-flip-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-back-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-def {
+      font-size: 0.94rem;
+      line-height: 1.5;
+    }
+
+    .quote-box {
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .b1-note {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .triage-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .triage-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.16s;
+      text-align: center;
+    }
+
+    .triage-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .triage-btn.active-know { background: var(--know-bg); color: var(--know-text); border-color: var(--know-border); }
+    .triage-btn.active-keep { background: var(--keep-bg); color: var(--keep-text); border-color: var(--keep-border); }
+    .triage-btn.active-use  { background: var(--use-bg);  color: var(--use-text);  border-color: var(--use-border); }
+
+    /* ========================================================================
+       CHARACTERS & SCENE SECTIONS
+       ======================================================================== */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .char-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .char-card.updated {
+      border-color: var(--accent);
+      background: var(--bg-card);
+    }
+
+    .char-card.locked-placeholder {
+      border-style: dashed;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-height: 180px;
+      color: var(--text-muted);
+    }
+
+    .char-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .char-name {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .speech-cue {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .rel-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Collapsible Accordions (Footnotes, X-Rays, Subtext) */
+    .accordion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-card);
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-subtle);
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      transition: background-color 0.18s;
+    }
+
+    .accordion-trigger:hover {
+      background: var(--bg-muted);
+    }
+
+    .accordion-body {
+      padding: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Syntax X-Ray Diagram */
+    .svo-diagram {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .svo-box {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .svo-box small {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.85;
+    }
+
+    .svo-s { background: var(--syn-s-bg); color: var(--syn-s-text); }
+    .svo-v { background: var(--syn-v-bg); color: var(--syn-v-text); }
+    .svo-o { background: var(--syn-o-bg); color: var(--syn-o-text); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .info-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.92rem;
+    }
+
+    .info-box-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* ========================================================================
+       FORMS, BUTTONS & INTERACTIVE INPUTS
+       ======================================================================== */
+    .form-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-text, .input-textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 0.96rem;
+      color: var(--text-primary);
+    }
+
+    .input-textarea {
+      resize: vertical;
+      min-height: 96px;
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #FFFDF8;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: background-color 0.18s;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #0F172A;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: border-color 0.18s, background-color 0.18s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+
+    .btn-danger {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Fog Marker List */
+    .fog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .fog-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .fog-item.resolved {
+      opacity: 0.68;
+      background: var(--bg-subtle);
+    }
+
+    /* Spoiler Shield */
+    .spoiler-shield {
+      max-width: 620px;
+      margin: 16px auto;
+      text-align: center;
+      padding: 40px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .shield-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Activation Word Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--use-bg);
+      color: var(--use-text);
+      border: 1px solid var(--use-border);
+      transition: all 0.2s ease;
+    }
+
+    .word-chip.matched {
+      background: var(--know-bg);
+      color: var(--know-text);
+      border-color: var(--know-border);
+      transform: scale(1.03);
+    }
+
+    /* Prediction Sealed Box */
+    .prediction-sealed {
+      background: var(--bg-subtle);
+      border: 2px dashed var(--accent);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ========================================================================
+       SLIDE-OVER VOCABULARY VAULT DRAWER
+       ======================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .vault-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      z-index: 70;
+      background: var(--bg-canvas);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .vault-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 20px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 10px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-tab {
+      padding: 7px 4px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .drawer-tab.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .vault-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sense-id {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .drawer-footer {
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* ========================================================================
+       RESPONSIVE BREAKPOINTS
+       ======================================================================== */
+    @media (max-width: 820px) {
+      .orientation-grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .controls-spacer {
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .tabs-nav {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 18px;
+      }
+      .card-scene {
+        height: 380px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ====================================================================== -->
+  <!-- STICKY HEADER & GLOBAL CONTROLS                                        -->
+  <!-- ====================================================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-kicker">NOVEL WRAP</div>
+            <h1 class="brand-subtitle">The Hound of the Baskervilles &middot; Ch. 1: Mr. Sherlock Holmes</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Toggle Light or Dark Theme">
+            <span id="themeIcon"></span>
+            <span id="themeLabel">Dark</span>
+          </button>
+
+          <button type="button" id="openVaultBtn" class="icon-btn" aria-label="Open Personal Vocabulary Vault">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="21 8 21 21 3 21 3 8"></polyline>
+              <rect x="1" y="3" width="22" height="5"></rect>
+              <line x1="10" y1="12" x2="14" y2="12"></line>
+            </svg>
+            <span>Vault</span>
+            <span id="vaultCountBadge" class="vault-badge">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-bar" role="toolbar" aria-label="Reading Companion Controls">
+        <!-- Segmented Control 1: CEFR Level -->
+        <div class="segmented" role="group" aria-label="CEFR Level">
+          <span class="seg-label">CEFR</span>
+          <button type="button" class="seg-btn" data-level="A2">A2</button>
+          <button type="button" class="seg-btn" data-level="B1">B1</button>
+        </div>
+
+        <!-- Segmented Control 2: Wrap Depth -->
+        <div class="segmented" role="group" aria-label="Wrap Depth">
+          <button type="button" class="seg-btn" data-depth="quick">Quick (2 min)</button>
+          <button type="button" class="seg-btn" data-depth="deep">Deep Wrap</button>
+        </div>
+
+        <!-- Segmented Control 3: Spoiler Gate -->
+        <div class="segmented controls-spacer" role="group" aria-label="Chapter Spoiler Gate">
+          <button type="button" class="seg-btn" data-phase="pre">Pre-Reading</button>
+          <button type="button" class="seg-btn" data-phase="post">Post-Reading</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN 3-TAB NAVIGATION                                                  -->
+  <!-- ====================================================================== -->
+  <div class="container">
+    <nav class="tabs-nav" role="tablist" aria-label="Chapter Reading Loop">
+      <button type="button" class="tab-btn" role="tab" data-tab="before">
+        <span class="tab-num">1</span>
+        <span>Before Reading</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="during">
+        <span class="tab-num">2</span>
+        <span>During Reading</span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="after">
+        <span class="tab-num">3</span>
+        <span>After Reading</span>
+        <span id="afterLockIcon" aria-hidden="true"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- DYNAMIC TAB CONTENT MOUNT                                              -->
+  <!-- ====================================================================== -->
+  <main id="appMain" class="container main-content"></main>
+
+  <!-- ====================================================================== -->
+  <!-- SLIDE-OVER PERSONAL VOCABULARY VAULT DRAWER                            -->
+  <!-- ====================================================================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="vaultDrawer" class="vault-drawer" aria-label="Personal Vocabulary Vault" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2 class="serif" style="font-size: 1.2rem;">Personal Vocabulary Vault</h2>
+        <p style="font-size: 0.78rem; color: var(--text-muted);">Keyed by canonical senseId &middot; Persisted locally</p>
+      </div>
+      <button type="button" id="closeVaultBtn" class="icon-btn" aria-label="Close Vault Drawer" style="padding: 6px 10px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab" data-vault-filter="all">All</button>
+      <button type="button" class="drawer-tab" data-vault-filter="use">&#9889; Use It</button>
+      <button type="button" class="drawer-tab" data-vault-filter="keep">&#9733; Keep It</button>
+      <button type="button" class="drawer-tab" data-vault-filter="know">&#10003; Know</button>
+    </div>
+
+    <div id="drawerBody" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <div class="drawer-footer-row">
+        <button type="button" id="exportVaultBtn" class="btn-secondary" style="flex: 1;">
+          Export Vault JSON
+        </button>
+        <div id="resetControlWrap"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /* ========================================================================
+       NOVEL WRAP — SELF-CONTAINED APPLICATION SCRIPT
+       Zero external dependencies. Persists to localStorage ("novelwrap_ch01_v1").
+       ======================================================================== */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'novelwrap_ch01_v1';
+
+      /* ----------------------------------------------------------------------
+         INLINE SVG ICON HELPERS
+         ---------------------------------------------------------------------- */
+      const ICONS = {
+        speaker: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>',
+        compass: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>',
+        cards: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>',
+        users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+        mapPin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>',
+        eye: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+        bookmark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>',
+        lock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>',
+        shield: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>',
+        sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+        moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        chevronDown: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>',
+        chevronUp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>',
+        sparkle: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.912 5.813L20 10.5l-5.813 1.912L12 18.5l-1.912-6.088L4 10.5l6.088-1.687L12 3z"></path></svg>'
+      };
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 1 CONTENT DATA
+         ---------------------------------------------------------------------- */
+      const ORIENTATION = {
+        bullets: {
+          A2: [
+            'London, around 1900. Sherlock Holmes is a famous detective.',
+            'His loyal friend Dr. Watson tells the story ("I").',
+            'Last night, a visitor left a wooden walking stick behind at their home.'
+          ],
+          B1: [
+            'Late-Victorian London at 221B Baker Street during morning breakfast.',
+            'Narrator Dr. Watson and consulting detective Sherlock Holmes examine a forgotten walking stick.',
+            'Both try to deduce the unseen visitor’s identity from the cane’s physical wear and silver engraving.'
+          ]
+        },
+        povAlert: {
+          A2: 'Told by Watson ("I"). Mostly past tense for events, with present tense inside speech marks.',
+          B1: 'First-person narration by Watson. Watch for polite, indirect Victorian dialogue—characters rarely disagree bluntly.'
+        },
+        compass: {
+          A2: 'Watch how Watson tries to copy Holmes’s detective method. Does he get the clues right?',
+          B1: 'Notice how Holmes reacts to Watson’s guesses—and pay attention to how Holmes can see what Watson is holding without turning around.'
+        }
+      };
+
+      const VOCAB_CATEGORIES = [
+        { id: 'all', label: 'All' },
+        { id: 'plot-critical', label: 'Plot-Critical' },
+        { id: 'phrasal-idiom', label: 'Phrasal & Idiom' },
+        { id: 'setting-realia', label: 'Setting & Realia' },
+        { id: 'mood-imagery', label: 'Mood & Imagery' }
+      ];
+
+      const VOCAB_CARDS = [
+        {
+          senseId: 'en:stick:n:walking-cane',
+          term: { A2: 'walking stick', B1: 'bulbous-headed stick & ferrule' },
+          matchRoots: ['stick', 'cane', 'ferrule', 'bulbous'],
+          pos: 'noun phrase',
+          category: 'plot-critical',
+          depth: 'quick',
+          definition: {
+            A2: 'A strong wooden cane carried for walking, sometimes decorated with metal.',
+            B1: 'A heavy wooden cane with a round, swollen top (bulbous-headed) and a protective iron tip at the bottom (ferrule).'
+          },
+          excerpt: 'It was a fine, thick piece of wood, bulbous-headed, of the sort which is known as a "Penang lawyer." The iron ferrule was worn down.',
+          b1Note: 'Collocations: iron ferrule · worn down. The scratches and worn metal tip are the central physical clues of Chapter 1.'
+        },
+        {
+          senseId: 'en:engrave:v:carve-metal',
+          term: { A2: 'engraved', B1: 'engraved' },
+          matchRoots: ['engrav'],
+          pos: 'adjective / verb',
+          category: 'plot-critical',
+          depth: 'quick',
+          definition: {
+            A2: 'Words or dates cut permanently into metal, stone, or wood.',
+            B1: 'Carved or inscribed onto a hard surface, typically as a formal gift dedication.'
+          },
+          excerpt: '"To James Mortimer, M.R.C.S., from his friends of the C.C.H.," was engraved upon it, with the date "1884."',
+          b1Note: 'Word family: engrave (v) · engraving (n) · engraved (adj). Collocation: engraved upon a silver band.'
+        },
+        {
+          senseId: 'en:leave-behind:phrv:forget',
+          term: { A2: 'leave behind', B1: 'leave behind' },
+          matchRoots: ['leave behind', 'left behind', 'leaving behind'],
+          pos: 'phrasal verb',
+          category: 'phrasal-idiom',
+          depth: 'quick',
+          definition: {
+            A2: 'To forget to take something with you when you walk out of a place.',
+            B1: 'To depart without taking an object or person, either accidentally or intentionally.'
+          },
+          excerpt: 'I stood upon the hearth-rug and picked up the stick which our visitor had left behind him the night before.',
+          b1Note: 'Separable phrasal verb: "left his stick behind" or "left behind his stick". Signals distraction here.'
+        },
+        {
+          senseId: 'en:hearth-rug:n:fireplace-carpet',
+          term: { A2: 'hearth-rug', B1: 'hearth-rug' },
+          matchRoots: ['hearth'],
+          pos: 'noun',
+          category: 'setting-realia',
+          depth: 'quick',
+          definition: {
+            A2: 'The small carpet placed directly in front of a fireplace.',
+            B1: 'A heavy rug laid before the fireplace where people stood to stay warm while conversing.'
+          },
+          excerpt: 'I stood upon the hearth-rug and picked up the stick which our visitor had left behind him.',
+          b1Note: 'Spatial clue: Standing on the hearth-rug puts Watson directly in the reflection of the silver coffee-pot.'
+        },
+        {
+          senseId: 'en:mrcs:n:medical-qualification',
+          term: { A2: 'M.R.C.S.', B1: 'M.R.C.S.' },
+          matchRoots: ['m.r.c.s', 'mrcs'],
+          pos: 'abbreviation',
+          category: 'setting-realia',
+          depth: 'quick',
+          definition: {
+            A2: 'Short letters after a British doctor’s name showing they passed medical training.',
+            B1: 'Member of the Royal College of Surgeons—a standard 19th-century British medical qualification.'
+          },
+          excerpt: '"To James Mortimer, M.R.C.S., from his friends of the C.C.H.," was engraved upon it.',
+          b1Note: 'Register: British professional post-nominal letters. Paired with C.C.H. (Charing Cross Hospital).'
+        },
+        {
+          senseId: 'en:call-upon:phrv:formal-visit',
+          term: { A2: 'call upon', B1: 'call upon' },
+          matchRoots: ['call upon', 'called upon', 'calling upon'],
+          pos: 'phrasal verb',
+          category: 'phrasal-idiom',
+          depth: 'deep',
+          definition: {
+            A2: 'To visit someone at their home or office in a polite, formal way.',
+            B1: 'To make a formal, in-person visit to someone’s residence or workplace.'
+          },
+          excerpt: 'Our visitor had called upon us the evening before while we were out.',
+          b1Note: 'Register: Formal / dated Victorian phrasing. Modern everyday equivalent: "drop by" or "visit".'
+        },
+        {
+          senseId: 'en:amiable:adj:friendly',
+          term: { A2: 'amiable', B1: 'amiable' },
+          matchRoots: ['amiabl'],
+          pos: 'adjective',
+          category: 'mood-imagery',
+          depth: 'deep',
+          definition: {
+            A2: 'Friendly, pleasant, and easy to like.',
+            B1: 'Having a warm, good-natured, and agreeable personality.'
+          },
+          excerpt: 'I should describe our visitor as an amiable, unambitious, and absent-minded country doctor.',
+          b1Note: 'Word family: amiable (adj) · amiably (adv) · amiability (n). Positive, gentle literary tone.'
+        },
+        {
+          senseId: 'en:absent-minded:adj:forgetful',
+          term: { A2: 'absent-minded', B1: 'absent-minded' },
+          matchRoots: ['absent-minded', 'absent minded'],
+          pos: 'adjective',
+          category: 'mood-imagery',
+          depth: 'deep',
+          definition: {
+            A2: 'Easily distracted and often forgetting small things.',
+            B1: 'Preoccupied with one’s own thoughts and therefore prone to forgetting everyday objects.'
+          },
+          excerpt: 'Only an absent-minded man leaves his visiting stick behind for an hour.',
+          b1Note: 'Collocation: absent-minded professor. Connotation: endearing forgetfulness rather than carelessness.'
+        }
+      ];
+
+      const CHARACTERS = [
+        {
+          id: 'holmes',
+          name: 'Sherlock Holmes',
+          activeCh1: true,
+          significance: 1,
+          appearance: 1,
+          minPhase: 'pre',
+          role: { A2: 'Lead · Famous Detective', B1: 'Lead · Consulting Detective' },
+          bio: {
+            pre: {
+              A2: 'Lives with Watson in London. Usually wakes up very late, so seeing him at breakfast is unusual. Famous for noticing tiny details.',
+              B1: 'Shares 221B Baker Street with Watson. Normally a late riser, making his early breakfast appearance notable. Renowned for razor-sharp deduction.'
+            },
+            post: {
+              A2: 'Lives with Watson in London. He saw Watson holding the stick in the shiny coffee-pot reflection and deduced the visitor’s full profile before meeting him.',
+              B1: 'Demonstrates his observational supremacy via the coffee-pot’s reflection, overturning Watson’s guesses to sketch Dr. Mortimer’s age, career, and dog.'
+            }
+          },
+          speechCue: {
+            A2: 'Calm, sharp, and playful. Often asks questions he already knows the answer to.',
+            B1: 'Precise, dryly ironic, and politely provocative—frequently tests Watson before revealing his own reasoning.'
+          },
+          tags: ['Watson’s flatmate', 'Consulting detective']
+        },
+        {
+          id: 'watson',
+          name: 'Dr. John Watson',
+          activeCh1: true,
+          significance: 1,
+          appearance: 2,
+          minPhase: 'pre',
+          role: { A2: 'Lead · Narrator & Friend', B1: 'Lead · First-Person Narrator' },
+          bio: {
+            pre: {
+              A2: 'A medical doctor and Holmes’s loyal friend. He tells the story and wants to test his own detective skills on the walking stick.',
+              B1: 'A medical doctor and Holmes’s steadfast companion. Eager to apply Holmes’s observational method to the forgotten cane.'
+            },
+            post: {
+              A2: 'Tried his best to guess who owned the stick, thinking it belonged to an old country doctor. Surprised when Holmes corrected most of his guesses.',
+              B1: 'Deduces the visitor is an elderly country practitioner—only for Holmes to gently dismantle his assumptions while praising him for sparking the truth.'
+            }
+          },
+          speechCue: {
+            A2: 'Honest, polite, and eager to do well—sometimes a little sensitive when teased.',
+            B1: 'Earnest, observant, and gentlemanly—occasionally stung by Holmes’s banter before recovering his good humor.'
+          },
+          tags: ['Story narrator ("I")', 'Holmes’s loyal partner']
+        },
+        {
+          id: 'mortimer',
+          name: 'Dr. James Mortimer',
+          activeCh1: true,
+          significance: 2,
+          appearance: 3,
+          minPhase: 'pre',
+          updatedInPost: true,
+          role: {
+            pre: { A2: 'Mentioned Only · Unseen Visitor', B1: 'Mentioned Only · Unseen Visitor' },
+            post: { A2: 'Arriving Visitor · Country Doctor', B1: 'Arriving Visitor · Country Practitioner' }
+          },
+          bio: {
+            pre: {
+              A2: 'We have not met him yet. We only know his name, the letters M.R.C.S. and C.C.H., and the year 1884 cut into the silver band of a walking stick.',
+              B1: 'Not yet met in person. Known strictly from the silver band engraved with his name, M.R.C.S., C.C.H., and 1884 on the forgotten cane.'
+            },
+            post: {
+              A2: 'Holmes deduces he is a young (under 30), friendly, forgetful country doctor who left a London hospital job. He has just rung the doorbell!',
+              B1: 'Deduced by Holmes to be a young, amiable, unambitious, absent-minded country doctor who left Charing Cross Hospital—now ringing the front doorbell.'
+            }
+          },
+          speechCue: {
+            A2: 'Unlocks once this character speaks in Chapter 2.',
+            B1: 'Unlocks once this character speaks in Chapter 2.'
+          },
+          tags: ['Owner of the cane', 'M.R.C.S. · C.C.H. (1884)']
+        },
+        {
+          id: 'spaniel',
+          name: 'Dr. Mortimer’s Spaniel',
+          activeCh1: false,
+          significance: 3,
+          appearance: 4,
+          minPhase: 'post',
+          role: { A2: 'Supporting · Companion Dog', B1: 'Supporting · Curly-Haired Spaniel' },
+          bio: {
+            post: {
+              A2: 'A curly-haired dog that loves carrying its owner’s walking stick. Holmes knew the dog existed from tooth marks on the wood before it even arrived!',
+              B1: 'A curly-haired spaniel deduced solely from canine jaw marks in the middle of the cane—confirmed moments later as it trots up the steps with Mortimer.'
+            }
+          },
+          speechCue: {
+            A2: 'Non-verbal—physical proof that Holmes’s wildest guess was right.',
+            B1: 'Non-verbal—immediate visual confirmation of Holmes’s deductive brilliance.'
+          },
+          tags: ['Dr. Mortimer’s dog', 'Teeth marks on cane']
+        }
+      ];
+
+      const SCENE_INFO = {
+        location: '221B Baker Street — Sitting Room (Morning)',
+        timeline: 'Continuous real-time scene — no flashbacks or POV shifts',
+        brief: {
+          A2: 'A warm, slightly messy London living room at breakfast time. Holmes sits at the table with a shiny silver coffee-pot in front of him. Watson stands on the rug by the fireplace, inspecting a wooden walking stick with his back to Holmes.',
+          B1: 'A cozy, cluttered Victorian parlor during morning breakfast. Holmes sits facing a brightly polished silver coffee-pot; Watson stands behind him on the hearth-rug, examining the engraved cane left behind the previous evening.'
+        },
+        footnotes: [
+          {
+            id: 'fn-cane',
+            depth: 'quick',
+            title: 'Why a forgotten walking stick mattered in 1900 London',
+            body: {
+              A2: 'In 1900 London, gentlemen carried walking sticks everywhere—almost like carrying a phone today. A stick with your name cut into silver was usually a special goodbye gift from coworkers.',
+              B1: 'Victorian gentlemen rarely parted with their canes; forgetting one signaled unusual distraction. An engraved presentation stick typically marked a formal milestone such as retiring, marrying, or leaving a hospital post.'
+            }
+          },
+          {
+            id: 'fn-mrcs',
+            depth: 'deep',
+            title: 'Decoding British medical letters: M.R.C.S. & C.C.H.',
+            body: {
+              A2: 'British doctors put short letters after their names to show their training. M.R.C.S. means a trained surgeon, and C.C.H. stands for Charing Cross Hospital in London.',
+              B1: 'Victorian professionals used post-nominal initials to signal credentials. M.R.C.S. (Member of the Royal College of Surgeons) identifies a medical practitioner, while C.C.H. points to Charing Cross Hospital—allowing Holmes to reconstruct Mortimer’s career path.'
+            }
+          }
+        ]
+      };
+
+      const SYNTAX_XRAYS = [
+        {
+          id: 'xr-1',
+          title: 'Polite Victorian Disagreement (Nested Clauses)',
+          pattern: '"While your reasoning is not entirely mistaken, I am afraid that the very evidence you rely on leads me to an almost opposite conclusion."',
+          s: 'the evidence',
+          v: 'leads',
+          o: 'me to an opposite conclusion',
+          a2: 'You got a few small parts right, but the same clues tell me the opposite story.',
+          b1: 'Victorian speakers cushion sharp disagreement with softeners ("I am afraid", "not entirely mistaken"). Look past the polite opening to find the core Subject + Verb.'
+        },
+        {
+          id: 'xr-2',
+          title: 'Inverted Conditional ("Were he...")',
+          pattern: '"Were he an elderly physician of established practice, he would hardly have received a presentation from a hospital staff five years ago."',
+          s: 'he',
+          v: 'would hardly have received',
+          o: 'a presentation (gift)',
+          a2: 'If he were an old, famous doctor, hospital coworkers would not have given him a goodbye gift five years ago.',
+          b1: '"Were he..." is a formal literary version of "If he were...". Whenever you see "Were + [person]" at the start of a sentence, mentally replace it with "If [person] were".'
+        },
+        {
+          id: 'xr-3',
+          title: 'Figurative Contrast ("Not X, but Y")',
+          pattern: '"It may be that you are not yourself luminous, but you are a conductor of light."',
+          s: 'you',
+          v: 'are',
+          o: 'a conductor of light',
+          a2: 'Maybe you are not a genius yourself, Watson, but talking to you helps me have brilliant ideas.',
+          b1: 'Doyle pairs two metaphors from physics ("luminous" = glowing on its own; "conductor" = passing energy along) to create affectionate, teasing humor.'
+        }
+      ];
+
+      const SUBTEXT_ITEMS = [
+        {
+          id: 'sub-1',
+          title: 'Holmes calls Watson a "conductor of light"',
+          literal: 'Holmes says Watson is not luminous himself, yet some people help stimulate genius in others.',
+          subtext: {
+            A2: 'Holmes is teasing Watson—saying Watson’s wrong guesses actually help Holmes think of the right answer.',
+            B1: 'A classic backhanded compliment: affectionate banter mixed with Holmes’s intellectual ego. Watson feels mildly stung, then amused.'
+          }
+        },
+        {
+          id: 'sub-2',
+          title: 'Holmes "sees" behind his own back',
+          literal: 'Without turning around, Holmes comments on Watson examining the walking stick behind him.',
+          subtext: {
+            A2: 'Holmes wasn’t using magic—he simply saw Watson’s reflection in the shiny silver coffee-pot on the breakfast table.',
+            B1: 'Doyle opens with a playful parlor trick to establish Holmes’s observational supremacy before the real mystery even begins.'
+          }
+        },
+        {
+          id: 'sub-3',
+          title: 'The "absent-minded" deduction as foreshadowing',
+          literal: 'Holmes concludes Dr. Mortimer is forgetful simply because he left his walking stick behind for an hour.',
+          subtext: {
+            A2: 'Forgetting a stick seems like a tiny mistake, but Holmes treats every small habit as a clue to personality.',
+            B1: 'Foreshadowing through character comedy—Doyle signals that in this novel, every small physical detail carries narrative weight.'
+          }
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         APPLICATION STATE & PERSISTENCE
+         ---------------------------------------------------------------------- */
+      const DEFAULT_STATE = {
+        level: 'B1',
+        depth: 'deep',
+        phase: 'pre',
+        theme: 'light',
+        activeTab: 'before',
+        vocabFilter: 'all',
+        charSort: 'active',
+        vaultFilter: 'all',
+        vault: {},            // { [senseId]: 'know' | 'keep' | 'use' }
+        fogMarkers: [],       // [{ id, percent, note, time, resolved }]
+        activationText: '',
+        activationSavedAt: '',
+        predictionText: '',
+        predictionLocked: false,
+        predictionTime: ''
+      };
+
+      let state = loadState();
+      let flippedCards = {};      // Transient UI state
+      let openAccordions = { 'fn-cane': true, 'xr-1': true };
+      let vaultDrawerOpen = false;
+      let confirmResetStep = false;
+      let fogSliderVal = 35;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return Object.assign({}, DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, DEFAULT_STATE, parsed);
+        } catch (err) {
+          return Object.assign({}, DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Gracefully ignore storage quota / privacy mode errors
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         UTILITIES
+         ---------------------------------------------------------------------- */
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function speak(text) {
+        try {
+          if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-GB';
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (err) {
+          // Gracefully ignore if browser blocks speechSynthesis
+        }
+      }
+
+      function nowTime() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function getCategoryLabel(catId) {
+        const found = VOCAB_CATEGORIES.find(c => c.id === catId);
+        return found ? found.label : catId;
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDER: HEADER, THEME & TABS
+         ---------------------------------------------------------------------- */
+      function syncChrome() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+
+        // Theme button
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
+        if (state.theme === 'light') {
+          themeIcon.innerHTML = ICONS.moon;
+          themeLabel.textContent = 'Dark';
+        } else {
+          themeIcon.innerHTML = ICONS.sun;
+          themeLabel.textContent = 'Light';
+        }
+
+        // Vault badge count (Keep + Use)
+        const savedCount = Object.values(state.vault).filter(v => v === 'keep' || v === 'use').length;
+        document.getElementById('vaultCountBadge').textContent = String(savedCount);
+
+        // Segmented controls
+        document.querySelectorAll('[data-level]').forEach(btn => {
+          btn.classList.toggle('active-accent', btn.dataset.level === state.level);
+        });
+        document.querySelectorAll('[data-depth]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.depth === state.depth);
+        });
+        document.querySelectorAll('[data-phase]').forEach(btn => {
+          const isMatch = btn.dataset.phase === state.phase;
+          btn.classList.toggle('active-accent', isMatch && state.phase === 'post');
+          btn.classList.toggle('active', isMatch && state.phase === 'pre');
+        });
+
+        // Main tabs
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        // After reading lock icon
+        const afterLock = document.getElementById('afterLockIcon');
+        afterLock.innerHTML = state.phase === 'pre' ? ICONS.lock : '';
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDER: TAB 1 — BEFORE READING
+         ---------------------------------------------------------------------- */
+      function renderBeforeTab() {
+        const lvl = state.level;
+
+        // 1. Cold-Open Orientation
+        const bulletsHTML = ORIENTATION.bullets[lvl]
+          .map(b => `<li>${escapeHTML(b)}</li>`)
+          .join('');
+
+        const orientationHTML = `
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${ICONS.compass} Cold-Open Orientation &amp; Reading Compass</h2>
+                <p class="section-desc">Ground yourself in the world of Chapter 1 before opening page one.</p>
+              </div>
+              <span class="pill pill-accent">Calibrated for ${lvl}</span>
+            </div>
+            <div class="orientation-grid">
+              <div>
+                <span class="info-box-label">Story Setup</span>
+                <ul class="bullet-list">${bulletsHTML}</ul>
+                <div class="pov-box">
+                  <span class="info-box-label">POV &amp; Tense / Shift Alert</span>
+                  <p>${escapeHTML(ORIENTATION.povAlert[lvl])}</p>
+                </div>
+              </div>
+              <div class="compass-box">
+                <div class="compass-kicker">${ICONS.sparkle} Reading Compass &mdash; Notice This</div>
+                <p class="compass-text">${escapeHTML(ORIENTATION.compass[lvl])}</p>
+                <p style="font-size: 0.84rem; color: var(--text-secondary);">Read for story momentum first&mdash;don’t stop for every unfamiliar word.</p>
+              </div>
+            </div>
+          </section>
+        `;
+
+        // 2. Vocabulary Triage Deck
+        if (state.depth === 'quick' && state.vocabFilter === 'mood-imagery') {
+          state.vocabFilter = 'all';
+        }
+        const depthCards = VOCAB_CARDS.filter(c => state.depth === 'quick' ? c.depth === 'quick' : true);
+        const visibleCards = depthCards.filter(c => state.vocabFilter === 'all' || c.category === state.vocabFilter);
+
+        const filterPillsHTML = VOCAB_CATEGORIES.map(cat => {
+          const count = cat.id === 'all'
+            ? depthCards.length
+            : depthCards.filter(c => c.category === cat.id).length;
+          const disabled = count === 0 && cat.id !== 'all';
+          const active = state.vocabFilter === cat.id;
+          return `
+            <button type="button" class="filter-pill ${active ? 'active' : ''}" data-vocab-filter="${cat.id}" ${disabled ? 'disabled' : ''}>
+              ${escapeHTML(cat.label)} (${count})
+            </button>
+          `;
+        }).join('');
+
+        const cardsHTML = visibleCards.map(card => {
+          const term = card.term[lvl];
+          const status = state.vault[card.senseId] || '';
+          const isFlipped = Boolean(flippedCards[card.senseId]);
+          const statusClass = status ? `status-${status}` : '';
+          const statusPill = status === 'know'
+            ? '<span class="pill pill-know">&#10003; Known</span>'
+            : status === 'keep'
+            ? '<span class="pill pill-keep">&#9733; Keep It</span>'
+            : status === 'use'
+            ? '<span class="pill pill-use">&#9889; Use It</span>'
+            : '<span class="pill">Untriaged</span>';
+
+          return `
+            <div class="card-scene">
+              <div class="card-3d ${isFlipped ? 'is-flipped' : ''}" data-flip-card="${card.senseId}" tabindex="0" role="button" aria-label="Flip vocabulary card for ${escapeHTML(term)}">
+                <!-- FRONT -->
+                <div class="card-face ${statusClass}">
+                  <div class="card-top-meta">
+                    <span class="pill">${escapeHTML(getCategoryLabel(card.category))}</span>
+                    <span class="pill">${card.depth === 'quick' ? 'Quick' : 'Deep'}</span>
+                  </div>
+                  <div class="card-front-center">
+                    <div class="card-term-row">
+                      <h3 class="card-term">${escapeHTML(term)}</h3>
+                      <button type="button" class="audio-btn" data-speak="${escapeHTML(term)}" aria-label="Pronounce ${escapeHTML(term)}" title="Listen">
+                        ${ICONS.speaker}
+                      </button>
+                    </div>
+                    <p class="card-pos">${escapeHTML(card.pos)}</p>
+                    <div style="margin-top: 14px;">${statusPill}</div>
+                  </div>
+                  <div class="card-flip-hint">Click card to flip for definition &amp; book quote &rarr;</div>
+                </div>
+
+                <!-- BACK -->
+                <div class="card-face card-back ${statusClass}">
+                  <div class="card-back-body">
+                    <div class="card-top-meta">
+                      <strong class="serif" style="font-size: 1.05rem;">${escapeHTML(term)}</strong>
+                      <span class="pill pill-accent">${lvl}</span>
+                    </div>
+                    <p class="card-def">${escapeHTML(card.definition[lvl])}</p>
+                    <div class="quote-box">
+                      <span>&ldquo;${escapeHTML(card.excerpt)}&rdquo;</span>
+                      <button type="button" class="audio-btn" data-speak="${escapeHTML(card.excerpt)}" aria-label="Listen to book excerpt" title="Listen to quote" style="width: 30px; height: 30px;">
+                        ${ICONS.speaker}
+                      </button>
+                    </div>
+                    ${lvl === 'B1' ? `<div class="b1-note"><strong>B1 Note:</strong> ${escapeHTML(card.b1Note)}</div>` : ''}
+                  </div>
+                  <div class="triage-row">
+                    <button type="button" class="triage-btn ${status === 'know' ? 'active-know' : ''}" data-triage="${card.senseId}" data-status="know">&#10003; I know it</button>
+                    <button type="button" class="triage-btn ${status === 'keep' ? 'active-keep' : ''}" data-triage="${card.senseId}" data-status="keep">&#9733; Keep it</button>
+                    <button type="button" class="triage-btn ${status === 'use' ? 'active-use' : ''}" data-triage="${card.senseId}" data-status="use">&#9889; Use it</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const vocabHTML = `
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${ICONS.cards} Personal Vocabulary Vault (Pre-Chapter Triage)</h2>
+                <p class="section-desc">Flip each card to see its story definition and verbatim quote, then sort it into your vault.</p>
+              </div>
+              <span class="pill">${state.depth === 'quick' ? 'Quick Wrap: 5 Core Cards' : 'Deep Wrap: All 8 Cards'}</span>
+            </div>
+            <div class="filter-pills">${filterPillsHTML}</div>
+            <div class="vocab-grid">${cardsHTML}</div>
+          </section>
+        `;
+
+        // 3. Spoiler-Safe Cast of Characters
+        const sortedChars = [...CHARACTERS].sort((a, b) => {
+          if (state.charSort === 'active') {
+            if (a.activeCh1 !== b.activeCh1) return a.activeCh1 ? -1 : 1;
+            return a.significance - b.significance;
+          }
+          if (state.charSort === 'significance') return a.significance - b.significance;
+          return a.appearance - b.appearance;
+        });
+
+        const charCardsHTML = sortedChars.map(ch => {
+          if (ch.minPhase === 'post' && state.phase === 'pre') {
+            return `
+              <div class="char-card locked-placeholder">
+                <div style="color: var(--accent);">${ICONS.lock}</div>
+                <strong class="serif" style="font-size: 1.05rem; color: var(--text-primary);">1 Spoiler-Locked Character</strong>
+                <p style="font-size: 0.86rem;">Unlocks automatically when you switch to <strong>Post-Reading</strong> after finishing Chapter 1.</p>
+              </div>
+            `;
+          }
+
+          const roleText = typeof ch.role.pre === 'object' ? ch.role[state.phase][lvl] : ch.role[lvl];
+          const bioText = ch.bio[state.phase] ? ch.bio[state.phase][lvl] : ch.bio.post[lvl];
+          const isUpdated = state.phase === 'post' && (ch.updatedInPost || ch.minPhase === 'post');
+          const badgeHTML = state.phase === 'post' && ch.updatedInPost
+            ? '<span class="pill pill-keep">Updated in Post-Reading</span>'
+            : state.phase === 'post' && ch.minPhase === 'post'
+            ? '<span class="pill pill-use">Newly Revealed in Ch. 1</span>'
+            : '';
+
+          return `
+            <article class="char-card ${isUpdated ? 'updated' : ''}">
+              <div class="char-head">
+                <div>
+                  <h3 class="char-name">${escapeHTML(ch.name)}</h3>
+                  <p style="font-size: 0.84rem; color: var(--text-muted);">${escapeHTML(roleText)}</p>
+                </div>
+                ${badgeHTML}
+              </div>
+              <p style="font-size: 0.94rem;">${escapeHTML(bioText)}</p>
+              <div class="speech-cue">
+                <span class="info-box-label" style="margin-bottom: 2px;">Speech &amp; Tone Cue</span>
+                ${escapeHTML(ch.speechCue[lvl])}
+              </div>
+              <div class="rel-tags">
+                ${ch.tags.map(t => `<span class="pill">${escapeHTML(t)}</span>`).join('')}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        const castHTML = `
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${ICONS.users} Spoiler-Safe Cast of Characters</h2>
+                <p class="section-desc">
+                  ${state.phase === 'pre'
+                    ? 'Locked to Chapter 1 Start &mdash; zero future plot spoilers.'
+                    : 'Updated to Chapter 1 End &mdash; includes Holmes’s deductions.'}
+                </p>
+              </div>
+              <div class="segmented" role="group" aria-label="Sort Characters">
+                <button type="button" class="seg-btn ${state.charSort === 'active' ? 'active' : ''}" data-char-sort="active">Active in Chapter</button>
+                <button type="button" class="seg-btn ${state.charSort === 'significance' ? 'active' : ''}" data-char-sort="significance">Story Significance</button>
+                <button type="button" class="seg-btn ${state.charSort === 'appearance' ? 'active' : ''}" data-char-sort="appearance">First Appearance</button>
+              </div>
+            </div>
+            <div class="char-grid">${charCardsHTML}</div>
+          </section>
+        `;
+
+        // 4. Scene, Setting & Cultural Brief
+        const visibleFootnotes = SCENE_INFO.footnotes.filter(f => state.depth === 'quick' ? f.depth === 'quick' : true);
+        const footnotesHTML = visibleFootnotes.map(fn => {
+          const isOpen = Boolean(openAccordions[fn.id]);
+          return `
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" data-accordion="${fn.id}" aria-expanded="${isOpen}">
+                <span>${escapeHTML(fn.title)} ${fn.depth === 'deep' ? '<span class="pill" style="margin-left: 8px;">Deep Wrap</span>' : ''}</span>
+                <span>${isOpen ? ICONS.chevronUp : ICONS.chevronDown}</span>
+              </button>
+              ${isOpen ? `<div class="accordion-body"><p>${escapeHTML(fn.body[lvl])}</p></div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const sceneHTML = `
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${ICONS.mapPin} Scene, Setting &amp; Cultural Brief</h2>
+                <p class="section-desc">${escapeHTML(SCENE_INFO.location)}</p>
+              </div>
+              <span class="pill pill-know">${escapeHTML(SCENE_INFO.timeline)}</span>
+            </div>
+            <div class="info-box" style="margin-bottom: 18px;">
+              <span class="info-box-label">20-Second Stage Brief</span>
+              <p>${escapeHTML(SCENE_INFO.brief[lvl])}</p>
+            </div>
+            <div class="accordion-list">${footnotesHTML}</div>
+          </section>
+        `;
+
+        return orientationHTML + vocabHTML + castHTML + sceneHTML;
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDER: TAB 2 — DURING READING
+         ---------------------------------------------------------------------- */
+      function renderDuringTab() {
+        const xraysHTML = SYNTAX_XRAYS.map(xr => {
+          const isOpen = Boolean(openAccordions[xr.id]);
+          return `
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" data-accordion="${xr.id}" aria-expanded="${isOpen}">
+                <span>${escapeHTML(xr.title)}</span>
+                <span>${isOpen ? ICONS.chevronUp : ICONS.chevronDown}</span>
+              </button>
+              ${isOpen ? `
+                <div class="accordion-body">
+                  <div class="quote-box" style="font-size: 0.95rem;">
+                    <span>${escapeHTML(xr.pattern)}</span>
+                  </div>
+                  <div>
+                    <span class="info-box-label">Core Sentence Skeleton</span>
+                    <div class="svo-diagram">
+                      <div class="svo-box svo-s"><small>Subject</small>${escapeHTML(xr.s)}</div>
+                      <span aria-hidden="true" style="font-weight: 800; color: var(--text-muted);">&rarr;</span>
+                      <div class="svo-box svo-v"><small>Verb</small>${escapeHTML(xr.v)}</div>
+                      <span aria-hidden="true" style="font-weight: 800; color: var(--text-muted);">&rarr;</span>
+                      <div class="svo-box svo-o"><small>Object</small>${escapeHTML(xr.o)}</div>
+                    </div>
+                  </div>
+                  <div class="two-col">
+                    <div class="info-box">
+                      <span class="info-box-label">A2 Plain-English Paraphrase</span>
+                      <p>${escapeHTML(xr.a2)}</p>
+                    </div>
+                    <div class="info-box">
+                      <span class="info-box-label">B1 Register &amp; Nuance Note</span>
+                      <p>${escapeHTML(xr.b1)}</p>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const fogItemsHTML = state.fogMarkers.length === 0
+          ? '<p style="font-size: 0.9rem; color: var(--text-muted); text-align: center; padding: 14px;">No fog markers logged yet. Drop one whenever a paragraph feels dense.</p>'
+          : state.fogMarkers.map(m => `
+              <div class="fog-item ${m.resolved ? 'resolved' : ''}">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <span class="pill pill-accent">~${m.percent}% through Ch. 1</span>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">${escapeHTML(m.time)}</span>
+                    ${m.resolved ? '<span class="pill pill-know">&#10003; Resolved</span>' : ''}
+                  </div>
+                  <p style="font-size: 0.95rem;">${escapeHTML(m.note)}</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <button type="button" class="btn-secondary" data-fog-toggle="${m.id}">
+                    ${m.resolved ? 'Reopen' : 'Mark Resolved'}
+                  </button>
+                  <button type="button" class="btn-danger" data-fog-delete="${m.id}" aria-label="Delete fog marker">Delete</button>
+                </div>
+              </div>
+            `).join('');
+
+        return `
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${ICONS.eye} Syntax &ldquo;X-Ray&rdquo; Spotlights</h2>
+                <p class="section-desc">Expand any dense Victorian sentence to strip it down to its core Subject &rarr; Verb &rarr; Object skeleton.</p>
+              </div>
+            </div>
+            <div class="accordion-list">${xraysHTML}</div>
+          </section>
+
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${ICONS.bookmark} The &ldquo;Fog Marker&rdquo; Quick-Log</h2>
+                <p class="section-desc">Bookmark a confusing spot without stopping your reading flow, then resolve it after the chapter.</p>
+              </div>
+            </div>
+
+            <form id="fogForm" class="form-box">
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px;">
+                  <label for="fogRange">Approximate Chapter Progress</label>
+                  <span id="fogRangeValue" style="color: var(--accent);">${fogSliderVal}%</span>
+                </div>
+                <input id="fogRange" type="range" min="0" max="100" step="5" value="${fogSliderVal}" style="width: 100%; accent-color: var(--accent);" />
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <input id="fogNoteInput" type="text" class="input-text" style="flex: 1; min-width: 220px;" placeholder="Optional quick note (e.g., 'coffee-pot reflection joke')..." />
+                <button type="submit" class="btn-primary">Drop Fog Marker</button>
+              </div>
+            </form>
+
+            <div class="fog-list">${fogItemsHTML}</div>
+          </section>
+        `;
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDER: TAB 3 — AFTER READING (SPOILER-GATED)
+         ---------------------------------------------------------------------- */
+      function renderAfterTab() {
+        if (state.phase === 'pre') {
+          return `
+            <section class="panel spoiler-shield">
+              <div class="shield-icon">${ICONS.shield}</div>
+              <h2 class="serif" style="font-size: 1.65rem;">Spoiler Shield Active</h2>
+              <p style="color: var(--text-secondary); max-width: 480px;">
+                The Subtext &amp; Tone Decoder, &ldquo;Use It&rdquo; Activation Studio, and Chapter 2 Prediction Bet stay locked while you are in <strong>Pre-Reading</strong> mode.
+              </p>
+              <button type="button" id="unlockPostBtn" class="btn-primary" style="padding: 13px 24px; font-size: 0.96rem;">
+                I’ve Finished Chapter 1 &mdash; Unlock Post-Reading
+              </button>
+            </section>
+          `;
+        }
+
+        const lvl = state.level;
+
+        // 1. Subtext & Tone Decoder
+        const subtextHTML = SUBTEXT_ITEMS.map(item => {
+          const isOpen = Boolean(openAccordions[item.id]);
+          return `
+            <div class="accordion-item">
+              <button type="button" class="accordion-trigger" data-accordion="${item.id}" aria-expanded="${isOpen}">
+                <span>${escapeHTML(item.title)}</span>
+                <span>${isOpen ? ICONS.chevronUp : ICONS.chevronDown}</span>
+              </button>
+              ${isOpen ? `
+                <div class="accordion-body">
+                  <div class="two-col">
+                    <div class="info-box">
+                      <span class="info-box-label">What Was Literally Said</span>
+                      <p>${escapeHTML(item.literal)}</p>
+                    </div>
+                    <div class="info-box" style="border-color: var(--accent);">
+                      <span class="info-box-label">What Was Actually Happening (${lvl})</span>
+                      <p>${escapeHTML(item.subtext[lvl])}</p>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // 2. "Use It" Activation Studio
+        const flaggedUseCards = VOCAB_CARDS.filter(c => state.vault[c.senseId] === 'use');
+        const activeTargetCards = flaggedUseCards.length > 0
+          ? flaggedUseCards
+          : VOCAB_CARDS.slice(0, 3); // Quick sample chips if none flagged yet
+
+        const chipsHTML = activeTargetCards.map(c => {
+          const matched = c.matchRoots.some(r => state.activationText.toLowerCase().includes(r.toLowerCase()));
+          return `
+            <span class="word-chip ${matched ? 'matched' : ''}" data-chip-id="${c.senseId}">
+              ${matched ? '&#10003;' : '&#9889;'} ${escapeHTML(c.term[lvl])}
+            </span>
+          `;
+        }).join('');
+
+        const promptText = lvl === 'A2'
+          ? 'Guided A2 Frame: "I was surprised that Holmes knew so much from the _____ words on the stick. If I were Watson, I would feel _____ because..."'
+          : 'Open B1 Prompt: In 2–3 sentences, would you enjoy living with a friend like Sherlock Holmes, or would his teasing frustrate you? Weave in your target words above.';
+
+        // 3. Chapter 2 Prediction Bet
+        const predictionBlockHTML = state.predictionLocked
+          ? `
+            <div class="prediction-sealed">
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                <span class="pill pill-keep">&#128274; Locked for Ch. 2 Reveal &middot; ${escapeHTML(state.predictionTime)}</span>
+                <button type="button" id="editPredictionBtn" class="btn-secondary">Edit / Unlock</button>
+              </div>
+              <p class="serif" style="font-size: 1.08rem; font-style: italic;">&ldquo;${escapeHTML(state.predictionText)}&rdquo;</p>
+            </div>
+          `
+          : `
+            <form id="predictionForm" style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <input id="predictionInput" type="text" class="input-text" style="flex: 1; min-width: 240px;" value="${escapeHTML(state.predictionText)}" placeholder="Type your 1-sentence guess before starting Chapter 2..." />
+              <button type="submit" class="btn-primary">Lock In Prediction</button>
+            </form>
+          `;
+
+        return `
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">${ICONS.sparkle} Subtext &amp; Tone Decoder</h2>
+                <p class="section-desc">Compare literal Victorian phrasing against the hidden humor and foreshadowing underneath.</p>
+              </div>
+              <span class="pill pill-accent">${lvl} Explanations</span>
+            </div>
+            <div class="accordion-list">${subtextHTML}</div>
+          </section>
+
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">&#9889; &ldquo;Use It&rdquo; Activation Studio</h2>
+                <p class="section-desc">
+                  ${flaggedUseCards.length > 0
+                    ? 'Your flagged "Use It" words light up green as you weave them into your writing.'
+                    : 'No words flagged as "Use It" yet (showing 3 sample Chapter 1 words—flag your own in Tab 1 anytime).'}
+                </p>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div id="activationChips" class="chip-row">${chipsHTML}</div>
+              <div class="info-box">
+                <span class="info-box-label">${lvl} Writing Prompt</span>
+                <p>${escapeHTML(promptText)}</p>
+              </div>
+              <textarea id="activationTextarea" class="input-textarea" placeholder="Write your 2–3 sentence reaction here...">${escapeHTML(state.activationText)}</textarea>
+              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <span id="activationSavedMsg" style="font-size: 0.85rem; color: var(--know-text); font-weight: 600;">
+                  ${state.activationSavedAt ? `&#10003; Response saved at ${escapeHTML(state.activationSavedAt)}` : ''}
+                </span>
+                <button type="button" id="saveActivationBtn" class="btn-primary">Save Response</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title">Chapter 2 Prediction Bet</h2>
+                <p class="section-desc">Dr. Mortimer has just rung the bell with his dog. Why does a country doctor urgently need Holmes?</p>
+              </div>
+            </div>
+            ${predictionBlockHTML}
+          </section>
+        `;
+      }
+
+      /* ----------------------------------------------------------------------
+         RENDER: SLIDE-OVER VOCABULARY VAULT DRAWER
+         ---------------------------------------------------------------------- */
+      function renderVaultDrawer() {
+        const backdrop = document.getElementById('drawerBackdrop');
+        const drawer = document.getElementById('vaultDrawer');
+        backdrop.classList.toggle('open', vaultDrawerOpen);
+        drawer.classList.toggle('open', vaultDrawerOpen);
+        drawer.setAttribute('aria-hidden', String(!vaultDrawerOpen));
+
+        document.querySelectorAll('[data-vault-filter]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.vaultFilter === state.vaultFilter);
+        });
+
+        const triagedCards = VOCAB_CARDS.filter(c => {
+          const st = state.vault[c.senseId];
+          if (!st) return false;
+          return state.vaultFilter === 'all' || st === state.vaultFilter;
+        });
+
+        const body = document.getElementById('drawerBody');
+        if (triagedCards.length === 0) {
+          body.innerHTML = `
+            <div style="text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 0.92rem;">
+              No words in this vault view yet.<br/>Flip cards in <strong>Before Reading</strong> and select Know, Keep, or Use.
+            </div>
+          `;
+        } else {
+          body.innerHTML = triagedCards.map(c => {
+            const st = state.vault[c.senseId];
+            const term = c.term[state.level];
+            return `
+              <div class="vault-item">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                  <div>
+                    <strong class="serif" style="font-size: 1.05rem;">${escapeHTML(term)}</strong>
+                    <div class="sense-id">${escapeHTML(c.senseId)}</div>
+                  </div>
+                  <button type="button" class="audio-btn" data-speak="${escapeHTML(term)}" aria-label="Pronounce ${escapeHTML(term)}">${ICONS.speaker}</button>
+                </div>
+                <p style="font-size: 0.86rem; color: var(--text-secondary);">${escapeHTML(c.definition[state.level])}</p>
+                <div><span class="pill">Ch. 1 &middot; Hound of the Baskervilles</span></div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border);">
+                  <button type="button" class="triage-btn ${st === 'know' ? 'active-know' : ''}" data-vault-set="${c.senseId}" data-status="know">Know</button>
+                  <button type="button" class="triage-btn ${st === 'keep' ? 'active-keep' : ''}" data-vault-set="${c.senseId}" data-status="keep">Keep</button>
+                  <button type="button" class="triage-btn ${st === 'use' ? 'active-use' : ''}" data-vault-set="${c.senseId}" data-status="use">Use</button>
+                  <button type="button" class="triage-btn" data-vault-set="${c.senseId}" data-status="remove" style="margin-left: auto;">Remove</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Two-step inline reset control (no browser confirm/alert)
+        const resetWrap = document.getElementById('resetControlWrap');
+        if (!confirmResetStep) {
+          resetWrap.innerHTML = `<button type="button" id="initResetBtn" class="btn-danger">Reset All</button>`;
+        } else {
+          resetWrap.innerHTML = `
+            <div style="display: flex; gap: 6px;">
+              <button type="button" id="cancelResetBtn" class="btn-secondary" style="padding: 7px 10px;">Cancel</button>
+              <button type="button" id="confirmResetBtn" class="btn-danger">Confirm Reset?</button>
+            </div>
+          `;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         MASTER RENDER & EVENT BINDING
+         ---------------------------------------------------------------------- */
+      function renderApp() {
+        syncChrome();
+        const main = document.getElementById('appMain');
+        if (state.activeTab === 'before') {
+          main.innerHTML = renderBeforeTab();
+        } else if (state.activeTab === 'during') {
+          main.innerHTML = renderDuringTab();
+        } else {
+          main.innerHTML = renderAfterTab();
+        }
+        renderVaultDrawer();
+      }
+
+      // Live update activation chips without re-rendering textarea (keeps cursor steady)
+      function updateActivationChipsLive(text) {
+        const chipsWrap = document.getElementById('activationChips');
+        if (!chipsWrap) return;
+        const flaggedUseCards = VOCAB_CARDS.filter(c => state.vault[c.senseId] === 'use');
+        const activeTargetCards = flaggedUseCards.length > 0 ? flaggedUseCards : VOCAB_CARDS.slice(0, 3);
+        chipsWrap.innerHTML = activeTargetCards.map(c => {
+          const matched = c.matchRoots.some(r => text.toLowerCase().includes(r.toLowerCase()));
+          return `
+            <span class="word-chip ${matched ? 'matched' : ''}">
+              ${matched ? '&#10003;' : '&#9889;'} ${escapeHTML(c.term[state.level])}
+            </span>
+          `;
+        }).join('');
+      }
+
+      /* ----------------------------------------------------------------------
+         GLOBAL EVENT DELEGATION
+         ---------------------------------------------------------------------- */
+      document.addEventListener('click', function (e) {
+        const target = e.target;
+
+        // 1. Audio pronunciation (stops propagation so card does not flip)
+        const speakBtn = target.closest('[data-speak]');
+        if (speakBtn) {
+          e.stopPropagation();
+          speak(speakBtn.dataset.speak);
+          return;
+        }
+
+        // 2. Card triage buttons (stops propagation so card does not flip)
+        const triageBtn = target.closest('[data-triage]');
+        if (triageBtn) {
+          e.stopPropagation();
+          const senseId = triageBtn.dataset.triage;
+          const nextStatus = triageBtn.dataset.status;
+          if (state.vault[senseId] === nextStatus) {
+            delete state.vault[senseId];
+          } else {
+            state.vault[senseId] = nextStatus;
+          }
+          saveState();
+          renderApp();
+          return;
+        }
+
+        // 3. 3D Card Flip
+        const flipCard = target.closest('[data-flip-card]');
+        if (flipCard) {
+          const id = flipCard.dataset.flipCard;
+          flippedCards[id] = !flippedCards[id];
+          flipCard.classList.toggle('is-flipped', flippedCards[id]);
+          return;
+        }
+
+        // 4. Global Controls: Level / Depth / Phase / Tab
+        const levelBtn = target.closest('[data-level]');
+        if (levelBtn) {
+          state.level = levelBtn.dataset.level;
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const depthBtn = target.closest('[data-depth]');
+        if (depthBtn) {
+          state.depth = depthBtn.dataset.depth;
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const phaseBtn = target.closest('[data-phase]');
+        if (phaseBtn) {
+          state.phase = phaseBtn.dataset.phase;
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const tabBtn = target.closest('[data-tab]');
+        if (tabBtn) {
+          state.activeTab = tabBtn.dataset.tab;
+          saveState();
+          renderApp();
+          return;
+        }
+
+        // 5. Theme Toggle
+        if (target.closest('#themeToggleBtn')) {
+          state.theme = state.theme === 'light' ? 'dark' : 'light';
+          saveState();
+          syncChrome();
+          return;
+        }
+
+        // 6. Vault Drawer Open / Close
+        if (target.closest('#openVaultBtn')) {
+          vaultDrawerOpen = true;
+          confirmResetStep = false;
+          renderVaultDrawer();
+          return;
+        }
+        if (target.closest('#closeVaultBtn') || target.id === 'drawerBackdrop') {
+          vaultDrawerOpen = false;
+          confirmResetStep = false;
+          renderVaultDrawer();
+          return;
+        }
+
+        // 7. Vocab Category Filter & Character Sort
+        const vocabFilterBtn = target.closest('[data-vocab-filter]');
+        if (vocabFilterBtn && !vocabFilterBtn.disabled) {
+          state.vocabFilter = vocabFilterBtn.dataset.vocabFilter;
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const charSortBtn = target.closest('[data-char-sort]');
+        if (charSortBtn) {
+          state.charSort = charSortBtn.dataset.charSort;
+          saveState();
+          renderApp();
+          return;
+        }
+
+        // 8. Accordions (Footnotes, X-Rays, Subtext)
+        const accBtn = target.closest('[data-accordion]');
+        if (accBtn) {
+          const id = accBtn.dataset.accordion;
+          openAccordions[id] = !openAccordions[id];
+          renderApp();
+          return;
+        }
+
+        // 9. Fog Marker Actions
+        const fogToggle = target.closest('[data-fog-toggle]');
+        if (fogToggle) {
+          const id = fogToggle.dataset.fogToggle;
+          state.fogMarkers = state.fogMarkers.map(m => m.id === id ? Object.assign({}, m, { resolved: !m.resolved }) : m);
+          saveState();
+          renderApp();
+          return;
+        }
+
+        const fogDelete = target.closest('[data-fog-delete]');
+        if (fogDelete) {
+          const id = fogDelete.dataset.fogDelete;
+          state.fogMarkers = state.fogMarkers.filter(m => m.id !== id);
+          saveState();
+          renderApp();
+          return;
+        }
+
+        // 10. Spoiler Shield Unlock
+        if (target.closest('#unlockPostBtn')) {
+          state.phase = 'post';
+          saveState();
+          renderApp();
+          return;
+        }
+
+        // 11. Activation Save & Prediction Edit
+        if (target.closest('#saveActivationBtn')) {
+          state.activationSavedAt = nowTime();
+          saveState();
+          const msg = document.getElementById('activationSavedMsg');
+          if (msg) msg.innerHTML = `&#10003; Response saved at ${escapeHTML(state.activationSavedAt)}`;
+          return;
+        }
+
+        if (target.closest('#editPredictionBtn')) {
+          state.predictionLocked = false;
+          saveState();
+          renderApp();
+          return;
+        }
+
+        // 12. Vault Drawer Filter / Inline Status / Export / Two-Step Reset
+        const vFilterBtn = target.closest('[data-vault-filter]');
+        if (vFilterBtn) {
+          state.vaultFilter = vFilterBtn.dataset.vaultFilter;
+          saveState();
+          renderVaultDrawer();
+          return;
+        }
+
+        const vSetBtn = target.closest('[data-vault-set]');
+        if (vSetBtn) {
+          const senseId = vSetBtn.dataset.vaultSet;
+          const st = vSetBtn.dataset.status;
+          if (st === 'remove') {
+            delete state.vault[senseId];
+          } else {
+            state.vault[senseId] = st;
+          }
+          saveState();
+          renderApp();
+          return;
+        }
+
+        if (target.closest('#exportVaultBtn')) {
+          const exportPayload = {
+            schemaVersion: '1.0.0',
+            exportedAt: new Date().toISOString(),
+            bookId: 'doyle-hound-baskervilles-1902',
+            chapter: 1,
+            preferences: { level: state.level, depth: state.depth, theme: state.theme },
+            vocabularyVault: state.vault,
+            fogMarkers: state.fogMarkers,
+            activationResponse: state.activationText,
+            predictionBet: { text: state.predictionText, locked: state.predictionLocked }
+          };
+          const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'learner-vault.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          return;
+        }
+
+        if (target.closest('#initResetBtn')) {
+          confirmResetStep = true;
+          renderVaultDrawer();
+          return;
+        }
+        if (target.closest('#cancelResetBtn')) {
+          confirmResetStep = false;
+          renderVaultDrawer();
+          return;
+        }
+        if (target.closest('#confirmResetBtn')) {
+          state = Object.assign({}, DEFAULT_STATE, { theme: state.theme });
+          flippedCards = {};
+          confirmResetStep = false;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+          renderApp();
+          return;
+        }
+      });
+
+      // Keyboard accessibility for 3D card flip
+      document.addEventListener('keydown', function (e) {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-flip-card]')) {
+          e.preventDefault();
+          const id = e.target.dataset.flipCard;
+          flippedCards[id] = !flippedCards[id];
+          e.target.classList.toggle('is-flipped', flippedCards[id]);
+        }
+        if (e.key === 'Escape' && vaultDrawerOpen) {
+          vaultDrawerOpen = false;
+          confirmResetStep = false;
+          renderVaultDrawer();
+        }
+      });
+
+      // Input listeners (Fog Slider & Live Activation Studio)
+      document.addEventListener('input', function (e) {
+        if (e.target.id === 'fogRange') {
+          fogSliderVal = Number(e.target.value);
+          const valEl = document.getElementById('fogRangeValue');
+          if (valEl) valEl.textContent = fogSliderVal + '%';
+        }
+        if (e.target.id === 'activationTextarea') {
+          state.activationText = e.target.value;
+          saveState();
+          updateActivationChipsLive(state.activationText);
+        }
+      });
+
+      // Form submissions (Fog Marker & Prediction Bet)
+      document.addEventListener('submit', function (e) {
+        if (e.target.id === 'fogForm') {
+          e.preventDefault();
+          const input = document.getElementById('fogNoteInput');
+          const note = input ? input.value.trim() : '';
+          state.fogMarkers.unshift({
+            id: 'fog-' + Date.now(),
+            percent: fogSliderVal,
+            note: note || 'Flagged for quick post-chapter review.',
+            time: nowTime(),
+            resolved: false
+          });
+          saveState();
+          renderApp();
+        }
+
+        if (e.target.id === 'predictionForm') {
+          e.preventDefault();
+          const input = document.getElementById('predictionInput');
+          const val = input ? input.value.trim() : '';
+          if (!val) return;
+          state.predictionText = val;
+          state.predictionLocked = true;
+          state.predictionTime = nowTime();
+          saveState();
+          renderApp();
+        }
+      });
+
+      // Initial render
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
