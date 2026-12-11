@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Define It in English! — A1–A2 EFL Lesson</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg: #FAF5E8;
+      --surface: #FFFDF7;
+      --border: #E5D8BA;
+      --pill: #F2E7CC;
+      --ink: #261F15;
+      --muted: #6B5E49;
+      --accent: #B87B0E;
+      --accent-hover: #966208;
+      --accent-ink: #FFFDF7;
+      --wash: #F6E5BA;
+      --shadow: 0 8px 30px rgba(38, 31, 21, 0.06);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-heading: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --scale: 1;
+    }
+
+    [data-theme="dark"] {
+      --bg: #15130F;
+      --surface: #1F1C16;
+      --border: #363024;
+      --pill: #2B261D;
+      --ink: #F5EFE2;
+      --muted: #ADA18C;
+      --accent: #E6AC3C;
+      --accent-hover: #F2BE54;
+      --accent-ink: #15130F;
+      --wash: rgba(230, 172, 60, 0.15);
+      --shadow: 0 10px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    /* ==========================================================================
+       BASE & RESET
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       TOP PROGRESS BAR & HEADER NAVIGATION
+       ========================================================================== */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      z-index: 100;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 4px;
+      z-index: 90;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: var(--pill);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: var(--accent-ink);
+    }
+
+    .btn-active {
+      background: var(--wash);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-icon {
+      padding: 0.5rem 0.7rem;
+    }
+
+    .page-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B5E49' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 0.75rem center;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 2.25rem 0.5rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      max-width: min(320px, 60vw);
+      text-overflow: ellipsis;
+      transition: border-color 0.18s ease, background-color 0.25s ease;
+    }
+
+    .page-select:hover {
+      border-color: var(--accent);
+    }
+
+    .font-controls {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .font-controls button {
+      border: none;
+      background: transparent;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: background 0.15s ease;
+    }
+
+    .font-controls button:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .font-controls button:hover:not(:disabled) {
+      background: var(--pill);
+    }
+
+    .font-controls button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       MAIN STAGE & PAGE TRANSITIONS
+       ========================================================================== */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 6rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .page-view {
+      animation: fadeSlide 0.28s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 2.5rem;
+      box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* ==========================================================================
+       PAGE 0: INDEX PAGE
+       ========================================================================== */
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--wash);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .lesson-flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .flow-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+      padding: 1rem 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .flow-pill:hover {
+      border-color: var(--accent);
+      background: var(--wash);
+      transform: translateY(-2px);
+    }
+
+    .flow-step {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .flow-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .teacher-notes-wrap {
+      margin-bottom: 1.75rem;
+      text-align: center;
+    }
+
+    .teacher-drawer {
+      margin-top: 0.85rem;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      font-size: 0.98rem;
+      color: var(--muted);
+      display: none;
+    }
+
+    .teacher-drawer.open {
+      display: block;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .teacher-drawer h3 {
+      font-family: var(--font-heading);
+      color: var(--ink);
+      font-size: 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .teacher-drawer ol {
+      padding-left: 1.35rem;
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .teacher-drawer strong {
+      color: var(--ink);
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+    }
+
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .cat-card-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .cat-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .cat-name {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 0.1rem;
+    }
+
+    .cat-q {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .cat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .cat-item-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0.42rem 0.6rem;
+      font-size: 0.94rem;
+      font-weight: 500;
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+    }
+
+    .cat-item-btn:hover {
+      background: var(--pill);
+      border-color: var(--border);
+      color: var(--accent);
+    }
+
+    .cat-item-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 1.4rem;
+    }
+
+    /* ==========================================================================
+       PAGE 1: WARM-UP
+       ========================================================================== */
+    .warmup-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .warmup-header h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      margin-bottom: 0.65rem;
+    }
+
+    .warmup-lead {
+      font-size: 1.45rem;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .demo-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .clue-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .clue-row {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .clue-row:hover {
+      border-color: var(--accent);
+    }
+
+    .clue-row.revealed {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--surface);
+      cursor: default;
+    }
+
+    .clue-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .clue-text {
+      font-size: 1.65rem;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .clue-placeholder {
+      font-size: 1.2rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .reveal-box {
+      text-align: center;
+      padding-top: 0.5rem;
+    }
+
+    .answer-banner {
+      display: inline-block;
+      font-family: var(--font-heading);
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--wash);
+      border: 2px solid var(--accent);
+      padding: 0.6rem 2rem;
+      border-radius: var(--radius-md);
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       PAGES 2–31: STRATEGY PAGES
+       ========================================================================== */
+    .strategy-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .cat-badge {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      background: var(--wash);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .cat-question {
+      font-family: var(--font-heading);
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--muted);
+    }
+
+    .strategy-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2.1rem, 4.5vw, 3.15rem);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 1.75rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+
+    .strategy-num {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .frames-box {
+      background: var(--wash);
+      border-left: 5px solid var(--accent);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .frame-line {
+      font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .frame-line + .frame-line {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    .slot {
+      display: inline-block;
+      padding: 0.02em 0.45em;
+      margin: 0 0.08em;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.9em;
+    }
+
+    .blank-line {
+      display: inline-block;
+      min-width: 3.2em;
+      border-bottom: 3px solid var(--accent);
+      margin: 0 0.15em;
+      transform: translateY(-2px);
+    }
+
+    .examples-section {
+      margin-bottom: 2rem;
+    }
+
+    .example-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .example-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.1rem;
+      padding: 1.15rem 1.35rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .word-badge {
+      flex-shrink: 0;
+      min-width: 145px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      transition: all 0.2s ease;
+    }
+
+    .word-badge:hover {
+      background: var(--wash);
+    }
+
+    .word-badge.masked {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .word-badge.masked:hover {
+      background: var(--accent-hover);
+    }
+
+    .example-sentence {
+      font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--ink);
+      padding-top: 0.15rem;
+    }
+
+    .try-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .try-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .try-pills {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .try-pill {
+      background: var(--pill);
+      border: 1px solid var(--border);
+      padding: 0.45rem 1.1rem;
+      border-radius: 999px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       PAGE 32: RULE OF THREE WORKSHOP
+       ========================================================================== */
+    .r3-word-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .r3-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .r3-target {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .r3-blocks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .r3-block {
+      background: var(--bg);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-height: 165px;
+      transition: all 0.2s ease;
+    }
+
+    .r3-block:hover {
+      border-color: var(--accent);
+    }
+
+    .r3-block.revealed {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .r3-block-role {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .r3-block-tag {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--pill);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .r3-block-text {
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin-top: auto;
+    }
+
+    .r3-combined {
+      background: var(--wash);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1.75rem;
+      text-align: center;
+    }
+
+    .r3-combined-text {
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 0.5rem;
+    }
+
+    .r3-combined-tags {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       PAGE 33: HOT SEAT SPEAKING CHALLENGE
+       ========================================================================== */
+    .hotseat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .hotseat-word-card {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.75rem 1.5rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .hotseat-cat-tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      background: var(--wash);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .hotseat-word {
+      font-family: var(--font-heading);
+      font-size: clamp(3rem, 7vw, 5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      animation: popIn 0.22s ease;
+    }
+
+    .hotseat-hints {
+      max-width: 700px;
+      margin: 0 auto 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      text-align: left;
+    }
+
+    .hint-item {
+      font-size: 1.15rem;
+      font-weight: 600;
+      padding: 0.35rem 0;
+    }
+
+    .hint-item span {
+      color: var(--accent);
+      font-weight: 800;
+      margin-right: 0.4rem;
+    }
+
+    .hotseat-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .hotseat-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    .control-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .timer-display {
+      font-size: 2.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .timer-display.urgent {
+      color: #C53030;
+    }
+
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      width: 100%;
+    }
+
+    .team-box {
+      text-align: center;
+      flex: 1;
+    }
+
+    .team-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .team-score {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.15;
+      margin: 0.25rem 0 0.5rem;
+    }
+
+    /* ==========================================================================
+       BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 90;
+    }
+
+    .page-counter {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .page-counter:hover {
+      background: var(--pill);
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .lesson-flow {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .r3-blocks {
+        grid-template-columns: 1fr;
+      }
+      .hotseat-controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stage {
+        padding: 1.25rem 0.9rem 5.5rem;
+      }
+      .card {
+        padding: 1.5rem 1.25rem;
+      }
+      .category-grid, .lesson-flow {
+        grid-template-columns: 1fr;
+      }
+      .example-item {
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+      .word-badge {
+        min-width: unset;
+        align-self: flex-start;
+      }
+      .top-bar {
+        padding: 0.6rem 0.85rem;
+      }
+      .btn-label-hide-sm {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Top Progress Bar -->
+  <div class="progress-track" aria-hidden="true">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Minimalist Top Navigation Bar -->
+  <header class="top-bar">
+    <div class="nav-left">
+      <button class="btn" id="btnIndex" title="Go to Index (I)" aria-label="Go to Index">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <span>Index</span>
+      </button>
+      <select class="page-select" id="pageSelect" aria-label="Jump to lesson page"></select>
+    </div>
+
+    <div class="nav-right">
+      <button class="btn" id="btnQuizMode" title="Hide target words in examples for guessing">
+        <svg id="quizIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        <span class="btn-label-hide-sm" id="quizLabel">Hide Words</span>
+      </button>
+
+      <div class="font-controls" role="group" aria-label="Font size controls">
+        <button id="btnFontDown" title="Decrease font size">A-</button>
+        <button id="btnFontUp" title="Increase font size">A+</button>
+      </div>
+
+      <button class="btn btn-icon" id="btnTheme" title="Toggle Parchment / Dark Mode (T)" aria-label="Toggle theme">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Stage -->
+  <main class="stage" id="stage" aria-live="polite"></main>
+
+  <!-- Minimalist Bottom Navigation Bar -->
+  <footer class="bottom-bar">
+    <button class="btn" id="btnPrev" aria-label="Previous page">
+      <span>&larr; Previous</span>
+    </button>
+    <button class="page-counter" id="pageCounter" title="Back to Index">Page 1 of 34</button>
+    <button class="btn btn-primary" id="btnNext" aria-label="Next page">
+      <span>Next &rarr;</span>
+    </button>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       COMPLETE LESSON DATA (34 PAGES)
+       ========================================================================== */
+    const CATEGORIES = [
+      { id: 1, name: "Category & Connection", question: "What group is it in?" },
+      { id: 2, name: "Function & Action", question: "What does it do?" },
+      { id: 3, name: "Place, Time & Situation", question: "Where and when?" },
+      { id: 4, name: "Look, Feel & Senses", question: "How do you sense it?" },
+      { id: 5, name: "Parts, Wholes & Contents", question: "How is it built?" },
+      { id: 6, name: "Stories, Context & Scales", question: "How do we use it in life?" }
+    ];
+
+    const STRATEGIES = [
+      // Category 1
+      { num: 1, cat: 1, title: "The Category Trick", frames: ["It's a kind of ___.", "It's a type of ___."], examples: [{ word: "Mango", text: "It's a kind of sweet yellow fruit." }, { word: "Violin", text: "It's a type of musical instrument." }], tryIt: ["Apple", "Guitar", "Dog"] },
+      { num: 2, cat: 1, title: 'The "Like X, But..." Trick', frames: ["It's like a [X], but ___.", "It's similar to a [X], but ___."], examples: [{ word: "Zebra", text: "It's like a horse, but it has black and white stripes." }, { word: "Boot", text: "It's like a shoe, but it is taller and covers your ankle." }], tryIt: ["Tiger", "Laptop", "Sofa"] },
+      { num: 3, cat: 1, title: "The Opposite Trick", frames: ["It's the opposite of ___.", "It means not ___."], examples: [{ word: "Empty", text: "It's the opposite of full." }, { word: "Whisper", text: "It's the opposite of shout." }], tryIt: ["Heavy", "Cheap", "Awake"] },
+      { num: 4, cat: 1, title: "The Same-Meaning Trick", frames: ["It's another word for ___.", "It means the same as ___."], examples: [{ word: "Huge", text: "It's another word for very big." }, { word: "Start", text: "It means the same as begin." }], tryIt: ["Tiny", "Fast", "Happy"] },
+      { num: 5, cat: 1, title: "The Example Trick", frames: ["For example, [X], [Y], and [Z].", "Things like [X] and [Y]."], examples: [{ word: "Furniture", text: "Things in a house, for example, a table, a chair, and a bed." }, { word: "Dessert", text: "Sweet food after dinner, like cake or ice cream." }], tryIt: ["Fruit", "Sports", "Clothes"] },
+
+      // Category 2
+      { num: 6, cat: 2, title: "The Tool / Use Trick", frames: ["It's something you use to ___.", "You use it for [verb-ing]."], examples: [{ word: "Scissors", text: "It's something you use to cut paper." }, { word: "Toothbrush", text: "You use it for cleaning your teeth." }], tryIt: ["Spoon", "Key", "Eraser"] },
+      { num: 7, cat: 2, title: "The Problem-Solver Trick", frames: ["You need it when ___.", "It helps you ___."], examples: [{ word: "Umbrella", text: "You need it when it rains so you stay dry." }, { word: "Glasses", text: "They help you see better." }], tryIt: ["Map", "Medicine", "Flashlight"] },
+      { num: 8, cat: 2, title: "The Self-Action Trick", frames: ["It's something that [verb] ___.", "An animal that [verb] ___."], examples: [{ word: "Alarm clock", text: "It's something that makes a loud noise to wake you up." }, { word: "Kangaroo", text: "It's an animal that jumps very high." }], tryIt: ["Fan", "Frog", "Airplane"] },
+      { num: 9, cat: 2, title: "The Body & Manner Trick", frames: ["It's when you [action] with your [body part].", "It's to [simple verb] + [how]."], examples: [{ word: "Kick", text: "It's when you hit something with your foot." }, { word: "Sprint", text: "It's to run very, very fast." }], tryIt: ["Clap", "Wave", "Crawl"] },
+      { num: 10, cat: 2, title: "The Person / Job Trick", frames: ["It's a person who ___.", "Someone who works in ___."], examples: [{ word: "Chef", text: "It's a person who cooks food in a restaurant." }, { word: "Dentist", text: "Someone who takes care of your teeth." }], tryIt: ["Pilot", "Teacher", "Firefighter"] },
+
+      // Category 3
+      { num: 11, cat: 3, title: "The Location Trick", frames: ["You can find it in / at / on ___.", "It lives in ___."], examples: [{ word: "Pillow", text: "You can find it on a bed." }, { word: "Whale", text: "It's a huge animal that lives in the ocean." }], tryIt: ["Camel", "Soap", "Chalkboard"] },
+      { num: 12, cat: 3, title: "The Place-Purpose Trick", frames: ["It's a place where you can ___.", "You go there to ___."], examples: [{ word: "Library", text: "It's a place where you can borrow books and read quietly." }, { word: "Bakery", text: "You go there to buy fresh bread and cakes." }], tryIt: ["Hospital", "Cinema", "Gym"] },
+      { num: 13, cat: 3, title: "The Time & Routine Trick", frames: ["You eat / wear / do it in the morning / at night.", "It happens on [day/time]."], examples: [{ word: "Breakfast", text: "It's the food you eat in the morning." }, { word: "Pajamas", text: "They are clothes you wear at night when you sleep." }], tryIt: ["Dinner", "Weekend", "Midnight"] },
+      { num: 14, cat: 3, title: "The Weather & Season Trick", frames: ["You wear / use / see it when it's [cold/hot/rainy]."], examples: [{ word: "Scarf", text: "You wear it around your neck when it's cold." }, { word: "Rainbow", text: "You see colors in the sky when it's sunny and rainy." }], tryIt: ["Sunglasses", "Coat", "Sandals"] },
+      { num: 15, cat: 3, title: "The Before & After Trick", frames: ["It happens before / after ___.", "You feel this when ___."], examples: [{ word: "Thirsty", text: "You feel this when you need to drink water." }, { word: "Receipt", text: "It's the paper you get after you pay for something." }], tryIt: ["Hungry", "Tired", "Graduation"] },
+
+      // Category 4
+      { num: 16, cat: 4, title: "The Size & Shape Trick", frames: ["It's [big / small / long / round / flat] ___."], examples: [{ word: "Coin", text: "It's small, round, and flat money." }, { word: "Giraffe", text: "It's a very tall animal with a long neck." }], tryIt: ["Ball", "Ruler", "Ant"] },
+      { num: 17, cat: 4, title: "The Color & Pattern Trick", frames: ["It's usually [color] ___.", "It has [stripes / spots]."], examples: [{ word: "Snow", text: "It's white and cold, and it falls from the sky." }, { word: "Ladybug", text: "It's a tiny red insect with black spots." }], tryIt: ["Panda", "Banana", "Grass"] },
+      { num: 18, cat: 4, title: "The Material Trick", frames: ["It's made of [wood / glass / paper / metal / plastic]."], examples: [{ word: "Window", text: "It's made of glass, and you can look through it." }, { word: "Sweater", text: "It's warm clothing made of wool." }], tryIt: ["Bottle", "Desk", "T-shirt"] },
+      { num: 19, cat: 4, title: "The Touch & Temperature Trick", frames: ["It feels [soft / hard / smooth / hot / cold / wet]."], examples: [{ word: "Ice", text: "It's very cold and hard water." }, { word: "Cotton", text: "It feels very soft and light." }], tryIt: ["Rock", "Soup", "Blanket"] },
+      { num: 20, cat: 4, title: "The Taste, Smell & Sound Trick", frames: ["It tastes [sweet / sour / salty] ___.", "It sounds like ___."], examples: [{ word: "Lemon", text: "It's a yellow fruit that tastes very sour." }, { word: "Thunder", text: "It's a loud boom sound during a storm." }], tryIt: ["Sugar", "Coffee", "Bell"] },
+
+      // Category 5
+      { num: 21, cat: 5, title: 'The "It Has..." Trick', frames: ["It has [number] [parts].", "It comes with ___."], examples: [{ word: "Bicycle", text: "It has two wheels and you ride it." }, { word: "Octopus", text: "It's a sea animal that has eight legs." }], tryIt: ["Spider", "Chair", "Guitar"] },
+      { num: 22, cat: 5, title: 'The "Part of a Whole" Trick', frames: ["It's a part of a ___.", "It's at the top / bottom / front of a ___."], examples: [{ word: "Roof", text: "It's the top part of a house." }, { word: "Thumb", text: "It's the short, thick finger on your hand." }], tryIt: ["Tail", "Leaf", "Wheel"] },
+      { num: 23, cat: 5, title: "The Container / Inside Trick", frames: ["You put [X] inside it.", "It's full of ___."], examples: [{ word: "Wallet", text: "It's a small thing you put money and cards inside." }, { word: "Balloon", text: "It's a colorful rubber bag full of air." }], tryIt: ["Backpack", "Fridge", "Envelope"] },
+      { num: 24, cat: 5, title: 'The "No / Without" Trick', frames: ["It has no ___.", "It's a [X] without ___."], examples: [{ word: "Snake", text: "It's a long animal with no legs." }, { word: "Bald", text: "It describes a person with no hair on their head." }], tryIt: ["Penguin", "Fish", "Silence"] },
+      { num: 25, cat: 5, title: "The Group & Number Trick", frames: ["It's a group of ___.", "It means [number] of ___."], examples: [{ word: "Pair", text: "It means two things that go together, like shoes." }, { word: "Dozen", text: "It's a group of twelve things, like twelve eggs." }], tryIt: ["Team", "Crowd", "Twin"] },
+
+      // Category 6
+      { num: 26, cat: 6, title: "The Mini-Story Trick", frames: ["If you [situation], you feel / are this.", "Imagine ___."], examples: [{ word: "Proud", text: "If you win a big race or get 100% on a test, you feel this way." }, { word: "Late", text: "If class starts at 8:00 and you arrive at 8:15, you are this." }], tryIt: ["Nervous", "Lucky", "Lost"] },
+      { num: 27, cat: 6, title: "The Fill-in-the-Blank Trick", frames: ["In a sentence: 'I need a [BLANK] to ___.'"], examples: [{ word: "Passport", text: "In a sentence: 'Don't forget your [BLANK] when you fly to another country.'" }, { word: "Knock", text: "In a sentence: 'Please [BLANK] on the door before you come in.'" }], tryIt: ["Ticket", "Borrow", "Umbrella"] },
+      { num: 28, cat: 6, title: 'The "What It\'s NOT" Trick', frames: ["It's not [X], it's ___.", "You're not [X], and you're not [Y]..."], examples: [{ word: "Pony", text: "It's like a horse—not a big one, a small one." }, { word: "Jog", text: "You're not walking, and you're not running super fast; it's in the middle." }], tryIt: ["Kitten", "Nap", "Hill"] },
+      { num: 29, cat: 6, title: "The Word-Family Trick", frames: ["It comes from the word [X]..."], examples: [{ word: "Driver", text: "It comes from 'drive'—it's the person who drives a car or bus." }, { word: "Unhappy", text: "It comes from 'happy,' with 'un-' meaning not." }], tryIt: ["Singer", "Unkind", "Painter"] },
+      { num: 30, cat: 6, title: "The Scale / Degree Trick", frames: ["It's more than [X].", "It's between [X] and [Y]."], examples: [{ word: "Freezing", text: "It's more than cold—it's very, very cold." }, { word: "Warm", text: "It's between cool and hot." }], tryIt: ["Boiling", "Huge", "Lukewarm"] }
+    ];
+
+    const WARMUP_DEMOS = [
+      {
+        label: "Demo 1",
+        word: "UMBRELLA",
+        clues: [
+          "You need it when it rains.",
+          "You hold it over your head.",
+          "It keeps you dry."
+        ]
+      },
+      {
+        label: "Demo 2",
+        word: "PENGUIN",
+        clues: [
+          "It's a black and white bird.",
+          "It cannot fly, but it can swim.",
+          "It lives in very cold places."
+        ]
+      },
+      {
+        label: "Demo 3",
+        word: "BAKER",
+        clues: [
+          "It's a person who wakes up very early.",
+          "This person works in a warm kitchen.",
+          "They make fresh bread and cakes."
+        ]
+      }
+    ];
+
+    const RULE_OF_THREE_WORDS = [
+      {
+        word: "Penguin",
+        anchor: { tag: "#1 Category", text: "It's a kind of bird" },
+        clue1: { tag: "#24 Without", text: "that cannot fly" },
+        clue2: { tag: "#11 Location", text: "and lives in very cold places." },
+        combined: "It's a kind of bird that cannot fly and lives in very cold places."
+      },
+      {
+        word: "Backpack",
+        anchor: { tag: "#1 Category", text: "It's a type of bag" },
+        clue1: { tag: "#23 Container", text: "that you put books inside" },
+        clue2: { tag: "#9 Body", text: "and carry on your back." },
+        combined: "It's a type of bag that you put books inside and carry on your back."
+      },
+      {
+        word: "Firefighter",
+        anchor: { tag: "#10 Person", text: "It's a brave person" },
+        clue1: { tag: "#7 Problem-Solver", text: "who stops dangerous fires" },
+        clue2: { tag: "#17 Color", text: "and drives a big red truck." },
+        combined: "It's a brave person who stops dangerous fires and drives a big red truck."
+      },
+      {
+        word: "Ice Cream",
+        anchor: { tag: "#1 Category", text: "It's a kind of dessert" },
+        clue1: { tag: "#19 Temperature", text: "that is very cold and sweet" },
+        clue2: { tag: "#14 Weather", text: "and you eat it on hot days." },
+        combined: "It's a kind of dessert that is very cold and sweet, and you eat it on hot days."
+      },
+      {
+        word: "Bicycle",
+        anchor: { tag: "#1 Category", text: "It's a type of transport" },
+        clue1: { tag: "#21 It Has...", text: "that has two wheels" },
+        clue2: { tag: "#24 Without", text: "and has no engine." },
+        combined: "It's a type of transport that has two wheels and has no engine."
+      },
+      {
+        word: "Hospital",
+        anchor: { tag: "#12 Place", text: "It's a big place" },
+        clue1: { tag: "#10 Person", text: "where doctors and nurses work" },
+        clue2: { tag: "#7 Problem-Solver", text: "and you go there when you are sick." },
+        combined: "It's a big place where doctors and nurses work, and you go there when you are sick."
+      },
+      {
+        word: "Passport",
+        anchor: { tag: "#18 Material", text: "It's a small paper book" },
+        clue1: { tag: "#21 It Has...", text: "that has your photo inside" },
+        clue2: { tag: "#7 Problem-Solver", text: "and you need it to fly to another country." },
+        combined: "It's a small paper book that has your photo inside, and you need it to fly to another country."
+      },
+      {
+        word: "Cactus",
+        anchor: { tag: "#1 Category", text: "It's a green plant" },
+        clue1: { tag: "#11 Location", text: "that lives in the hot desert" },
+        clue2: { tag: "#19 Touch", text: "and feels very sharp if you touch it." },
+        combined: "It's a green plant that lives in the hot desert and feels very sharp if you touch it."
+      }
+    ];
+
+    const HOTSEAT_DECK = [
+      // Nouns (15)
+      { word: "Toothbrush", cat: "Nouns", hints: [6, 13] },
+      { word: "Umbrella", cat: "Nouns", hints: [7, 14] },
+      { word: "Pillow", cat: "Nouns", hints: [11, 19] },
+      { word: "Scissors", cat: "Nouns", hints: [6, 18] },
+      { word: "Wallet", cat: "Nouns", hints: [23, 16] },
+      { word: "Bicycle", cat: "Nouns", hints: [21, 6] },
+      { word: "Passport", cat: "Nouns", hints: [7, 27] },
+      { word: "Lemon", cat: "Nouns", hints: [1, 20] },
+      { word: "Zebra", cat: "Nouns", hints: [2, 17] },
+      { word: "Balloon", cat: "Nouns", hints: [23, 16] },
+      { word: "Scarf", cat: "Nouns", hints: [14, 18] },
+      { word: "Mirror", cat: "Nouns", hints: [6, 18] },
+      { word: "Camera", cat: "Nouns", hints: [6, 8] },
+      { word: "Sunglasses", cat: "Nouns", hints: [14, 7] },
+      { word: "Alarm Clock", cat: "Nouns", hints: [8, 13] },
+
+      // Verbs (13)
+      { word: "Whisper", cat: "Verbs", hints: [3, 20] },
+      { word: "Kick", cat: "Verbs", hints: [9, 27] },
+      { word: "Sprint", cat: "Verbs", hints: [9, 30] },
+      { word: "Clap", cat: "Verbs", hints: [9, 20] },
+      { word: "Jog", cat: "Verbs", hints: [28, 9] },
+      { word: "Knock", cat: "Verbs", hints: [27, 9] },
+      { word: "Swim", cat: "Verbs", hints: [11, 9] },
+      { word: "Cook", cat: "Verbs", hints: [10, 12] },
+      { word: "Laugh", cat: "Verbs", hints: [26, 20] },
+      { word: "Sleep", cat: "Verbs", hints: [13, 3] },
+      { word: "Borrow", cat: "Verbs", hints: [12, 27] },
+      { word: "Fly", cat: "Verbs", hints: [8, 11] },
+      { word: "Shout", cat: "Verbs", hints: [3, 20] },
+
+      // Adjectives (13)
+      { word: "Empty", cat: "Adjectives", hints: [3, 24] },
+      { word: "Huge", cat: "Adjectives", hints: [4, 30] },
+      { word: "Thirsty", cat: "Adjectives", hints: [15, 26] },
+      { word: "Freezing", cat: "Adjectives", hints: [30, 19] },
+      { word: "Bald", cat: "Adjectives", hints: [24, 16] },
+      { word: "Proud", cat: "Adjectives", hints: [26, 15] },
+      { word: "Late", cat: "Adjectives", hints: [26, 3] },
+      { word: "Warm", cat: "Adjectives", hints: [30, 19] },
+      { word: "Heavy", cat: "Adjectives", hints: [3, 19] },
+      { word: "Sour", cat: "Adjectives", hints: [20, 5] },
+      { word: "Tiny", cat: "Adjectives", hints: [4, 16] },
+      { word: "Unhappy", cat: "Adjectives", hints: [29, 3] },
+      { word: "Quiet", cat: "Adjectives", hints: [3, 12] },
+
+      // Places & Jobs (13)
+      { word: "Library", cat: "Places & Jobs", hints: [12, 5] },
+      { word: "Bakery", cat: "Places & Jobs", hints: [12, 20] },
+      { word: "Hospital", cat: "Places & Jobs", hints: [12, 7] },
+      { word: "Cinema", cat: "Places & Jobs", hints: [12, 26] },
+      { word: "Airport", cat: "Places & Jobs", hints: [12, 27] },
+      { word: "Chef", cat: "Places & Jobs", hints: [10, 12] },
+      { word: "Dentist", cat: "Places & Jobs", hints: [10, 7] },
+      { word: "Pilot", cat: "Places & Jobs", hints: [10, 8] },
+      { word: "Firefighter", cat: "Places & Jobs", hints: [10, 7] },
+      { word: "Teacher", cat: "Places & Jobs", hints: [10, 12] },
+      { word: "Driver", cat: "Places & Jobs", hints: [29, 10] },
+      { word: "Gym", cat: "Places & Jobs", hints: [12, 6] },
+      { word: "Supermarket", cat: "Places & Jobs", hints: [12, 5] }
+    ];
+
+    /* ==========================================================================
+       APPLICATION STATE
+       ========================================================================== */
+    const TOTAL_PAGES = 34; // 0 to 33
+    const FONT_SCALES = [0.9, 1.0, 1.15, 1.3];
+
+    const state = {
+      page: 0,
+      theme: localStorage.getItem("define_theme") || "light",
+      scaleIdx: Number(localStorage.getItem("define_scale_idx")) || 1,
+      quizMode: false,
+      revealedExamples: {}, // key: "page-exIdx" -> true
+
+      // Warm-up state
+      warmupIdx: 0,
+      warmupClues: [false, false, false],
+      warmupAnswer: false,
+
+      // Rule of Three state
+      r3Idx: 0,
+      r3Revealed: [false, false, false],
+      r3HideWord: false,
+
+      // Hot Seat state
+      hsFilter: "All Words",
+      hsQueue: [],
+      hsCurrent: null,
+      hsShowHints: false,
+      hsDuration: 45,
+      hsTimeLeft: 45,
+      hsRunning: false,
+      hsInterval: null,
+      hsScoreA: 0,
+      hsScoreB: 0
+    };
+
+    /* ==========================================================================
+       DOM ELEMENTS
+       ========================================================================== */
+    const stage = document.getElementById("stage");
+    const pageSelect = document.getElementById("pageSelect");
+    const progressFill = document.getElementById("progressFill");
+    const pageCounter = document.getElementById("pageCounter");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnIndex = document.getElementById("btnIndex");
+    const btnQuizMode = document.getElementById("btnQuizMode");
+    const quizLabel = document.getElementById("quizLabel");
+    const btnFontDown = document.getElementById("btnFontDown");
+    const btnFontUp = document.getElementById("btnFontUp");
+    const btnTheme = document.getElementById("btnTheme");
+    const themeIcon = document.getElementById("themeIcon");
+
+    /* ==========================================================================
+       INITIALIZATION & HELPERS
+       ========================================================================== */
+    function init() {
+      applyTheme();
+      applyScale();
+      populateDropdown();
+      buildHotseatQueue();
+      renderPage();
+      bindGlobalEvents();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      localStorage.setItem("define_theme", state.theme);
+      if (state.theme === "light") {
+        // Moon icon to switch to dark
+        themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      } else {
+        // Sun icon to switch to light
+        themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      }
+    }
+
+    function applyScale() {
+      const clamped = Math.max(0, Math.min(FONT_SCALES.length - 1, state.scaleIdx));
+      state.scaleIdx = clamped;
+      document.documentElement.style.setProperty("--scale", FONT_SCALES[clamped]);
+      localStorage.setItem("define_scale_idx", clamped);
+      btnFontDown.disabled = clamped === 0;
+      btnFontUp.disabled = clamped === FONT_SCALES.length - 1;
+    }
+
+    function populateDropdown() {
+      const groups = [
+        {
+          label: "Lesson Flow",
+          options: [
+            { value: 0, text: "00 · Index — Lesson Map" },
+            { value: 1, text: "01 · Warm-Up: No Translation Needed!" }
+          ]
+        }
+      ];
+
+      CATEGORIES.forEach(cat => {
+        const catStrategies = STRATEGIES.filter(s => s.cat === cat.id);
+        groups.push({
+          label: `Category ${cat.id}: ${cat.name}`,
+          options: catStrategies.map(s => ({
+            value: s.num + 1,
+            text: `${String(s.num).padStart(2, "0")} · ${s.title}`
+          }))
+        });
+      });
+
+      groups.push({
+        label: "Practice & Production",
+        options: [
+          { value: 32, text: "32 · The Rule of Three Workshop" },
+          { value: 33, text: "33 · Hot Seat Speaking Challenge" }
+        ]
+      });
+
+      pageSelect.innerHTML = groups.map(g => `
+        <optgroup label="${g.label}">
+          ${g.options.map(o => `<option value="${o.value}">${o.text}</option>`).join("")}
+        </optgroup>
+      `).join("");
+    }
+
+    function formatFrame(text) {
+      return text
+        .replace(/___/g, '<span class="blank-line" aria-label="blank"></span>')
+        .replace(/\[([^\]]+)\]/g, '<span class="slot">$1</span>');
+    }
+
+    function goToPage(pageNum) {
+      const next = Math.max(0, Math.min(TOTAL_PAGES - 1, Number(pageNum)));
+      if (state.page === 33 && next !== 33) {
+        pauseTimer();
+      }
+      state.page = next;
+      state.revealedExamples = {};
+      renderPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateChrome() {
+      pageSelect.value = state.page;
+      const pct = ((state.page) / (TOTAL_PAGES - 1)) * 100;
+      progressFill.style.width = `${pct}%`;
+      pageCounter.textContent = `Page ${state.page + 1} of ${TOTAL_PAGES}`;
+      btnPrev.disabled = state.page === 0;
+      btnNext.disabled = state.page === TOTAL_PAGES - 1;
+      btnPrev.style.opacity = state.page === 0 ? "0.4" : "1";
+      btnNext.style.opacity = state.page === TOTAL_PAGES - 1 ? "0.4" : "1";
+
+      btnQuizMode.classList.toggle("btn-active", state.quizMode);
+      quizLabel.textContent = state.quizMode ? "Words Hidden" : "Hide Words";
+    }
+
+    /* ==========================================================================
+       PAGE RENDERERS
+       ========================================================================== */
+    function renderPage() {
+      updateChrome();
+      if (state.page === 0) {
+        renderIndexPage();
+      } else if (state.page === 1) {
+        renderWarmupPage();
+      } else if (state.page >= 2 && state.page <= 31) {
+        renderStrategyPage(STRATEGIES[state.page - 2]);
+      } else if (state.page === 32) {
+        renderRuleOfThreePage();
+      } else if (state.page === 33) {
+        renderHotSeatPage();
+      }
+    }
+
+    // PAGE 0: INDEX
+    function renderIndexPage() {
+      stage.innerHTML = `
+        <section class="page-view">
+          <div class="hero">
+            <span class="hero-eyebrow">A1–A2 EFL Speaking Lesson</span>
+            <h1>Define It in English!</h1>
+            <p>30 Ways to Explain Any Word — No Translation Needed</p>
+          </div>
+
+          <div class="lesson-flow">
+            <button class="flow-pill" onclick="goToPage(1)">
+              <span class="flow-step">1 · Warm-Up (5 min)</span>
+              <span class="flow-title">Mystery Word Intro</span>
+            </button>
+            <button class="flow-pill" onclick="goToPage(2)">
+              <span class="flow-step">2 · Explore (15 min)</span>
+              <span class="flow-title">The 30 Defining Tricks</span>
+            </button>
+            <button class="flow-pill" onclick="goToPage(32)">
+              <span class="flow-step">3 · Build (10 min)</span>
+              <span class="flow-title">The Rule of Three</span>
+            </button>
+            <button class="flow-pill" onclick="goToPage(33)">
+              <span class="flow-step">4 · Speak (15 min)</span>
+              <span class="flow-title">Hot Seat Challenge</span>
+            </button>
+          </div>
+
+          <div class="teacher-notes-wrap">
+            <button class="btn" id="btnTeacherNotes">
+              <span>Teacher Notes &amp; 45-Minute Pacing Guide</span>
+            </button>
+            <div class="teacher-drawer" id="teacherDrawer">
+              <h3>45-Minute Classroom Flow</h3>
+              <ol>
+                <li><strong>Warm-Up (5 min):</strong> Open Page 1. Reveal clues one by one for <em>Umbrella</em> and <em>Penguin</em> to show students they already know enough English to explain words.</li>
+                <li><strong>Model &amp; Drill (15 min):</strong> Pick 6–10 strategies (or 1–2 per category). Choral-drill the goldenrod sentence frames, then turn on <strong>Hide Words</strong> in the top bar to turn every example into a live guessing game.</li>
+                <li><strong>Rule of Three (10 min):</strong> Open Page 32. Show how <em>1 Anchor + 2 Clues</em> makes a clear, natural definition. Have pairs build one orally.</li>
+                <li><strong>Hot Seat Game (15 min):</strong> Open Page 33. One student faces away from the board while teammates define the word using only English. Use <strong>Show Hint Frames</strong> for shy A1 learners.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="category-grid">
+            ${CATEGORIES.map(cat => {
+              const items = STRATEGIES.filter(s => s.cat === cat.id);
+              return `
+                <div class="cat-card">
+                  <div class="cat-card-header">
+                    <div class="cat-num">Category ${cat.id}</div>
+                    <div class="cat-name">${cat.name}</div>
+                    <div class="cat-q">"${cat.question}"</div>
+                  </div>
+                  <ul class="cat-list">
+                    ${items.map(s => `
+                      <li>
+                        <button class="cat-item-btn" onclick="goToPage(${s.num + 1})">
+                          <span class="cat-item-num">${String(s.num).padStart(2, "0")}</span>
+                          <span>${s.title}</span>
+                        </button>
+                      </li>
+                    `).join("")}
+                  </ul>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btnTeacherNotes").addEventListener("click", () => {
+        document.getElementById("teacherDrawer").classList.toggle("open");
+      });
+    }
+
+    // PAGE 1: WARM-UP
+    function renderWarmupPage() {
+      const demo = WARMUP_DEMOS[state.warmupIdx];
+      stage.innerHTML = `
+        <section class="page-view card">
+          <div class="warmup-header">
+            <span class="hero-eyebrow">Lesson Warm-Up · The English-Only Rule</span>
+            <h1>No Translation Needed!</h1>
+            <p class="warmup-lead">Don't know the exact word? Walk around it using simple English you already know!</p>
+          </div>
+
+          <div class="demo-tabs">
+            ${WARMUP_DEMOS.map((d, i) => `
+              <button class="btn ${i === state.warmupIdx ? "btn-primary" : ""}" onclick="selectWarmupDemo(${i})">
+                ${d.label}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="clue-stack">
+            ${demo.clues.map((clue, i) => {
+              const isOpen = state.warmupClues[i];
+              return `
+                <button class="clue-row ${isOpen ? "revealed" : ""}" onclick="revealWarmupClue(${i})">
+                  <span class="clue-label">Clue ${i + 1}</span>
+                  ${isOpen
+                    ? `<span class="clue-text">"${clue}"</span>`
+                    : `<span class="clue-placeholder">Tap to reveal Clue ${i + 1}</span>`
+                  }
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="reveal-box">
+            ${state.warmupAnswer
+              ? `<div class="answer-banner">${demo.word}!</div>`
+              : `<button class="btn btn-primary" style="font-size: 1.15rem; padding: 0.75rem 1.75rem;" onclick="revealWarmupAnswer()">Reveal Mystery Word</button>`
+            }
+          </div>
+        </section>
+      `;
+    }
+
+    window.selectWarmupDemo = function(idx) {
+      state.warmupIdx = idx;
+      state.warmupClues = [false, false, false];
+      state.warmupAnswer = false;
+      renderWarmupPage();
+    };
+
+    window.revealWarmupClue = function(i) {
+      state.warmupClues[i] = true;
+      renderWarmupPage();
+    };
+
+    window.revealWarmupAnswer = function() {
+      state.warmupClues = [true, true, true];
+      state.warmupAnswer = true;
+      renderWarmupPage();
+    };
+
+    // PAGES 2–31: STRATEGY PAGES
+    function renderStrategyPage(strategy) {
+      const cat = CATEGORIES.find(c => c.id === strategy.cat);
+      stage.innerHTML = `
+        <section class="page-view card">
+          <div class="strategy-eyebrow">
+            <span class="cat-badge">Category ${cat.id} &middot; ${cat.name}</span>
+            <span class="cat-question">"${cat.question}"</span>
+          </div>
+
+          <h1 class="strategy-title">
+            <span class="strategy-num">${String(strategy.num).padStart(2, "0")}.</span>
+            <span>${strategy.title}</span>
+          </h1>
+
+          <div class="frames-box">
+            <span class="section-label">Sentence Frames</span>
+            ${strategy.frames.map(f => `<div class="frame-line">${formatFrame(f)}</div>`).join("")}
+          </div>
+
+          <div class="examples-section">
+            <span class="section-label">Examples ${state.quizMode ? "(Tap a golden pill to reveal)" : "(Tap any word to hide/show)"}</span>
+            <div class="example-list">
+              ${strategy.examples.map((ex, idx) => {
+                const key = `${state.page}-${idx}`;
+                const isHidden = state.quizMode ? !state.revealedExamples[key] : !!state.revealedExamples[key];
+                return `
+                  <div class="example-item">
+                    <button class="word-badge ${isHidden ? "masked" : ""}" onclick="toggleExampleWord(${idx})" title="Click to toggle word">
+                      ${isHidden ? "Tap to reveal" : ex.word}
+                    </button>
+                    <div class="example-sentence">"${ex.text}"</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="try-footer">
+            <span class="try-label">Try It Now!</span>
+            <div class="try-pills">
+              ${strategy.tryIt.map(w => `<span class="try-pill">${w}</span>`).join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    window.toggleExampleWord = function(idx) {
+      const key = `${state.page}-${idx}`;
+      state.revealedExamples[key] = !state.revealedExamples[key];
+      renderStrategyPage(STRATEGIES[state.page - 2]);
+    };
+
+    // PAGE 32: RULE OF THREE WORKSHOP
+    function renderRuleOfThreePage() {
+      const item = RULE_OF_THREE_WORDS[state.r3Idx];
+      const allRevealed = state.r3Revealed.every(Boolean);
+
+      stage.innerHTML = `
+        <section class="page-view card">
+          <div class="strategy-eyebrow">
+            <span class="cat-badge">Practice &amp; Build</span>
+            <span class="cat-question">"1 Anchor + 2 Clues = Clear Definition"</span>
+          </div>
+
+          <h1 class="strategy-title" style="margin-bottom: 1.25rem;">The Rule of Three Workshop</h1>
+
+          <div class="r3-word-selector">
+            ${RULE_OF_THREE_WORDS.map((w, i) => `
+              <button class="btn ${i === state.r3Idx ? "btn-primary" : ""}" onclick="selectR3Word(${i})">
+                ${state.r3HideWord && i === state.r3Idx ? "Mystery Word" : w.word}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="r3-header-bar">
+            <div class="r3-target">
+              Target: ${state.r3HideWord ? "???" : item.word}
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn ${state.r3HideWord ? "btn-active" : ""}" onclick="toggleR3HideWord()">
+                ${state.r3HideWord ? "Show Target Word" : "Hide Target Word"}
+              </button>
+              <button class="btn" onclick="revealAllR3()">Reveal All 3</button>
+            </div>
+          </div>
+
+          <div class="r3-blocks">
+            ${[
+              { role: "1. Anchor", data: item.anchor },
+              { role: "2. Clue One", data: item.clue1 },
+              { role: "3. Clue Two", data: item.clue2 }
+            ].map((block, i) => {
+              const open = state.r3Revealed[i];
+              return `
+                <button class="r3-block ${open ? "revealed" : ""}" onclick="toggleR3Block(${i})">
+                  <span class="r3-block-role">${block.role}</span>
+                  ${open
+                    ? `<span class="r3-block-tag">${block.data.tag}</span>
+                       <span class="r3-block-text">${block.data.text}</span>`
+                    : `<span class="clue-placeholder" style="margin-top:auto;">Tap to reveal</span>`
+                  }
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="r3-combined">
+            <span class="section-label" style="margin-bottom: 0.4rem;">Combined A1–A2 Definition</span>
+            ${allRevealed
+              ? `<div class="r3-combined-text">"${item.combined}"</div>
+                 <div class="r3-combined-tags">${item.anchor.tag} &nbsp;+&nbsp; ${item.clue1.tag} &nbsp;+&nbsp; ${item.clue2.tag}</div>`
+              : `<div class="clue-placeholder">Reveal all 3 blocks above to build the full sentence!</div>`
+            }
+          </div>
+        </section>
+      `;
+    }
+
+    window.selectR3Word = function(idx) {
+      state.r3Idx = idx;
+      state.r3Revealed = [false, false, false];
+      renderRuleOfThreePage();
+    };
+
+    window.toggleR3Block = function(i) {
+      state.r3Revealed[i] = !state.r3Revealed[i];
+      renderRuleOfThreePage();
+    };
+
+    window.revealAllR3 = function() {
+      state.r3Revealed = [true, true, true];
+      renderRuleOfThreePage();
+    };
+
+    window.toggleR3HideWord = function() {
+      state.r3HideWord = !state.r3HideWord;
+      renderRuleOfThreePage();
+    };
+
+    // PAGE 33: HOT SEAT SPEAKING CHALLENGE
+    function buildHotseatQueue() {
+      const filtered = state.hsFilter === "All Words"
+        ? [...HOTSEAT_DECK]
+        : HOTSEAT_DECK.filter(w => w.cat === state.hsFilter);
+
+      // Fisher-Yates shuffle
+      for (let i = filtered.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+      }
+      state.hsQueue = filtered;
+      state.hsCurrent = state.hsQueue.pop() || null;
+    }
+
+    function nextHotseatWord() {
+      if (state.hsQueue.length === 0) {
+        buildHotseatQueue();
+      } else {
+        state.hsCurrent = state.hsQueue.pop();
+      }
+      renderHotSeatPage();
+    }
+
+    function startTimer() {
+      if (state.hsRunning) return;
+      if (state.hsTimeLeft <= 0) state.hsTimeLeft = state.hsDuration;
+      state.hsRunning = true;
+      state.hsInterval = setInterval(() => {
+        state.hsTimeLeft--;
+        if (state.hsTimeLeft <= 0) {
+          state.hsTimeLeft = 0;
+          pauseTimer();
+        }
+        const el = document.getElementById("timerDisplay");
+        if (el) {
+          el.textContent = `${state.hsTimeLeft}s`;
+          el.classList.toggle("urgent", state.hsTimeLeft <= 5 && state.hsTimeLeft > 0);
+        }
+        const btn = document.getElementById("btnTimerToggle");
+        if (btn && !state.hsRunning) btn.textContent = "Start";
+      }, 1000);
+      renderHotSeatPage();
+    }
+
+    function pauseTimer() {
+      state.hsRunning = false;
+      if (state.hsInterval) {
+        clearInterval(state.hsInterval);
+        state.hsInterval = null;
+      }
+    }
+
+    function renderHotSeatPage() {
+      const filters = ["All Words", "Nouns", "Verbs", "Adjectives", "Places & Jobs"];
+      const current = state.hsCurrent || HOTSEAT_DECK[0];
+      const hintStrategies = current.hints.map(num => STRATEGIES.find(s => s.num === num)).filter(Boolean);
+
+      stage.innerHTML = `
+        <section class="page-view card">
+          <div class="hotseat-top">
+            <div>
+              <span class="cat-badge">Capstone Speaking Game</span>
+              <h1 class="strategy-title" style="margin: 0.4rem 0 0;">Hot Seat Challenge</h1>
+            </div>
+            <div class="filter-pills">
+              ${filters.map(f => `
+                <button class="btn ${state.hsFilter === f ? "btn-primary" : ""}" onclick="setHsFilter('${f}')">${f}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="hotseat-word-card">
+            <span class="hotseat-cat-tag">${current.cat}</span>
+            <div class="hotseat-word">${current.word}</div>
+
+            ${state.hsShowHints ? `
+              <div class="hotseat-hints">
+                <span class="section-label" style="margin-bottom:0.4rem;">Helpful Defining Frames</span>
+                ${hintStrategies.map(s => `
+                  <div class="hint-item">
+                    <span>#${s.num} ${s.title}:</span> ${s.frames[0]}
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            <div class="hotseat-actions">
+              <button class="btn btn-primary" style="font-size: 1.15rem; padding: 0.75rem 1.75rem;" onclick="handleNextHsWord()">
+                Next Word &rarr;
+              </button>
+              <button class="btn ${state.hsShowHints ? "btn-active" : ""}" style="font-size: 1.05rem; padding: 0.75rem 1.25rem;" onclick="toggleHsHints()">
+                ${state.hsShowHints ? "Hide Hint Frames" : "Show Hint Frames"}
+              </button>
+            </div>
+          </div>
+
+          <div class="hotseat-controls-grid">
+            <div class="control-panel">
+              <span class="section-label" style="margin:0;">Countdown Timer</span>
+              <div class="timer-display ${state.hsTimeLeft <= 5 && state.hsTimeLeft > 0 ? "urgent" : ""}" id="timerDisplay">${state.hsTimeLeft}s</div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap; justify-content:center;">
+                ${[30, 45, 60].map(sec => `
+                  <button class="btn ${state.hsDuration === sec ? "btn-active" : ""}" onclick="setHsDuration(${sec})">${sec}s</button>
+                `).join("")}
+              </div>
+              <div style="display:flex; gap:0.5rem;">
+                <button class="btn btn-primary" id="btnTimerToggle" onclick="toggleHsTimer()">${state.hsRunning ? "Pause" : "Start"}</button>
+                <button class="btn" onclick="resetHsTimer()">Reset</button>
+              </div>
+            </div>
+
+            <div class="control-panel">
+              <span class="section-label" style="margin:0;">Team Score</span>
+              <div class="scoreboard">
+                <div class="team-box">
+                  <div class="team-name">Team A</div>
+                  <div class="team-score">${state.hsScoreA}</div>
+                  <button class="btn btn-primary" onclick="addTeamScore('A')">+1 Point</button>
+                </div>
+                <div class="team-box">
+                  <div class="team-name">Team B</div>
+                  <div class="team-score">${state.hsScoreB}</div>
+                  <button class="btn btn-primary" onclick="addTeamScore('B')">+1 Point</button>
+                </div>
+              </div>
+              <button class="btn" style="font-size:0.82rem; padding:0.35rem 0.75rem;" onclick="resetScores()">Reset Scores</button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    window.setHsFilter = function(f) {
+      state.hsFilter = f;
+      buildHotseatQueue();
+      renderHotSeatPage();
+    };
+    window.handleNextHsWord = nextHotseatWord;
+    window.toggleHsHints = function() {
+      state.hsShowHints = !state.hsShowHints;
+      renderHotSeatPage();
+    };
+    window.setHsDuration = function(sec) {
+      pauseTimer();
+      state.hsDuration = sec;
+      state.hsTimeLeft = sec;
+      renderHotSeatPage();
+    };
+    window.toggleHsTimer = function() {
+      if (state.hsRunning) {
+        pauseTimer();
+        renderHotSeatPage();
+      } else {
+        startTimer();
+      }
+    };
+    window.resetHsTimer = function() {
+      pauseTimer();
+      state.hsTimeLeft = state.hsDuration;
+      renderHotSeatPage();
+    };
+    window.addTeamScore = function(team) {
+      if (team === "A") state.hsScoreA++;
+      else state.hsScoreB++;
+      renderHotSeatPage();
+    };
+    window.resetScores = function() {
+      state.hsScoreA = 0;
+      state.hsScoreB = 0;
+      renderHotSeatPage();
+    };
+
+    /* ==========================================================================
+       GLOBAL EVENTS & KEYBOARD SHORTCUTS
+       ========================================================================== */
+    function bindGlobalEvents() {
+      btnIndex.addEventListener("click", () => goToPage(0));
+      pageCounter.addEventListener("click", () => goToPage(0));
+      btnPrev.addEventListener("click", () => goToPage(state.page - 1));
+      btnNext.addEventListener("click", () => goToPage(state.page + 1));
+      pageSelect.addEventListener("change", e => goToPage(e.target.value));
+
+      btnQuizMode.addEventListener("click", () => {
+        state.quizMode = !state.quizMode;
+        state.revealedExamples = {};
+        renderPage();
+      });
+
+      btnFontDown.addEventListener("click", () => {
+        state.scaleIdx--;
+        applyScale();
+      });
+
+      btnFontUp.addEventListener("click", () => {
+        state.scaleIdx++;
+        applyScale();
+      });
+
+      btnTheme.addEventListener("click", () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        applyTheme();
+      });
+
+      document.addEventListener("keydown", e => {
+        const tag = document.activeElement.tagName;
+        if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          goToPage(state.page + 1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          goToPage(state.page - 1);
+        } else if (e.key.toLowerCase() === "i") {
+          e.preventDefault();
+          goToPage(0);
+        } else if (e.key.toLowerCase() === "t") {
+          e.preventDefault();
+          state.theme = state.theme === "light" ? "dark" : "light";
+          applyTheme();
+        } else if (e.code === "Space") {
+          // Reveal hidden words on strategy pages, warm-up, or Rule of Three
+          if (state.page >= 2 && state.page <= 31) {
+            e.preventDefault();
+            const strategy = STRATEGIES[state.page - 2];
+            strategy.examples.forEach((_, idx) => {
+              state.revealedExamples[`${state.page}-${idx}`] = true;
+            });
+            renderStrategyPage(strategy);
+          } else if (state.page === 1) {
+            e.preventDefault();
+            const nextHidden = state.warmupClues.findIndex(c => !c);
+            if (nextHidden !== -1) {
+              revealWarmupClue(nextHidden);
+            } else if (!state.warmupAnswer) {
+              revealWarmupAnswer();
+            }
+          } else if (state.page === 32) {
+            e.preventDefault();
+            revealAllR3();
+          }
+        }
+      });
+    }
+
+    // Boot application
+    init();
+  </script>
+</body>
+</html>
