@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Task 1 Line Studio — 1-on-1 Coaching Clinic</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEMES (Light: Cream-Parchment | Dark: Obsidian-Slate)
+       ========================================================================== */
+    :root {
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Light Theme (Default) */
+      --bg-start: #FAF6EE;
+      --bg-end: #F2E9D8;
+      --surface: #FFFDF8;
+      --surface-subtle: #F7F1E4;
+      --surface-hover: #EFE5D1;
+      --border: #DFD4BE;
+      --border-strong: #C9B899;
+      --ink: #24211D;
+      --ink-muted: #5C5449;
+      --ink-faint: #8A7F70;
+
+      /* Accent Tokens */
+      --gold: #9E7227;
+      --gold-soft: rgba(158, 114, 39, 0.13);
+      --gold-border: rgba(158, 114, 39, 0.38);
+      --teal: #2E5666;
+      --teal-soft: rgba(46, 86, 102, 0.12);
+      --teal-border: rgba(46, 86, 102, 0.36);
+      --sage: #356958;
+      --sage-soft: rgba(53, 105, 88, 0.12);
+      --sage-border: rgba(53, 105, 88, 0.38);
+      --crimson: #A13832;
+      --crimson-soft: rgba(161, 56, 50, 0.11);
+      --crimson-border: rgba(161, 56, 50, 0.36);
+      --plum: #734F7D;
+      --copper: #B85D2A;
+
+      --shadow-sm: 0 2px 8px rgba(36, 33, 29, 0.05);
+      --shadow-md: 0 10px 26px rgba(36, 33, 29, 0.08);
+      --shadow-drawer: -10px 0 36px rgba(36, 33, 29, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-start: #12161D;
+      --bg-end: #191F2A;
+      --surface: #1E2532;
+      --surface-subtle: #181E29;
+      --surface-hover: #252E3E;
+      --border: #2E3748;
+      --border-strong: #435068;
+      --ink: #EFEAE0;
+      --ink-muted: #B4ADA2;
+      --ink-faint: #7E7971;
+
+      --gold: #D9AA4E;
+      --gold-soft: rgba(217, 170, 78, 0.15);
+      --gold-border: rgba(217, 170, 78, 0.42);
+      --teal: #6FA8BC;
+      --teal-soft: rgba(111, 168, 188, 0.15);
+      --teal-border: rgba(111, 168, 188, 0.42);
+      --sage: #67B39B;
+      --sage-soft: rgba(103, 179, 155, 0.15);
+      --sage-border: rgba(103, 179, 155, 0.42);
+      --crimson: #E37C75;
+      --crimson-soft: rgba(227, 124, 117, 0.15);
+      --crimson-border: rgba(227, 124, 117, 0.42);
+      --plum: #BA93C7;
+      --copper: #E3915C;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.36);
+      --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 0.55rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .brand-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.16rem 0.52rem;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.18rem 0.3rem 0.18rem 0.65rem;
+    }
+
+    .nav-group-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+      margin-right: 0.25rem;
+      white-space: nowrap;
+    }
+
+    .nav-num {
+      height: 28px;
+      padding: 0 0.62rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      transition: all 0.15s ease;
+    }
+
+    .nav-num:hover { background: var(--surface-hover); color: var(--ink); }
+    .nav-num.active {
+      background: var(--gold);
+      color: #FFFDF8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    [data-theme="dark"] .nav-num.active { color: #12161D; }
+    .nav-num .n-txt { display: inline; }
+    @media (max-width: 820px) { .nav-num .n-txt { display: none; } .nav-num { min-width: 30px; padding: 0 0.45rem; justify-content: center; } }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .score-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.26rem 0.62rem;
+      border-radius: var(--radius-pill);
+      background: var(--sage-soft);
+      color: var(--sage);
+      border: 1px solid var(--sage-border);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--border-strong); }
+    .icon-btn.unlocked { color: var(--gold); border-color: var(--gold-border); background: var(--gold-soft); }
+
+    /* ==========================================================================
+       4. MAIN WORKSPACE & 12-CHART SELECTOR STRIP
+       ========================================================================== */
+    .main-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+    }
+
+    .clinic-header { margin-bottom: 0.9rem; }
+
+    .clinic-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.2rem;
+    }
+
+    .clinic-title {
+      font-size: clamp(1.42rem, 2.6vw, 1.92rem);
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    /* 12-Chart Selector Strip */
+    .chart-strip-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0.95rem 0 1.05rem;
+    }
+
+    .chart-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .chart-pill {
+      padding: 0.32rem 0.62rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.34rem;
+      transition: all 0.15s ease;
+    }
+
+    .chart-pill:hover { border-color: var(--border-strong); color: var(--ink); background: var(--surface-subtle); }
+    .chart-pill.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFDF8;
+    }
+    [data-theme="dark"] .chart-pill.active { color: #12161D; }
+    .chart-pill .c-num { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; opacity: 0.85; }
+    .master-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--sage);
+      display: inline-block; flex-shrink: 0;
+    }
+    .chart-pill.active .master-dot { background: #FFFDF8; }
+    [data-theme="dark"] .chart-pill.active .master-dot { background: #12161D; }
+
+    /* Default-Collapsed Learner Guide */
+    details.learner-guide {
+      margin-bottom: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    details.learner-guide summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.62rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+
+    details.learner-guide summary::-webkit-details-marker { display: none; }
+    details.learner-guide summary:hover { background: var(--surface-subtle); color: var(--ink); }
+    details.learner-guide summary::after { content: "▾"; font-size: 0.85rem; transition: transform 0.15s ease; }
+    details.learner-guide[open] summary::after { transform: rotate(180deg); }
+
+    .learner-guide-body {
+      padding: 0.85rem 1rem 1rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.89rem;
+      color: var(--ink-muted);
+    }
+
+    .learner-guide-body ol { margin: 0.45rem 0 0; padding-left: 1.2rem; }
+    .learner-guide-body li { margin-bottom: 0.25rem; }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+    }
+
+    .prompt-banner {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .prompt-sentence {
+      font-family: var(--font-serif);
+      font-size: clamp(1.04rem, 1.8vw, 1.2rem);
+      line-height: 1.5;
+      color: var(--ink);
+      margin-top: 0.25rem;
+    }
+
+    .vocab-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.65rem;
+    }
+
+    .vocab-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.16rem 0.55rem;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+
+    /* Buttons & Reveal Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.36rem;
+      padding: 0.46rem 0.88rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #FFFDF8; }
+    [data-theme="dark"] .btn-primary { color: #12161D; }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--gold); border-color: var(--gold); }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #FFFDF8; }
+    [data-theme="dark"] .btn-teal { color: #12161D; }
+    .btn-sage { background: var(--sage); border-color: var(--sage); color: #FFFDF8; }
+    [data-theme="dark"] .btn-sage { color: #12161D; }
+    .btn-danger { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+    .btn-sm { padding: 0.32rem 0.64rem; font-size: 0.77rem; }
+
+    .reveal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.48rem;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .reveal-pill {
+      padding: 0.34rem 0.76rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-pill:hover { border-color: var(--gold-border); color: var(--ink); }
+    .reveal-pill.active { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+
+    .reveal-panel {
+      margin-top: 0.85rem;
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.89rem;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Inputs & Grids */
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 0.54rem 0.76rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.89rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    .textarea { resize: vertical; min-height: 82px; line-height: 1.55; }
+    .field-label {
+      display: block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
+    @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .topbar { padding: 0.5rem 0.75rem; } .main-wrap { padding: 1rem 0.85rem 3rem; } }
+
+    .muted { color: var(--ink-muted); }
+    .small { font-size: 0.82rem; }
+    .mono { font-family: var(--font-mono); }
+
+    /* ==========================================================================
+       5. INTERACTIVE SVG CHART & CLINIC MECHANISMS
+       ========================================================================== */
+    .chart-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.7rem;
+    }
+
+    .svg-chart { width: 100%; height: auto; display: block; user-select: none; }
+    .line-hit { cursor: pointer; }
+    .line-group { transition: opacity 0.2s ease; }
+
+    @keyframes pulseNode {
+      0%, 100% { r: 5.5; opacity: 1; }
+      50% { r: 8; opacity: 0.75; }
+    }
+    .pulse-dot { animation: pulseNode 1.3s ease-in-out infinite; }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.7rem;
+    }
+
+    .legend-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.34rem 0.78rem;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.81rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .legend-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .legend-btn.dimmed { opacity: 0.36; }
+    .legend-btn.selected-ok { border-color: var(--sage); background: var(--sage-soft); color: var(--sage); }
+    .legend-btn.selected-err { border-color: var(--crimson); background: var(--crimson-soft); color: var(--crimson); }
+    .legend-btn.active-line { border-color: var(--gold); background: var(--gold-soft); color: var(--ink); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Feedback Banners */
+    .feedback-box {
+      padding: 0.9rem 1.05rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 0.9rem;
+      font-size: 0.89rem;
+      animation: fadeIn 0.2s ease;
+    }
+    .feedback-ok { background: var(--sage-soft); border: 1px solid var(--sage-border); }
+    .feedback-err { background: var(--crimson-soft); border: 1px solid var(--crimson-border); }
+
+    /* Clinic 2: Multiple Choice Cards */
+    .mcq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 740px) { .mcq-grid { grid-template-columns: 1fr; } }
+
+    .mcq-card {
+      text-align: left;
+      padding: 0.88rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      gap: 0.68rem;
+      align-items: flex-start;
+      transition: all 0.15s ease;
+      font-size: 0.89rem;
+      line-height: 1.5;
+    }
+    .mcq-card:hover:not(:disabled) { border-color: var(--gold-border); background: var(--surface-subtle); transform: translateY(-1px); }
+    .mcq-card:disabled { cursor: default; }
+    .mcq-card.is-correct { border-color: var(--sage); background: var(--sage-soft); }
+    .mcq-card.is-wrong { border-color: var(--crimson); background: var(--crimson-soft); }
+    .mcq-letter {
+      width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.74rem; font-weight: 700;
+      background: var(--surface-subtle); border: 1px solid var(--border-strong); color: var(--ink-muted);
+      margin-top: 0.1rem;
+    }
+    .mcq-card.is-correct .mcq-letter { background: var(--sage); border-color: var(--sage); color: #FFFDF8; }
+    .mcq-card.is-wrong .mcq-letter { background: var(--crimson); border-color: var(--crimson); color: #FFFDF8; }
+
+    .trap-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.1rem 0.45rem;
+      border-radius: var(--radius-pill);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid var(--crimson-border);
+      margin-right: 0.35rem;
+    }
+
+    /* Clinic 3: Sentence Surgery */
+    .baseline-box {
+      padding: 0.92rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      font-size: 0.94rem;
+    }
+    .compare-card {
+      padding: 0.88rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    mark.trap {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      padding: 0.06rem 0.28rem;
+      border-radius: 4px;
+      font-weight: 700;
+      text-decoration: underline wavy var(--crimson);
+    }
+
+    /* Clinic 4: Lexicon Forge */
+    .ladder-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.82rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: 1.5px solid var(--border-strong);
+      transition: all 0.15s ease;
+    }
+    .ladder-chip[data-lvl="0"] { background: var(--crimson-soft); border-color: var(--crimson-border); color: var(--crimson); }
+    .ladder-chip[data-lvl="1"] { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+    .ladder-chip[data-lvl="2"] { background: var(--sage-soft); border-color: var(--sage-border); color: var(--sage); }
+
+    .lex-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .lex-cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+
+    /* ==========================================================================
+       6. PASSWORD-PROTECTED COACH DRAWER (3-TAB CONFIGURATOR)
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(14, 17, 24, 0.48);
+      backdrop-filter: blur(3px); z-index: 90; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .coach-drawer {
+      position: fixed; top: 0; right: 0; width: min(560px, 95vw); height: 100vh;
+      background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer); z-index: 100;
+      transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
+    }
+    .coach-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 0.95rem 1.2rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+
+    .drawer-tabs {
+      display: flex; border-bottom: 1px solid var(--border); background: var(--surface-subtle);
+      padding: 0 0.8rem; gap: 0.25rem;
+    }
+
+    .drawer-tab {
+      padding: 0.62rem 0.85rem; border: none; background: transparent;
+      font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); cursor: pointer;
+      border-bottom: 2px solid transparent; transition: all 0.15s ease;
+    }
+    .drawer-tab:hover { color: var(--ink); }
+    .drawer-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    .drawer-body { padding: 1.15rem 1.2rem; overflow-y: auto; flex: 1; }
+
+    .coach-brief {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-left: 3px solid var(--gold); border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem; font-size: 0.85rem; margin-bottom: 1rem;
+    }
+
+    .field-group { margin-bottom: 0.82rem; }
+    .status-banner {
+      padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.83rem; font-weight: 600;
+      margin-top: 0.65rem;
+    }
+    .status-ok { background: var(--sage-soft); color: var(--sage); border: 1px solid var(--sage-border); }
+    .status-err { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.32s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY TOP NAVIGATION BAR
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">IELTS Task 1 Line Studio</span>
+        <span class="brand-pill" id="activeClinicBadge">Find the Line</span>
+      </div>
+
+      <nav class="nav-group" id="clinicNav" aria-label="Clinic Switcher"></nav>
+
+      <div class="topbar-controls">
+        <span class="score-pill" id="scoreBadge" title="Mastered drills in current clinic">0 / 48</span>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">☾</button>
+        <button class="icon-btn" id="coachBtn" title="Coach Page" aria-label="Coach Page">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN WORKSPACE
+       ======================================================================== -->
+  <main class="main-wrap" id="appRoot"></main>
+
+  <!-- ========================================================================
+       PASSWORD-PROTECTED COACH DRAWER
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="coach-drawer" id="coachDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="serif" style="font-size:1.12rem;" id="drawerTitle">Coach Page</h2>
+      <div style="display:flex; gap:0.4rem; align-items:center;">
+        <button class="btn btn-sm" id="lockCoachBtn" style="display:none;">Lock Coach Page</button>
+        <button class="icon-btn" id="closeDrawerBtn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="drawer-tabs" id="drawerTabs" style="display:none;">
+      <button class="drawer-tab active" data-tab="editor">Chart &amp; Clinic Editor</button>
+      <button class="drawer-tab" data-tab="export">Export Studio</button>
+      <button class="drawer-tab" data-tab="upload">Upload &amp; Restore</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    /* ========================================================================
+       1. CLINIC METADATA & INTERACTIVE LEXICON MATRIX
+       ======================================================================== */
+    const STORAGE_KEY = "ielts_line_studio_v1_state";
+    const THEME_KEY = "ielts_line_studio_v1_theme";
+
+    const CLINICS_META = [
+      {
+        id: "find-line",
+        num: 1,
+        shortTitle: "Find the Line",
+        title: "Find the Line — Expression to Curve",
+        kicker: "Writing Task 1 • Clinic 1 • Visual-Lexical Decoding",
+        bandShift: "Training students to map precise Band 7+/8 trend expressions directly onto chart geometry instead of guessing from vague keywords.",
+        coachGuide: "Start with 'Hide Values' ON or a light 3–4px Blur so the student reads pure curve shape. Ask them to read the Band 7+ prompt aloud, identify the key verb/noun collocation, and click the matching line directly on the chart.",
+        learnerGoal: "Decode authentic Band 7+/8 IELTS trend expressions and match them accurately to the corresponding line on the chart.",
+        learnerInstructions: [
+          "Read the descriptive expression in the gold prompt card and note the key vocabulary pills.",
+          "Click the matching line directly on the SVG chart—or select its colored legend button below.",
+          "Cycle through all 4 lines of the chart, toggling Band 6 / 7+ / 8 phrasing to compare lexical precision."
+        ]
+      },
+      {
+        id: "name-trend",
+        num: 2,
+        shortTitle: "Name the Trend",
+        title: "Name the Trend — Spotlight to Expression",
+        kicker: "Writing Task 1 • Clinic 2 • Trend Precision & Trap Detection",
+        bandShift: "Eliminating Band 6.5 'Thesaurus Traps' (e.g., 'plummeted slightly', 'skyrocketed dramatically') and timeframe inaccuracies when describing a highlighted line.",
+        coachGuide: "The chart spotlights one target line while dimming the others. Toggle 'Highlight Key Segment' if the student needs a visual anchor. After they select A/B/C/D, review the Examiner Diagnostic together to see why the traps fail.",
+        learnerGoal: "Select the most accurate, natural Band 7+/8 description for a spotlighted line while rejecting factual and lexical traps.",
+        learnerInstructions: [
+          "Examine the spotlighted line's trajectory, turning points, and start-to-end values.",
+          "Choose the single most accurate Band 7+/8 description from options A–D.",
+          "Review the Examiner Diagnostic to spot why the three distractors fail (Thesaurus Trap, Shape Mismatch, or Timeframe Error)."
+        ]
+      },
+      {
+        id: "sentence-surgery",
+        num: 3,
+        shortTitle: "Sentence Surgery",
+        title: "Two-Into-One Line Surgery",
+        kicker: "Writing Task 1 • Clinic 3 • Complex Sentence Synthesis",
+        bandShift: "Breaking the repetitive Band 6 [Subject + Verb + Adverb + Number] pattern via nominalization, participial clauses, proportional fractions, and contrast openers.",
+        coachGuide: "Have the student fuse the two choppy Band 6 sentences into one clean sentence in the rewrite box first. Then toggle the 4 Surgery Move pills one by one and finish with the Thesaurus Trap Check.",
+        learnerGoal: "Combine choppy two-sentence line descriptions into single, natural Band 7+/8 complex sentences.",
+        learnerInstructions: [
+          "Inspect the highlighted line on the chart alongside the choppy two-sentence Band 6 baseline.",
+          "Draft your own combined single-sentence upgrade in the rewrite box (aim for 1 fused sentence).",
+          "Toggle the 4 Surgery Move pills to inspect grammatical upgrades, then run the Thesaurus Trap Check."
+        ]
+      },
+      {
+        id: "lexicon-forge",
+        num: 4,
+        shortTitle: "Lexicon Forge",
+        title: "Line Lexicon & Phrase Forge",
+        kicker: "Writing Task 1 • Clinic 4 • Interactive Vocabulary Workbench",
+        bandShift: "Moving from a narrow set of memorized verbs ('went up', 'went down') to flexible grammatical transformations across Verb+Adverb, Nominalization, and Participial frames.",
+        coachGuide: "Click any of the 4 lines on the active chart to inspect its live Band 6 → 7 → 8 Lexical Ladder and 4 Grammar Frames. Use the filterable Trend Lexicon Matrix below to drill prepositions (by vs. to vs. at).",
+        learnerGoal: "Master versatile Band 7+/8 line-chart vocabulary, grammatical transformations, and exact preposition usage.",
+        learnerInstructions: [
+          "Click any line on the Active Chart Quick-Map to inspect its Band 6 → 7 → 8 Lexical Ladder.",
+          "Switch between the 4 Grammar Frame tabs to see how the exact same trend shifts from Verb+Adverb to Nominalization.",
+          "Filter the Trend Lexicon Matrix below by movement type to review prepositions and Band 6.5 traps."
+        ]
+      }
+    ];
+
+    const LEXICON_MATRIX = [
+      {
+        category: "Rapid Rise",
+        verbAdv: "surged sharply / climbed steeply / rose dramatically",
+        nounPhrase: "a sharp surge / a steep climb / a dramatic upswing",
+        prepositions: "rose BY 40% (margin) • rose TO 86% (endpoint) • a surge OF 40%",
+        trap: "Avoid 'skyrocketed dramatically' (informal + redundant)."
+      },
+      {
+        category: "Steady Climb",
+        verbAdv: "increased steadily / grew consistently / rose gradually",
+        nounPhrase: "a steady expansion / consistent growth / a gradual upward trend",
+        prepositions: "climbed steadily FROM 11% TO 58% • grew AT a steady pace",
+        trap: "Avoid 'went up nicely' (conversational, lacks academic register)."
+      },
+      {
+        category: "Sharp Drop",
+        verbAdv: "fell steeply / dropped sharply / contracted markedly",
+        nounPhrase: "a precipitous drop / a sharp contraction / a steep decline",
+        prepositions: "dropped FROM 78% TO 16% • a fall OF 62 percentage points",
+        trap: "Avoid 'plummeted slightly' (self-contradictory collocation)."
+      },
+      {
+        category: "Gradual Fall",
+        verbAdv: "declined gradually / edged down / tapered off steadily",
+        nounPhrase: "a gradual decline / a modest downturn / a prolonged slide",
+        prepositions: "declined BY 9% over three decades • fell TO a low OF 12%",
+        trap: "Avoid 'decreased catastrophically' (emotional bias in Task 1)."
+      },
+      {
+        category: "Plateau / Stability",
+        verbAdv: "levelled off / plateaued / remained virtually unchanged",
+        nounPhrase: "a prolonged plateau / relative stability / little variation",
+        prepositions: "stabilized AT around 40% • hovered AROUND 18%",
+        trap: "Avoid 'froze completely' (colloquial metaphor)."
+      },
+      {
+        category: "Fluctuation",
+        verbAdv: "fluctuated noticeably / varied erratically / oscillated",
+        nounPhrase: "pronounced fluctuations / erratic swings / periodic volatility",
+        prepositions: "fluctuated BETWEEN 15% AND 21% • varied AROUND a mean OF...",
+        trap: "Avoid 'fluctuated up and down' (redundant; 'fluctuate' implies both)."
+      },
+      {
+        category: "Peak & Pullback",
+        verbAdv: "peaked at... before easing back / reached a high, then dipped",
+        nounPhrase: "a peak of..., followed by a modest pullback / mild correction",
+        prepositions: "peaked AT 68% IN 2020 • eased back TO 61%",
+        trap: "Avoid 'topped out hugely' (informal phrasal verb)."
+      },
+      {
+        category: "Recovery / Rebound",
+        verbAdv: "rebounded strongly / staged a V-shaped recovery / bounced back",
+        nounPhrase: "a robust rebound / a partial recovery / a steady revival",
+        prepositions: "rebounded FROM a trough OF 230m TO 710m",
+        trap: "Avoid 'healed quickly' (wrong domain collocation for data)."
+      },
+      {
+        category: "Crossover / Overtaking",
+        verbAdv: "overtook / surpassed / supplanted / pulled ahead of",
+        nounPhrase: "a notable crossover / a reversal in rankings",
+        prepositions: "overtook Private Cars IN 2014 • pulled ahead OF Japan BY 18%",
+        trap: "Avoid 'beat' or 'won against' (sports register, not academic)."
+      },
+      {
+        category: "Forecast / Projection",
+        verbAdv: "is projected to rise / is forecast to level off / is expected to",
+        nounPhrase: "a projected expansion / an anticipated stabilization",
+        prepositions: "is projected to reach 62% BY 2035",
+        trap: "Avoid stating future data as past fact ('will definitely reach')."
+      }
+    ];
+
+    /* ========================================================================
+       2. IMMUTABLE DEFAULT DATA — 12 COMPLETE IELTS TASK 1 LINE CHARTS
+       ======================================================================== */
+    const DEFAULT_STUDIO_DATA = Object.freeze({
+      schemaVersion: "1.0",
+      studioTitle: "IELTS Task 1 Line Studio",
+      charts: [
+        /* CHART 1 */
+        {
+          id: "chart-1", number: 1, shortTitle: "Renewables",
+          title: "Renewable Electricity Share in 4 Nations (2005–2025)",
+          chartTitle: "Renewable Electricity Share in 4 Nations (2005–2025, %)",
+          unit: "%", yMax: 100,
+          years: ["2005", "2010", "2015", "2020", "2025"],
+          coachNotes: "Classic upward-trend chart. Contrast Denmark's dominant climb with Australia's late crossover past Japan.",
+          overviewModel: "Overall, all four nations substantially expanded their reliance on renewable electricity between 2005 and 2025. Denmark remained the clear frontrunner throughout, while Australia accelerated sharply in the final decade to pull well ahead of Japan.",
+          series: [
+            {
+              id: "c1-den", name: "Denmark", color: "#9E7227", values: [28, 36, 56, 74, 86],
+              trendCategory: "Rapid Rise",
+              band6Phrase: "Denmark went up very fast from 28% to 86%.",
+              band7Sentence: "Denmark climbed steeply throughout the period, more than tripling its renewable share from 28% to 86%.",
+              band8Sentence: "Maintaining an unchallenged lead, Denmark recorded a steep, sustained expansion from just over a quarter in 2005 to 86% by 2025.",
+              vocabTags: ["climbed steeply", "more than tripling", "sustained expansion"],
+              focusSegment: [1, 4],
+              distractors: [
+                { text: "Denmark skyrocketed dramatically to 86% before plummeting slightly in 2025.", reason: "Combines informal 'skyrocketed dramatically' with a false 2025 drop.", trapType: "Thesaurus Trap" },
+                { text: "Denmark remained virtually flat until 2015, after which it rose modestly to 86%.", reason: "Denmark was already rising strongly between 2005 and 2015.", trapType: "Shape Mismatch" },
+                { text: "Denmark overtook Germany in 2015 to become the leading renewable producer.", reason: "Denmark led from the very start in 2005—no crossover occurred.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c1-ger", name: "Germany", color: "#2E5666", values: [11, 17, 30, 45, 58],
+              trendCategory: "Steady Climb",
+              band6Phrase: "Germany increased steadily from 11% to 58%.",
+              band7Sentence: "Germany experienced steady, uninterrupted growth, rising from 11% in 2005 to nearly three-fifths by 2025.",
+              band8Sentence: "Following a consistent upward trajectory, Germany expanded its renewable share more than fivefold to reach 58% in 2025.",
+              vocabTags: ["uninterrupted growth", "nearly three-fifths", "consistent upward trajectory"],
+              focusSegment: [0, 4],
+              distractors: [
+                { text: "Germany fluctuated noticeably between 11% and 58% over the twenty-year span.", reason: "The line moves smoothly upward with zero fluctuations.", trapType: "Shape Mismatch" },
+                { text: "Germany boomed hugely from 11% to 58%, overtaking Denmark in 2020.", reason: "'Boomed hugely' is unnatural, and Germany never overtook Denmark.", trapType: "Thesaurus Trap" },
+                { text: "Germany plateaued at 30% from 2015 onward with little further change.", reason: "Germany continued climbing steeply from 30% to 58% after 2015.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c1-aus", name: "Australia", color: "#356958", values: [8, 10, 15, 27, 44],
+              trendCategory: "Crossover / Overtaking",
+              band6Phrase: "Australia was low at first, then went up fast and passed Japan.",
+              band7Sentence: "After a sluggish start, Australia accelerated sharply after 2015, overtaking Japan to reach 44% by 2025.",
+              band8Sentence: "Having edged up marginally in the first decade, Australia surged from 15% in 2015 to 44% by 2025, pulling decisively ahead of Japan.",
+              vocabTags: ["sluggish start", "accelerated sharply", "pulling decisively ahead"],
+              focusSegment: [2, 4],
+              distractors: [
+                { text: "Australia climbed steadily from the outset and stayed ahead of Japan every year.", reason: "Australia actually started slightly below Japan in 2005 (8% vs 9%).", trapType: "Timeframe Error" },
+                { text: "Australia surged rapidly until 2015 before levelling off at 44%.", reason: "The surge happened AFTER 2015, not before.", trapType: "Shape Mismatch" },
+                { text: "Australia escalated massively to 44% and beat Germany by 2025.", reason: "'Escalated massively' is a Band 6.5 trap and Australia stayed below Germany.", trapType: "Thesaurus Trap" }
+              ]
+            },
+            {
+              id: "c1-jpn", name: "Japan", color: "#A13832", values: [9, 10, 14, 20, 26],
+              trendCategory: "Steady Climb",
+              band6Phrase: "Japan went up slowly from 9% to 26%.",
+              band7Sentence: "Japan recorded the most modest expansion, climbing gradually from 9% in 2005 to just over a quarter by 2025.",
+              band8Sentence: "Trailing its peers by the end of the period, Japan posted a subdued, gradual rise from 9% to 26%.",
+              vocabTags: ["modest expansion", "just over a quarter", "subdued, gradual rise"],
+              focusSegment: [0, 4],
+              distractors: [
+                { text: "Japan declined gradually from 26% to 9% over the twenty-year period.", reason: "The direction is reversed—Japan rose from 9% to 26%.", trapType: "Shape Mismatch" },
+                { text: "Japan soared gently from 9% to 26% and remained in second place.", reason: "'Soared gently' is self-contradictory, and Japan finished last.", trapType: "Thesaurus Trap" },
+                { text: "Japan experienced a sharp spike in 2015 before falling back to 20%.", reason: "There is no spike or pullback; the climb is gentle and continuous.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 2,
+            baseline: "Australia rose slowly from 8% in 2005 to 15% in 2015. Then it increased very fast to 44% in 2025.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Australia saw modest growth between 2005 and 2015 (8% to 15%), followed by a sharp surge to 44% by 2025." },
+              { label: "Merge with Participial Clause", text: "Edging up from 8% in 2005 to 15% a decade later, Australia accelerated sharply to reach 44% in 2025." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "After hovering near a tenth in the first decade, Australia's renewable share nearly tripled after 2015 to approach half (44%)." },
+              { label: "Time-Phrase / Contrast Opener", text: "Whereas Australia made sluggish progress prior to 2015, its renewable share surged nearly threefold over the final decade to 44%." }
+            ],
+            trapSentence: "Australia <mark class='trap'>crept up terribly slowly</mark> to 15% and then <mark class='trap'>skyrocketed massively</mark> to 44%.",
+            trapWarning: "'Terribly slowly' is conversational and 'skyrocketed massively' is redundant—use 'edged up' and 'accelerated sharply'.",
+            modelB7: "Australia rose modestly from 8% in 2005 to 15% in 2015, before accelerating sharply to 44% by 2025.",
+            modelB8: "Following a decade of sluggish gains (8% to 15%), Australia's renewable share nearly tripled after 2015 to reach 44% in 2025."
+          }
+        },
+
+        /* CHART 2 */
+        {
+          id: "chart-2", number: 2, shortTitle: "Commuting",
+          title: "Urban Commuting Modes in Metro City (1990–2020)",
+          chartTitle: "Urban Commuting Modes in Metro City (1990–2020, % of trips)",
+          unit: "%", yMax: 70,
+          years: ["1990", "1996", "2002", "2008", "2014", "2020"],
+          coachNotes: "Double-crossover chart: Metro Rail overtakes Private Car, while Cycling overtakes Bus.",
+          overviewModel: "Overall, Metro City shifted decisively away from road vehicles toward rail and active transport between 1990 and 2020. Metro rail surged to overtake private cars as the dominant mode, while cycling climbed steadily to surpass bus travel.",
+          series: [
+            {
+              id: "c2-car", name: "Private Car", color: "#A13832", values: [58, 55, 50, 43, 35, 29],
+              trendCategory: "Sharp Drop",
+              band6Phrase: "Private cars went down a lot from 58% to 29%.",
+              band7Sentence: "Private car usage fell steeply over the three decades, halving from 58% in 1990 to 29% in 2020.",
+              band8Sentence: "Once the dominant commuting mode, private car use underwent a sustained contraction, exactly halving to 29% by 2020.",
+              vocabTags: ["fell steeply", "halving", "sustained contraction"],
+              focusSegment: [2, 5],
+              distractors: [
+                { text: "Private car travel plummeted slightly from 58% to 29%.", reason: "'Plummeted slightly' is a classic Band 6.5 contradiction.", trapType: "Thesaurus Trap" },
+                { text: "Private car usage remained the leading mode throughout the entire 30-year span.", reason: "Metro Rail overtook Private Car between 2008 and 2014.", trapType: "Timeframe Error" },
+                { text: "Private car trips fell until 2008 before rebounding sharply in 2020.", reason: "There is no rebound; the decline continues uninterrupted.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c2-rail", name: "Metro Rail", color: "#2E5666", values: [16, 20, 25, 31, 37, 42],
+              trendCategory: "Crossover / Overtaking",
+              band6Phrase: "Metro rail went up fast and passed private cars.",
+              band7Sentence: "Metro rail climbed consistently from 16% to 42%, overtaking private cars around 2013 to become the top mode.",
+              band8Sentence: "Posting uninterrupted gains, metro rail more than doubled its share to 42%, supplanting private cars as the primary commuting choice.",
+              vocabTags: ["uninterrupted gains", "supplanting", "more than doubled"],
+              focusSegment: [3, 5],
+              distractors: [
+                { text: "Metro rail surged to 42% in 2008 before levelling off for the rest of the period.", reason: "It was 31% in 2008 and kept rising steadily to 42% in 2020.", trapType: "Timeframe Error" },
+                { text: "Metro rail rocketed wildly to beat cars in 1996.", reason: "'Rocketed wildly' is informal and the crossover happened much later.", trapType: "Thesaurus Trap" },
+                { text: "Metro rail fluctuated between 16% and 42% over the thirty years.", reason: "The rise is completely smooth with no fluctuations.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c2-bus", name: "Bus", color: "#9E7227", values: [21, 20, 18, 17, 15, 12],
+              trendCategory: "Gradual Fall",
+              band6Phrase: "Bus travel went down slowly from 21% to 12%.",
+              band7Sentence: "Bus travel declined gradually throughout the period, edging down from 21% in 1990 to 12% by 2020.",
+              band8Sentence: "Losing ground steadily, bus commuting tapered off from roughly a fifth of all trips in 1990 to just 12% thirty years later.",
+              vocabTags: ["declined gradually", "edging down", "tapered off"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Bus travel collapsed catastrophically from 21% to 12%.", reason: "A 9-point drop over 30 years is gradual, and 'catastrophically' is biased.", trapType: "Thesaurus Trap" },
+                { text: "Bus commuting rose gently until 2002 before falling to 12%.", reason: "It declined from the very first interval (21% to 20%).", trapType: "Shape Mismatch" },
+                { text: "Bus travel stayed above cycling for the entire period.", reason: "Cycling overtook Bus by 2020 (17% vs 12%).", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c2-cyc", name: "Cycling", color: "#356958", values: [5, 5, 7, 9, 13, 17],
+              trendCategory: "Steady Climb",
+              band6Phrase: "Cycling started low and went up to pass buses.",
+              band7Sentence: "Starting from a low base of 5%, cycling expanded steadily after 1996 to surpass bus travel at 17% in 2020.",
+              band8Sentence: "After remaining flat at 5% until 1996, cycling more than tripled its share to 17%, edging ahead of buses by the end of the period.",
+              vocabTags: ["low base", "surpass", "more than tripled"],
+              focusSegment: [2, 5],
+              distractors: [
+                { text: "Cycling remained flat at 5% throughout the thirty-year span.", reason: "It only stayed flat until 1996, then climbed to 17%.", trapType: "Shape Mismatch" },
+                { text: "Cycling boomed massively in 1996 before falling back to 12%.", reason: "'Boomed massively' is informal and cycling never fell.", trapType: "Thesaurus Trap" },
+                { text: "Cycling overtook bus travel in 2008 and reached 29% by 2020.", reason: "29% is Private Car's 2020 value; cycling reached 17%.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 1,
+            baseline: "Metro rail rose from 16% in 1990 to 31% in 2008. Then it increased further to 42% in 2020 and passed private cars.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Metro rail experienced sustained growth from 16% in 1990 to 42% in 2020, resulting in a decisive crossover past private cars." },
+              { label: "Merge with Participial Clause", text: "Climbing steadily from 16% in 1990 to 31% in 2008, metro rail advanced further to 42% by 2020, overtaking private cars along the way." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "More than doubling from under a sixth in 1990 to over two-fifths by 2020, metro rail supplanted private cars as the leading mode." },
+              { label: "Time-Phrase / Contrast Opener", text: "While private car use halved between 1990 and 2020, metro rail climbed uninterruptedly from 16% to 42%." }
+            ],
+            trapSentence: "Metro rail <mark class='trap'>shot up crazily</mark> to 42% and <mark class='trap'>beat</mark> private cars.",
+            trapWarning: "'Shot up crazily' and 'beat' are too informal for Academic Task 1—use 'climbed steadily' and 'overtook / supplanted'.",
+            modelB7: "Metro rail climbed steadily from 16% in 1990 to 42% in 2020, overtaking private cars to become the most popular commuting mode.",
+            modelB8: "More than doubling its share over the thirty-year span (16% to 42%), metro rail decisively supplanted private cars as Metro City's primary mode of transport."
+          }
+        },
+
+        /* CHART 3 */
+        {
+          id: "chart-3", number: 3, shortTitle: "Music Sales",
+          title: "Global Recorded Music Revenue by Format (2000–2024)",
+          chartTitle: "Global Recorded Music Revenue by Format (2000–2024, $bn)",
+          unit: "bn", yMax: 28,
+          years: ["2000", "2006", "2012", "2018", "2024"],
+          coachNotes: "Rich in distinct shapes: CDs (steep fall), Streaming (explosive rise), Downloads (bell curve), Vinyl (niche recovery).",
+          overviewModel: "Overall, the recorded music industry underwent a radical structural transformation between 2000 and 2024, shifting from physical CDs to digital streaming. Meanwhile, digital downloads peaked midway through the period before fading, whereas vinyl staged a modest revival.",
+          series: [
+            {
+              id: "c3-cd", name: "CDs", color: "#A13832", values: [24, 17, 9, 4, 3],
+              trendCategory: "Sharp Drop",
+              band6Phrase: "CD sales fell very fast from $24bn to $3bn.",
+              band7Sentence: "CD revenue fell steeply from a dominant $24bn in 2000 to just $3bn by 2024.",
+              band8Sentence: "Suffering a precipitous contraction, CD sales tumbled by nearly nine-tenths from $24bn in 2000 to a marginal $3bn in 2024.",
+              vocabTags: ["precipitous contraction", "tumbled", "nearly nine-tenths"],
+              focusSegment: [0, 3],
+              distractors: [
+                { text: "CD revenue plummeted gently from $24bn to $3bn.", reason: "'Plummeted gently' is an oxymoron.", trapType: "Thesaurus Trap" },
+                { text: "CD sales peaked in 2012 at $9bn before declining to $3bn.", reason: "CDs peaked at the start ($24bn in 2000), not 2012.", trapType: "Timeframe Error" },
+                { text: "CD revenue dropped sharply until 2012 and then recovered strongly.", reason: "CDs kept falling to $3bn with no recovery.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c3-str", name: "Streaming", color: "#2E5666", values: [0, 0, 1, 10, 21],
+              trendCategory: "Rapid Rise",
+              band6Phrase: "Streaming was zero until 2012, then went up super fast.",
+              band7Sentence: "Negligible until 2012, streaming surged dramatically thereafter to dominate the market at $21bn in 2024.",
+              band8Sentence: "Virtually non-existent prior to 2012, streaming revenue underwent an explosive upswing over the final twelve years, reaching $21bn by 2024.",
+              vocabTags: ["virtually non-existent", "explosive upswing", "dominate the market"],
+              focusSegment: [2, 4],
+              distractors: [
+                { text: "Streaming grew steadily from 2000 onward at an even pace.", reason: "Streaming was $0bn until 2006 and only $1bn in 2012.", trapType: "Shape Mismatch" },
+                { text: "Streaming skyrocketed crazily from 2006 to 2012.", reason: "Informal lexis and wrong timeframe—the surge began after 2012.", trapType: "Thesaurus Trap" },
+                { text: "Streaming peaked in 2018 at $10bn before easing back.", reason: "It more than doubled from $10bn in 2018 to $21bn in 2024.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c3-dl", name: "Digital Downloads", color: "#9E7227", values: [0, 2, 7, 3, 1],
+              trendCategory: "Peak & Pullback",
+              band6Phrase: "Downloads went up to $7bn in 2012, then went down to $1bn.",
+              band7Sentence: "Digital downloads rose to a peak of $7bn in 2012, before declining sharply to just $1bn by 2024.",
+              band8Sentence: "Following a pronounced bell-shaped trajectory, download revenue peaked at $7bn in 2012 only to contract back to $1bn twelve years later.",
+              vocabTags: ["bell-shaped trajectory", "peaked at", "contract back to"],
+              focusSegment: [1, 4],
+              distractors: [
+                { text: "Digital downloads rose continuously throughout the 24-year period.", reason: "They fell steeply after their 2012 peak.", trapType: "Shape Mismatch" },
+                { text: "Digital downloads topped out massively in 2018 before crashing.", reason: "'Topped out massively' is informal and the peak was in 2012.", trapType: "Thesaurus Trap" },
+                { text: "Digital downloads hovered steadily around $7bn from 2006 to 2024.", reason: "They rose from $2bn to $7bn and fell to $1bn—not steady.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c3-vin", name: "Vinyl", color: "#356958", values: [1, 0.5, 1, 2, 4],
+              trendCategory: "Recovery / Rebound",
+              band6Phrase: "Vinyl was very low, then went up slowly to $4bn.",
+              band7Sentence: "After dipping to a trough of $0.5bn in 2006, vinyl staged a steady revival, reaching $4bn in 2024.",
+              band8Sentence: "Rebounding from near-obsolescence in 2006 ($0.5bn), vinyl recorded a modest yet persistent resurgence to overtake both CDs and downloads at $4bn.",
+              vocabTags: ["trough", "staged a steady revival", "persistent resurgence"],
+              focusSegment: [1, 4],
+              distractors: [
+                { text: "Vinyl remained completely flat at $1bn for the entire period.", reason: "It dipped to $0.5bn and then climbed to $4bn.", trapType: "Shape Mismatch" },
+                { text: "Vinyl healed quickly to become the top-earning format in 2024.", reason: "'Healed quickly' is wrong register and Streaming ($21bn) is #1.", trapType: "Thesaurus Trap" },
+                { text: "Vinyl peaked in 2000 and declined steadily until 2024.", reason: "Vinyl actually grew eightfold from 2006 to 2024.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 2,
+            baseline: "Digital downloads rose from $0bn in 2000 to $7bn in 2012. After that, they fell sharply to $1bn in 2024.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Digital downloads saw a brief expansion to $7bn by 2012, followed by a steep decline to $1bn in 2024." },
+              { label: "Merge with Participial Clause", text: "Climbing from zero in 2000 to a peak of $7bn in 2012, digital downloads subsequently dropped back to $1bn by 2024." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "After peaking at $7bn midway through the period, download revenue lost more than four-fifths of its value by 2024 ($1bn)." },
+              { label: "Time-Phrase / Contrast Opener", text: "Although digital downloads gained traction to reach $7bn in 2012, they fell sharply thereafter to a marginal $1bn in 2024." }
+            ],
+            trapSentence: "Digital downloads <mark class='trap'>boomed hugely</mark> to $7bn and then <mark class='trap'>died off completely</mark> to $1bn.",
+            trapWarning: "'Boomed hugely' and 'died off completely' are colloquial; $1bn is marginal, not zero.",
+            modelB7: "Digital downloads rose to a peak of $7bn in 2012, before falling sharply back to $1bn by 2024.",
+            modelB8: "Tracing a classic bell curve, digital download revenue climbed to $7bn in 2012 before contracting sharply to just $1bn twelve years later."
+          }
+        },
+
+        /* CHART 4 */
+        {
+          id: "chart-4", number: 4, shortTitle: "Home Energy",
+          title: "Household Energy Consumption by Fuel (1980–2020)",
+          chartTitle: "Household Energy Consumption by Fuel (1980–2020, MWh)",
+          unit: "", yMax: 55,
+          years: ["1980", "1988", "1996", "2004", "2012", "2020"],
+          coachNotes: "Great for teaching 'plateau' (Natural Gas) and 'erratic fluctuation' (Heating Oil).",
+          overviewModel: "Overall, residential energy use shifted markedly away from coal and heating oil toward natural gas and electricity between 1980 and 2020. Natural gas became the leading fuel after an early surge, while electricity climbed steadily throughout.",
+          series: [
+            {
+              id: "c4-coal", name: "Coal", color: "#A13832", values: [42, 31, 19, 10, 4, 2],
+              trendCategory: "Sharp Drop",
+              band6Phrase: "Coal went down very fast from 42 to 2 MWh.",
+              band7Sentence: "Coal consumption plunged steeply from 42 MWh in 1980 to a negligible 2 MWh by 2020.",
+              band8Sentence: "Once the primary household fuel, coal suffered a precipitous decline, shrinking by over 95% to virtually vanish by 2020.",
+              vocabTags: ["plunged steeply", "negligible", "precipitous decline"],
+              focusSegment: [0, 3],
+              distractors: [
+                { text: "Coal dropped gently from 42 to 2 MWh over the forty-year span.", reason: "A 95% collapse is steep/precipitous, not gentle.", trapType: "Thesaurus Trap" },
+                { text: "Coal remained stable until 1996 before falling sharply.", reason: "Coal fell steeply from the very beginning (42 to 31 to 19).", trapType: "Shape Mismatch" },
+                { text: "Coal overtook natural gas in 1988 as the top household fuel.", reason: "Natural gas overtook coal, not the reverse.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c4-gas", name: "Natural Gas", color: "#9E7227", values: [22, 34, 43, 45, 44, 45],
+              trendCategory: "Plateau / Stability",
+              band6Phrase: "Natural gas went up fast until 1996 and then stayed flat.",
+              band7Sentence: "Natural gas climbed rapidly to 43 MWh by 1996, after which it plateaued at around 44–45 MWh.",
+              band8Sentence: "Surging to overtake coal in the late 1980s, natural gas reached 43 MWh in 1996 before levelling off into a prolonged plateau through 2020.",
+              vocabTags: ["climbed rapidly", "plateaued", "prolonged plateau"],
+              focusSegment: [2, 5],
+              distractors: [
+                { text: "Natural gas climbed uninterruptedly every decade until 2020.", reason: "It levelled off after 1996 (43–45 MWh).", trapType: "Shape Mismatch" },
+                { text: "Natural gas froze completely at 45 MWh from 1980 onward.", reason: "'Froze completely' is colloquial and it rose steeply from 22 to 43 first.", trapType: "Thesaurus Trap" },
+                { text: "Natural gas peaked in 1996 and then fell back to 22 MWh.", reason: "It stayed high around 45 MWh rather than falling.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c4-elec", name: "Electricity", color: "#2E5666", values: [14, 18, 22, 27, 31, 36],
+              trendCategory: "Steady Climb",
+              band6Phrase: "Electricity went up slowly and steadily from 14 to 36 MWh.",
+              band7Sentence: "Electricity usage grew consistently across the forty years, rising from 14 MWh in 1980 to 36 MWh in 2020.",
+              band8Sentence: "Exhibiting smooth, uninterrupted expansion, electricity consumption more than doubled to finish as the second-largest fuel at 36 MWh.",
+              vocabTags: ["grew consistently", "uninterrupted expansion", "more than doubled"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Electricity fluctuated wildly between 14 and 36 MWh.", reason: "The trajectory is completely smooth and linear.", trapType: "Shape Mismatch" },
+                { text: "Electricity soared dramatically to overtake natural gas in 2020.", reason: "It rose steadily, not dramatically, and stayed below gas (36 vs 45).", trapType: "Thesaurus Trap" },
+                { text: "Electricity plateaued after 2004 at 27 MWh.", reason: "It kept climbing from 27 to 36 MWh.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c4-oil", name: "Heating Oil", color: "#734F7D", values: [26, 21, 28, 18, 22, 11],
+              trendCategory: "Fluctuation",
+              band6Phrase: "Heating oil went up and down a lot and ended at 11 MWh.",
+              band7Sentence: "Heating oil fluctuated erratically between 18 and 28 MWh until 2012, before dropping sharply to 11 MWh.",
+              band8Sentence: "Characterized by pronounced volatility through 2012, heating oil consumption ultimately fell by more than half over the full period to 11 MWh.",
+              vocabTags: ["fluctuated erratically", "pronounced volatility", "more than half"],
+              focusSegment: [0, 4],
+              distractors: [
+                { text: "Heating oil fluctuated up and down smoothly without changing overall.", reason: "'Fluctuated up and down' is redundant, and it ended much lower (11 vs 26).", trapType: "Thesaurus Trap" },
+                { text: "Heating oil declined steadily without interruption from 1980 to 2020.", reason: "It rose twice (in 1996 and 2012) before its final drop.", trapType: "Shape Mismatch" },
+                { text: "Heating oil peaked in 2012 at 28 MWh.", reason: "The 28 MWh peak occurred in 1996, not 2012.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 1,
+            baseline: "Natural gas rose rapidly from 22 MWh in 1980 to 43 MWh in 1996. After that, it stayed almost the same at around 45 MWh until 2020.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Natural gas recorded a rapid expansion from 22 to 43 MWh by 1996, followed by a prolonged plateau around 45 MWh." },
+              { label: "Merge with Participial Clause", text: "Surging from 22 MWh in 1980 to 43 MWh in 1996, natural gas consumption subsequently levelled off at roughly 45 MWh through 2020." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "Nearly doubling in the first sixteen years to 43 MWh, natural gas use stabilized just under 45 MWh for the remainder of the period." },
+              { label: "Time-Phrase / Contrast Opener", text: "Between 1980 and 1996, natural gas climbed steeply to 43 MWh, whereafter it remained virtually unchanged through 2020." }
+            ],
+            trapSentence: "Natural gas <mark class='trap'>rocketed up</mark> to 43 MWh and then <mark class='trap'>froze completely</mark> until 2020.",
+            trapWarning: "'Rocketed up' and 'froze completely' are informal metaphors—use 'climbed rapidly' and 'levelled off / plateaued'.",
+            modelB7: "Natural gas climbed rapidly from 22 MWh in 1980 to 43 MWh in 1996, before plateauing at around 45 MWh through 2020.",
+            modelB8: "Having nearly doubled to 43 MWh by 1996, natural gas consumption stabilized into a prolonged plateau around 45 MWh for the next two decades."
+          }
+        },
+
+        /* CHART 5 */
+        {
+          id: "chart-5", number: 5, shortTitle: "Tourism",
+          title: "International Tourist Arrivals by Region (2016–2024)",
+          chartTitle: "International Tourist Arrivals by Region (2016–2024, millions)",
+          unit: "m", yMax: 800,
+          years: ["2016", "2018", "2020", "2022", "2024"],
+          coachNotes: "Ideal for drilling shock/crash and V-shaped rebound vocabulary.",
+          overviewModel: "Overall, all four regions suffered an abrupt collapse in tourist arrivals in 2020, followed by varying speeds of recovery. Europe staged the strongest rebound to maintain its lead, while the Middle East surged past its pre-2020 level.",
+          series: [
+            {
+              id: "c5-eur", name: "Europe", color: "#2E5666", values: [620, 715, 235, 595, 740],
+              trendCategory: "Recovery / Rebound",
+              band6Phrase: "Europe dropped a lot in 2020, then went back up to 740m.",
+              band7Sentence: "After plunging from 715m to 235m in 2020, Europe staged a robust V-shaped rebound to reach a new high of 740m in 2024.",
+              band8Sentence: "Despite a precipitous 2020 collapse to 235m, European arrivals bounced back vigorously, surpassing their pre-pandemic peak to hit 740m by 2024.",
+              vocabTags: ["robust V-shaped rebound", "precipitous collapse", "surpassing"],
+              focusSegment: [1, 4],
+              distractors: [
+                { text: "Europe healed quickly after 2020 and climbed to 740m.", reason: "'Healed quickly' is not an academic data collocation.", trapType: "Thesaurus Trap" },
+                { text: "Europe declined steadily from 2016 to 2024 without recovering.", reason: "It rebounded strongly after 2020 to 740m.", trapType: "Shape Mismatch" },
+                { text: "Europe's sharpest drop occurred between 2022 and 2024.", reason: "The crash happened between 2018 and 2020.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c5-ap", name: "Asia-Pacific", color: "#A13832", values: [305, 360, 60, 105, 275],
+              trendCategory: "Recovery / Rebound",
+              band6Phrase: "Asia-Pacific fell almost to zero in 2020 and came back slowly.",
+              band7Sentence: "Asia-Pacific experienced the deepest plunge to 60m in 2020, followed by a sluggish partial recovery to 275m in 2024.",
+              band8Sentence: "Suffering a near-total collapse to 60m in 2020, Asia-Pacific recovered more gradually than its peers, remaining well short of its 2018 peak by 2024.",
+              vocabTags: ["deepest plunge", "sluggish partial recovery", "well short of"],
+              focusSegment: [2, 4],
+              distractors: [
+                { text: "Asia-Pacific fully exceeded its 2018 peak by 2022.", reason: "In 2024 it was still at 275m, well below 360m.", trapType: "Timeframe Error" },
+                { text: "Asia-Pacific dropped slightly in 2020 before skyrocketing to 740m.", reason: "It plunged by over 80%, and 740m is Europe's figure.", trapType: "Thesaurus Trap" },
+                { text: "Asia-Pacific remained flat at around 300m throughout the period.", reason: "It crashed to 60m in 2020.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c5-am", name: "Americas", color: "#9E7227", values: [200, 218, 70, 155, 212],
+              trendCategory: "Recovery / Rebound",
+              band6Phrase: "The Americas dropped in 2020 and went back up near 2018 levels.",
+              band7Sentence: "Arrivals in the Americas fell to 70m in 2020 before recovering steadily to 212m by 2024, almost matching 2018 levels.",
+              band8Sentence: "Following a sharp 2020 trough at 70m, the Americas mounted a steady recovery, returning to within 6m of their 2018 peak by 2024.",
+              vocabTags: ["sharp trough", "mounted a steady recovery", "almost matching"],
+              focusSegment: [2, 4],
+              distractors: [
+                { text: "The Americas overtook Asia-Pacific permanently in 2024.", reason: "Asia-Pacific pulled back ahead (275m vs 212m) in 2024.", trapType: "Timeframe Error" },
+                { text: "The Americas plummeted gently to 70m and stayed there.", reason: "'Plummeted gently' is contradictory and it rebounded to 212m.", trapType: "Thesaurus Trap" },
+                { text: "The Americas climbed continuously from 2016 to 2024.", reason: "It suffered a steep drop in 2020.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c5-me", name: "Middle East", color: "#356958", values: [58, 65, 22, 68, 95],
+              trendCategory: "Rapid Rise",
+              band6Phrase: "The Middle East dipped in 2020, then grew higher than before.",
+              band7Sentence: "Despite a brief dip to 22m in 2020, the Middle East rebounded rapidly to 95m in 2024, far surpassing its 2018 level.",
+              band8Sentence: "Outperforming all regions in relative growth, the Middle East bounced back from 22m in 2020 to 95m by 2024—nearly 50% above its pre-dip figure.",
+              vocabTags: ["brief dip", "rebounded rapidly", "far surpassing"],
+              focusSegment: [2, 4],
+              distractors: [
+                { text: "The Middle East never recovered to its 2018 level.", reason: "It surpassed 2018 (65m) already in 2022 (68m) and hit 95m in 2024.", trapType: "Shape Mismatch" },
+                { text: "The Middle East boomed wildly to overtake the Americas in 2024.", reason: "'Boomed wildly' is informal and it stayed below the Americas (95m vs 212m).", trapType: "Thesaurus Trap" },
+                { text: "The Middle East fell continuously from 2016 to 2022.", reason: "It rose from 2016 to 2018 and rebounded strongly in 2022.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 0,
+            baseline: "Europe fell sharply from 715m in 2018 to 235m in 2020. Then it rose quickly to 740m in 2024.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Europe suffered a steep drop from 715m to 235m in 2020, followed by a robust rebound to 740m by 2024." },
+              { label: "Merge with Participial Clause", text: "Plunging from 715m in 2018 to 235m in 2020, European arrivals rebounded strongly to reach a new peak of 740m in 2024." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "Having lost roughly two-thirds of its visitors in 2020 (235m), Europe more than tripled its arrivals over the next four years to 740m." },
+              { label: "Time-Phrase / Contrast Opener", text: "Although European tourism collapsed to 235m in 2020, it recovered vigorously to surpass its 2018 peak at 740m by 2024." }
+            ],
+            trapSentence: "Europe <mark class='trap'>crashed catastrophically</mark> in 2020 and then <mark class='trap'>healed super fast</mark> to 740m.",
+            trapWarning: "'Catastrophically' is overly dramatic and 'healed super fast' is conversational—use 'plunged' and 'rebounded strongly'.",
+            modelB7: "Europe plunged from 715m in 2018 to 235m in 2020, before rebounding strongly to 740m by 2024.",
+            modelB8: "Following a precipitous 2020 drop to 235m, European tourist arrivals staged a V-shaped recovery to surpass their pre-dip high at 740m in 2024."
+          }
+        },
+
+        /* CHART 6 */
+        {
+          id: "chart-6", number: 6, shortTitle: "Youth Media",
+          title: "Youth Daily Media Time by Platform (2012–2024)",
+          chartTitle: "Youth Daily Media Time by Platform (2012–2024, mins/day)",
+          unit: "m", yMax: 160,
+          years: ["2012", "2015", "2018", "2021", "2024"],
+          coachNotes: "Highlights vertical late-period takeoff (Short-Form Video) vs. continuous decline (Broadcast TV).",
+          overviewModel: "Overall, young people's daily media habits shifted dramatically from broadcast television to short-form video between 2012 and 2024. Meanwhile, podcast listening grew modestly, whereas print news declined to marginal levels.",
+          series: [
+            {
+              id: "c6-tv", name: "Broadcast TV", color: "#A13832", values: [135, 112, 84, 56, 38],
+              trendCategory: "Sharp Drop",
+              band6Phrase: "Broadcast TV went down a lot from 135 to 38 minutes.",
+              band7Sentence: "Broadcast television viewing declined steeply throughout the period, falling from 135 minutes in 2012 to just 38 minutes in 2024.",
+              band8Sentence: "Experiencing an uninterrupted downward slide, daily broadcast TV time shrank by nearly three-quarters to 38 minutes by 2024.",
+              vocabTags: ["declined steeply", "uninterrupted downward slide", "nearly three-quarters"],
+              focusSegment: [0, 4],
+              distractors: [
+                { text: "Broadcast TV plummeted slightly from 135 to 38 minutes.", reason: "A 72% drop is steep, and 'plummeted slightly' is contradictory.", trapType: "Thesaurus Trap" },
+                { text: "Broadcast TV remained the top platform until 2024.", reason: "Short-form video overtook TV around 2020.", trapType: "Timeframe Error" },
+                { text: "Broadcast TV rose until 2015 before falling to 38 minutes.", reason: "It fell from the very first interval (135 to 112).", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c6-vid", name: "Short-Form Video", color: "#2E5666", values: [6, 14, 34, 92, 142],
+              trendCategory: "Rapid Rise",
+              band6Phrase: "Short-form video was tiny at first, then went up super fast.",
+              band7Sentence: "Negligible in 2012 at 6 minutes, short-form video surged dramatically after 2018 to reach 142 minutes by 2024.",
+              band8Sentence: "Following a modest early rise, short-form video consumption exploded more than fourfold after 2018, overtaking TV to dominate at 142 minutes.",
+              vocabTags: ["negligible", "surged dramatically", "more than fourfold"],
+              focusSegment: [2, 4],
+              distractors: [
+                { text: "Short-form video skyrocketed hugely from 2012 to 2015.", reason: "Informal lexis and wrong period—the huge climb was after 2018.", trapType: "Thesaurus Trap" },
+                { text: "Short-form video peaked in 2021 before levelling off.", reason: "It jumped another 50 minutes from 2021 to 2024.", trapType: "Timeframe Error" },
+                { text: "Short-form video fluctuated widely across the twelve years.", reason: "It rose smoothly and steeply with zero dips.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c6-pr", name: "Print & News", color: "#9E7227", values: [28, 22, 16, 11, 7],
+              trendCategory: "Gradual Fall",
+              band6Phrase: "Print and news went down slowly from 28 to 7 minutes.",
+              band7Sentence: "Print and news reading tapered off steadily from 28 minutes in 2012 to a marginal 7 minutes in 2024.",
+              band8Sentence: "Starting at under half an hour, daily print readership contracted consistently to a mere 7 minutes by 2024.",
+              vocabTags: ["tapered off steadily", "marginal", "contracted consistently"],
+              focusSegment: [0, 4],
+              distractors: [
+                { text: "Print & news remained flat at around 20 minutes.", reason: "It fell by 75% from 28 to 7 minutes.", trapType: "Shape Mismatch" },
+                { text: "Print & news collapsed catastrophically to zero in 2024.", reason: "Overly dramatic and it ended at 7 minutes, not zero.", trapType: "Thesaurus Trap" },
+                { text: "Print & news overtook podcasts in 2018.", reason: "Podcasts overtook Print & News around 2018.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c6-pod", name: "Podcasts & Audio", color: "#356958", values: [8, 12, 19, 26, 33],
+              trendCategory: "Steady Climb",
+              band6Phrase: "Podcasts went up slowly from 8 to 33 minutes.",
+              band7Sentence: "Podcast and audio listening grew steadily from 8 minutes in 2012 to 33 minutes by 2024, surpassing print news.",
+              band8Sentence: "Posting gradual yet consistent gains, daily audio consumption more than quadrupled to 33 minutes, edging close to broadcast TV.",
+              vocabTags: ["grew steadily", "more than quadrupled", "edging close to"],
+              focusSegment: [0, 4],
+              distractors: [
+                { text: "Podcasts surged vertically after 2021 to overtake broadcast TV.", reason: "It grew steadily and remained slightly below TV (33 vs 38).", trapType: "Timeframe Error" },
+                { text: "Podcasts boomed gently from 8 to 33 minutes.", reason: "'Boomed gently' is a self-contradictory collocation.", trapType: "Thesaurus Trap" },
+                { text: "Podcasts peaked in 2018 before declining to 26 minutes.", reason: "It rose in every single interval.", trapType: "Shape Mismatch" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 1,
+            baseline: "Short-form video rose slowly from 6 minutes in 2012 to 34 minutes in 2018. Then it increased very fast to 142 minutes in 2024.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Short-form video saw modest early growth to 34 minutes by 2018, followed by a dramatic surge to 142 minutes in 2024." },
+              { label: "Merge with Participial Clause", text: "Climbing gradually from 6 minutes in 2012 to 34 minutes in 2018, short-form video accelerated steeply to reach 142 minutes by 2024." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "After rising to just over half an hour by 2018, daily short-form video time more than quadrupled over the next six years to 142 minutes." },
+              { label: "Time-Phrase / Contrast Opener", text: "Whereas short-form video accounted for only 34 minutes in 2018, it surged to 142 minutes by 2024." }
+            ],
+            trapSentence: "Short-form video <mark class='trap'>went up super crazily</mark> to 142 minutes and <mark class='trap'>crushed</mark> TV.",
+            trapWarning: "'Super crazily' and 'crushed' are slang—use 'accelerated steeply' and 'overtook'.",
+            modelB7: "Short-form video rose modestly from 6 minutes in 2012 to 34 minutes in 2018, before surging sharply to 142 minutes by 2024.",
+            modelB8: "Having grown modestly to 34 minutes by 2018, short-form video consumption more than quadrupled over the final six years to dominate at 142 minutes."
+          }
+        },
+
+        /* CHART 7 */
+        {
+          id: "chart-7", number: 7, shortTitle: "Coffee & Tea",
+          title: "Global Coffee & Tea Retail Prices (2010–2024)",
+          chartTitle: "Global Coffee & Tea Retail Prices (2010–2024, $/kg)",
+          unit: "", yMax: 24,
+          years: ["2010", "2013", "2016", "2019", "2022", "2024"],
+          coachNotes: "Essential for teaching wide fluctuation (Arabica), late spike (Robusta), and flat stability (Black Tea).",
+          overviewModel: "Overall, coffee prices proved far more volatile than tea prices between 2010 and 2024. Arabica coffee fluctuated widely at the top of the range, Robusta spiked sharply at the end, whereas both tea varieties remained comparatively stable.",
+          series: [
+            {
+              id: "c7-ara", name: "Arabica Coffee", color: "#9E7227", values: [14, 21, 15, 13, 22, 19],
+              trendCategory: "Fluctuation",
+              band6Phrase: "Arabica coffee went up and down a lot between $13 and $22.",
+              band7Sentence: "Arabica coffee fluctuated widely throughout the period, hitting twin peaks of $21 in 2013 and $22 in 2022 before easing to $19.",
+              band8Sentence: "Exhibiting pronounced volatility, Arabica prices oscillated sharply between $13 and $22 per kilo, finishing slightly off their 2022 high at $19.",
+              vocabTags: ["fluctuated widely", "twin peaks", "pronounced volatility"],
+              focusSegment: [1, 4],
+              distractors: [
+                { text: "Arabica coffee fluctuated up and down steadily to reach $19.", reason: "'Fluctuated up and down' is redundant and 'steadily' contradicts volatility.", trapType: "Thesaurus Trap" },
+                { text: "Arabica coffee climbed uninterruptedly from $14 to $22.", reason: "It dropped sharply between 2013 and 2019.", trapType: "Shape Mismatch" },
+                { text: "Arabica coffee fell to its lowest point in 2024.", reason: "Its lowest point was $13 in 2019, not 2024 ($19).", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c7-rob", name: "Robusta Coffee", color: "#B85D2A", values: [9, 9.5, 9, 8.5, 10, 17],
+              trendCategory: "Rapid Rise",
+              band6Phrase: "Robusta was flat for a long time, then jumped up at the end.",
+              band7Sentence: "Robusta coffee hovered steadily around $9 until 2022, before spiking sharply to $17 in 2024.",
+              band8Sentence: "Following more than a decade of narrow stability between $8.5 and $10, Robusta prices experienced an abrupt late surge to $17 in 2024.",
+              vocabTags: ["hovered steadily", "spiking sharply", "abrupt late surge"],
+              focusSegment: [4, 5],
+              distractors: [
+                { text: "Robusta coffee rose gradually from 2010 to 2024.", reason: "It was flat for 12 years and then jumped suddenly in the final 2 years.", trapType: "Shape Mismatch" },
+                { text: "Robusta coffee exploded massively to overtake Arabica in 2024.", reason: "Informal lexis and it stayed below Arabica ($17 vs $19).", trapType: "Thesaurus Trap" },
+                { text: "Robusta coffee spiked in 2013 before returning to $9.", reason: "The spike happened in 2024, not 2013.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c7-grn", name: "Green Tea", color: "#356958", values: [7, 8, 9.5, 11, 12, 13],
+              trendCategory: "Steady Climb",
+              band6Phrase: "Green tea went up slowly from $7 to $13.",
+              band7Sentence: "Green tea prices rose smoothly and gradually from $7 in 2010 to $13 per kilo by 2024.",
+              band8Sentence: "In contrast to coffee's volatility, green tea followed a remarkably smooth upward trajectory, nearly doubling over the fourteen-year span.",
+              vocabTags: ["rose smoothly", "upward trajectory", "nearly doubling"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Green tea fluctuated wildly between $7 and $13.", reason: "It rose smoothly in every interval with zero dips.", trapType: "Shape Mismatch" },
+                { text: "Green tea skyrocketed gently to $13 in 2024.", reason: "'Skyrocketed gently' is an oxymoron.", trapType: "Thesaurus Trap" },
+                { text: "Green tea stayed below black tea throughout the period.", reason: "Green tea was above black tea from 2010 onward.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c7-blk", name: "Black Tea", color: "#2E5666", values: [5, 5.2, 5, 5.3, 5.1, 5.4],
+              trendCategory: "Plateau / Stability",
+              band6Phrase: "Black tea stayed almost the same at around $5.",
+              band7Sentence: "Black tea prices remained virtually unchanged throughout the period, hovering narrowly around $5 per kilo.",
+              band8Sentence: "Displaying exceptional price stability, black tea barely moved from its $5 starting point, ending at just $5.4 in 2024.",
+              vocabTags: ["virtually unchanged", "hovering narrowly", "exceptional stability"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Black tea froze completely at $5 with zero movement.", reason: "'Froze completely' is colloquial, and there were tiny $0.1–$0.4 shifts.", trapType: "Thesaurus Trap" },
+                { text: "Black tea declined gradually from $7 to $5.", reason: "It started at $5 and stayed flat around $5.0–$5.4.", trapType: "Shape Mismatch" },
+                { text: "Black tea spiked sharply in 2024 alongside Robusta.", reason: "It remained flat at $5.4 in 2024.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 1,
+            baseline: "Robusta coffee stayed flat around $9 from 2010 to 2022. Then it jumped up very fast to $17 in 2024.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Robusta coffee saw twelve years of stability around $9, followed by a sudden spike to $17 in 2024." },
+              { label: "Merge with Participial Clause", text: "Hovering narrowly around $9 through 2022, Robusta coffee prices surged abruptly to $17 two years later." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "After remaining virtually unchanged for over a decade, Robusta prices nearly doubled between 2022 and 2024 to reach $17." },
+              { label: "Time-Phrase / Contrast Opener", text: "Although Robusta hovered near $9 until 2022, it spiked sharply over the final two years to $17." }
+            ],
+            trapSentence: "Robusta <mark class='trap'>slept at $9</mark> until 2022 and then <mark class='trap'>exploded wildly</mark> to $17.",
+            trapWarning: "'Slept' and 'exploded wildly' are informal metaphors—use 'hovered narrowly' and 'spiked sharply'.",
+            modelB7: "Robusta coffee hovered steadily around $9 until 2022, before spiking sharply to $17 in 2024.",
+            modelB8: "Following more than a decade of flat stability near $9, Robusta coffee underwent an abrupt late surge to $17 per kilo by 2024."
+          }
+        },
+
+        /* CHART 8 */
+        {
+          id: "chart-8", number: 8, shortTitle: "Graduates",
+          title: "University Graduates by Faculty (1995–2025)",
+          chartTitle: "University Graduates by Faculty (1995–2025, '000s)",
+          unit: "k", yMax: 120,
+          years: ["1995", "2001", "2007", "2013", "2019", "2025"],
+          coachNotes: "Great for comparing a late surge to #1 (Computer Science) against a high plateau/mild dip (Business).",
+          overviewModel: "Overall, STEM faculties—especially Computer Science—expanded markedly between 1995 and 2025, with Computer Science overtaking Business as the largest faculty. By contrast, Humanities experienced a prolonged decline.",
+          series: [
+            {
+              id: "c8-cs", name: "Computer Science", color: "#2E5666", values: [22, 30, 36, 52, 82, 108],
+              trendCategory: "Crossover / Overtaking",
+              band6Phrase: "Computer Science started low, then went up very fast to #1.",
+              band7Sentence: "Computer Science surged dramatically after 2007, overtaking Business around 2021 to reach 108,000 graduates in 2025.",
+              band8Sentence: "Nearly quintupling over the thirty-year span, Computer Science accelerated sharply after 2013 to supplant Business as the leading faculty at 108k.",
+              vocabTags: ["nearly quintupling", "accelerated sharply", "supplant"],
+              focusSegment: [3, 5],
+              distractors: [
+                { text: "Computer Science skyrocketed massively from 1995 to 2007.", reason: "Informal lexis and the steep surge happened after 2013.", trapType: "Thesaurus Trap" },
+                { text: "Computer Science peaked in 2019 before dipping to 82k.", reason: "It kept climbing from 82k to 108k in 2025.", trapType: "Timeframe Error" },
+                { text: "Computer Science remained below Engineering throughout.", reason: "It overtook Engineering around 2010.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c8-bus", name: "Business", color: "#9E7227", values: [72, 80, 88, 94, 92, 86],
+              trendCategory: "Peak & Pullback",
+              band6Phrase: "Business was high, peaked at 94k, and then went down a little.",
+              band7Sentence: "Business climbed steadily to a peak of 94,000 in 2013, before edging down modestly to 86,000 by 2025.",
+              band8Sentence: "Long the dominant faculty, Business reached a high of 94k in 2013 before undergoing a gentle pullback to 86k, ceding first place to Computer Science.",
+              vocabTags: ["edging down modestly", "gentle pullback", "ceding first place"],
+              focusSegment: [3, 5],
+              distractors: [
+                { text: "Business plummeted slightly from 94k to 86k.", reason: "'Plummeted slightly' is a direct contradiction.", trapType: "Thesaurus Trap" },
+                { text: "Business rose uninterruptedly from 1995 to 2025.", reason: "It edged down after 2013 (94k to 86k).", trapType: "Shape Mismatch" },
+                { text: "Business was overtaken by Humanities in 2019.", reason: "Humanities fell to 31k; Computer Science overtook Business.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c8-hum", name: "Humanities", color: "#A13832", values: [64, 58, 51, 44, 37, 31],
+              trendCategory: "Gradual Fall",
+              band6Phrase: "Humanities went down steadily from 64k to 31k.",
+              band7Sentence: "Humanities suffered a prolonged, steady decline, more than halving from 64,000 in 1995 to 31,000 in 2025.",
+              band8Sentence: "Tracing an uninterrupted downward path, Humanities graduate numbers contracted by slightly over half to finish last at 31k.",
+              vocabTags: ["prolonged, steady decline", "more than halving", "finish last"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Humanities collapsed catastrophically in 2001.", reason: "Emotional bias and the decline was gradual across all 30 years.", trapType: "Thesaurus Trap" },
+                { text: "Humanities fluctuated between 31k and 64k.", reason: "It declined smoothly in every single interval.", trapType: "Shape Mismatch" },
+                { text: "Humanities stabilized at 44k after 2013.", reason: "It continued falling to 31k by 2025.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c8-eng", name: "Engineering", color: "#356958", values: [38, 42, 46, 51, 56, 61],
+              trendCategory: "Steady Climb",
+              band6Phrase: "Engineering went up slowly and steadily from 38k to 61k.",
+              band7Sentence: "Engineering recorded steady, moderate growth, climbing from 38,000 in 1995 to 61,000 by 2025.",
+              band8Sentence: "Advancing at a measured pace, Engineering expanded by roughly three-fifths over the thirty years to overtake Humanities and reach 61k.",
+              vocabTags: ["steady, moderate growth", "measured pace", "roughly three-fifths"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Engineering soared gently to 61k.", reason: "'Soared gently' is an unnatural contradiction.", trapType: "Thesaurus Trap" },
+                { text: "Engineering peaked in 2013 before falling back.", reason: "It rose steadily through 2025.", trapType: "Shape Mismatch" },
+                { text: "Engineering overtook Business in 2025.", reason: "Business ended at 86k vs Engineering's 61k.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 1,
+            baseline: "Business rose from 72,000 in 1995 to a peak of 94,000 in 2013. Then it fell slightly to 86,000 in 2025.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Business recorded steady expansion to 94,000 by 2013, followed by a modest pullback to 86,000 in 2025." },
+              { label: "Merge with Participial Clause", text: "Climbing from 72,000 in 1995 to a peak of 94,000 in 2013, Business graduates subsequently edged down to 86,000 by 2025." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "Having risen by nearly a third to 94,000 in 2013, Business numbers eased back by just under a tenth over the final twelve years." },
+              { label: "Time-Phrase / Contrast Opener", text: "Between 1995 and 2013, Business climbed to 94,000, after which it drifted down to 86,000 by 2025." }
+            ],
+            trapSentence: "Business <mark class='trap'>topped out massively</mark> at 94k and then <mark class='trap'>plummeted slightly</mark> to 86k.",
+            trapWarning: "'Topped out massively' is informal and 'plummeted slightly' is contradictory.",
+            modelB7: "Business climbed from 72,000 in 1995 to a peak of 94,000 in 2013, before edging down to 86,000 by 2025.",
+            modelB8: "After expanding steadily to 94,000 in 2013, Business graduate numbers underwent a mild correction to 86,000 by 2025."
+          }
+        },
+
+        /* CHART 9 */
+        {
+          id: "chart-9", number: 9, shortTitle: "Water Usage",
+          title: "Municipal Water Usage by Sector (2000–2025)",
+          chartTitle: "Municipal Water Usage by Sector (2000–2025, ML/day)",
+          unit: "", yMax: 220,
+          years: ["2000", "2005", "2010", "2015", "2020", "2025"],
+          coachNotes: "Clear contrast between rising Residential demand and falling Agricultural/Industrial usage.",
+          overviewModel: "Overall, municipal water consumption shifted noticeably away from agriculture and industry toward residential demand between 2000 and 2025. While agriculture remained the largest user, residential consumption climbed steadily to overtake industry.",
+          series: [
+            {
+              id: "c9-agr", name: "Agriculture", color: "#356958", values: [195, 182, 168, 152, 138, 125],
+              trendCategory: "Gradual Fall",
+              band6Phrase: "Agriculture was the highest and went down steadily to 125.",
+              band7Sentence: "Although agriculture remained the largest consumer throughout, its water use declined steadily from 195 to 125 ML/day.",
+              band8Sentence: "Retaining its top position despite conservation gains, agricultural withdrawal contracted consistently by over a third to 125 ML/day by 2025.",
+              vocabTags: ["declined steadily", "contracted consistently", "over a third"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Agriculture plummeted gently from 195 to 125 ML/day.", reason: "'Plummeted gently' is a Band 6.5 contradiction.", trapType: "Thesaurus Trap" },
+                { text: "Agriculture was overtaken by residential use in 2025.", reason: "Agriculture (125) stayed above Residential (112).", trapType: "Timeframe Error" },
+                { text: "Agriculture rose until 2010 before falling to 125.", reason: "It declined from the very start in 2000.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c9-ind", name: "Industrial", color: "#A13832", values: [88, 114, 132, 115, 96, 82],
+              trendCategory: "Peak & Pullback",
+              band6Phrase: "Industrial use went up to 132 in 2010, then went down to 82.",
+              band7Sentence: "Industrial water use climbed sharply to a peak of 132 ML/day in 2010, before falling steadily back to 82 ML/day by 2025.",
+              band8Sentence: "Tracing an inverted-V profile, industrial consumption surged by half to 132 ML/day in 2010 before receding below its starting level to 82 ML/day.",
+              vocabTags: ["inverted-V profile", "surged by half", "receding below"],
+              focusSegment: [1, 4],
+              distractors: [
+                { text: "Industrial use rose uninterruptedly from 2000 to 2025.", reason: "It fell steeply after its 2010 peak.", trapType: "Shape Mismatch" },
+                { text: "Industrial use boomed hugely in 2020 before crashing.", reason: "Informal lexis and the peak was in 2010, not 2020.", trapType: "Thesaurus Trap" },
+                { text: "Industrial use stayed above residential use in 2025.", reason: "Residential overtook Industrial around 2019.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c9-res", name: "Residential", color: "#2E5666", values: [64, 72, 81, 91, 102, 112],
+              trendCategory: "Crossover / Overtaking",
+              band6Phrase: "Residential use went up steadily and passed industrial use.",
+              band7Sentence: "Residential water consumption climbed steadily from 64 to 112 ML/day, overtaking industrial use around 2019.",
+              band8Sentence: "Posting uninterrupted expansion, residential demand grew by three-quarters to 112 ML/day, moving into second place ahead of industry.",
+              vocabTags: ["uninterrupted expansion", "grew by three-quarters", "second place"],
+              focusSegment: [3, 5],
+              distractors: [
+                { text: "Residential demand fluctuated between 64 and 112 ML/day.", reason: "The rise is smooth and uninterrupted.", trapType: "Shape Mismatch" },
+                { text: "Residential use skyrocketed gently to beat industry.", reason: "'Skyrocketed gently' is contradictory and 'beat' is informal.", trapType: "Thesaurus Trap" },
+                { text: "Residential use overtook agriculture in 2025.", reason: "It remained slightly below agriculture (112 vs 125).", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c9-com", name: "Commercial", color: "#9E7227", values: [42, 44, 43, 41, 38, 40],
+              trendCategory: "Plateau / Stability",
+              band6Phrase: "Commercial use stayed low and almost flat around 40.",
+              band7Sentence: "Commercial water usage remained relatively stable throughout, hovering narrowly around 40–44 ML/day with a slight dip in 2020.",
+              band8Sentence: "Accounting for the smallest share, commercial demand stayed virtually flat near 42 ML/day apart from a minor dip to 38 in 2020.",
+              vocabTags: ["relatively stable", "hovering narrowly", "minor dip"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Commercial use froze completely at 42 ML/day.", reason: "'Froze completely' is colloquial and it dipped to 38 in 2020.", trapType: "Thesaurus Trap" },
+                { text: "Commercial use doubled between 2000 and 2025.", reason: "It ended slightly below its 2000 value (40 vs 42).", trapType: "Shape Mismatch" },
+                { text: "Commercial use overtook industrial use in 2025.", reason: "Industrial ended at 82, more than double Commercial.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 1,
+            baseline: "Industrial water use rose from 88 ML/day in 2000 to 132 ML/day in 2010. Then it fell steadily to 82 ML/day in 2025.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Industrial water consumption saw a sharp rise to 132 ML/day by 2010, followed by a steady contraction to 82 ML/day in 2025." },
+              { label: "Merge with Participial Clause", text: "Climbing from 88 ML/day in 2000 to a peak of 132 ML/day in 2010, industrial demand subsequently declined to 82 ML/day by 2025." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "Having risen by exactly half in the first decade to 132 ML/day, industrial water usage fell back below its starting level to 82 ML/day." },
+              { label: "Time-Phrase / Contrast Opener", text: "Although industrial water use surged to 132 ML/day by 2010, it declined steadily over the next fifteen years to 82 ML/day." }
+            ],
+            trapSentence: "Industrial use <mark class='trap'>shot up massively</mark> to 132 and then <mark class='trap'>crashed gently</mark> to 82.",
+            trapWarning: "'Shot up massively' is informal and 'crashed gently' is contradictory.",
+            modelB7: "Industrial water use climbed sharply from 88 to 132 ML/day in 2010, before falling steadily back to 82 ML/day by 2025.",
+            modelB8: "Surging by half to peak at 132 ML/day in 2010, industrial water consumption subsequently receded below its 2000 baseline to 82 ML/day."
+          }
+        },
+
+        /* CHART 10 */
+        {
+          id: "chart-10", number: 10, shortTitle: "Sports & Age",
+          title: "Weekly Sports & Leisure Participation by Age (2000–2024)",
+          chartTitle: "Weekly Sports & Leisure Participation by Age (2000–2024, %)",
+          unit: "%", yMax: 85,
+          years: ["2000", "2006", "2012", "2018", "2024"],
+          coachNotes: "Great for drilling convergence ('narrowing the gap') and mid-period dip/rebound.",
+          overviewModel: "Overall, the participation gap between younger and older age groups narrowed substantially between 2000 and 2024. While young adults drifted slightly downward from the top, older cohorts—especially those aged 65+—recorded strong, consistent gains.",
+          series: [
+            {
+              id: "c10-18", name: "Ages 18–29", color: "#2E5666", values: [72, 71, 69, 67, 65],
+              trendCategory: "Gradual Fall",
+              band6Phrase: "Ages 18–29 stayed high but went down a little to 65%.",
+              band7Sentence: "Participation among 18–29-year-olds remained the highest overall, though it drifted gradually downward from 72% to 65%.",
+              band8Sentence: "Retaining the top spot throughout, the youngest cohort nonetheless experienced a gentle, unbroken slide of seven percentage points to 65%.",
+              vocabTags: ["drifted gradually downward", "unbroken slide", "percentage points"],
+              focusSegment: [0, 4],
+              distractors: [
+                { text: "Ages 18–29 plummeted slightly from 72% to 65%.", reason: "'Plummeted slightly' is a direct contradiction.", trapType: "Thesaurus Trap" },
+                { text: "Ages 18–29 were overtaken by Ages 50–64 in 2024.", reason: "18–29 (65%) stayed ahead of 50–64 (58%).", trapType: "Timeframe Error" },
+                { text: "Ages 18–29 rose steadily from 65% to 72%.", reason: "Direction is reversed—it edged down from 72% to 65%.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c10-30", name: "Ages 30–49", color: "#9E7227", values: [54, 48, 42, 50, 56],
+              trendCategory: "Recovery / Rebound",
+              band6Phrase: "Ages 30–49 went down until 2012, then went back up to 56%.",
+              band7Sentence: "Participation among 30–49-year-olds dipped to a low of 42% in 2012, before rebounding strongly to 56% by 2024.",
+              band8Sentence: "Following a U-shaped mid-period trough at 42% in 2012, the 30–49 age bracket recovered steadily to edge slightly above its 2000 level.",
+              vocabTags: ["U-shaped trough", "rebounding strongly", "edge slightly above"],
+              focusSegment: [1, 4],
+              distractors: [
+                { text: "Ages 30–49 climbed uninterruptedly from 2000 to 2024.", reason: "It dropped from 54% to 42% between 2000 and 2012.", trapType: "Shape Mismatch" },
+                { text: "Ages 30–49 healed quickly after 2012 to reach 56%.", reason: "'Healed quickly' is unnatural for survey data.", trapType: "Thesaurus Trap" },
+                { text: "Ages 30–49 peaked in 2012 before falling.", reason: "2012 was its lowest trough (42%), not a peak.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c10-50", name: "Ages 50–64", color: "#356958", values: [36, 41, 47, 53, 58],
+              trendCategory: "Crossover / Overtaking",
+              band6Phrase: "Ages 50–64 went up steadily and passed Ages 30–49.",
+              band7Sentence: "The 50–64 cohort climbed consistently from 36% to 58%, overtaking the 30–49 group around 2010.",
+              band8Sentence: "Posting smooth, unbroken gains, weekly participation among 50–64-year-olds rose by 22 percentage points to move into second place at 58%.",
+              vocabTags: ["unbroken gains", "percentage points", "second place"],
+              focusSegment: [1, 4],
+              distractors: [
+                { text: "Ages 50–64 remained below Ages 30–49 throughout.", reason: "It overtook 30–49 around 2010 and stayed ahead.", trapType: "Timeframe Error" },
+                { text: "Ages 50–64 boomed gently from 36% to 58%.", reason: "'Boomed gently' is self-contradictory.", trapType: "Thesaurus Trap" },
+                { text: "Ages 50–64 plateaued after 2012 at 47%.", reason: "It kept rising to 58% by 2024.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c10-65", name: "Ages 65+", color: "#734F7D", values: [14, 21, 29, 38, 46],
+              trendCategory: "Rapid Rise",
+              band6Phrase: "Ages 65+ started lowest and went up fast to 46%.",
+              band7Sentence: "Starting from the lowest base at 14%, the 65+ group climbed steeply to 46% in 2024, markedly narrowing the gap with younger cohorts.",
+              band8Sentence: "Recording the fastest relative expansion, participation among seniors more than tripled from 14% to 46%, substantially closing the generational gap.",
+              vocabTags: ["more than tripled", "narrowing the gap", "fastest relative expansion"],
+              focusSegment: [0, 4],
+              distractors: [
+                { text: "Ages 65+ stayed virtually flat around 14%.", reason: "It more than tripled to 46%.", trapType: "Shape Mismatch" },
+                { text: "Ages 65+ skyrocketed dramatically to beat Ages 50–64.", reason: "Informal lexis and it finished below 50–64 (46% vs 58%).", trapType: "Thesaurus Trap" },
+                { text: "Ages 65+ dipped sharply in 2012 before rising.", reason: "It rose smoothly in every interval.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 1,
+            baseline: "Participation for ages 30–49 fell from 54% in 2000 to 42% in 2012. Then it rose back to 56% in 2024.",
+            transforms: [
+              { label: "Nominalize Verb", text: "The 30–49 cohort experienced a mid-period dip to 42% in 2012, followed by a steady rebound to 56% by 2024." },
+              { label: "Merge with Participial Clause", text: "Declining from 54% in 2000 to a trough of 42% in 2012, participation among 30–49-year-olds rebounded strongly to 56% in 2024." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "After dipping from just over half in 2000 to roughly two-fifths in 2012, the 30–49 age group recovered to 56% twelve years later." },
+              { label: "Time-Phrase / Contrast Opener", text: "Although participation among 30–49-year-olds fell to 42% by 2012, it recovered steadily thereafter to exceed its 2000 figure at 56%." }
+            ],
+            trapSentence: "Ages 30–49 <mark class='trap'>crashed softly</mark> to 42% and then <mark class='trap'>healed back</mark> to 56%.",
+            trapWarning: "'Crashed softly' is contradictory and 'healed back' is not valid data lexis.",
+            modelB7: "Participation among 30–49-year-olds dipped from 54% in 2000 to 42% in 2012, before rebounding strongly to 56% by 2024.",
+            modelB8: "Tracing a shallow U-shape, the 30–49 cohort fell to a 2012 trough of 42% before recovering steadily to edge past its starting level at 56%."
+          }
+        },
+
+        /* CHART 11 */
+        {
+          id: "chart-11", number: 11, shortTitle: "Waste Methods",
+          title: "National Waste Management Methods (1995–2025)",
+          chartTitle: "National Waste Management Methods (1995–2025, % of total)",
+          unit: "%", yMax: 90,
+          years: ["1995", "2001", "2007", "2013", "2019", "2025"],
+          coachNotes: "Classic IELTS environmental chart: Landfill vs Recycling crossover + narrow fluctuation in Incineration.",
+          overviewModel: "Overall, national waste disposal shifted dramatically away from landfill toward recycling and composting between 1995 and 2025. Recycling overtook landfill as the dominant method, whereas incineration fluctuated within a narrow band.",
+          series: [
+            {
+              id: "c11-land", name: "Landfill", color: "#A13832", values: [78, 66, 52, 37, 24, 16],
+              trendCategory: "Sharp Drop",
+              band6Phrase: "Landfill went down very fast from 78% to 16%.",
+              band7Sentence: "Landfill disposal fell steeply throughout the thirty years, plunging from 78% in 1995 to just 16% in 2025.",
+              band8Sentence: "Once accounting for nearly four-fifths of all waste, landfill use underwent a precipitous contraction to end at a mere 16% by 2025.",
+              vocabTags: ["fell steeply", "nearly four-fifths", "precipitous contraction"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Landfill plummeted slightly from 78% to 16%.", reason: "'Plummeted slightly' is a direct contradiction.", trapType: "Thesaurus Trap" },
+                { text: "Landfill remained the #1 disposal method until 2025.", reason: "Recycling overtook Landfill around 2015.", trapType: "Timeframe Error" },
+                { text: "Landfill plateaued at 52% after 2007.", reason: "It kept plunging from 52% to 16%.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c11-rec", name: "Recycling", color: "#356958", values: [7, 14, 24, 34, 44, 52],
+              trendCategory: "Crossover / Overtaking",
+              band6Phrase: "Recycling went up fast from 7% to 52% and passed landfill.",
+              band7Sentence: "Recycling climbed steeply from 7% in 1995 to 52% in 2025, overtaking landfill around 2014 to dominate disposal.",
+              band8Sentence: "Expanding more than sevenfold over the three decades, recycling rose uninterruptedly to account for just over half of all waste by 2025.",
+              vocabTags: ["more than sevenfold", "just over half", "overtaking landfill"],
+              focusSegment: [2, 5],
+              distractors: [
+                { text: "Recycling skyrocketed hugely to beat landfill in 2001.", reason: "Informal lexis and the crossover happened around 2014.", trapType: "Thesaurus Trap" },
+                { text: "Recycling peaked in 2019 at 44% before dipping.", reason: "It rose further to 52% in 2025.", trapType: "Timeframe Error" },
+                { text: "Recycling fluctuated widely between 7% and 52%.", reason: "The climb is completely smooth and continuous.", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c11-comp", name: "Composting", color: "#9E7227", values: [2, 3, 5, 10, 14, 17],
+              trendCategory: "Steady Climb",
+              band6Phrase: "Composting was almost flat at first, then grew to 17%.",
+              band7Sentence: "After remaining minimal until 2007, composting expanded steadily to reach 17% by 2025, edging slightly ahead of landfill.",
+              band8Sentence: "Barely registering in the first decade (2%–3%), composting gathered momentum after 2007 to finish at 17%, marginally surpassing landfill.",
+              vocabTags: ["minimal", "gathered momentum", "marginally surpassing"],
+              focusSegment: [2, 5],
+              distractors: [
+                { text: "Composting stayed flat at 2% for the entire period.", reason: "It grew steadily after 2007 to reach 17%.", trapType: "Shape Mismatch" },
+                { text: "Composting boomed dramatically from 1995 to 2001.", reason: "It only moved from 2% to 3% in that period.", trapType: "Timeframe Error" },
+                { text: "Composting shot up crazily to overtake recycling.", reason: "Informal lexis and recycling ended at 52%.", trapType: "Thesaurus Trap" }
+              ]
+            },
+            {
+              id: "c11-inc", name: "Incineration", color: "#2E5666", values: [15, 19, 21, 18, 20, 16],
+              trendCategory: "Fluctuation",
+              band6Phrase: "Incineration went up and down a little between 15% and 21%.",
+              band7Sentence: "Incineration fluctuated within a narrow band throughout, hovering between 15% and 21% before ending at 16%.",
+              band8Sentence: "Showing neither sustained growth nor decline, incineration oscillated modestly between 15% and 21% across the thirty-year span.",
+              vocabTags: ["narrow band", "oscillated modestly", "hovering between"],
+              focusSegment: [0, 5],
+              distractors: [
+                { text: "Incineration fluctuated up and down wildly to 52%.", reason: "Redundant phrasing and it stayed within a narrow 15%–21% band.", trapType: "Thesaurus Trap" },
+                { text: "Incineration declined uninterruptedly from 1995 to 2025.", reason: "It rose in 2001, 2007, and 2019.", trapType: "Shape Mismatch" },
+                { text: "Incineration was the smallest method in 1995.", reason: "Composting (2%) and Recycling (7%) were smaller.", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 1,
+            baseline: "Recycling rose from 7% in 1995 to 34% in 2013. Then it increased further to 52% in 2025 and passed landfill.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Recycling recorded steep, continuous expansion from 7% in 1995 to 52% in 2025, overtaking landfill along the way." },
+              { label: "Merge with Participial Clause", text: "Climbing from 7% in 1995 to 34% in 2013, recycling advanced further to 52% by 2025, supplanting landfill as the primary method." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "Expanding more than sevenfold from 7% in 1995, recycling captured just over half (52%) of all national waste by 2025." },
+              { label: "Time-Phrase / Contrast Opener", text: "Whereas landfill plunged from 78% to 16%, recycling climbed steadily from 7% to 52% over the same thirty-year span." }
+            ],
+            trapSentence: "Recycling <mark class='trap'>rocketed up wildly</mark> to 52% and <mark class='trap'>beat</mark> landfill.",
+            trapWarning: "'Rocketed up wildly' and 'beat' are too informal—use 'climbed steeply' and 'overtook / supplanted'.",
+            modelB7: "Recycling climbed steeply from 7% in 1995 to 52% in 2025, overtaking landfill to become the leading disposal method.",
+            modelB8: "More than sevenfolding over the thirty-year period, recycling rose uninterruptedly from 7% to capture just over half (52%) of all waste by 2025."
+          }
+        },
+
+        /* CHART 12 (WITH FORECAST ZONE) */
+        {
+          id: "chart-12", number: 12, shortTitle: "Workforce*",
+          title: "Projected National Workforce by Sector (2010–2035*)",
+          chartTitle: "Projected National Workforce by Sector (2010–2035*, % | *Forecast after 2025)",
+          unit: "%", yMax: 75,
+          years: ["2010", "2015", "2020", "2025", "2030*", "2035*"],
+          forecastFromIndex: 3,
+          coachNotes: "Essential IELTS future-projection chart! Drill 'is projected to', 'is forecast to', and 'is expected to' for the shaded 2025–2035* zone.",
+          overviewModel: "Overall, the national workforce is projected to become increasingly concentrated in Services & Tech and Remote Freelance roles through 2035. By contrast, Manufacturing and Agriculture are both forecast to stabilize at much lower shares after earlier declines.",
+          series: [
+            {
+              id: "c12-srv", name: "Services & Tech", color: "#2E5666", values: [44, 48, 51, 55, 59, 62],
+              trendCategory: "Forecast / Projection",
+              band6Phrase: "Services & Tech went up and will keep going up to 62%.",
+              band7Sentence: "Services & Tech rose steadily from 44% to 55% by 2025 and is projected to climb further to 62% by 2035.",
+              band8Sentence: "Already the dominant employer, Services & Tech expanded consistently to 55% in 2025 and is forecast to account for over three-fifths of the workforce by 2035.",
+              vocabTags: ["is projected to climb", "is forecast to", "over three-fifths"],
+              focusSegment: [3, 5],
+              distractors: [
+                { text: "Services & Tech will definitely skyrocket to 62% in 2035.", reason: "Avoid 'will definitely' (overconfident for projections) and 'skyrocket'.", trapType: "Thesaurus Trap" },
+                { text: "Services & Tech is projected to decline after 2025.", reason: "It is forecast to keep rising from 55% to 62%.", trapType: "Shape Mismatch" },
+                { text: "Services & Tech overtook Manufacturing in 2020.", reason: "It led Manufacturing from the very start in 2010.", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c12-mfg", name: "Manufacturing", color: "#9E7227", values: [28, 25, 22, 18, 17, 16],
+              trendCategory: "Forecast / Projection",
+              band6Phrase: "Manufacturing went down to 18% and will stay almost flat.",
+              band7Sentence: "Manufacturing declined gradually from 28% in 2010 to 18% in 2025, and is forecast to level off around 16% by 2035.",
+              band8Sentence: "Having contracted steadily over the past fifteen years to 18%, manufacturing employment is expected to stabilize near 16% over the coming decade.",
+              vocabTags: ["is forecast to level off", "expected to stabilize", "contracted steadily"],
+              focusSegment: [3, 5],
+              distractors: [
+                { text: "Manufacturing will freeze completely at 18% after 2025.", reason: "'Freeze completely' is colloquial and it edges down to 16%.", trapType: "Thesaurus Trap" },
+                { text: "Manufacturing is projected to rebound sharply to 28%.", reason: "It levels off around 16% with no rebound.", trapType: "Shape Mismatch" },
+                { text: "Manufacturing fell below Agriculture in 2025.", reason: "Agriculture fell to 7%, well below Manufacturing (18%).", trapType: "Timeframe Error" }
+              ]
+            },
+            {
+              id: "c12-agr", name: "Agriculture", color: "#A13832", values: [24, 18, 12, 7, 6, 5],
+              trendCategory: "Forecast / Projection",
+              band6Phrase: "Agriculture fell fast to 7% and will flatten out at 5%.",
+              band7Sentence: "Agriculture dropped steeply from 24% in 2010 to 7% in 2025, after which it is projected to flatten out at 5% by 2035.",
+              band8Sentence: "Following a precipitous fall from nearly a quarter in 2010 to 7% in 2025, agricultural employment is forecast to bottom out at a marginal 5%.",
+              vocabTags: ["projected to flatten out", "bottom out", "nearly a quarter"],
+              focusSegment: [0, 3],
+              distractors: [
+                { text: "Agriculture plummeted gently from 24% to 5%.", reason: "'Plummeted gently' is self-contradictory.", trapType: "Thesaurus Trap" },
+                { text: "Agriculture is expected to overtake Remote Freelance by 2035.", reason: "Remote Freelance rises to 17% while Agriculture stays at 5%.", trapType: "Timeframe Error" },
+                { text: "Agriculture remained stable until 2020 before falling.", reason: "It fell steeply from 2010 onward (24% to 18% to 12%).", trapType: "Shape Mismatch" }
+              ]
+            },
+            {
+              id: "c12-rem", name: "Remote Freelance", color: "#356958", values: [2, 3, 9, 12, 15, 17],
+              trendCategory: "Forecast / Projection",
+              band6Phrase: "Remote Freelance jumped in 2020 and will keep growing to 17%.",
+              band7Sentence: "After jumping sharply from 3% to 9% in 2020, remote freelance work is projected to grow steadily to 17% by 2035, edging past manufacturing.",
+              band8Sentence: "Catalyzed by a threefold jump in 2020 (3% to 9%), remote freelancing is forecast to expand further to 17% by 2035, marginally surpassing manufacturing.",
+              vocabTags: ["threefold jump", "forecast to expand", "marginally surpassing"],
+              focusSegment: [1, 5],
+              distractors: [
+                { text: "Remote Freelance will definitely boom hugely to 62%.", reason: "Overconfident + informal, and 62% is Services & Tech.", trapType: "Thesaurus Trap" },
+                { text: "Remote Freelance peaked in 2020 before declining.", reason: "It continues rising steadily to 17% by 2035.", trapType: "Shape Mismatch" },
+                { text: "Remote Freelance overtook Services & Tech in 2035.", reason: "It edges past Manufacturing (16%), not Services & Tech (62%).", trapType: "Timeframe Error" }
+              ]
+            }
+          ],
+          surgery: {
+            featuredLineIdx: 3,
+            baseline: "Remote freelance work jumped from 3% in 2015 to 9% in 2020. It will grow steadily to 17% in 2035.",
+            transforms: [
+              { label: "Nominalize Verb", text: "Remote freelance work experienced a threefold jump in 2020 (3% to 9%), with further steady expansion projected to 17% by 2035." },
+              { label: "Merge with Participial Clause", text: "Jumping sharply from 3% in 2015 to 9% in 2020, remote freelancing is forecast to climb steadily to 17% by 2035." },
+              { label: "Swap Numbers for Fraction / Ratio", text: "Having tripled to nearly a tenth in 2020, remote freelance employment is projected to approach a fifth (17%) of the workforce by 2035." },
+              { label: "Time-Phrase / Contrast Opener", text: "Following a sharp 2020 leap to 9%, remote freelance work is expected to continue rising to 17% by 2035, edging ahead of manufacturing." }
+            ],
+            trapSentence: "Remote freelance <mark class='trap'>exploded wildly</mark> in 2020 and <mark class='trap'>will definitely hit</mark> 17% in 2035.",
+            trapWarning: "Avoid 'exploded wildly' (informal) and 'will definitely' (use hedging like 'is projected / forecast to').",
+            modelB7: "Remote freelance work jumped sharply from 3% in 2015 to 9% in 2020, and is projected to climb steadily to 17% by 2035.",
+            modelB8: "Following a threefold surge in 2020 (3% to 9%), remote freelancing is forecast to expand steadily to 17% by 2035, marginally overtaking manufacturing."
+          }
+        }
+      ]
+    });
+
+    /* ========================================================================
+       3. APPLICATION STATE & PERSISTENCE
+       ======================================================================== */
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function loadStudioData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return deepClone(DEFAULT_STUDIO_DATA);
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.charts) && parsed.charts.length > 0) return parsed;
+      } catch (e) { console.warn("Using default studio data:", e); }
+      return deepClone(DEFAULT_STUDIO_DATA);
+    }
+
+    function saveStudioData() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.studio)); } catch (e) {}
+    }
+
+    const state = {
+      studio: loadStudioData(),
+      activeClinicIdx: 0, // 0..3
+      activeChartIdx: 0,  // 0..11
+      theme: localStorage.getItem(THEME_KEY) || "light",
+      coachUnlocked: false,
+      drawerOpen: false,
+      coachTab: "editor",
+      showRawJson: false,
+      importMode: "merge",
+      pendingImport: null,
+      importStatus: null,
+      confirmRestore: false,
+      // Mastery tracking: { "c1:chart-1:0": true, ... }
+      mastery: {},
+      ui: {
+        // Clinic 1: Find the Line
+        c1DrillIdx: 0, c1Band: 7, c1HideVals: true, c1Blur: 0, c1PickedIdx: null, c1Reveal: null,
+        // Clinic 2: Name the Trend
+        c2LineIdx: 0, c2HighlightSeg: true, c2ShowLabels: true, c2PickedOpt: null, c2Options: null, c2Reveal: null,
+        // Clinic 3: Sentence Surgery
+        c3LineIdx: null, c3Draft: "", c3Moves: {}, c3Reveal: null,
+        // Clinic 4: Lexicon Forge
+        c4LineIdx: 0, c4LadderLvl: 1, c4FrameTab: 0, c4MatrixFilter: "All"
+      }
+    };
+
+    function getActiveClinic() { return CLINICS_META[state.activeClinicIdx] || CLINICS_META[0]; }
+    function getActiveChart() {
+      if (state.activeChartIdx >= state.studio.charts.length) state.activeChartIdx = 0;
+      return state.studio.charts[state.activeChartIdx];
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildShuffledOptions(chart, lineIdx) {
+      const ser = chart.series[lineIdx];
+      if (!ser) return [];
+      const opts = [
+        { text: ser.band7Sentence, isCorrect: true, reason: "Accurate, natural Band 7+ description matching the exact trajectory and values.", trapType: "Band 7+ Match" },
+        ...(ser.distractors || []).map(d => ({ text: d.text, isCorrect: false, reason: d.reason, trapType: d.trapType }))
+      ];
+      // Deterministic-ish shuffle per chart+line so it feels fresh
+      for (let i = opts.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [opts[i], opts[j]] = [opts[j], opts[i]];
+      }
+      return opts;
+    }
+
+    function resetChartUI() {
+      const chart = getActiveChart();
+      state.ui.c1DrillIdx = 0;
+      state.ui.c1PickedIdx = null;
+      state.ui.c1Reveal = null;
+
+      state.ui.c2LineIdx = 0;
+      state.ui.c2PickedOpt = null;
+      state.ui.c2Options = buildShuffledOptions(chart, 0);
+      state.ui.c2Reveal = null;
+
+      state.ui.c3LineIdx = chart.surgery ? chart.surgery.featuredLineIdx : 0;
+      state.ui.c3Draft = "";
+      state.ui.c3Moves = {};
+      state.ui.c3Reveal = null;
+
+      state.ui.c4LineIdx = 0;
+      state.ui.c4LadderLvl = 1;
+      state.ui.c4FrameTab = 0;
+    }
+
+    function getClinicScore() {
+      const prefix = `c${state.activeClinicIdx + 1}:`;
+      const done = Object.keys(state.mastery).filter(k => k.startsWith(prefix)).length;
+      const total = state.activeClinicIdx <= 1 ? state.studio.charts.length * 4 : state.studio.charts.length;
+      return { done, total };
+    }
+
+    function isChartMasteredInClinic(chartId) {
+      const c = state.activeClinicIdx;
+      if (c === 0 || c === 1) {
+        const p = `c${c + 1}:${chartId}:`;
+        return Object.keys(state.mastery).filter(k => k.startsWith(p)).length >= 4;
+      }
+      return !!state.mastery[`c${c + 1}:${chartId}`];
+    }
+
+    /* ========================================================================
+       4. SHARED RESPONSIVE MULTI-LINE SVG ENGINE
+       ======================================================================== */
+    function buildInteractiveLineSVG(chart, opts = {}) {
+      const {
+        hideValues = false,
+        spotlightIdx = null,
+        correctIdx = null,
+        wrongIdx = null,
+        clickable = false,
+        highlightSegment = null, // [startIdx, endIdx]
+        compact = false
+      } = opts;
+
+      const W = 740, H = compact ? 235 : 310;
+      const pad = { top: 26, right: 32, bottom: 36, left: 50 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const yMax = chart.yMax || 100;
+      const years = chart.years || [];
+
+      const xPos = (i) => pad.left + (years.length > 1 ? (i / (years.length - 1)) * plotW : plotW / 2);
+      const yPos = (v) => pad.top + plotH - (v / yMax) * plotH;
+
+      let bgZones = "";
+      // Optional Forecast Zone (Chart 12)
+      if (typeof chart.forecastFromIndex === "number" && chart.forecastFromIndex < years.length - 1) {
+        const fx = xPos(chart.forecastFromIndex);
+        bgZones += `
+          <rect x="${fx}" y="${pad.top}" width="${W - pad.right - fx}" height="${plotH}" fill="var(--teal-soft)" opacity="0.55" />
+          <line x1="${fx}" y1="${pad.top}" x2="${fx}" y2="${pad.top + plotH}" stroke="var(--teal)" stroke-width="1.4" stroke-dasharray="4 4" />
+          <text x="${fx + 6}" y="${pad.top + 13}" font-size="10" font-weight="700" fill="var(--teal)">FORECAST</text>
+        `;
+      }
+
+      // Optional Focus Segment Highlight Band (Clinic 2)
+      if (Array.isArray(highlightSegment) && highlightSegment.length === 2) {
+        const sx = xPos(highlightSegment[0]);
+        const ex = xPos(highlightSegment[1]);
+        bgZones += `
+          <rect x="${sx}" y="${pad.top}" width="${Math.max(12, ex - sx)}" height="${plotH}" fill="var(--gold-soft)" stroke="var(--gold-border)" stroke-dasharray="3 3" rx="4" />
+        `;
+      }
+
+      // Horizontal Gridlines
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((yMax / 4) * i);
+        const y = yPos(val);
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" />`;
+        if (!hideValues) {
+          grid += `<text x="${pad.left - 9}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-faint)">${val}${esc(chart.unit || "")}</text>`;
+        }
+      }
+
+      // X-Axis Labels
+      const xAxis = years.map((yr, i) => `
+        <text x="${xPos(i)}" y="${H - 11}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink-muted)">${esc(yr)}</text>
+      `).join("");
+
+      // Series Polylines + Generous Hit Areas
+      const lines = (chart.series || []).map((ser, si) => {
+        const isSpot = spotlightIdx !== null && spotlightIdx === si;
+        const isDim = spotlightIdx !== null && spotlightIdx !== si;
+        const isOk = correctIdx === si;
+        const isErr = wrongIdx === si;
+
+        const strokeW = (isSpot || isOk) ? 4 : isErr ? 3.5 : 2.7;
+        const opacity = isDim ? 0.16 : 1;
+
+        // Handle solid vs dashed forecast segment if forecastFromIndex exists
+        let pathHtml = "";
+        if (typeof chart.forecastFromIndex === "number" && chart.forecastFromIndex < ser.values.length - 1) {
+          const solidPts = ser.values.slice(0, chart.forecastFromIndex + 1).map((v, i) => `${xPos(i)},${yPos(v)}`).join(" ");
+          const dashPts = ser.values.slice(chart.forecastFromIndex).map((v, i) => `${xPos(i + chart.forecastFromIndex)},${yPos(v)}`).join(" ");
+          pathHtml += `<polyline fill="none" stroke="${ser.color}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" points="${solidPts}" />`;
+          pathHtml += `<polyline fill="none" stroke="${ser.color}" stroke-width="${strokeW}" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round" points="${dashPts}" />`;
+        } else {
+          const pts = ser.values.map((v, i) => `${xPos(i)},${yPos(v)}`).join(" ");
+          pathHtml += `<polyline fill="none" stroke="${ser.color}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />`;
+        }
+
+        const allPts = ser.values.map((v, i) => `${xPos(i)},${yPos(v)}`).join(" ");
+        const dots = ser.values.map((v, i) => `
+          <circle cx="${xPos(i)}" cy="${yPos(v)}" r="${isSpot || isOk ? 5.2 : 4}" fill="var(--surface)" stroke="${ser.color}" stroke-width="2.4" class="${isOk ? "pulse-dot" : ""}" />
+          ${(!hideValues && (!isDim)) ? `<text x="${xPos(i)}" y="${yPos(v) - 9}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${ser.color}">${v}</text>` : ""}
+        `).join("");
+
+        return `
+          <g class="line-group ${clickable ? "line-hit" : ""}" opacity="${opacity}" ${clickable ? `data-svg-line="${si}"` : ""}>
+            ${pathHtml}
+            ${dots}
+            ${clickable ? `<polyline fill="none" stroke="transparent" stroke-width="18" points="${allPts}" />` : ""}
+          </g>
+        `;
+      }).join("");
+
+      return `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(chart.chartTitle)}">${bgZones}${grid}${xAxis}${lines}</svg>`;
+    }
+
+    /* ========================================================================
+       5. CLINIC 1: FIND THE LINE (EXPRESSION -> SELECT MATCHING LINE)
+       ======================================================================== */
+    function renderFindTheLine(chart) {
+      const u = state.ui;
+      const target = chart.series[u.c1DrillIdx] || chart.series[0];
+      const promptText = u.c1Band === 6 ? target.band6Phrase : u.c1Band === 8 ? target.band8Sentence : target.band7Sentence;
+      const isCorrect = u.c1PickedIdx === u.c1DrillIdx;
+      const isWrong = u.c1PickedIdx !== null && u.c1PickedIdx !== u.c1DrillIdx;
+      const clickedSer = u.c1PickedIdx !== null ? chart.series[u.c1PickedIdx] : null;
+
+      return `
+        <div class="card">
+          <div class="prompt-banner">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <span class="field-label" style="margin:0; color:var(--gold);">Target Expression • Drill ${u.c1DrillIdx + 1} of ${chart.series.length} (Band ${u.c1Band}${u.c1Band === 7 ? "+" : ""})</span>
+              <div style="display:flex; gap:0.3rem;">
+                ${[6, 7, 8].map(b => `
+                  <button class="btn btn-sm ${u.c1Band === b ? "btn-primary" : ""}" data-c1-band="${b}">Band ${b}${b === 7 ? "+" : ""}</button>
+                `).join("")}
+              </div>
+            </div>
+            <div class="prompt-sentence">“${esc(promptText)}”</div>
+            <div class="vocab-pill-row">
+              ${(target.vocabTags || []).map(v => `<span class="vocab-tag">${esc(v)}</span>`).join("")}
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-controls">
+              <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                <span class="small muted" style="font-weight:600;">Drill:</span>
+                ${chart.series.map((s, i) => {
+                  const done = !!state.mastery[`c1:${chart.id}:${i}`];
+                  return `<button class="btn btn-sm ${u.c1DrillIdx === i ? "btn-teal" : ""}" data-c1-drill="${i}">#${i + 1}${done ? " ✓" : ""}</button>`;
+                }).join("")}
+              </div>
+              <div style="display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
+                <label class="small muted" style="display:inline-flex; align-items:center; gap:0.35rem;">
+                  Blur: <strong style="min-width:24px;">${u.c1Blur}px</strong>
+                  <input type="range" min="0" max="8" value="${u.c1Blur}" id="c1BlurSlider" style="width:76px; accent-color:var(--gold);" />
+                </label>
+                <button class="btn btn-sm ${u.c1HideVals ? "btn-teal" : ""}" id="c1HideVals">${u.c1HideVals ? "Values Hidden" : "Values Visible"}</button>
+              </div>
+            </div>
+
+            <div style="filter:blur(${u.c1Blur}px); transition:filter 0.2s ease;">
+              ${buildInteractiveLineSVG(chart, {
+                hideValues: u.c1HideVals && !isCorrect,
+                spotlightIdx: isCorrect ? u.c1DrillIdx : null,
+                correctIdx: isCorrect ? u.c1DrillIdx : null,
+                wrongIdx: isWrong ? u.c1PickedIdx : null,
+                clickable: true
+              })}
+            </div>
+
+            <div class="legend-row">
+              ${chart.series.map((ser, i) => {
+                let cls = "";
+                if (isCorrect && i === u.c1DrillIdx) cls = "selected-ok";
+                else if (isWrong && i === u.c1PickedIdx) cls = "selected-err";
+                else if (isCorrect) cls = "dimmed";
+                return `
+                  <button class="legend-btn ${cls}" data-c1-pick="${i}">
+                    <span class="legend-dot" style="background:${ser.color}"></span>${esc(ser.name)}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          ${isCorrect ? `
+            <div class="feedback-box feedback-ok">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                <div>
+                  <strong style="color:var(--sage);">✓ Spot on! That's ${esc(target.name)} (${esc(target.trendCategory)}).</strong>
+                  <p class="small" style="margin-top:0.25rem;"><strong>Band 8 Upgrade:</strong> “${esc(target.band8Sentence)}”</p>
+                </div>
+                <button class="btn btn-sm btn-sage" id="c1NextDrill">Next Line Drill →</button>
+              </div>
+            </div>
+          ` : ""}
+
+          ${isWrong && clickedSer ? `
+            <div class="feedback-box feedback-err">
+              <strong style="color:var(--crimson);">Not quite — you clicked ${esc(clickedSer.name)}.</strong>
+              <p class="small" style="margin-top:0.25rem;">${esc(clickedSer.name)} actually shows a <strong>${esc(clickedSer.trendCategory)}</strong> (${esc(clickedSer.band6Phrase)}). Look for the line showing a <strong>${esc(target.trendCategory)}</strong>.</p>
+            </div>
+          ` : ""}
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c1Reveal === "vocab" ? "active" : ""}" data-c1-rev="vocab">Key Vocabulary Breakdown</button>
+            <button class="reveal-pill ${u.c1Reveal === "compare" ? "active" : ""}" data-c1-rev="compare">Band 6 → 8 Phrasing Comparison</button>
+            <button class="reveal-pill ${u.c1Reveal === "overview" ? "active" : ""}" data-c1-rev="overview">Chart Overview Model</button>
+          </div>
+
+          ${u.c1Reveal === "vocab" ? `
+            <div class="reveal-panel">
+              <strong>Target Trend Category:</strong> ${esc(target.trendCategory)}<br/>
+              <strong>High-Value Collocations:</strong> ${(target.vocabTags || []).map(v => `<span class="vocab-tag" style="margin-right:0.3rem;">${esc(v)}</span>`).join("")}
+            </div>
+          ` : ""}
+          ${u.c1Reveal === "compare" ? `
+            <div class="reveal-panel">
+              <p style="margin-bottom:0.35rem;"><strong>Band 6:</strong> ${esc(target.band6Phrase)}</p>
+              <p style="margin-bottom:0.35rem;"><strong>Band 7+:</strong> ${esc(target.band7Sentence)}</p>
+              <p><strong>Band 8:</strong> ${esc(target.band8Sentence)}</p>
+            </div>
+          ` : ""}
+          ${u.c1Reveal === "overview" ? `<div class="reveal-panel"><strong>Band 7+ Chart Overview:</strong> ${esc(chart.overviewModel)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function bindFindTheLine(chart) {
+      const u = state.ui;
+      const pickLine = (idx) => {
+        u.c1PickedIdx = idx;
+        if (idx === u.c1DrillIdx) state.mastery[`c1:${chart.id}:${idx}`] = true;
+        renderApp();
+      };
+      document.querySelectorAll("[data-svg-line]").forEach(el => { el.onclick = () => pickLine(Number(el.dataset.svgLine)); });
+      document.querySelectorAll("[data-c1-pick]").forEach(btn => { btn.onclick = () => pickLine(Number(btn.dataset.c1Pick)); });
+      document.querySelectorAll("[data-c1-band]").forEach(btn => { btn.onclick = () => { u.c1Band = Number(btn.dataset.c1Band); renderApp(); }; });
+      document.querySelectorAll("[data-c1-drill]").forEach(btn => {
+        btn.onclick = () => { u.c1DrillIdx = Number(btn.dataset.c1Drill); u.c1PickedIdx = null; renderApp(); };
+      });
+      document.getElementById("c1BlurSlider").oninput = (e) => { u.c1Blur = Number(e.target.value); renderApp(); };
+      document.getElementById("c1HideVals").onclick = () => { u.c1HideVals = !u.c1HideVals; renderApp(); };
+      const nextBtn = document.getElementById("c1NextDrill");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          u.c1DrillIdx = (u.c1DrillIdx + 1) % chart.series.length;
+          u.c1PickedIdx = null;
+          renderApp();
+        };
+      }
+      document.querySelectorAll("[data-c1-rev]").forEach(btn => {
+        btn.onclick = () => { u.c1Reveal = u.c1Reveal === btn.dataset.c1Rev ? null : btn.dataset.c1Rev; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       6. CLINIC 2: NAME THE TREND (HIGHLIGHTED LINE -> SELECT EXPRESSION)
+       ======================================================================== */
+    function renderNameTheTrend(chart) {
+      const u = state.ui;
+      const target = chart.series[u.c2LineIdx] || chart.series[0];
+      if (!u.c2Options) u.c2Options = buildShuffledOptions(chart, u.c2LineIdx);
+      const answered = u.c2PickedOpt !== null;
+      const letters = ["A", "B", "C", "D"];
+
+      return `
+        <div class="card">
+          <div class="chart-box">
+            <div class="chart-controls">
+              <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+                <span class="small muted" style="font-weight:600;">Spotlight Line:</span>
+                ${chart.series.map((s, i) => {
+                  const done = !!state.mastery[`c2:${chart.id}:${i}`];
+                  return `<button class="btn btn-sm ${u.c2LineIdx === i ? "btn-primary" : ""}" data-c2-line="${i}">${esc(s.name)}${done ? " ✓" : ""}</button>`;
+                }).join("")}
+              </div>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button class="btn btn-sm ${u.c2HighlightSeg ? "btn-teal" : ""}" id="c2SegToggle">Highlight Key Segment</button>
+                <button class="btn btn-sm ${u.c2ShowLabels ? "btn-teal" : ""}" id="c2LabToggle">${u.c2ShowLabels ? "Labels On" : "Labels Off"}</button>
+              </div>
+            </div>
+
+            ${buildInteractiveLineSVG(chart, {
+              hideValues: !u.c2ShowLabels,
+              spotlightIdx: u.c2Reveal === "all" ? null : u.c2LineIdx,
+              highlightSegment: u.c2HighlightSeg ? target.focusSegment : null,
+              clickable: false
+            })}
+          </div>
+
+          <div class="field-label">Select the most accurate Band 7+/8 description for <strong style="color:${target.color};">${esc(target.name)}</strong>:</div>
+          <div class="mcq-grid">
+            ${u.c2Options.map((opt, idx) => {
+              let cls = "";
+              if (answered) {
+                if (opt.isCorrect) cls = "is-correct";
+                else if (idx === u.c2PickedOpt) cls = "is-wrong";
+              }
+              return `
+                <button class="mcq-card ${cls}" data-c2-opt="${idx}" ${answered ? "disabled" : ""}>
+                  <span class="mcq-letter">${letters[idx]}</span>
+                  <span>${esc(opt.text)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${answered ? `
+            <div class="feedback-box ${u.c2Options[u.c2PickedOpt].isCorrect ? "feedback-ok" : "feedback-err"}" style="margin-top:0.95rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.55rem;">
+                <strong>${u.c2Options[u.c2PickedOpt].isCorrect ? "✓ Excellent! Accurate Band 7+/8 description." : "✗ Watch out for the examiner trap."}</strong>
+                <button class="btn btn-sm btn-primary" id="c2NextLine">Next Highlighted Line →</button>
+              </div>
+              <div class="small" style="display:flex; flex-direction:column; gap:0.35rem;">
+                ${u.c2Options.map((opt, i) => `
+                  <div>
+                    <strong>${letters[i]}:</strong>
+                    ${opt.isCorrect ? `<span class="vocab-tag" style="background:var(--sage-soft); color:var(--sage); border-color:var(--sage-border); margin-right:0.3rem;">Band 7+ Match</span>` : `<span class="trap-badge">${esc(opt.trapType)}</span>`}
+                    ${esc(opt.reason)}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c2Reveal === "all" ? "active" : ""}" data-c2-rev="all">Show All 4 Lines Un-Dimmed</button>
+            <button class="reveal-pill ${u.c2Reveal === "tags" ? "active" : ""}" data-c2-rev="tags">Inspect Vocabulary Tags</button>
+            <button class="reveal-pill ${u.c2Reveal === "b8" ? "active" : ""}" data-c2-rev="b8">Band 8 Upgrade Alternative</button>
+          </div>
+
+          ${u.c2Reveal === "tags" ? `
+            <div class="reveal-panel">
+              <strong>Trend Category:</strong> ${esc(target.trendCategory)} &nbsp;|&nbsp;
+              ${(target.vocabTags || []).map(v => `<span class="vocab-tag" style="margin-right:0.3rem;">${esc(v)}</span>`).join("")}
+            </div>
+          ` : ""}
+          ${u.c2Reveal === "b8" ? `<div class="reveal-panel"><strong>Band 8 Alternative:</strong> “${esc(target.band8Sentence)}”</div>` : ""}
+        </div>
+      `;
+    }
+
+    function bindNameTheTrend(chart) {
+      const u = state.ui;
+      document.querySelectorAll("[data-c2-line]").forEach(btn => {
+        btn.onclick = () => {
+          u.c2LineIdx = Number(btn.dataset.c2Line);
+          u.c2PickedOpt = null;
+          u.c2Options = buildShuffledOptions(chart, u.c2LineIdx);
+          renderApp();
+        };
+      });
+      document.getElementById("c2SegToggle").onclick = () => { u.c2HighlightSeg = !u.c2HighlightSeg; renderApp(); };
+      document.getElementById("c2LabToggle").onclick = () => { u.c2ShowLabels = !u.c2ShowLabels; renderApp(); };
+      document.querySelectorAll("[data-c2-opt]").forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.c2Opt);
+          u.c2PickedOpt = idx;
+          if (u.c2Options[idx] && u.c2Options[idx].isCorrect) {
+            state.mastery[`c2:${chart.id}:${u.c2LineIdx}`] = true;
+          }
+          renderApp();
+        };
+      });
+      const nextBtn = document.getElementById("c2NextLine");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          u.c2LineIdx = (u.c2LineIdx + 1) % chart.series.length;
+          u.c2PickedOpt = null;
+          u.c2Options = buildShuffledOptions(chart, u.c2LineIdx);
+          renderApp();
+        };
+      }
+      document.querySelectorAll("[data-c2-rev]").forEach(btn => {
+        btn.onclick = () => { u.c2Reveal = u.c2Reveal === btn.dataset.c2Rev ? null : btn.dataset.c2Rev; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       7. CLINIC 3: TWO-INTO-ONE LINE SURGERY (AUGMENTED CLINIC 6)
+       ======================================================================== */
+    function renderSentenceSurgery(chart) {
+      const u = state.ui;
+      const surg = chart.surgery;
+      const activeIdx = u.c3LineIdx !== null ? u.c3LineIdx : surg.featuredLineIdx;
+      const words = u.c3Draft.trim() ? u.c3Draft.trim().split(/\s+/).length : 0;
+      const sentences = u.c3Draft.trim() ? u.c3Draft.trim().split(/[.!?]+/).filter(Boolean).length : 0;
+
+      return `
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+            <span class="field-label" style="margin:0;">Featured Line Focus (Click any line to inspect)</span>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              ${chart.series.map((s, i) => `
+                <button class="btn btn-sm ${activeIdx === i ? "btn-primary" : ""}" data-c3-line="${i}">
+                  ${esc(s.name)}${i === surg.featuredLineIdx ? " ★" : ""}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items:center; margin-bottom:1rem;">
+            <div class="chart-box" style="margin:0; padding:0.7rem;">
+              ${buildInteractiveLineSVG(chart, { spotlightIdx: activeIdx, compact: true })}
+            </div>
+            <div class="baseline-box">
+              <div class="field-label" style="color:var(--crimson);">Band 6 Choppy Baseline (${esc(chart.series[surg.featuredLineIdx].name)})</div>
+              <p style="font-size:0.97rem; line-height:1.6;">${esc(surg.baseline)}</p>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.3rem;">
+              <label class="field-label" style="margin:0;">Your Combined Band 7+ Sentence</label>
+              <span class="small mono muted">
+                ${words} words •
+                ${sentences === 0 ? "Draft 1 fused sentence" : sentences === 1 ? `<strong style="color:var(--sage);">✓ 1 fused sentence</strong>` : `<strong style="color:var(--crimson);">⚠ ${sentences} sentences — fuse into 1</strong>`}
+              </span>
+            </div>
+            <textarea class="textarea" id="c3DraftInput" placeholder="Fuse the two choppy Band 6 sentences into one fluid Band 7+ sentence...">${esc(u.c3Draft)}</textarea>
+          </div>
+
+          <div style="margin-bottom:0.65rem;">
+            <div class="field-label">Interactive Surgery Moves (Toggle to reveal)</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              ${(surg.transforms || []).map((t, i) => `
+                <button class="btn btn-sm ${u.c3Moves[i] ? "btn-teal" : ""}" data-c3-move="${i}">${esc(t.label)}</button>
+              `).join("")}
+            </div>
+            ${(surg.transforms || []).map((t, i) => u.c3Moves[i] ? `
+              <div class="reveal-panel" style="margin-top:0.55rem;">
+                <strong style="color:var(--teal);">${esc(t.label)}:</strong> ${esc(t.text)}
+              </div>
+            ` : "").join("")}
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c3Reveal === "trap" ? "active" : ""}" data-c3-rev="trap">Thesaurus Trap Check</button>
+            <button class="reveal-pill ${u.c3Reveal === "models" ? "active" : ""}" data-c3-rev="models">Band 7+ &amp; Band 8 Syntheses</button>
+            <button class="reveal-pill ${u.c3Reveal === "overview" ? "active" : ""}" data-c3-rev="overview">Chart Overview Model</button>
+          </div>
+
+          ${u.c3Reveal === "trap" ? `
+            <div class="reveal-panel" style="background:var(--crimson-soft); border-color:var(--crimson-border);">
+              <strong style="color:var(--crimson);">Avoid This Band 6.5 Trap:</strong>
+              <p style="margin:0.35rem 0; font-style:italic;">“${surg.trapSentence}”</p>
+              <p class="small muted"><strong>Examiner Warning:</strong> ${esc(surg.trapWarning)}</p>
+            </div>
+          ` : ""}
+
+          ${u.c3Reveal === "models" ? `
+            <div class="reveal-panel">
+              <div class="grid-2">
+                <div class="compare-card">
+                  <div class="field-label" style="color:var(--teal);">Band 7+ Model</div>
+                  <p>${esc(surg.modelB7)}</p>
+                </div>
+                <div class="compare-card">
+                  <div class="field-label" style="color:var(--sage);">Band 8 Model</div>
+                  <p>${esc(surg.modelB8)}</p>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          ${u.c3Reveal === "overview" ? `<div class="reveal-panel"><strong>Band 7+ Chart Overview:</strong> ${esc(chart.overviewModel)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function bindSentenceSurgery(chart) {
+      const u = state.ui;
+      document.querySelectorAll("[data-c3-line]").forEach(btn => {
+        btn.onclick = () => { u.c3LineIdx = Number(btn.dataset.c3Line); renderApp(); };
+      });
+      document.getElementById("c3DraftInput").oninput = (e) => {
+        u.c3Draft = e.target.value;
+        if (u.c3Draft.trim().split(/\s+/).length >= 8) state.mastery[`c3:${chart.id}`] = true;
+      };
+      document.querySelectorAll("[data-c3-move]").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.c3Move);
+          u.c3Moves[i] = !u.c3Moves[i];
+          state.mastery[`c3:${chart.id}`] = true;
+          renderApp();
+        };
+      });
+      document.querySelectorAll("[data-c3-rev]").forEach(btn => {
+        btn.onclick = () => { u.c3Reveal = u.c3Reveal === btn.dataset.c3Rev ? null : btn.dataset.c3Rev; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       8. CLINIC 4: LINE LEXICON & PHRASE FORGE
+       ======================================================================== */
+    function buildGrammarFrames(chart, ser) {
+      const firstY = chart.years[0];
+      const lastY = chart.years[chart.years.length - 1];
+      const vStart = ser.values[0];
+      const vEnd = ser.values[ser.values.length - 1];
+      const u = chart.unit || "";
+      const tag0 = (ser.vocabTags && ser.vocabTags[0]) || ser.trendCategory.toLowerCase();
+
+      return [
+        {
+          name: "Verb + Adverb",
+          text: `${ser.name} ${tag0.includes(" ") ? tag0 : "changed steadily"} from ${vStart}${u} in ${firstY} to ${vEnd}${u} in ${lastY}.`
+        },
+        {
+          name: "There was + Adj + Noun",
+          text: `There was a marked ${ser.trendCategory.toLowerCase()} in ${ser.name}, moving from ${vStart}${u} in ${firstY} to ${vEnd}${u} by ${lastY}.`
+        },
+        {
+          name: "Witnessed / Experienced",
+          text: `${ser.name} experienced a notable ${ser.trendCategory.toLowerCase()} over the period (${vStart}${u} to ${vEnd}${u}).`
+        },
+        {
+          name: "Participial / Sequential",
+          text: ser.band8Sentence
+        }
+      ];
+    }
+
+    function renderLexiconForge(chart) {
+      const u = state.ui;
+      const ser = chart.series[u.c4LineIdx] || chart.series[0];
+      const ladderTexts = [ser.band6Phrase, ser.band7Sentence, ser.band8Sentence];
+      const ladderTags = ["Band 6 Baseline", "Band 7+ Upgrade", "Band 8 Synthesis"];
+      const frames = buildGrammarFrames(chart, ser);
+      const cats = ["All", ...LEXICON_MATRIX.map(m => m.category)];
+      const filtered = u.c4MatrixFilter === "All" ? LEXICON_MATRIX : LEXICON_MATRIX.filter(m => m.category === u.c4MatrixFilter);
+
+      return `
+        <div class="card" style="margin-bottom:1.1rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+            <h3 class="serif" style="font-size:1.08rem;">Active Chart Quick-Map</h3>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              ${chart.series.map((s, i) => `
+                <button class="legend-btn ${u.c4LineIdx === i ? "active-line" : ""}" data-c4-line="${i}" style="padding:0.25rem 0.65rem;">
+                  <span class="legend-dot" style="background:${s.color}"></span>${esc(s.name)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items:start;">
+            <div class="chart-box" style="margin:0; padding:0.7rem;">
+              ${buildInteractiveLineSVG(chart, { spotlightIdx: u.c4LineIdx, clickable: true, compact: true })}
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:0.75rem;">
+              <div class="card-subtle">
+                <div class="field-label">Lexical Upgrade Ladder (Click chip to cycle Band 6 → 7 → 8)</div>
+                <div style="margin-bottom:0.45rem;">
+                  <span class="vocab-tag">${esc(ser.trendCategory)}</span>
+                </div>
+                <button class="ladder-chip" id="c4LadderChip" data-lvl="${u.c4LadderLvl}" style="width:100%; justify-content:space-between; text-align:left;">
+                  <span>${esc(ladderTexts[u.c4LadderLvl])}</span>
+                  <span class="mono" style="font-size:0.7rem; opacity:0.85; white-space:nowrap;">${ladderTags[u.c4LadderLvl]} ↻</span>
+                </button>
+              </div>
+
+              <div class="card-subtle">
+                <div class="field-label">Grammar Frame Transformer</div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:0.6rem;">
+                  ${frames.map((f, i) => `
+                    <button class="btn btn-sm ${u.c4FrameTab === i ? "btn-teal" : ""}" data-c4-frame="${i}">${esc(f.name)}</button>
+                  `).join("")}
+                </div>
+                <p class="small" style="line-height:1.6;"><em>“${esc(frames[u.c4FrameTab].text)}”</em></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+            <h3 class="serif" style="font-size:1.08rem;">Interactive Trend Lexicon Matrix</h3>
+            <span class="small muted">${filtered.length} movement pattern(s)</span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:1rem;">
+            ${cats.map(cat => `
+              <button class="reveal-pill ${u.c4MatrixFilter === cat ? "active" : ""}" data-c4-cat="${esc(cat)}">${esc(cat)}</button>
+            `).join("")}
+          </div>
+
+          <div class="grid-2">
+            ${filtered.map(item => `
+              <div class="lex-card">
+                <div class="lex-cat">${esc(item.category)}</div>
+                <div class="small"><strong>Verb + Adverb:</strong> ${esc(item.verbAdv)}</div>
+                <div class="small"><strong>Nominalized:</strong> ${esc(item.nounPhrase)}</div>
+                <div class="small" style="color:var(--teal);"><strong>Prepositions:</strong> ${esc(item.prepositions)}</div>
+                <div class="small" style="color:var(--crimson);"><strong>Trap to Avoid:</strong> ${esc(item.trap)}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindLexiconForge(chart) {
+      const u = state.ui;
+      const selectLine = (i) => {
+        u.c4LineIdx = i;
+        state.mastery[`c4:${chart.id}`] = true;
+        renderApp();
+      };
+      document.querySelectorAll("[data-c4-line]").forEach(btn => { btn.onclick = () => selectLine(Number(btn.dataset.c4Line)); });
+      document.querySelectorAll("[data-svg-line]").forEach(el => { el.onclick = () => selectLine(Number(el.dataset.svgLine)); });
+      document.getElementById("c4LadderChip").onclick = () => {
+        u.c4LadderLvl = (u.c4LadderLvl + 1) % 3;
+        state.mastery[`c4:${chart.id}`] = true;
+        renderApp();
+      };
+      document.querySelectorAll("[data-c4-frame]").forEach(btn => {
+        btn.onclick = () => { u.c4FrameTab = Number(btn.dataset.c4Frame); renderApp(); };
+      });
+      document.querySelectorAll("[data-c4-cat]").forEach(btn => {
+        btn.onclick = () => { u.c4MatrixFilter = btn.dataset.c4Cat; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       9. DUAL EXPORT ENGINE (JSON + OBSIDIAN COACH MARKDOWN)
+       ======================================================================== */
+    function getIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function generateObsidianMarkdown(studio) {
+      const dateStr = getIsoDate();
+      let md = `---\n`;
+      md += `title: "${studio.studioTitle || "IELTS Task 1 Line Studio"} — Coach Handbook"\n`;
+      md += `created: ${dateStr}\n`;
+      md += `charts_count: ${studio.charts.length}\n`;
+      md += `tags: [ielts, writing-task-1, line-charts, coaching]\n`;
+      md += `---\n\n`;
+      md += `# ${studio.studioTitle || "IELTS Task 1 Line Studio"} — Coach's Handbook\n\n`;
+      md += `## Table of Contents\n`;
+      studio.charts.forEach((ch, idx) => {
+        md += `- [[#Chart ${idx + 1}: ${ch.title}]]\n`;
+      });
+      md += `\n---\n\n`;
+
+      studio.charts.forEach((ch, idx) => {
+        md += `## Chart ${idx + 1}: ${ch.title}\n`;
+        md += `- **Chart Title:** ${ch.chartTitle}\n`;
+        md += `- **Coach Notes:** ${ch.coachNotes}\n\n`;
+
+        md += `| Line | ${(ch.years || []).join(" | ")} | Trend |\n`;
+        md += `| --- | ${(ch.years || []).map(() => "---").join(" | ")} | --- |\n`;
+        (ch.series || []).forEach(s => {
+          md += `| ${s.name} | ${s.values.map(v => `${v}${ch.unit || ""}`).join(" | ")} | ${s.trendCategory} |\n`;
+        });
+        md += `\n> [!SUCCESS]- Overview & Band 7+/8 Line Descriptions\n`;
+        md += `> **Overview Model:** ${ch.overviewModel}\n>\n`;
+        (ch.series || []).forEach(s => {
+          md += `> - **${s.name} (B7+):** ${s.band7Sentence}\n`;
+          md += `> - **${s.name} (B8):** ${s.band8Sentence}\n`;
+        });
+        if (ch.surgery) {
+          md += `\n> [!WARNING]- Sentence Surgery & Band 6.5 Trap\n`;
+          md += `> **Baseline:** ${ch.surgery.baseline}\n`;
+          md += `> **Trap:** ${ch.surgery.trapSentence.replace(/<[^>]+>/g, "")}\n`;
+          md += `> **Warning:** ${ch.surgery.trapWarning}\n`;
+          md += `> **Band 8 Model:** ${ch.surgery.modelB8}\n`;
+        }
+        md += `\n---\n\n`;
+      });
+      return md;
+    }
+
+    function exportAllDual() {
+      const dateStr = getIsoDate();
+      triggerDownload(`ielts-line-studio-${dateStr}.json`, JSON.stringify(state.studio, null, 2), "application/json");
+      setTimeout(() => {
+        triggerDownload(`IELTS-LINE-STUDIO-GUIDE-${dateStr}.md`, generateObsidianMarkdown(state.studio), "text/markdown");
+      }, 260);
+    }
+
+    /* ========================================================================
+       10. PASSWORD-PROTECTED COACH DRAWER (PASSWORD: "rb")
+       ======================================================================== */
+    function openCoachDrawer() {
+      state.drawerOpen = true;
+      document.getElementById("drawerBackdrop").classList.add("open");
+      const dr = document.getElementById("coachDrawer");
+      dr.classList.add("open");
+      dr.setAttribute("aria-hidden", "false");
+      renderCoachDrawer();
+    }
+
+    function closeCoachDrawer() {
+      state.drawerOpen = false;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      const dr = document.getElementById("coachDrawer");
+      dr.classList.remove("open");
+      dr.setAttribute("aria-hidden", "true");
+    }
+
+    function validateUploadedJson(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        if (parsed && Array.isArray(parsed.charts) && parsed.charts.length > 0) {
+          return { ok: true, charts: parsed.charts, summary: `Validated: ${parsed.charts.length} chart(s) ready.` };
+        }
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].series) {
+          return { ok: true, charts: parsed, summary: `Validated: ${parsed.length} chart(s) ready.` };
+        }
+        return { ok: false, error: "Expected { charts: [...] } or an array of chart objects." };
+      } catch (err) {
+        return { ok: false, error: `Invalid JSON: ${err.message}` };
+      }
+    }
+
+    function renderCoachDrawer() {
+      const body = document.getElementById("drawerBody");
+      const tabs = document.getElementById("drawerTabs");
+      const lockBtn = document.getElementById("lockCoachBtn");
+      const title = document.getElementById("drawerTitle");
+
+      if (!state.coachUnlocked) {
+        title.textContent = "Coach Page";
+        tabs.style.display = "none";
+        lockBtn.style.display = "none";
+        body.innerHTML = `
+          <form id="coachAuthForm" style="margin-top:2rem;">
+            <label class="field-label" for="coachPwd">Secret Password</label>
+            <input class="input" type="password" id="coachPwd" autocomplete="off" placeholder="Enter coach password" />
+            <div id="coachAuthErr" class="small" style="color:var(--crimson); min-height:1.25rem; margin-top:0.35rem;"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%; margin-top:0.4rem;">Unlock Coach Page</button>
+          </form>
+        `;
+        const inp = document.getElementById("coachPwd");
+        setTimeout(() => inp && inp.focus(), 60);
+        document.getElementById("coachAuthForm").onsubmit = (e) => {
+          e.preventDefault();
+          if (inp.value === "rb") {
+            state.coachUnlocked = true;
+            renderTopNav();
+            renderCoachDrawer();
+          } else {
+            document.getElementById("coachAuthErr").textContent = "Incorrect password.";
+            inp.classList.remove("shake");
+            void inp.offsetWidth;
+            inp.classList.add("shake");
+            inp.value = "";
+            inp.focus();
+          }
+        };
+        return;
+      }
+
+      title.textContent = "Coach Configurator";
+      tabs.style.display = "flex";
+      lockBtn.style.display = "inline-flex";
+      tabs.querySelectorAll(".drawer-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.tab === state.coachTab);
+        t.onclick = () => { state.coachTab = t.dataset.tab; renderCoachDrawer(); };
+      });
+
+      const clinic = getActiveClinic();
+      const chart = getActiveChart();
+
+      if (state.coachTab === "editor") {
+        body.innerHTML = `
+          <div class="coach-brief">
+            <p style="margin-bottom:0.35rem;"><strong>Band 6 → 7+ Shift:</strong> ${esc(clinic.bandShift)}</p>
+            <p><strong>Coach Guide:</strong> ${esc(clinic.coachGuide)}</p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Active Chart (${state.studio.charts.length} total)</label>
+            <select class="select" id="edChartSel">
+              ${state.studio.charts.map((c, i) => `<option value="${i}" ${i === state.activeChartIdx ? "selected" : ""}>Chart ${i + 1}: ${esc(c.title)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1rem;">
+            <button class="btn btn-sm btn-teal" id="edAddChart">+ Add New Chart</button>
+            <button class="btn btn-sm" id="edDupChart">Duplicate Chart</button>
+            <button class="btn btn-sm btn-danger" id="edDelChart" ${state.studio.charts.length <= 1 ? "disabled style='opacity:0.45;'" : ""}>Delete Chart</button>
+            <button class="btn btn-sm" id="edToggleRaw">${state.showRawJson ? "Quick Fields" : "Raw Chart JSON"}</button>
+          </div>
+
+          ${!state.showRawJson ? `
+            <div class="field-group">
+              <label class="field-label">Title</label>
+              <input class="input" id="edTitle" value="${esc(chart.title)}" />
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label">Unit</label>
+                <input class="input" id="edUnit" value="${esc(chart.unit || "")}" />
+              </div>
+              <div class="field-group">
+                <label class="field-label">Y-Max</label>
+                <input class="input" type="number" id="edYMax" value="${esc(chart.yMax)}" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Chart Title</label>
+              <input class="input" id="edChartTitle" value="${esc(chart.chartTitle)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Overview Model</label>
+              <textarea class="textarea" id="edOverview" style="min-height:66px;">${esc(chart.overviewModel || "")}</textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Coach Notes</label>
+              <textarea class="textarea" id="edNotes" style="min-height:56px;">${esc(chart.coachNotes || "")}</textarea>
+            </div>
+            <button class="btn btn-primary" id="edSaveQuick" style="width:100%;">Save Quick Edits</button>
+          ` : `
+            <div class="field-group">
+              <label class="field-label">Raw Chart JSON</label>
+              <textarea class="textarea mono" id="edRawJson" style="min-height:260px; font-size:0.76rem;">${esc(JSON.stringify(chart, null, 2))}</textarea>
+            </div>
+            <button class="btn btn-primary" id="edSaveRaw" style="width:100%;">Validate &amp; Save Chart JSON</button>
+          `}
+          <div id="edStatus"></div>
+        `;
+
+        document.getElementById("edChartSel").onchange = (e) => {
+          state.activeChartIdx = Number(e.target.value);
+          resetChartUI(); renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("edToggleRaw").onclick = () => { state.showRawJson = !state.showRawJson; renderCoachDrawer(); };
+        document.getElementById("edAddChart").onclick = () => {
+          const clone = deepClone(state.studio.charts[0]);
+          clone.id = `chart-${Date.now().toString(36)}`;
+          clone.number = state.studio.charts.length + 1;
+          clone.shortTitle = `Chart ${clone.number}`;
+          clone.title = `New IELTS Line Chart ${clone.number}`;
+          state.studio.charts.push(clone);
+          state.activeChartIdx = state.studio.charts.length - 1;
+          saveStudioData(); resetChartUI(); renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("edDupChart").onclick = () => {
+          const clone = deepClone(chart);
+          clone.id = `chart-${Date.now().toString(36)}`;
+          clone.title = `${chart.title} (Copy)`;
+          state.studio.charts.splice(state.activeChartIdx + 1, 0, clone);
+          state.activeChartIdx++;
+          saveStudioData(); resetChartUI(); renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("edDelChart").onclick = () => {
+          if (state.studio.charts.length <= 1) return;
+          state.studio.charts.splice(state.activeChartIdx, 1);
+          state.activeChartIdx = Math.max(0, state.activeChartIdx - 1);
+          saveStudioData(); resetChartUI(); renderApp(); renderCoachDrawer();
+        };
+        const sq = document.getElementById("edSaveQuick");
+        if (sq) {
+          sq.onclick = () => {
+            chart.title = document.getElementById("edTitle").value.trim() || chart.title;
+            chart.unit = document.getElementById("edUnit").value;
+            chart.yMax = Number(document.getElementById("edYMax").value) || chart.yMax;
+            chart.chartTitle = document.getElementById("edChartTitle").value.trim() || chart.chartTitle;
+            chart.overviewModel = document.getElementById("edOverview").value.trim();
+            chart.coachNotes = document.getElementById("edNotes").value.trim();
+            saveStudioData(); renderApp();
+            document.getElementById("edStatus").innerHTML = `<div class="status-banner status-ok">Chart updated ✓</div>`;
+          };
+        }
+        const sr = document.getElementById("edSaveRaw");
+        if (sr) {
+          sr.onclick = () => {
+            try {
+              state.studio.charts[state.activeChartIdx] = JSON.parse(document.getElementById("edRawJson").value);
+              saveStudioData(); resetChartUI(); renderApp();
+              document.getElementById("edStatus").innerHTML = `<div class="status-banner status-ok">Raw Chart JSON saved ✓</div>`;
+            } catch (err) {
+              document.getElementById("edStatus").innerHTML = `<div class="status-banner status-err">JSON Error: ${esc(err.message)}</div>`;
+            }
+          };
+        }
+        return;
+      }
+
+      if (state.coachTab === "export") {
+        const mdPreview = generateObsidianMarkdown(state.studio);
+        body.innerHTML = `
+          <div class="coach-brief">
+            <p><strong>Active Studio:</strong> ${state.studio.charts.length} Interactive IELTS Line Charts • ${state.studio.charts.length * 4} Line Drills</p>
+            <p style="margin-top:0.3rem;">Exports both the complete JSON backup and an Obsidian-flavored Coach's Handbook Markdown file.</p>
+          </div>
+
+          <button class="btn btn-primary" id="expDualBtn" style="width:100%; padding:0.7rem; margin-bottom:0.75rem;">
+            Export ALL ${state.studio.charts.length} Charts &amp; Drills (JSON + Obsidian Coach MD)
+          </button>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.9rem;">
+            <button class="btn btn-sm" id="expJsonOnly">Download JSON Only</button>
+            <button class="btn btn-sm" id="expMdOnly">Download Obsidian MD Only</button>
+            <button class="btn btn-sm btn-teal" id="expCopyMd">Copy Obsidian MD</button>
+          </div>
+          <div id="expStatus"></div>
+          <div class="field-group" style="margin-top:0.85rem;">
+            <label class="field-label">Obsidian Coach's Handbook Preview</label>
+            <textarea class="textarea mono" id="expPreviewBox" readonly style="min-height:240px; font-size:0.75rem;">${esc(mdPreview)}</textarea>
+          </div>
+        `;
+        document.getElementById("expDualBtn").onclick = () => {
+          exportAllDual();
+          document.getElementById("expStatus").innerHTML = `<div class="status-banner status-ok">Downloading JSON + Obsidian Coach MD ✓</div>`;
+        };
+        document.getElementById("expJsonOnly").onclick = () => triggerDownload(`ielts-line-studio-${getIsoDate()}.json`, JSON.stringify(state.studio, null, 2), "application/json");
+        document.getElementById("expMdOnly").onclick = () => triggerDownload(`IELTS-LINE-STUDIO-GUIDE-${getIsoDate()}.md`, mdPreview, "text/markdown");
+        document.getElementById("expCopyMd").onclick = () => {
+          const box = document.getElementById("expPreviewBox");
+          box.select();
+          document.execCommand("copy");
+          document.getElementById("expStatus").innerHTML = `<div class="status-banner status-ok">Obsidian Markdown copied ✓</div>`;
+        };
+        return;
+      }
+
+      if (state.coachTab === "upload") {
+        body.innerHTML = `
+          <div class="field-group">
+            <label class="field-label">Import Mode</label>
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn btn-sm ${state.importMode === "merge" ? "btn-teal" : ""}" id="impModeMerge" style="flex:1;">MERGE (Keep Current + Add)</button>
+              <button class="btn btn-sm ${state.importMode === "replace" ? "btn-primary" : ""}" id="impModeReplace" style="flex:1;">REPLACE All Active</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Upload JSON File</label>
+            <input type="file" accept=".json,application/json" id="impFileInput" class="input" style="padding:0.45rem;" />
+          </div>
+
+          <details style="margin-bottom:0.9rem;">
+            <summary class="small muted" style="cursor:pointer; font-weight:600; margin-bottom:0.45rem;">Or Paste JSON Directly</summary>
+            <textarea class="textarea mono" id="impPasteBox" style="min-height:120px; font-size:0.77rem;" placeholder='Paste { "charts": [...] }'></textarea>
+            <button class="btn btn-sm" id="impValidatePaste" style="margin-top:0.45rem;">Validate Pasted JSON</button>
+          </details>
+
+          ${state.pendingImport ? `
+            <div class="status-banner ${state.pendingImport.ok ? "status-ok" : "status-err"}">
+              ${esc(state.pendingImport.ok ? state.pendingImport.summary : state.pendingImport.error)}
+            </div>
+            ${state.pendingImport.ok ? `<button class="btn btn-primary" id="impApplyBtn" style="width:100%; margin-top:0.65rem;">Apply Import (${state.importMode.toUpperCase()})</button>` : ""}
+          ` : ""}
+          ${state.importStatus ? `<div class="status-banner ${state.importStatus.ok ? "status-ok" : "status-err"}">${esc(state.importStatus.msg)}</div>` : ""}
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1.35rem 0;" />
+
+          <div class="card-subtle">
+            <div class="field-label">Restore Built-In Defaults</div>
+            <p class="small muted" style="margin-bottom:0.75rem;">All 12 built-in IELTS Task 1 line charts are permanently embedded and can be restored anytime.</p>
+            ${!state.confirmRestore ? `
+              <button class="btn btn-sm btn-danger" id="restoreInitBtn">Restore All 12 Built-In Charts</button>
+            ` : `
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <span class="small" style="color:var(--crimson); font-weight:700;">Confirm reset to 12 default charts?</span>
+                <button class="btn btn-sm btn-danger" id="restoreConfirmBtn">Yes, Restore Defaults</button>
+                <button class="btn btn-sm" id="restoreCancelBtn">Cancel</button>
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById("impModeMerge").onclick = () => { state.importMode = "merge"; renderCoachDrawer(); };
+        document.getElementById("impModeReplace").onclick = () => { state.importMode = "replace"; renderCoachDrawer(); };
+        document.getElementById("impFileInput").onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => { state.importStatus = null; state.pendingImport = validateUploadedJson(ev.target.result); renderCoachDrawer(); };
+          reader.readAsText(file);
+        };
+        document.getElementById("impValidatePaste").onclick = () => {
+          state.importStatus = null;
+          state.pendingImport = validateUploadedJson(document.getElementById("impPasteBox").value);
+          renderCoachDrawer();
+        };
+        const applyBtn = document.getElementById("impApplyBtn");
+        if (applyBtn) {
+          applyBtn.onclick = () => {
+            const imp = state.pendingImport;
+            if (!imp || !imp.ok) return;
+            if (state.importMode === "replace") {
+              state.studio.charts = deepClone(imp.charts);
+              state.activeChartIdx = 0;
+            } else {
+              imp.charts.forEach(nc => {
+                const idx = state.studio.charts.findIndex(c => c.id && c.id === nc.id);
+                if (idx >= 0) state.studio.charts[idx] = deepClone(nc);
+                else state.studio.charts.push(deepClone(nc));
+              });
+            }
+            saveStudioData(); resetChartUI();
+            state.pendingImport = null;
+            state.importStatus = { ok: true, msg: `Import applied (${state.importMode.toUpperCase()}) ✓` };
+            renderApp(); renderCoachDrawer();
+          };
+        }
+        const rInit = document.getElementById("restoreInitBtn");
+        if (rInit) rInit.onclick = () => { state.confirmRestore = true; renderCoachDrawer(); };
+        const rCancel = document.getElementById("restoreCancelBtn");
+        if (rCancel) rCancel.onclick = () => { state.confirmRestore = false; renderCoachDrawer(); };
+        const rConfirm = document.getElementById("restoreConfirmBtn");
+        if (rConfirm) {
+          rConfirm.onclick = () => {
+            state.studio = deepClone(DEFAULT_STUDIO_DATA);
+            state.activeChartIdx = 0;
+            state.confirmRestore = false;
+            state.pendingImport = null;
+            state.importStatus = { ok: true, msg: "All 12 built-in IELTS line charts restored ✓" };
+            saveStudioData(); resetChartUI(); renderApp(); renderCoachDrawer();
+          };
+        }
+      }
+    }
+
+    /* ========================================================================
+       11. TOPBAR & MAIN RENDER LOOP
+       ======================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggleBtn").textContent = state.theme === "light" ? "☾" : "☀";
+      localStorage.setItem(THEME_KEY, state.theme);
+    }
+
+    function renderTopNav() {
+      const clinic = getActiveClinic();
+      document.getElementById("activeClinicBadge").textContent = clinic.shortTitle;
+      document.getElementById("coachBtn").classList.toggle("unlocked", state.coachUnlocked);
+
+      const sc = getClinicScore();
+      document.getElementById("scoreBadge").textContent = `${sc.done} / ${sc.total}`;
+
+      const nav = document.getElementById("clinicNav");
+      nav.innerHTML = `<span class="nav-group-label">Clinics</span>` + CLINICS_META.map((c, i) => `
+        <button class="nav-num ${i === state.activeClinicIdx ? "active" : ""}" data-clinic-idx="${i}" title="${esc(c.title)}">
+          <span>${c.num}</span><span class="n-txt">${esc(c.shortTitle)}</span>
+        </button>
+      `).join("");
+
+      nav.querySelectorAll("[data-clinic-idx]").forEach(btn => {
+        btn.onclick = () => {
+          state.activeClinicIdx = Number(btn.dataset.clinicIdx);
+          renderApp();
+          if (state.drawerOpen && state.coachUnlocked) renderCoachDrawer();
+        };
+      });
+    }
+
+    function renderApp() {
+      renderTopNav();
+      const clinic = getActiveClinic();
+      const chart = getActiveChart();
+      const root = document.getElementById("appRoot");
+
+      let bodyHtml = "";
+      if (state.activeClinicIdx === 0) bodyHtml = renderFindTheLine(chart);
+      else if (state.activeClinicIdx === 1) bodyHtml = renderNameTheTrend(chart);
+      else if (state.activeClinicIdx === 2) bodyHtml = renderSentenceSurgery(chart);
+      else bodyHtml = renderLexiconForge(chart);
+
+      root.innerHTML = `
+        <div class="clinic-header">
+          <div class="clinic-kicker">${esc(clinic.kicker)}</div>
+          <h1 class="clinic-title">${esc(clinic.title)}</h1>
+
+          <div class="chart-strip-wrap">
+            <button class="icon-btn" id="prevChartBtn" title="Previous Chart" aria-label="Previous Chart">‹</button>
+            <div class="chart-strip" role="tablist" aria-label="12 Sample Line Charts">
+              ${state.studio.charts.map((c, idx) => `
+                <button class="chart-pill ${idx === state.activeChartIdx ? "active" : ""}" data-chart-idx="${idx}" title="${esc(c.title)}">
+                  <span class="c-num">${idx + 1}</span>
+                  <span>${esc(c.shortTitle || "Chart")}</span>
+                  ${isChartMasteredInClinic(c.id) ? `<span class="master-dot" title="Mastered"></span>` : ""}
+                </button>
+              `).join("")}
+            </div>
+            <button class="icon-btn" id="nextChartBtn" title="Next Chart" aria-label="Next Chart">›</button>
+          </div>
+        </div>
+
+        <details class="learner-guide">
+          <summary>Learner Guide &amp; Objective</summary>
+          <div class="learner-guide-body">
+            <p><strong>Band 6 → 7+ Goal:</strong> ${esc(clinic.learnerGoal)}</p>
+            <ol>${clinic.learnerInstructions.map(i => `<li>${esc(i)}</li>`).join("")}</ol>
+          </div>
+        </details>
+
+        ${bodyHtml}
+      `;
+
+      // Bind 12-Chart Strip
+      document.getElementById("prevChartBtn").onclick = () => {
+        state.activeChartIdx = (state.activeChartIdx - 1 + state.studio.charts.length) % state.studio.charts.length;
+        resetChartUI(); renderApp();
+        if (state.drawerOpen && state.coachUnlocked) renderCoachDrawer();
+      };
+      document.getElementById("nextChartBtn").onclick = () => {
+        state.activeChartIdx = (state.activeChartIdx + 1) % state.studio.charts.length;
+        resetChartUI(); renderApp();
+        if (state.drawerOpen && state.coachUnlocked) renderCoachDrawer();
+      };
+      root.querySelectorAll("[data-chart-idx]").forEach(btn => {
+        btn.onclick = () => {
+          state.activeChartIdx = Number(btn.dataset.chartIdx);
+          resetChartUI(); renderApp();
+          if (state.drawerOpen && state.coachUnlocked) renderCoachDrawer();
+        };
+      });
+
+      // Bind active clinic
+      if (state.activeClinicIdx === 0) bindFindTheLine(chart);
+      else if (state.activeClinicIdx === 1) bindNameTheTrend(chart);
+      else if (state.activeClinicIdx === 2) bindSentenceSurgery(chart);
+      else bindLexiconForge(chart);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyTheme();
+      resetChartUI();
+
+      document.getElementById("themeToggleBtn").onclick = () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        applyTheme();
+      };
+      document.getElementById("coachBtn").onclick = openCoachDrawer;
+      document.getElementById("closeDrawerBtn").onclick = closeCoachDrawer;
+      document.getElementById("drawerBackdrop").onclick = closeCoachDrawer;
+      document.getElementById("lockCoachBtn").onclick = () => {
+        state.coachUnlocked = false;
+        renderTopNav();
+        renderCoachDrawer();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.drawerOpen) closeCoachDrawer();
+      });
+
+      renderApp();
+    });
+  </script>
+</body>
+</html>
