@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS 6 → 7+ Studio — 1-on-1 Coaching</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEMES (Light: Cream-Parchment | Dark: Obsidian-Slate)
+       ========================================================================== */
+    :root {
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Light Theme (Default) */
+      --bg-start: #FAF6EE;
+      --bg-end: #F2E9D8;
+      --surface: #FFFDF8;
+      --surface-subtle: #F7F1E4;
+      --surface-hover: #EFE5D1;
+      --border: #DFD4BE;
+      --border-strong: #C9B899;
+      --ink: #24211D;
+      --ink-muted: #5C5449;
+      --ink-faint: #8A7F70;
+
+      --gold: #9E7227;
+      --gold-soft: rgba(158, 114, 39, 0.13);
+      --gold-border: rgba(158, 114, 39, 0.38);
+      --teal: #2E5666;
+      --teal-soft: rgba(46, 86, 102, 0.12);
+      --teal-border: rgba(46, 86, 102, 0.36);
+      --sage: #356958;
+      --sage-soft: rgba(53, 105, 88, 0.12);
+      --crimson: #A13832;
+      --crimson-soft: rgba(161, 56, 50, 0.11);
+
+      --shadow-sm: 0 2px 8px rgba(36, 33, 29, 0.05);
+      --shadow-md: 0 10px 26px rgba(36, 33, 29, 0.08);
+      --shadow-drawer: -10px 0 36px rgba(36, 33, 29, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-start: #12161D;
+      --bg-end: #191F2A;
+      --surface: #1E2532;
+      --surface-subtle: #181E29;
+      --surface-hover: #252E3E;
+      --border: #2E3748;
+      --border-strong: #435068;
+      --ink: #EFEAE0;
+      --ink-muted: #B4ADA2;
+      --ink-faint: #7E7971;
+
+      --gold: #D9AA4E;
+      --gold-soft: rgba(217, 170, 78, 0.15);
+      --gold-border: rgba(217, 170, 78, 0.42);
+      --teal: #6FA8BC;
+      --teal-soft: rgba(111, 168, 188, 0.15);
+      --teal-border: rgba(111, 168, 188, 0.42);
+      --sage: #67B39B;
+      --sage-soft: rgba(103, 179, 155, 0.15);
+      --crimson: #E37C75;
+      --crimson-soft: rgba(227, 124, 117, 0.15);
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.36);
+      --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .brand-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.16rem 0.52rem;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+
+    .nav-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.18rem 0.3rem 0.18rem 0.6rem;
+    }
+
+    .nav-group-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+      margin-right: 0.2rem;
+      white-space: nowrap;
+    }
+
+    .nav-num {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 0.4rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .nav-num:hover { background: var(--surface-hover); color: var(--ink); }
+    .nav-num.active {
+      background: var(--gold);
+      color: #FFFDF8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    [data-theme="dark"] .nav-num.active { color: #12161D; }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--border-strong); }
+    .icon-btn.unlocked { color: var(--gold); border-color: var(--gold-border); background: var(--gold-soft); }
+
+    /* ==========================================================================
+       4. MAIN WORKSPACE & SESSION SELECTOR
+       ========================================================================== */
+    .main-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 1.6rem 1.25rem 3.5rem;
+    }
+
+    .clinic-header {
+      margin-bottom: 1rem;
+    }
+
+    .clinic-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.2rem;
+    }
+
+    .clinic-title {
+      font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    /* Sleek Session Selector Bar */
+    .session-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin: 0.9rem 0 1.1rem;
+    }
+
+    .session-pill {
+      padding: 0.38rem 0.78rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+    }
+
+    .session-pill:hover { border-color: var(--border-strong); color: var(--ink); background: var(--surface-subtle); }
+    .session-pill.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFDF8;
+    }
+    [data-theme="dark"] .session-pill.active { color: #12161D; }
+    .session-pill .s-idx { font-size: 0.7rem; opacity: 0.8; font-weight: 700; }
+
+    /* Default-Collapsed Learner Guide */
+    details.learner-guide {
+      margin-bottom: 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    details.learner-guide summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.65rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+
+    details.learner-guide summary::-webkit-details-marker { display: none; }
+    details.learner-guide summary:hover { background: var(--surface-subtle); color: var(--ink); }
+    details.learner-guide summary::after { content: "▾"; font-size: 0.85rem; transition: transform 0.15s ease; }
+    details.learner-guide[open] summary::after { transform: rotate(180deg); }
+
+    .learner-guide-body {
+      padding: 0.85rem 1rem 1rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .learner-guide-body ol { margin: 0.45rem 0 0; padding-left: 1.2rem; }
+    .learner-guide-body li { margin-bottom: 0.28rem; }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .cue-card {
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .cue-card h3 { font-size: 1.08rem; margin-bottom: 0.35rem; }
+    .cue-card ul { margin: 0.35rem 0 0; padding-left: 1.15rem; color: var(--ink-muted); font-size: 0.9rem; }
+
+    /* Buttons & Reveal Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #FFFDF8; }
+    [data-theme="dark"] .btn-primary { color: #12161D; }
+    .btn-primary:hover { filter: brightness(1.06); background: var(--gold); border-color: var(--gold); }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #FFFDF8; }
+    [data-theme="dark"] .btn-teal { color: #12161D; }
+    .btn-danger { color: var(--crimson); border-color: color-mix(in srgb, var(--crimson) 40%, transparent); background: var(--crimson-soft); }
+    .btn-sm { padding: 0.34rem 0.68rem; font-size: 0.79rem; }
+
+    .reveal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.48rem;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .reveal-pill {
+      padding: 0.35rem 0.78rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reveal-pill:hover { border-color: var(--gold-border); color: var(--ink); }
+    .reveal-pill.active { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+
+    .reveal-panel {
+      margin-top: 0.85rem;
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Inputs & Grids */
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 0.56rem 0.78rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    .textarea { resize: vertical; min-height: 84px; line-height: 1.55; }
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
+    @media (max-width: 780px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .topbar { padding: 0.5rem 0.75rem; } .main-wrap { padding: 1.1rem 0.85rem 3rem; } }
+
+    .muted { color: var(--ink-muted); }
+    .small { font-size: 0.83rem; }
+    .mono { font-family: var(--font-mono); }
+
+    /* ==========================================================================
+       5. CLINIC-SPECIFIC STYLES
+       ========================================================================== */
+
+    /* Clinic 1: Lexical Upgrade Ladder */
+    .excerpt-box {
+      font-size: 1.06rem;
+      line-height: 1.85;
+      padding: 1.1rem 1.25rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 0.9rem;
+    }
+
+    .phrase-chip {
+      display: inline-block;
+      padding: 0.06rem 0.5rem;
+      margin: 0 0.1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .phrase-chip[data-level="0"] { background: var(--crimson-soft); border-color: color-mix(in srgb, var(--crimson) 42%, transparent); color: var(--crimson); }
+    .phrase-chip[data-level="1"] { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+    .phrase-chip[data-level="2"] { background: var(--sage-soft); border-color: color-mix(in srgb, var(--sage) 45%, transparent); color: var(--sage); }
+
+    .lvl-badge { font-size: 0.65rem; font-weight: 700; margin-left: 0.35rem; opacity: 0.82; text-transform: uppercase; }
+
+    .timer-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.7rem 1rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+    }
+
+    .timer-display { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 700; min-width: 68px; }
+
+    /* Clinic 2: 3-Arc Pacing Radar */
+    .radar-layout { display: grid; grid-template-columns: 270px 1fr; gap: 1.25rem; align-items: center; }
+    @media (max-width: 760px) { .radar-layout { grid-template-columns: 1fr; } }
+
+    .arc-card {
+      padding: 0.78rem 0.95rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 0.65rem;
+      transition: all 0.2s ease;
+    }
+
+    .arc-card.active-arc {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      box-shadow: 0 0 0 2px var(--gold-soft);
+    }
+
+    /* Clinic 3: Nuance & Extension Dial */
+    .dial-track {
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .dial-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-top: 0.45rem;
+    }
+
+    .nuance-output {
+      padding: 1.1rem 1.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 1.03rem;
+      line-height: 1.65;
+      margin-bottom: 0.9rem;
+    }
+
+    .nuance-output mark {
+      background: var(--gold-soft);
+      color: var(--gold);
+      padding: 0.05rem 0.28rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Clinic 4, 5, 6: Charts & Buckets */
+    .chart-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+
+    .svg-chart { width: 100%; height: auto; display: block; }
+
+    .legend-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+    .legend-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.25rem 0.65rem; border-radius: var(--radius-pill);
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s ease;
+    }
+    .legend-btn.dimmed { opacity: 0.35; }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .tray-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .cat-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.32rem 0.5rem 0.32rem 0.72rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.83rem; font-weight: 600;
+      cursor: grab;
+    }
+    .cat-chip.in-bp1 { border-color: var(--gold); background: var(--gold-soft); }
+    .cat-chip.in-bp2 { border-color: var(--teal); background: var(--teal-soft); }
+
+    .b-mini {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-muted);
+      font-size: 0.68rem; font-weight: 700; padding: 0.14rem 0.4rem; border-radius: 5px; cursor: pointer;
+    }
+    .b-mini.on-bp1 { background: var(--gold); border-color: var(--gold); color: #FFFDF8; }
+    .b-mini.on-bp2 { background: var(--teal); border-color: var(--teal); color: #FFFDF8; }
+
+    .bucket-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      background: var(--surface-subtle);
+      min-height: 108px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .bucket-zone.bp1 { border-color: var(--gold-border); }
+    .bucket-zone.bp2 { border-color: var(--teal-border); }
+    .bucket-zone.drag-over { background: var(--surface-hover); }
+
+    .baseline-box {
+      padding: 0.88rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--crimson-soft);
+      border: 1px solid color-mix(in srgb, var(--crimson) 32%, transparent);
+      font-size: 0.94rem;
+    }
+
+    .compare-card {
+      padding: 0.88rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    /* ==========================================================================
+       6. PASSWORD-PROTECTED COACH DRAWER (3-TAB CONFIGURATOR)
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(14, 17, 24, 0.48);
+      backdrop-filter: blur(3px); z-index: 90; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .coach-drawer {
+      position: fixed; top: 0; right: 0; width: min(560px, 95vw); height: 100vh;
+      background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer); z-index: 100;
+      transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
+    }
+    .coach-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 0.95rem 1.2rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+
+    .drawer-tabs {
+      display: flex; border-bottom: 1px solid var(--border); background: var(--surface-subtle);
+      padding: 0 0.8rem; gap: 0.25rem;
+    }
+
+    .drawer-tab {
+      padding: 0.62rem 0.85rem; border: none; background: transparent;
+      font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); cursor: pointer;
+      border-bottom: 2px solid transparent; transition: all 0.15s ease;
+    }
+    .drawer-tab:hover { color: var(--ink); }
+    .drawer-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    .drawer-body { padding: 1.15rem 1.2rem; overflow-y: auto; flex: 1; }
+
+    .coach-brief {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-left: 3px solid var(--gold); border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem; font-size: 0.85rem; margin-bottom: 1rem;
+    }
+
+    .field-group { margin-bottom: 0.82rem; }
+    .status-banner {
+      padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.83rem; font-weight: 600;
+      margin-top: 0.65rem;
+    }
+    .status-ok { background: var(--sage-soft); color: var(--sage); border: 1px solid color-mix(in srgb, var(--sage) 35%, transparent); }
+    .status-err { background: var(--crimson-soft); color: var(--crimson); border: 1px solid color-mix(in srgb, var(--crimson) 35%, transparent); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.32s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       MINIMAL ESSENTIAL TOP NAVIGATION
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">IELTS 6 → 7+ Studio</span>
+        <span class="brand-pill" id="activeClinicBadge">Lexical Ladder</span>
+      </div>
+
+      <nav class="nav-switcher" id="clinicNav" aria-label="Clinic Switcher"></nav>
+
+      <div class="topbar-controls">
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">☾</button>
+        <button class="icon-btn" id="coachBtn" title="Coach Page" aria-label="Coach Page">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN ACTIVITY WORKSPACE
+       ======================================================================== -->
+  <main class="main-wrap" id="appRoot"></main>
+
+  <!-- ========================================================================
+       PASSWORD-PROTECTED COACH DRAWER
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="coach-drawer" id="coachDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="serif" style="font-size:1.12rem;" id="drawerTitle">Coach Page</h2>
+      <div style="display:flex; gap:0.4rem; align-items:center;">
+        <button class="btn btn-sm" id="lockCoachBtn" style="display:none;">Lock Coach Page</button>
+        <button class="icon-btn" id="closeDrawerBtn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="drawer-tabs" id="drawerTabs" style="display:none;">
+      <button class="drawer-tab active" data-tab="editor">Clinic & Session Editor</button>
+      <button class="drawer-tab" data-tab="export">Export Studio</button>
+      <button class="drawer-tab" data-tab="upload">Upload & Restore</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    /* ========================================================================
+       IMMUTABLE BUILT-IN DEFAULT DATA (6 CLINICS × 3 SESSIONS = 18 SESSIONS)
+       ======================================================================== */
+    const STORAGE_KEY = "ielts_coaching_studio_v2_state";
+    const THEME_KEY = "ielts_coaching_studio_v2_theme";
+
+    const DEFAULT_STUDIO_DATA = Object.freeze({
+      schemaVersion: "2.0",
+      studioTitle: "IELTS 6 -> 7+ Coaching Studio",
+      clinics: [
+        /* --------------------------------------------------------------------
+           CLINIC 1: SPEAKING PART 2 — LEXICAL UPGRADE LADDER
+           -------------------------------------------------------------------- */
+        {
+          id: "clinic-1",
+          number: 1,
+          skill: "Speaking Part 2",
+          type: "lexical-ladder",
+          shortTitle: "Lexical Ladder",
+          title: "Lexical Upgrade Ladder",
+          bandShift: "Moving from safe, generic Band 6 modifiers ('very hard', 'really useful') to natural Band 7+/8 collocations with confident sentence stress.",
+          coachGuide: "Have the student read the Band 6 excerpt aloud first. Click one highlighted phrase at a time to cycle Band 6 → 7 → 8, emphasizing the bold stressed syllable. Then run the 30s or 60s Re-Delivery Timer so they speak the upgraded version naturally from memory.",
+          learnerGoal: "Upgrade flat Band 6 adjectives and verbs into precise, natural Band 7+ collocations without sounding memorized.",
+          learnerInstructions: [
+            "Read the Part 2 Cue Card and speak the Band 6 baseline excerpt aloud.",
+            "Click each highlighted phrase to cycle it from Band 6 → Band 7 → Band 8 and notice the bold stressed syllable.",
+            "Start the 30s or 60s Re-Delivery Timer and immediately say the upgraded version in your own natural voice."
+          ],
+          sessions: [
+            {
+              id: "c1-s1",
+              title: "A Practical Skill You Want to Learn",
+              cueCard: "Describe a practical skill you would like to learn (e.g., artisanal sourdough baking or woodworking).",
+              bullets: ["what the skill is", "why you want to learn it", "how you plan to learn it", "and explain how it would benefit your daily life."],
+              examinerFocus: "Examiners look for topic-specific collocations ('steep learning curve', 'genuinely rewarding') rather than repeating 'very + adjective'.",
+              coachNotes: "Encourage the student to slow down slightly on the bolded syllable so the collocation sounds natural rather than rushed.",
+              segments: [
+                { text: "One practical skill I'd love to master is artisanal sourdough baking. At first, managing the fermentation looks " },
+                {
+                  chip: true,
+                  levels: ["very hard", "quite **tricky** to master", "a steep **learn**ing curve"],
+                  note: "'Steep learning curve' is an authentic Band 8 idiom for a skill that feels intimidating at the start."
+                },
+                { text: ", especially when you're balancing temperature and hydration. Still, I think it would be " },
+                {
+                  chip: true,
+                  levels: ["really useful", "genuinely **prac**tical", "an in**val**uable life skill"],
+                  note: "Replace 'really useful' with 'genuinely practical' (B7) or 'an invaluable life skill' (B8)."
+                },
+                { text: " because I'd know exactly what goes into my food. Working with my hands also " },
+                {
+                  chip: true,
+                  levels: ["makes me happy", "gives me a real **buzz**", "is deeply **ther**apeutic"],
+                  note: "'Deeply therapeutic' connects the skill to mental wellbeing—a strong Part 2 extension."
+                },
+                { text: ", and although I don't have " },
+                {
+                  chip: true,
+                  levels: ["a lot of free time", "much **spare** time", "the **lux**ury of endless weekends"],
+                  note: "'The luxury of endless weekends' upgrades a basic quantity phrase into natural Band 8 phrasing."
+                },
+                { text: ", I'd gladly set aside Sunday mornings to practice." }
+              ]
+            },
+            {
+              id: "c1-s2",
+              title: "A Quiet Place You Like to Visit",
+              cueCard: "Describe a quiet place you like to visit to relax or think clearly.",
+              bullets: ["where this place is", "what it looks like", "what you usually do there", "and explain why you find it peaceful."],
+              examinerFocus: "Descriptive Part 2 topics reward sensory precision ('tranquil', 'panoramic') over generic praise ('nice', 'very quiet').",
+              coachNotes: "After cycling all 4 chips to Band 7, ask the student to close their eyes for 30s and describe their own real quiet place using at least 2 of the upgraded phrases.",
+              segments: [
+                { text: "Whenever the city feels overwhelming, I head to a small riverside botanical garden on the edge of town. Early in the morning, the whole park is " },
+                {
+                  chip: true,
+                  levels: ["very quiet", "remarkably **tran**quil", "an **oa**sis of calm"],
+                  note: "'Remarkably tranquil' (B7) and 'an oasis of calm' (B8) immediately elevate descriptive fluency."
+                },
+                { text: ", with only the sound of birds and water. From the wooden footbridge, there is a " },
+                {
+                  chip: true,
+                  levels: ["nice view", "stunning **out**look", "breathtaking **pan**oramic view"],
+                  note: "Avoid 'nice view'—pair 'view' or 'outlook' with a vivid modifier."
+                },
+                { text: " of the willow trees reflecting on the river. Sitting there with a notebook helps me " },
+                {
+                  chip: true,
+                  levels: ["forget my stress", "**un**wind completely", "let go of my **day**-to-day pressures"],
+                  note: "'Unwind' is a natural Band 7 verb; 'let go of day-to-day pressures' adds Band 8 precision."
+                },
+                { text: ". Because it's only ten minutes from my apartment, I " },
+                {
+                  chip: true,
+                  levels: ["go there often", "drop by on a **reg**ular basis", "make it a **week**ly ritual"],
+                  note: "'Make it a weekly ritual' turns a plain frequency statement into a memorable personal detail."
+                },
+                { text: " to reset before the workweek begins." }
+              ]
+            },
+            {
+              id: "c1-s3",
+              title: "A Person Who Inspired You to Try Something New",
+              cueCard: "Describe a person who inspired you to try a new activity or way of thinking.",
+              bullets: ["who this person is", "how you know them", "what they encouraged you to try", "and explain how they influenced you."],
+              examinerFocus: "When describing people, Band 7+ speakers use nuanced personality and impact collocations instead of 'very smart' or 'helped me a lot'.",
+              coachNotes: "Contrast 'changed my mind' (flat) with 'shifted my perspective' (natural academic/spoken crossover).",
+              segments: [
+                { text: "Someone who genuinely nudged me out of my comfort zone is Mr. Minh, a retired architect who lives down my street. He is " },
+                {
+                  chip: true,
+                  levels: ["very smart", "incredibly **sharp**", "quietly **in**sightful"],
+                  note: "'Quietly insightful' captures both intelligence and demeanor in two words."
+                },
+                { text: " yet never talks down to anyone. When I mentioned I was nervous about sketching in public, he " },
+                {
+                  chip: true,
+                  levels: ["helped me a lot", "gave me a huge **boost**", "was instrumental in **build**ing my confidence"],
+                  note: "'Was instrumental in + -ing' is a high-value Band 8 structure for Part 2 people topics."
+                },
+                { text: " by inviting me to join his Saturday urban-sketching walk. Seeing how relaxed he was about imperfect lines completely " },
+                {
+                  chip: true,
+                  levels: ["changed my mind", "**shift**ed my perspective", "challenged my **per**fectionist mindset"],
+                  note: "'Shifted my perspective' sounds natural and mature without feeling scripted."
+                },
+                { text: ". To this day, his " },
+                {
+                  chip: true,
+                  levels: ["good advice", "**prac**tical wisdom", "words of **en**couragement"],
+                  note: "Avoid 'good advice'—use 'practical wisdom' or 'words of encouragement'."
+                },
+                { text: " still echo in my head whenever I hesitate to start something unfamiliar." }
+              ]
+            }
+          ]
+        },
+
+        /* --------------------------------------------------------------------
+           CLINIC 2: SPEAKING PART 2 — THE 3-ARC PACING RADAR
+           -------------------------------------------------------------------- */
+        {
+          id: "clinic-2",
+          number: 2,
+          skill: "Speaking Part 2",
+          type: "pacing-radar",
+          shortTitle: "3-Arc Radar",
+          title: "The 3-Arc Pacing Radar",
+          bandShift: "Breaking the habit of reading cue-card bullets mechanically and stalling at 60 seconds, replacing it with a natural 3-arc narrative sweep (Past → Vivid Core → Reflection).",
+          coachGuide: "Start the 2-minute radar. As the live needle enters Arc 1 (0–35s), Arc 2 (35–90s), and Arc 3 (90–120s), the active signpost fades in. If the student freezes, tap Freeze Rescue to flash a natural spoken pivot.",
+          learnerGoal: "Sustain a fluent, well-paced 2-minute Part 2 talk by moving smoothly through Setup, Vivid Core Detail, and Reflection.",
+          learnerInstructions: [
+            "Open the Cue Card Prompts if needed, then press Start on the 2-minute Pacing Radar.",
+            "Follow the sweeping needle across Arc 1 (0–35s Setup), Arc 2 (35–90s Core Detail), and Arc 3 (90–120s Reflection).",
+            "If you lose your train of thought, tap Freeze Rescue for an instant natural recovery pivot."
+          ],
+          sessions: [
+            {
+              id: "c2-s1",
+              title: "A Memorable Piece of Advice You Received",
+              cueCard: "Describe a memorable piece of advice you received at an important moment.",
+              bullets: ["who gave you the advice", "what situation you were facing", "what they told you to do", "and explain how it affected your decision."],
+              coachNotes: "Watch whether the student spends at least 50 seconds in Arc 2 describing the exact conversation and emotional tension.",
+              arcs: [
+                { name: "Arc 1: Past Setup", range: "0–35s", start: 0, end: 35, signpost: "This goes back to a crossroads in my life when I was..." },
+                { name: "Arc 2: Vivid Core Detail", range: "35–90s", start: 35, end: 90, signpost: "What really stands out in my memory is the exact moment they said..." },
+                { name: "Arc 3: Reflection & What If", range: "90–120s", start: 90, end: 120, signpost: "Looking back now, if I hadn't taken that on board, I probably would have..." }
+              ],
+              freezePivots: [
+                "To put that in perspective...",
+                "What I'm really trying to get at is...",
+                "To give you a clearer picture of how stressed I was...",
+                "Thinking about it now, the main reason it resonated was..."
+              ],
+              skeleton: "Arc 1: Final-year internship dilemma between a safe corporate role and a tiny startup. Arc 2: Coffee chat with my former professor—her exact words: 'Optimize for learning velocity, not job titles.' Describe my immediate relief. Arc 3: Two years later, I've built skills I'd never have touched otherwise; if I'd played it safe, I'd still be second-guessing myself."
+            },
+            {
+              id: "c2-s2",
+              title: "An Interesting Historical Building or Landmark",
+              cueCard: "Describe an interesting historical building or landmark you have visited.",
+              bullets: ["where it is located", "what it looks like", "what you learned about its history", "and explain why it left an impression on you."],
+              coachNotes: "In Arc 2, push for at least two sensory details (light, texture, acoustics, smell) rather than dry historical dates.",
+              arcs: [
+                { name: "Arc 1: Context & Arrival", range: "0–35s", start: 0, end: 35, signpost: "One landmark that immediately comes to mind is... which I visited..." },
+                { name: "Arc 2: Sensory Walkthrough", range: "35–90s", start: 35, end: 90, signpost: "The moment you step inside, what strikes you most is..." },
+                { name: "Arc 3: Cultural Meaning", range: "90–120s", start: 90, end: 120, signpost: "In a rapidly modernizing city, I think preserving places like this matters because..." }
+              ],
+              freezePivots: [
+                "To paint a clearer picture of the architecture...",
+                "What really fascinated me about its backstory was...",
+                "On top of the visual details, the atmosphere felt...",
+                "Funny enough, that actually connects to why locals cherish it..."
+              ],
+              skeleton: "Arc 1: Old Central Post Office / colonial-era railway hall visited with visiting cousins. Arc 2: Vaulted iron arches, echoing footsteps, warm afternoon light through high windows, hand-painted maps on the walls. Arc 3: Unlike sterile glass malls, it anchors the city's identity—if it were ever torn down, a tangible link to the past would vanish."
+            },
+            {
+              id: "c2-s3",
+              title: "A Time You Solved a Difficult Problem Without Help",
+              cueCard: "Describe a time when you solved a difficult problem entirely on your own.",
+              bullets: ["what the problem was", "why you couldn't get help", "how you worked out a solution", "and explain how you felt afterward."],
+              coachNotes: "Great session for testing Past Continuous ('While I was trying to...') in Arc 2 and Present Perfect ('Ever since then, I've...') in Arc 3.",
+              arcs: [
+                { name: "Arc 1: The Trigger", range: "0–35s", start: 0, end: 35, signpost: "A couple of years ago, I ran into a pretty stressful situation when..." },
+                { name: "Arc 2: Step-by-Step Crisis", range: "35–90s", start: 35, end: 90, signpost: "At first I panicked, but while I was trying to figure out a backup plan..." },
+                { name: "Arc 3: Confidence Takeaway", range: "90–120s", start: 90, end: 120, signpost: "Ever since that day, I've been far more composed whenever..." }
+              ],
+              freezePivots: [
+                "To make matters even trickier...",
+                "Once I took a deep breath and broke it down...",
+                "Looking back at how chaotic that hour was...",
+                "The biggest lesson I walked away with was..."
+              ],
+              skeleton: "Arc 1: Missed the last regional train in a small town with a dead phone battery and no roaming data. Arc 2: Found a printed timetable, asked a café clerk for a 5-minute charge, mapped a local night bus route, and negotiated a shared ride to the station. Arc 3: Huge sense of self-reliance; ever since then, travel hiccups rarely rattle me."
+            }
+          ]
+        },
+
+        /* --------------------------------------------------------------------
+           CLINIC 3: SPEAKING PART 2 — NUANCE & EXTENSION DIAL
+           -------------------------------------------------------------------- */
+        {
+          id: "clinic-3",
+          number: 3,
+          skill: "Speaking Part 2",
+          type: "nuance-dial",
+          shortTitle: "Nuance Dial",
+          title: "Nuance & Extension Dial",
+          bandShift: "Eliminating flat Band 6 absolutes ('Everyone is addicted', 'It's always better') in Part 2 conclusions and rounding-off questions, replacing them with hedged, balanced Band 7+/8 structures.",
+          coachGuide: "Have the student answer the rounding-off question naturally first. Then drag the Nuance Dial from 1 (Band 6) → 2 (Band 7) → 3 (Band 8) and test one Structure Lens pill so they immediately re-speak their conclusion with nuance.",
+          learnerGoal: "Turn blunt Band 6 generalizations into hedged, balanced, and grammatically rich Band 7+/8 reflections.",
+          learnerInstructions: [
+            "Read the Part 2 context and answer the rounding-off question aloud before touching the slider.",
+            "Drag the Nuance Dial from 1 (Band 6) to 2 (Band 7) and 3 (Band 8) to see how hedging and grammar transform the claim.",
+            "Click any Structure Lens pill (Concession, Hypothetical, Cleft Emphasis) and re-deliver your own opinion using that frame."
+          ],
+          sessions: [
+            {
+              id: "c3-s1",
+              title: "Technology & Human Connection",
+              context: "Part 2 Context: You just described a favorite app or piece of technology.",
+              question: "Rounding-off Question: Do you think people rely too much on digital devices today?",
+              whyB6Stalls: "Band 6 answers often rely on sweeping absolutes ('Everyone is addicted to phones') with zero distinction between helpful use and mindless habit.",
+              coachNotes: "Highlight how 'Admittedly...' + 'that said...' instantly signals Band 7+ Coherence and Cohesion.",
+              dialLevels: [
+                {
+                  band: "Band 6 — Flat Absolute",
+                  text: "Yes, definitely. Everyone is addicted to their phones today and nobody talks face to face anymore. It is very bad for society."
+                },
+                {
+                  band: "Band 7 — Hedged & Balanced",
+                  text: "<mark>To a large extent, yes</mark>, though <mark>it really depends on how</mark> people use them. While constant notifications can erode face-to-face attention, devices also keep distant families genuinely connected."
+                },
+                {
+                  band: "Band 8 — Idiomatic & Reflective",
+                  text: "<mark>Admittedly, it's hard to deny</mark> that we've grown overly tethered to our screens; <mark>that said, I'd hesitate to paint</mark> all tech use with the same brush—it's passive scrolling, rather than the devices themselves, that tends to crowd out real conversation."
+                }
+              ],
+              lenses: [
+                { name: "Concession", frame: "Admittedly, [point A] is true; having said that, [nuanced pivot]..." },
+                { name: "Hypothetical / Conditional", frame: "If we set clearer boundaries around screen time, technology would actually..." },
+                { name: "Cleft Emphasis", frame: "What worries me most isn't the phone itself, but rather the habit of..." }
+              ],
+              modelAnswer: "To a large extent, I'd say yes—it's hard to ignore how reflexively we reach for our phones during quiet moments. Having said that, I wouldn't call technology purely harmful; for people living abroad, it's often the only thing keeping daily family ties alive. What really matters is whether we use devices intentionally or let them fragment our attention."
+            },
+            {
+              id: "c3-s2",
+              title: "Travel & Cultural Authenticity",
+              context: "Part 2 Context: You just described a memorable trip to another city or country.",
+              question: "Rounding-off Question: Is international tourism changing local traditions too quickly?",
+              whyB6Stalls: "Band 6 speakers treat tourism as 100% good ('brings money') or 100% bad ('destroys culture') without weighing economic survival against authenticity.",
+              coachNotes: "Have the student practice the Cleft Emphasis frame ('What tends to erode traditions isn't...').",
+              dialLevels: [
+                {
+                  band: "Band 6 — Flat Absolute",
+                  text: "Yes, tourism destroys all local traditions because everything becomes expensive and fake just for tourists."
+                },
+                {
+                  band: "Band 7 — Hedged & Balanced",
+                  text: "<mark>In heavily visited hotspots, that's certainly a risk</mark>, as local crafts can become overly commercialized. <mark>On the other hand</mark>, responsible tourism often funds the preservation of heritage sites that might otherwise disappear."
+                },
+                {
+                  band: "Band 8 — Idiomatic & Reflective",
+                  text: "<mark>It's a bit of a double-edged sword.</mark> Where mass tourism goes unchecked, authentic customs can easily get <mark>watered down into stage-managed spectacles</mark>; yet in smaller communities, visitor interest frequently gives younger generations a financial incentive to keep traditional crafts alive."
+                }
+              ],
+              lenses: [
+                { name: "Concession", frame: "While mass tourism undeniably commercializes some rituals, it can also..." },
+                { name: "Hypothetical / Conditional", frame: "Were local councils to cap visitor numbers, historic districts could..." },
+                { name: "Cleft Emphasis", frame: "It's the sheer scale of unregulated tourism, rather than travel itself, that..." }
+              ],
+              modelAnswer: "I think it's a bit of a double-edged sword. In overcrowded hotspots, local customs can admittedly get watered down to fit a tourist's itinerary. On the other hand, visitor revenue often gives smaller communities the funding—and the pride—needed to keep traditional crafts alive for the next generation."
+            },
+            {
+              id: "c3-s3",
+              title: "Work-Life Balance & Skill Mastery",
+              context: "Part 2 Context: You just described a job or career you would find rewarding.",
+              question: "Rounding-off Question: Do young adults today prioritize passion or financial stability more?",
+              whyB6Stalls: "Band 6 answers ignore life stages or economic context ('Young people only care about money now').",
+              coachNotes: "Encourage the student to anchor their nuance to a specific group or stage ('early in their twenties vs. once they have dependents').",
+              dialLevels: [
+                {
+                  band: "Band 6 — Flat Absolute",
+                  text: "Nowadays young people only care about money because living costs are very high, so nobody follows their passion."
+                },
+                {
+                  band: "Band 7 — Hedged & Balanced",
+                  text: "<mark>Given the current cost of living</mark>, financial stability understandably comes first for many graduates. <mark>Even so</mark>, most still look for roles that offer at least a sense of purpose and room to grow."
+                },
+                {
+                  band: "Band 8 — Idiomatic & Reflective",
+                  text: "<mark>I don't think it's an either-or choice anymore.</mark> While rising housing costs have forced many young adults to be <mark>far more pragmatic early on</mark>, very few are willing to burn out in a soulless job—they tend to treat financial security as a foundation that eventually buys them the freedom to pursue passion."
+                }
+              ],
+              lenses: [
+                { name: "Concession", frame: "Financial security is obviously a priority right now; nevertheless, ..." },
+                { name: "Hypothetical / Conditional", frame: "If entry-level salaries kept pace with rent, more graduates would probably..." },
+                { name: "Cleft Emphasis", frame: "What most young professionals are really after isn't instant wealth, but..." }
+              ],
+              modelAnswer: "I don't really see it as an either-or choice. Given how steep housing costs are, many graduates are understandably pragmatic about securing a stable income first. Even so, very few are content to stay in a soulless role long-term—most treat financial stability as a stepping stone toward work they genuinely care about."
+            }
+          ]
+        },
+
+        /* --------------------------------------------------------------------
+           CLINIC 4: WRITING TASK 1 — 30-SECOND BLUR & SPOTLIGHT STUDIO
+           -------------------------------------------------------------------- */
+        {
+          id: "clinic-4",
+          number: 4,
+          skill: "Writing Task 1",
+          type: "blur-studio",
+          shortTitle: "Blur Studio",
+          title: "The 30-Second Blur & Spotlight Studio",
+          bandShift: "Stopping students from dumping isolated numbers into the Task 1 Overview; training them to synthesize 2–3 unmistakable macro trends with zero raw data.",
+          coachGuide: "Keep Blur at 9px and Hide Numbers ON. Give the student 30 seconds to spot the big visual story and draft a 2-sentence Overview. Then slide Blur to 0px, spotlight individual lines to verify claims, and compare against the Band 6 vs 7+ models.",
+          learnerGoal: "Write a crisp, zero-number Band 7+ Task 1 Overview capturing overall trajectory, dominant leader, and sharpest contrast.",
+          learnerInstructions: [
+            "Keep the chart blurred at first—ignore exact numbers and focus purely on macro shapes, leaders, and crossovers.",
+            "Draft a 2-sentence 'Overall...' overview in the box below without using specific data figures.",
+            "Slide Blur down to 0px and click any legend pill to spotlight individual series and verify your overview."
+          ],
+          sessions: [
+            {
+              id: "c4-s1",
+              title: "Renewable Electricity Share in 4 Nations (2005–2025)",
+              chartTitle: "Renewable Electricity Share in 4 Nations (2005–2025, %)",
+              unit: "%",
+              yMax: 100,
+              years: ["2005", "2010", "2015", "2020", "2025"],
+              series: [
+                { name: "Denmark", color: "#9E7227", values: [28, 36, 56, 74, 86] },
+                { name: "Germany", color: "#2E5666", values: [11, 17, 30, 45, 58] },
+                { name: "Australia", color: "#356958", values: [8, 10, 15, 27, 44] },
+                { name: "Japan", color: "#A13832", values: [9, 10, 14, 20, 26] }
+              ],
+              hint: "Look for: (1) Universal upward direction across all four nations, (2) Denmark as the clear frontrunner throughout, and (3) Australia's late acceleration overtaking Japan.",
+              coachNotes: "Check if the student accidentally included '86%' or '2005' figures. Remind them that years are fine, but raw percentages belong in Body paragraphs.",
+              b6AntiExample: "Overall, Denmark went up from 28% in 2005 to 86% in 2025, Germany rose from 11% to 58%, Australia increased from 8% to 44%, and Japan grew from 9% to 26%.",
+              b7Solution: "Overall, all four nations substantially expanded their reliance on renewable electricity over the twenty-year period. Denmark remained by far the leading adopter throughout, while Germany recorded steady gains and Australia accelerated sharply in the final decade to pull well ahead of Japan."
+            },
+            {
+              id: "c4-s2",
+              title: "Urban Commuting Modes in Metro City (1990–2020)",
+              chartTitle: "Urban Commuting Modes in Metro City (1990–2020, % of trips)",
+              unit: "%",
+              yMax: 70,
+              years: ["1990", "2000", "2010", "2020"],
+              series: [
+                { name: "Private Car", color: "#A13832", values: [58, 52, 41, 29] },
+                { name: "Metro Rail", color: "#2E5666", values: [16, 22, 31, 42] },
+                { name: "Bus", color: "#9E7227", values: [21, 19, 16, 12] },
+                { name: "Cycling", color: "#356958", values: [5, 7, 12, 17] }
+              ],
+              hint: "Look for: (1) The major crossover between Private Car (falling) and Metro Rail (rising), (2) Bus declining steadily, and (3) Cycling growing from the smallest share to overtake Bus.",
+              coachNotes: "Great chart for teaching the word 'overtook' / 'supplanted' in a Task 1 overview.",
+              b6AntiExample: "Overall, private cars dropped from 58% to 29% and buses fell from 21% to 12%. Metro rail increased from 16% to 42% and cycling rose from 5% to 17%.",
+              b7Solution: "Overall, Metro City experienced a pronounced shift away from road vehicles toward rail and active transport between 1990 and 2020. Most notably, metro rail surged to overtake private cars as the primary commuting mode, while cycling grew steadily enough to surpass bus travel by the end of the period."
+            },
+            {
+              id: "c4-s3",
+              title: "Average Household Expenditure by Category (1980–2020)",
+              chartTitle: "Average Household Expenditure by Category (1980–2020, % of income)",
+              unit: "%",
+              yMax: 50,
+              years: ["1980", "1990", "2000", "2010", "2020"],
+              series: [
+                { name: "Housing", color: "#9E7227", values: [22, 26, 30, 35, 41] },
+                { name: "Food", color: "#A13832", values: [32, 27, 22, 18, 15] },
+                { name: "Leisure & Tech", color: "#2E5666", values: [9, 12, 16, 20, 23] },
+                { name: "Transport", color: "#356958", values: [15, 16, 15, 14, 13] }
+              ],
+              hint: "Look for: (1) The dramatic role reversal between Food and Housing, (2) steady rise in Leisure & Tech, and (3) Transport remaining relatively flat.",
+              coachNotes: "Point out how contrasting 'Housing & Leisure (rising)' against 'Food (falling)' and 'Transport (stable)' creates an effortless Band 7+ overview.",
+              b6AntiExample: "Overall, housing went up from 22% to 41% and leisure went up from 9% to 23%. Food went down from 32% to 15% and transport stayed around 13% to 16%.",
+              b7Solution: "Overall, household budgets shifted markedly over the forty-year span, with housing replacing food as the single largest expense by a wide margin. Spending on leisure and technology also climbed consistently, whereas transport accounted for a relatively stable share throughout."
+            }
+          ]
+        },
+
+        /* --------------------------------------------------------------------
+           CLINIC 5: WRITING TASK 1 — VISUAL DATA-GROUPING "LEGO" SORTER
+           -------------------------------------------------------------------- */
+        {
+          id: "clinic-5",
+          number: 5,
+          skill: "Writing Task 1",
+          type: "bucket-sorter",
+          shortTitle: "Lego Sorter",
+          title: "Visual Data-Grouping 'Lego' Sorter",
+          bandShift: "Replacing the mechanical Band 6 'shopping-list' essay (describing items left-to-right) with deliberate two-paragraph grouping based on shared trajectories or scale.",
+          coachGuide: "Ask the student to sort all 6 categories into Body Paragraph 1 (Gold) and Body Paragraph 2 (Slate-Teal) in 60 seconds and explain their logic aloud. Watch the SVG bars recolor live so you can visually judge whether the split is clean.",
+          learnerGoal: "Group 6 Task 1 categories into two logical body paragraphs before writing a single sentence.",
+          learnerInstructions: [
+            "Inspect the 6 categories on the chart.",
+            "Click BP1 / BP2 on each chip (or drag and drop chips into the buckets) to assign them—watch the chart bars recolor immediately.",
+            "Name your grouping logic for each paragraph, then reveal Check Grouping & Topic-Sentence Skeletons."
+          ],
+          sessions: [
+            {
+              id: "c5-s1",
+              title: "Electric Vehicle Market Share (2018 vs. 2025)",
+              chartTitle: "Electric Vehicle Market Share Across 6 Countries (2018 vs. 2025, %)",
+              startLabel: "2018",
+              endLabel: "2025",
+              unit: "%",
+              yMax: 100,
+              categories: [
+                { id: "nor", label: "Norway", startVal: 49, endVal: 92, idealBucket: "bp1", trendTag: "Dominant Leader" },
+                { id: "chn", label: "China", startVal: 4, endVal: 48, idealBucket: "bp1", trendTag: "Rapid Surge" },
+                { id: "swe", label: "Sweden", startVal: 8, endVal: 58, idealBucket: "bp1", trendTag: "Rapid Surge" },
+                { id: "uk", label: "UK", startVal: 3, endVal: 24, idealBucket: "bp2", trendTag: "Modest Growth" },
+                { id: "usa", label: "USA", startVal: 2, endVal: 14, idealBucket: "bp2", trendTag: "Lagging" },
+                { id: "jpn", label: "Japan", startVal: 1, endVal: 6, idealBucket: "bp2", trendTag: "Lagging" }
+              ],
+              hint: "Try splitting by adoption tier in 2025: the 3 rapid-surge leaders (~48%–92%) vs. the 3 modest/lagging markets (under 25%).",
+              coachNotes: "Any logical split works if justified, but Leaders vs. Laggards avoids repetitive 'X increased, Y increased' sentences.",
+              idealBp1Title: "Rapid Surge Leaders (Norway, Sweden, China)",
+              idealBp2Title: "Modest & Lagging Adopters (UK, USA, Japan)",
+              coachLogic: "Grouping Norway, Sweden, and China into BP1 highlights the breakthrough markets (48%+ by 2025), while BP2 cleanly contrasts the slower-moving major economies (UK, USA, Japan).",
+              bp1Skeleton: "Turning first to the leading EV markets, Norway maintained a commanding lead, climbing from nearly half of sales in 2018 to 92% by 2025, while Sweden and China both experienced dramatic surges...",
+              bp2Skeleton: "By contrast, adoption progressed far more modestly across the remaining three nations, with the UK reaching just under a quarter of sales, ahead of the USA (14%) and Japan (6%)."
+            },
+            {
+              id: "c5-s2",
+              title: "University Library Resource Usage (2005 vs. 2025)",
+              chartTitle: "University Library Resource Usage by Format (2005 vs. 2025, '000 monthly uses)",
+              startLabel: "2005",
+              endLabel: "2025",
+              unit: "k",
+              yMax: 100,
+              categories: [
+                { id: "ej", label: "E-Journals", startVal: 18, endVal: 86, idealBucket: "bp1", trendTag: "Rising Digital" },
+                { id: "db", label: "Databases", startVal: 14, endVal: 72, idealBucket: "bp1", trendTag: "Rising Digital" },
+                { id: "aud", label: "Audio Lectures", startVal: 6, endVal: 44, idealBucket: "bp1", trendTag: "Rising Digital" },
+                { id: "pb", label: "Print Books", startVal: 74, endVal: 26, idealBucket: "bp2", trendTag: "Declining Print" },
+                { id: "mic", label: "Microfilm", startVal: 22, endVal: 4, idealBucket: "bp2", trendTag: "Declining Print" },
+                { id: "np", label: "Print News", startVal: 38, endVal: 9, idealBucket: "bp2", trendTag: "Declining Print" }
+              ],
+              hint: "Notice the clean directional split: 3 digital formats that surged vs. 3 physical formats that contracted sharply.",
+              coachNotes: "Classic 'Risers vs. Fallers' Task 1 architecture—one of the highest-scoring Coherence & Cohesion patterns.",
+              idealBp1Title: "Rising Digital Formats (E-Journals, Databases, Audio Lectures)",
+              idealBp2Title: "Declining Physical Formats (Print Books, Print News, Microfilm)",
+              coachLogic: "Splitting into Digital Risers (BP1) vs. Physical Fallers (BP2) lets the writer use upward trend lexis cleanly in BP1 and contrasting decline lexis in BP2.",
+              bp1Skeleton: "Looking first at digital resources, all three formats saw substantial expansion between 2005 and 2025, led by e-journals, which nearly quintupled from 18,000 to 86,000 monthly uses...",
+              bp2Skeleton: "Conversely, traditional physical media fell sharply out of favour: print book loans dropped by nearly two-thirds to 26,000, while print newspapers and microfilm shrank to marginal levels."
+            },
+            {
+              id: "c5-s3",
+              title: "Freshwater Withdrawal by 6 Economic Sectors (2024)",
+              chartTitle: "Freshwater Withdrawal by Economic Sector (2024, % of national total)",
+              startLabel: "",
+              endLabel: "2024",
+              unit: "%",
+              yMax: 55,
+              categories: [
+                { id: "irr", label: "Crop Irrigation", startVal: null, endVal: 46, idealBucket: "bp1", trendTag: "Dominant" },
+                { id: "pwr", label: "Power Cooling", startVal: null, endVal: 22, idealBucket: "bp1", trendTag: "Major" },
+                { id: "mfg", label: "Manufacturing", startVal: null, endVal: 14, idealBucket: "bp1", trendTag: "Major" },
+                { id: "dom", label: "Households", startVal: null, endVal: 9, idealBucket: "bp2", trendTag: "Minor" },
+                { id: "liv", label: "Livestock", startVal: null, endVal: 5, idealBucket: "bp2", trendTag: "Minor" },
+                { id: "com", label: "Commercial", startVal: null, endVal: 4, idealBucket: "bp2", trendTag: "Minor" }
+              ],
+              hint: "Since this is a static single-year chart, group by scale: the 3 dominant industrial/agri consumers (over 80% combined) vs. the 3 minor sectors (under 10% each).",
+              coachNotes: "Static charts trip up Band 6 writers because there is no time trend. Grouping by 'Dominant vs. Minor' solves paragraphing immediately.",
+              idealBp1Title: "Dominant Consumers (Irrigation, Power Cooling, Manufacturing)",
+              idealBp2Title: "Minor Sectors (Households, Livestock, Commercial)",
+              coachLogic: "The top three sectors account for 82% of all freshwater withdrawal (BP1), while the remaining three together make up less than a fifth (BP2).",
+              bp1Skeleton: "Agricultural and industrial activities dominated national water consumption in 2024, accounting for over four-fifths of total withdrawals, led overwhelmingly by crop irrigation at 46%...",
+              bp2Skeleton: "In stark contrast, the remaining three sectors represented relatively minor shares, with domestic households using 9% and livestock and commercial activities each staying at or below 5%."
+            }
+          ]
+        },
+
+        /* --------------------------------------------------------------------
+           CLINIC 6: WRITING TASK 1 — TWO-INTO-ONE SENTENCE SURGERY
+           -------------------------------------------------------------------- */
+        {
+          id: "clinic-6",
+          number: 6,
+          skill: "Writing Task 1",
+          type: "sentence-surgery",
+          shortTitle: "Sentence Surgery",
+          title: "Two-Into-One Sentence Surgery",
+          bandShift: "Breaking the repetitive Band 6 [Subject + Verb + Adverb + Number] pattern via nominalization, participial clauses, and natural approximation while avoiding Band 6.5 thesaurus traps.",
+          coachGuide: "Have the student fuse the two choppy Band 6 sentences into one clean sentence in the rewrite box first. Then toggle the Surgery Pills to reveal multiple Band 7+ routes, and finish with Thesaurus Trap Check.",
+          learnerGoal: "Combine choppy two-sentence data descriptions into single, natural Band 7+/8 complex sentences.",
+          learnerInstructions: [
+            "Inspect the mini sparkline and the choppy two-sentence Band 6 baseline.",
+            "Write your own combined single-sentence upgrade in the rewrite box.",
+            "Toggle the Surgery Pills to inspect grammatical transformations, and click Thesaurus Trap Check to spot Band 6.5 pitfalls."
+          ],
+          sessions: [
+            {
+              id: "c6-s1",
+              title: "Solar Capacity Surge & Mild Dip",
+              unit: "%",
+              points: [{ label: "2015", value: 24 }, { label: "2020", value: 68 }, { label: "2025", value: 61 }],
+              baseline: "Solar capacity rose sharply from 24% in 2015 to 68% in 2020. Then it fell slightly to 61% in 2025.",
+              coachNotes: "Point out why 'just under a quarter' (24%) and 'over two-thirds' (68%) show Lexical Resource range.",
+              transforms: [
+                { id: "nom", label: "Nominalize Verb", text: "Solar capacity experienced a nearly threefold surge between 2015 and 2020 (from 24% to 68%), followed by a modest pullback to 61% in 2025." },
+                { id: "part", label: "Merge with Participial Clause", text: "Solar capacity surged from 24% in 2015 to a peak of 68% in 2020, before dipping slightly to 61% five years later." },
+                { id: "frac", label: "Swap % for Fraction", text: "Climbing from just under a quarter in 2015 to more than two-thirds in 2020, solar capacity eased back to roughly three-fifths by 2025." },
+                { id: "time", label: "Time-Phrase Opener", text: "Between 2015 and 2020, solar capacity jumped sharply to 68%, after which it edged down to 61% by 2025." }
+              ],
+              trapSentence: "Solar capacity <mark class='trap'>skyrocketed dramatically</mark> to a massive peak of 68% and then <mark class='trap'>plummeted slightly</mark> to 61%.",
+              trapWarning: "'Skyrocketed dramatically' is redundant and overly informal for Academic Task 1, while 'plummeted slightly' is a direct contradiction.",
+              modelB7: "Solar capacity surged from 24% in 2015 to a peak of 68% in 2020, before easing back slightly to 61% in 2025.",
+              modelB8: "Having nearly tripled from just under a quarter in 2015 to 68% in 2020, solar capacity underwent a mild correction to 61% by 2025."
+            },
+            {
+              id: "c6-s2",
+              title: "Public Library Footfall Drop & Stabilization",
+              unit: "k",
+              points: [{ label: "2000", value: 78 }, { label: "2010", value: 41 }, { label: "2020", value: 39 }],
+              baseline: "Public library visits fell sharply from 78,000 in 2000 to 41,000 in 2010. After that, they stayed almost the same at 39,000 in 2020.",
+              coachNotes: "Highlight 'nearly halved' as an effortless Band 7+ proportional verb.",
+              transforms: [
+                { id: "nom", label: "Nominalize Verb", text: "Public libraries saw a sharp contraction in footfall between 2000 and 2010 (78k to 41k), followed by a decade of relative stability around 39k." },
+                { id: "part", label: "Merge with Participial Clause", text: "Public library visits dropped sharply from 78,000 in 2000 to 41,000 in 2010, before levelling off at 39,000 by 2020." },
+                { id: "frac", label: "Swap % for Fraction", text: "Having nearly halved over the first decade to 41,000, annual library visits remained virtually unchanged at just under 40,000 in 2020." },
+                { id: "time", label: "Time-Phrase Opener", text: "Over the decade to 2010, library footfall fell steeply to 41,000, whereafter it plateaued at 39,000 through 2020." }
+              ],
+              trapSentence: "Public library visits <mark class='trap'>plummeted catastrophically</mark> to 41,000 and then <mark class='trap'>froze completely</mark> at 39,000.",
+              trapWarning: "'Catastrophically' injects emotional bias (Task 1 must stay objective), and 'froze' is colloquial—use 'levelled off' or 'plateaued'.",
+              modelB7: "Public library visits fell steeply from 78,000 in 2000 to 41,000 in 2010, before levelling off at 39,000 in 2020.",
+              modelB8: "Following a near-halving in footfall between 2000 and 2010 (from 78,000 to 41,000), public library attendance stabilized at just under 40,000 through 2020."
+            },
+            {
+              id: "c6-s3",
+              title: "Digital Book Revenue Overtaking Print",
+              unit: "%",
+              points: [{ label: "2012", value: 18 }, { label: "2018", value: 49 }, { label: "2024", value: 74 }],
+              baseline: "Digital book revenue increased rapidly from 18% in 2012 to 49% in 2018. Then it grew further to 74% in 2024.",
+              coachNotes: "Great case for practicing 'nearly half' (49%) and 'almost three-quarters' (74%).",
+              transforms: [
+                { id: "nom", label: "Nominalize Verb", text: "Digital book revenue recorded sustained expansion from 18% in 2012 to 49% in 2018, culminating in a commanding 74% share by 2024." },
+                { id: "part", label: "Merge with Participial Clause", text: "Digital book revenue climbed rapidly from 18% in 2012 to nearly half by 2018, before advancing further to 74% in 2024." },
+                { id: "frac", label: "Swap % for Fraction", text: "Rising from just under a fifth in 2012 to roughly half six years later, digital books captured almost three-quarters of total revenue by 2024." },
+                { id: "time", label: "Time-Phrase Opener", text: "Between 2012 and 2024, digital book revenue more than quadrupled from 18% to 74%, crossing the midpoint shortly after 2018." }
+              ],
+              trapSentence: "Digital book revenue <mark class='trap'>escalated massively</mark> to 49% and then <mark class='trap'>boomed hugely</mark> to 74%.",
+              trapWarning: "'Escalated massively' and 'boomed hugely' are unnatural collocations; examiners prefer measured precision ('climbed rapidly', 'more than quadrupled').",
+              modelB7: "Digital book revenue climbed steadily from 18% in 2012 to 49% in 2018, before rising further to nearly three-quarters (74%) by 2024.",
+              modelB8: "More than quadrupling over the twelve-year span, digital book revenue rose from under a fifth in 2012 to nearly half in 2018, ultimately capturing 74% of the market by 2024."
+            }
+          ]
+        }
+      ]
+    });
+
+    /* ========================================================================
+       APPLICATION STATE & PERSISTENCE
+       ======================================================================== */
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadStudioData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return deepClone(DEFAULT_STUDIO_DATA);
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.clinics) && parsed.clinics.length > 0) {
+          return parsed;
+        }
+      } catch (e) {
+        console.warn("Could not load saved studio data, using defaults.", e);
+      }
+      return deepClone(DEFAULT_STUDIO_DATA);
+    }
+
+    function saveStudioData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.studio));
+      } catch (e) {
+        console.warn("Storage unavailable:", e);
+      }
+    }
+
+    const state = {
+      studio: loadStudioData(),
+      activeClinicIdx: 0,
+      activeSessionIdx: 0,
+      theme: localStorage.getItem(THEME_KEY) || "light",
+      coachUnlocked: false,
+      drawerOpen: false,
+      coachTab: "editor",
+      showRawJson: false,
+      importMode: "merge",
+      pendingImport: null,
+      importStatus: null,
+      confirmRestore: false,
+      ui: {
+        // Clinic 1
+        c1Levels: {}, c1Timer: 30, c1Duration: 30, c1Running: false, c1Reveal: null,
+        // Clinic 2
+        c2Elapsed: 0, c2Running: false, c2RescueIdx: -1, c2Reveal: null,
+        // Clinic 3
+        c3Dial: 1, c3Lens: 0, c3Reveal: null,
+        // Clinic 4
+        c4Blur: 9, c4HideNums: true, c4Spotlight: null, c4Draft: "", c4Reveal: null,
+        // Clinic 5
+        c5Assign: {}, c5Bp1Label: "", c5Bp2Label: "", c5Reveal: null,
+        // Clinic 6
+        c6ActiveMoves: {}, c6Draft: "", c6Reveal: null
+      }
+    };
+
+    let activeInterval = null;
+    function clearTimers() {
+      if (activeInterval) { clearInterval(activeInterval); activeInterval = null; }
+      state.ui.c1Running = false;
+      state.ui.c2Running = false;
+    }
+
+    function resetSessionUI() {
+      clearTimers();
+      state.ui = {
+        c1Levels: {}, c1Timer: 30, c1Duration: 30, c1Running: false, c1Reveal: null,
+        c2Elapsed: 0, c2Running: false, c2RescueIdx: -1, c2Reveal: null,
+        c3Dial: 1, c3Lens: 0, c3Reveal: null,
+        c4Blur: 9, c4HideNums: true, c4Spotlight: null, c4Draft: "", c4Reveal: null,
+        c5Assign: {}, c5Bp1Label: "", c5Bp2Label: "", c5Reveal: null,
+        c6ActiveMoves: {}, c6Draft: "", c6Reveal: null
+      };
+    }
+
+    function getActiveClinic() {
+      if (state.activeClinicIdx >= state.studio.clinics.length) state.activeClinicIdx = 0;
+      return state.studio.clinics[state.activeClinicIdx];
+    }
+
+    function getActiveSession() {
+      const c = getActiveClinic();
+      if (!c.sessions || c.sessions.length === 0) return null;
+      if (state.activeSessionIdx >= c.sessions.length) state.activeSessionIdx = 0;
+      return c.sessions[state.activeSessionIdx];
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderStress(str) {
+      return esc(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? "0" : ""}${r}`;
+    }
+
+    /* ========================================================================
+       THEME & NAVIGATION RENDERING
+       ======================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggleBtn").textContent = state.theme === "light" ? "☾" : "☀";
+      localStorage.setItem(THEME_KEY, state.theme);
+    }
+
+    function renderTopNav() {
+      const activeClinic = getActiveClinic();
+      document.getElementById("activeClinicBadge").textContent = activeClinic.shortTitle || activeClinic.title;
+      document.getElementById("coachBtn").classList.toggle("unlocked", state.coachUnlocked);
+
+      const speaking = [];
+      const writing = [];
+      const extra = [];
+      state.studio.clinics.forEach((c, idx) => {
+        const sk = (c.skill || "").toLowerCase();
+        if (sk.includes("speak")) speaking.push({ c, idx });
+        else if (sk.includes("writ")) writing.push({ c, idx });
+        else extra.push({ c, idx });
+      });
+
+      const groupHtml = (label, list) => list.length ? `
+        <div class="nav-group">
+          <span class="nav-group-label">${esc(label)}</span>
+          ${list.map(({ c, idx }) => `
+            <button class="nav-num ${idx === state.activeClinicIdx ? "active" : ""}" data-clinic-idx="${idx}" title="${esc(c.title)}">${idx + 1}</button>
+          `).join("")}
+        </div>
+      ` : "";
+
+      const nav = document.getElementById("clinicNav");
+      nav.innerHTML = groupHtml("Speaking P2", speaking) + groupHtml("Writing T1", writing) + groupHtml("Custom", extra);
+      nav.querySelectorAll("[data-clinic-idx]").forEach(btn => {
+        btn.onclick = () => {
+          state.activeClinicIdx = Number(btn.dataset.clinicIdx);
+          state.activeSessionIdx = 0;
+          resetSessionUI();
+          renderApp();
+          if (state.drawerOpen && state.coachUnlocked) renderCoachDrawer();
+        };
+      });
+    }
+
+    /* ========================================================================
+       SHARED CLINIC CHROME (HEADER + SESSION PILLS + COLLAPSED LEARNER GUIDE)
+       ======================================================================== */
+    function renderClinicChrome(clinic, session, bodyHtml) {
+      return `
+        <div class="clinic-header">
+          <div class="clinic-kicker">${esc(clinic.skill)} • Clinic ${state.activeClinicIdx + 1}</div>
+          <h1 class="clinic-title">${esc(clinic.title)}</h1>
+
+          <div class="session-bar" role="tablist" aria-label="Session Selector">
+            ${clinic.sessions.map((s, idx) => `
+              <button class="session-pill ${idx === state.activeSessionIdx ? "active" : ""}" data-session-idx="${idx}" role="tab" aria-selected="${idx === state.activeSessionIdx}">
+                <span class="s-idx">S${idx + 1}</span>
+                <span>${esc(s.title)}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+
+        <details class="learner-guide">
+          <summary>Learner Guide &amp; Objective</summary>
+          <div class="learner-guide-body">
+            <p><strong>Band 6 → 7+ Goal:</strong> ${esc(clinic.learnerGoal || clinic.bandShift)}</p>
+            ${Array.isArray(clinic.learnerInstructions) ? `
+              <ol>${clinic.learnerInstructions.map(i => `<li>${esc(i)}</li>`).join("")}</ol>
+            ` : ""}
+          </div>
+        </details>
+
+        ${bodyHtml}
+      `;
+    }
+
+    /* ========================================================================
+       CLINIC 1: LEXICAL UPGRADE LADDER
+       ======================================================================== */
+    function renderLexicalLadder(clinic, session) {
+      const u = state.ui;
+      const lvlTags = ["B6", "B7", "B8"];
+      let chipCounter = 0;
+
+      const excerptHtml = (session.segments || []).map(seg => {
+        if (!seg.chip) return esc(seg.text);
+        const idx = chipCounter++;
+        const lvl = u.c1Levels[idx] ?? 0;
+        const phrase = seg.levels[lvl] || seg.levels[0];
+        return `<span class="phrase-chip" data-c1-chip="${idx}" data-level="${lvl}" title="Click to cycle Band 6 → 7 → 8">${renderStress(phrase)}<span class="lvl-badge">${lvlTags[lvl]}</span></span>`;
+      }).join("");
+
+      const notesHtml = (session.segments || []).filter(s => s.chip).map((s, i) => `
+        <li style="margin-bottom:0.35rem;"><strong>${renderStress(s.levels[0])} → ${renderStress(s.levels[2])}:</strong> ${esc(s.note)}</li>
+      `).join("");
+
+      const fullB8 = (session.segments || []).map(seg => seg.chip ? renderStress(seg.levels[2] || seg.levels[0]) : esc(seg.text)).join("");
+
+      return `
+        <div class="card">
+          <div class="cue-card">
+            <h3>${esc(session.cueCard)}</h3>
+            ${session.bullets ? `<ul>${session.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+          </div>
+
+          <div class="timer-strip">
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <button class="btn btn-sm ${u.c1Duration === 30 ? "btn-teal" : ""}" id="c1Dur30">30s</button>
+              <button class="btn btn-sm ${u.c1Duration === 60 ? "btn-teal" : ""}" id="c1Dur60">60s</button>
+              <button class="btn btn-sm" id="c1ResetB6">Reset to Band 6</button>
+            </div>
+            <div class="timer-display">${fmtTime(u.c1Timer)}</div>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn-sm btn-primary" id="c1StartPause">${u.c1Running ? "Pause" : "Re-Deliver"}</button>
+              <button class="btn btn-sm" id="c1TimerReset">↺</button>
+            </div>
+          </div>
+
+          <div class="excerpt-box">${excerptHtml}</div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c1Reveal === "notes" ? "active" : ""}" data-c1-rev="notes">Lexical Notes</button>
+            <button class="reveal-pill ${u.c1Reveal === "focus" ? "active" : ""}" data-c1-rev="focus">Examiner Focus</button>
+            <button class="reveal-pill ${u.c1Reveal === "b8" ? "active" : ""}" data-c1-rev="b8">Full Band 8 Script</button>
+          </div>
+
+          ${u.c1Reveal === "notes" ? `<div class="reveal-panel"><ul style="margin:0; padding-left:1.15rem;">${notesHtml}</ul></div>` : ""}
+          ${u.c1Reveal === "focus" ? `<div class="reveal-panel"><strong>Examiner Focus:</strong> ${esc(session.examinerFocus)}</div>` : ""}
+          ${u.c1Reveal === "b8" ? `<div class="reveal-panel"><strong>Full Band 8 Upgraded Script:</strong><p style="margin-top:0.35rem; line-height:1.7;">${fullB8}</p></div>` : ""}
+        </div>
+      `;
+    }
+
+    function bindLexicalLadder() {
+      const u = state.ui;
+      document.querySelectorAll("[data-c1-chip]").forEach(el => {
+        el.onclick = () => {
+          const i = Number(el.dataset.c1Chip);
+          u.c1Levels[i] = ((u.c1Levels[i] ?? 0) + 1) % 3;
+          renderApp();
+        };
+      });
+      document.getElementById("c1Dur30").onclick = () => { clearTimers(); u.c1Duration = 30; u.c1Timer = 30; renderApp(); };
+      document.getElementById("c1Dur60").onclick = () => { clearTimers(); u.c1Duration = 60; u.c1Timer = 60; renderApp(); };
+      document.getElementById("c1ResetB6").onclick = () => { u.c1Levels = {}; renderApp(); };
+      document.getElementById("c1TimerReset").onclick = () => { clearTimers(); u.c1Timer = u.c1Duration; renderApp(); };
+      document.getElementById("c1StartPause").onclick = () => {
+        if (u.c1Running) { clearTimers(); renderApp(); return; }
+        if (u.c1Timer <= 0) u.c1Timer = u.c1Duration;
+        u.c1Running = true;
+        renderApp();
+        activeInterval = setInterval(() => {
+          u.c1Timer--;
+          if (u.c1Timer <= 0) { u.c1Timer = 0; clearTimers(); }
+          renderApp();
+        }, 1000);
+      };
+      document.querySelectorAll("[data-c1-rev]").forEach(btn => {
+        btn.onclick = () => { u.c1Reveal = u.c1Reveal === btn.dataset.c1Rev ? null : btn.dataset.c1Rev; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       CLINIC 2: THE 3-ARC PACING RADAR
+       ======================================================================== */
+    function describeArc(cx, cy, r, startAngle, endAngle) {
+      const rad = (deg) => (deg - 90) * Math.PI / 180;
+      const x1 = cx + r * Math.cos(rad(startAngle));
+      const y1 = cy + r * Math.sin(rad(startAngle));
+      const x2 = cx + r * Math.cos(rad(endAngle));
+      const y2 = cy + r * Math.sin(rad(endAngle));
+      const largeArc = endAngle - startAngle > 180 ? 1 : 0;
+      return `M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2}`;
+    }
+
+    function renderPacingRadar(clinic, session) {
+      const u = state.ui;
+      const elapsed = Math.min(120, u.c2Elapsed);
+      const angle = (elapsed / 120) * 360;
+      const arcs = session.arcs || [];
+      let activeIdx = arcs.findIndex(a => elapsed >= a.start && elapsed < a.end);
+      if (elapsed >= 120) activeIdx = arcs.length - 1;
+      const activeArc = activeIdx >= 0 ? arcs[activeIdx] : arcs[0];
+
+      const arcColors = ["var(--gold)", "var(--teal)", "var(--sage)"];
+
+      return `
+        <div class="card">
+          <div class="radar-layout">
+            <div style="text-align:center;">
+              <svg viewBox="0 0 240 240" style="width:230px; max-width:100%; height:auto;">
+                <circle cx="120" cy="120" r="96" fill="var(--surface-subtle)" stroke="var(--border)" stroke-width="2" />
+                ${arcs.map((a, i) => {
+                  const sDeg = (a.start / 120) * 360;
+                  const eDeg = (a.end / 120) * 360 - 2;
+                  return `<path d="${describeArc(120, 120, 86, sDeg, eDeg)}" fill="none" stroke="${arcColors[i % 3]}" stroke-width="${activeIdx === i ? 14 : 9}" stroke-linecap="round" opacity="${activeIdx === i ? 1 : 0.45}" />`;
+                }).join("")}
+                <g transform="rotate(${angle} 120 120)">
+                  <line x1="120" y1="120" x2="120" y2="38" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" />
+                  <circle cx="120" cy="120" r="6" fill="var(--gold)" />
+                </g>
+                <text x="120" y="156" text-anchor="middle" font-family="var(--font-mono)" font-size="22" font-weight="700" fill="var(--ink)">${fmtTime(elapsed)}</text>
+                <text x="120" y="174" text-anchor="middle" font-size="10.5" fill="var(--ink-faint)">/ 2:00</text>
+              </svg>
+
+              <div style="display:flex; justify-content:center; gap:0.45rem; margin-top:0.5rem;">
+                <button class="btn btn-sm btn-primary" id="c2PlayPause">${u.c2Running ? "Pause" : "Start"}</button>
+                <button class="btn btn-sm" id="c2Reset">Reset</button>
+                <button class="btn btn-sm btn-teal" id="c2Freeze">Freeze Rescue</button>
+              </div>
+            </div>
+
+            <div>
+              ${arcs.map((a, i) => `
+                <div class="arc-card ${activeIdx === i ? "active-arc" : ""}">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong class="serif" style="font-size:0.98rem;">${esc(a.name)}</strong>
+                    <span class="small mono muted">${esc(a.range)}</span>
+                  </div>
+                  ${activeIdx === i ? `<div class="small" style="margin-top:0.35rem; color:var(--gold); font-style:italic;">“${esc(a.signpost)}”</div>` : ""}
+                </div>
+              `).join("")}
+
+              ${u.c2RescueIdx >= 0 && session.freezePivots ? `
+                <div class="reveal-panel" style="margin-top:0.6rem; border-color:var(--teal-border);">
+                  <div class="small muted" style="font-weight:700; text-transform:uppercase; font-size:0.68rem;">Recovery Pivot</div>
+                  <div class="serif" style="font-size:1.05rem; color:var(--teal); margin-top:0.15rem;">“${esc(session.freezePivots[u.c2RescueIdx])}”</div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c2Reveal === "cue" ? "active" : ""}" data-c2-rev="cue">Cue Card Prompts</button>
+            <button class="reveal-pill ${u.c2Reveal === "bank" ? "active" : ""}" data-c2-rev="bank">3-Arc Signpost Bank</button>
+            <button class="reveal-pill ${u.c2Reveal === "skel" ? "active" : ""}" data-c2-rev="skel">Band 7+ Skeleton Outline</button>
+          </div>
+
+          ${u.c2Reveal === "cue" ? `
+            <div class="reveal-panel">
+              <strong>${esc(session.cueCard)}</strong>
+              <ul style="margin:0.4rem 0 0; padding-left:1.15rem;">${(session.bullets || []).map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+            </div>
+          ` : ""}
+          ${u.c2Reveal === "bank" ? `
+            <div class="reveal-panel">
+              ${arcs.map(a => `<p style="margin-bottom:0.35rem;"><strong>${esc(a.name)} (${esc(a.range)}):</strong> <em>“${esc(a.signpost)}”</em></p>`).join("")}
+            </div>
+          ` : ""}
+          ${u.c2Reveal === "skel" ? `<div class="reveal-panel"><strong>Band 7+ Skeleton:</strong> ${esc(session.skeleton)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    function bindPacingRadar(session) {
+      const u = state.ui;
+      document.getElementById("c2PlayPause").onclick = () => {
+        if (u.c2Running) { clearTimers(); renderApp(); return; }
+        if (u.c2Elapsed >= 120) u.c2Elapsed = 0;
+        u.c2Running = true;
+        renderApp();
+        activeInterval = setInterval(() => {
+          u.c2Elapsed++;
+          if (u.c2Elapsed >= 120) { u.c2Elapsed = 120; clearTimers(); }
+          renderApp();
+        }, 1000);
+      };
+      document.getElementById("c2Reset").onclick = () => { clearTimers(); u.c2Elapsed = 0; u.c2RescueIdx = -1; renderApp(); };
+      document.getElementById("c2Freeze").onclick = () => {
+        const len = (session.freezePivots || []).length || 1;
+        u.c2RescueIdx = (u.c2RescueIdx + 1) % len;
+        renderApp();
+      };
+      document.querySelectorAll("[data-c2-rev]").forEach(btn => {
+        btn.onclick = () => { u.c2Reveal = u.c2Reveal === btn.dataset.c2Rev ? null : btn.dataset.c2Rev; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       CLINIC 3: NUANCE & EXTENSION DIAL
+       ======================================================================== */
+    function renderNuanceDial(clinic, session) {
+      const u = state.ui;
+      const levels = session.dialLevels || [];
+      const current = levels[u.c3Dial - 1] || levels[0] || { band: "", text: "" };
+      const lenses = session.lenses || [];
+      const activeLens = lenses[u.c3Lens] || lenses[0];
+
+      return `
+        <div class="card">
+          <div class="cue-card">
+            <div class="small muted" style="font-weight:600; margin-bottom:0.2rem;">${esc(session.context)}</div>
+            <h3>${esc(session.question)}</h3>
+          </div>
+
+          <div class="dial-track">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+              <span class="field-label" style="margin:0;">Nuance Dial</span>
+              <span class="brand-pill">${esc(current.band)}</span>
+            </div>
+            <input type="range" min="1" max="3" step="1" value="${u.c3Dial}" id="c3Slider" style="width:100%; accent-color:var(--gold);" />
+            <div class="dial-labels">
+              <span>1 • Band 6 Absolute</span>
+              <span>2 • Band 7 Hedged</span>
+              <span>3 • Band 8 Idiomatic</span>
+            </div>
+          </div>
+
+          <div class="nuance-output">${current.text}</div>
+
+          <div style="margin-bottom:0.5rem;">
+            <div class="field-label">Structure Lenses</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.65rem;">
+              ${lenses.map((l, i) => `
+                <button class="btn btn-sm ${u.c3Lens === i ? "btn-teal" : ""}" data-c3-lens="${i}">${esc(l.name)}</button>
+              `).join("")}
+            </div>
+            ${activeLens ? `<div class="card-subtle small"><strong>${esc(activeLens.name)} Frame:</strong> <em>“${esc(activeLens.frame)}”</em></div>` : ""}
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c3Reveal === "why" ? "active" : ""}" data-c3-rev="why">Why Band 6 Stalls</button>
+            <button class="reveal-pill ${u.c3Reveal === "model" ? "active" : ""}" data-c3-rev="model">Model Band 7+ Answer</button>
+          </div>
+
+          ${u.c3Reveal === "why" ? `<div class="reveal-panel"><strong>Diagnostic:</strong> ${esc(session.whyB6Stalls)}</div>` : ""}
+          ${u.c3Reveal === "model" ? `<div class="reveal-panel"><strong>Model Band 7+ Response:</strong><p style="margin-top:0.35rem;">“${esc(session.modelAnswer)}”</p></div>` : ""}
+        </div>
+      `;
+    }
+
+    function bindNuanceDial() {
+      const u = state.ui;
+      document.getElementById("c3Slider").oninput = (e) => { u.c3Dial = Number(e.target.value); renderApp(); };
+      document.querySelectorAll("[data-c3-lens]").forEach(btn => {
+        btn.onclick = () => { u.c3Lens = Number(btn.dataset.c3Lens); renderApp(); };
+      });
+      document.querySelectorAll("[data-c3-rev]").forEach(btn => {
+        btn.onclick = () => { u.c3Reveal = u.c3Reveal === btn.dataset.c3Rev ? null : btn.dataset.c3Rev; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       CLINIC 4: 30-SECOND BLUR & SPOTLIGHT STUDIO
+       ======================================================================== */
+    function buildLineChartSVG(s, hideNums, spotlight) {
+      const W = 720, H = 285;
+      const pad = { top: 24, right: 26, bottom: 34, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const yMax = s.yMax || 100;
+      const years = s.years || [];
+
+      const xPos = (i) => pad.left + (years.length > 1 ? (i / (years.length - 1)) * plotW : plotW / 2);
+      const yPos = (v) => pad.top + plotH - (v / yMax) * plotH;
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((yMax / 4) * i);
+        const y = yPos(val);
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" />`;
+        if (!hideNums) grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-faint)">${val}${esc(s.unit || "")}</text>`;
+      }
+
+      const xAxis = years.map((yr, i) => `<text x="${xPos(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="var(--ink-muted)">${esc(yr)}</text>`).join("");
+
+      const lines = (s.series || []).map((ser, si) => {
+        const dim = spotlight !== null && spotlight !== si;
+        const pts = ser.values.map((v, i) => `${xPos(i)},${yPos(v)}`).join(" ");
+        const dots = ser.values.map((v, i) => `
+          <circle cx="${xPos(i)}" cy="${yPos(v)}" r="4" fill="var(--surface)" stroke="${ser.color}" stroke-width="2.2" />
+          ${!hideNums ? `<text x="${xPos(i)}" y="${yPos(v) - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="${ser.color}">${v}</text>` : ""}
+        `).join("");
+        return `<g opacity="${dim ? 0.14 : 1}" style="transition:opacity 0.2s;">
+          <polyline fill="none" stroke="${ser.color}" stroke-width="${spotlight === si ? 3.5 : 2.6}" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+          ${dots}
+        </g>`;
+      }).join("");
+
+      return `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.chartTitle)}">${grid}${xAxis}${lines}</svg>`;
+    }
+
+    function renderBlurStudio(clinic, session) {
+      const u = state.ui;
+      const hasDigit = /\d/.test(u.c4Draft);
+
+      return `
+        <div class="card">
+          <div class="chart-box">
+            <div class="chart-controls">
+              <h3 class="serif" style="font-size:1.04rem;">${esc(session.chartTitle)}</h3>
+              <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <label class="small muted" style="display:inline-flex; align-items:center; gap:0.4rem;">
+                  Blur: <strong style="min-width:28px;">${u.c4Blur}px</strong>
+                  <input type="range" min="0" max="12" value="${u.c4Blur}" id="c4BlurSlider" style="accent-color:var(--gold);" />
+                </label>
+                <button class="btn btn-sm ${u.c4HideNums ? "btn-teal" : ""}" id="c4HideToggle">${u.c4HideNums ? "Numbers Hidden" : "Numbers Visible"}</button>
+              </div>
+            </div>
+
+            <div style="filter:blur(${u.c4Blur}px); transition:filter 0.2s ease;">
+              ${buildLineChartSVG(session, u.c4HideNums, u.c4Spotlight)}
+            </div>
+
+            <div class="legend-row">
+              ${(session.series || []).map((ser, i) => `
+                <button class="legend-btn ${u.c4Spotlight !== null && u.c4Spotlight !== i ? "dimmed" : ""}" data-c4-spot="${i}">
+                  <span class="legend-dot" style="background:${ser.color}"></span>${esc(ser.name)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem; flex-wrap:wrap; gap:0.4rem;">
+            <label class="field-label" style="margin:0;">Student Overview Draft (Aim for 2 crisp sentences, zero raw data)</label>
+            ${hasDigit ? `<span class="small" style="color:var(--crimson); font-weight:700;">⚠ Number detected — keep Overview macro</span>` : ""}
+          </div>
+          <textarea class="textarea" id="c4DraftInput" placeholder="Overall, it is evident that...">${esc(u.c4Draft)}</textarea>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c4Reveal === "hint" ? "active" : ""}" data-c4-rev="hint">Overview Checklist Hint</button>
+            <button class="reveal-pill ${u.c4Reveal === "b6" ? "active" : ""}" data-c4-rev="b6">Band 6 "Number-Dump"</button>
+            <button class="reveal-pill ${u.c4Reveal === "b7" ? "active" : ""}" data-c4-rev="b7">Band 7+ Overview Solution</button>
+          </div>
+
+          ${u.c4Reveal === "hint" ? `<div class="reveal-panel"><strong>Macro Hint:</strong> ${esc(session.hint)}</div>` : ""}
+          ${u.c4Reveal === "b6" ? `<div class="reveal-panel" style="background:var(--crimson-soft); border-color:color-mix(in srgb, var(--crimson) 35%, transparent);"><strong>Band 6 Anti-Example (Number-Dump):</strong><p style="margin-top:0.3rem;">${esc(session.b6AntiExample)}</p></div>` : ""}
+          ${u.c4Reveal === "b7" ? `<div class="reveal-panel" style="background:var(--sage-soft); border-color:color-mix(in srgb, var(--sage) 35%, transparent);"><strong>Band 7+ Crisp Overview:</strong><p style="margin-top:0.3rem;">${esc(session.b7Solution)}</p></div>` : ""}
+        </div>
+      `;
+    }
+
+    function bindBlurStudio() {
+      const u = state.ui;
+      document.getElementById("c4BlurSlider").oninput = (e) => { u.c4Blur = Number(e.target.value); renderApp(); };
+      document.getElementById("c4HideToggle").onclick = () => { u.c4HideNums = !u.c4HideNums; renderApp(); };
+      document.querySelectorAll("[data-c4-spot]").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.c4Spot);
+          u.c4Spotlight = u.c4Spotlight === i ? null : i;
+          renderApp();
+        };
+      });
+      document.getElementById("c4DraftInput").oninput = (e) => { u.c4Draft = e.target.value; };
+      document.querySelectorAll("[data-c4-rev]").forEach(btn => {
+        btn.onclick = () => { u.c4Reveal = u.c4Reveal === btn.dataset.c4Rev ? null : btn.dataset.c4Rev; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       CLINIC 5: VISUAL DATA-GROUPING "LEGO" SORTER
+       ======================================================================== */
+    function buildBucketBarSVG(s, assign) {
+      const W = 720, H = 265;
+      const pad = { top: 24, right: 20, bottom: 38, left: 42 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const yMax = s.yMax || 100;
+      const cats = s.categories || [];
+      const yPos = (v) => pad.top + plotH - (v / yMax) * plotH;
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((yMax / 4) * i);
+        const y = yPos(val);
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" />`;
+        grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-faint)">${val}${esc(s.unit || "")}</text>`;
+      }
+
+      const groupW = plotW / Math.max(1, cats.length);
+      const bars = cats.map((c, i) => {
+        const cx = pad.left + groupW * i + groupW / 2;
+        const b = assign[c.id];
+        const col = b === "bp1" ? "var(--gold)" : b === "bp2" ? "var(--teal)" : "var(--ink-faint)";
+        let out = "";
+        if (c.startVal !== null && c.startVal !== undefined) {
+          const bw = Math.min(24, groupW * 0.28);
+          const h1 = (c.startVal / yMax) * plotH;
+          const h2 = (c.endVal / yMax) * plotH;
+          out += `<rect x="${cx - bw - 2}" y="${yPos(c.startVal)}" width="${bw}" height="${h1}" rx="3" fill="${col}" opacity="0.42" />`;
+          out += `<text x="${cx - bw/2 - 2}" y="${yPos(c.startVal) - 4}" text-anchor="middle" font-size="10" fill="var(--ink-muted)">${c.startVal}</text>`;
+          out += `<rect x="${cx + 2}" y="${yPos(c.endVal)}" width="${bw}" height="${h2}" rx="3" fill="${col}" opacity="0.95" />`;
+          out += `<text x="${cx + bw/2 + 2}" y="${yPos(c.endVal) - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="${col}">${c.endVal}</text>`;
+        } else {
+          const bw = Math.min(38, groupW * 0.45);
+          const h2 = (c.endVal / yMax) * plotH;
+          out += `<rect x="${cx - bw/2}" y="${yPos(c.endVal)}" width="${bw}" height="${h2}" rx="4" fill="${col}" opacity="0.92" />`;
+          out += `<text x="${cx}" y="${yPos(c.endVal) - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${col}">${c.endVal}${esc(s.unit || "")}</text>`;
+        }
+        out += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${esc(c.label)}</text>`;
+        return out;
+      }).join("");
+
+      return `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.chartTitle)}">${grid}${bars}</svg>`;
+    }
+
+    function renderBucketSorter(clinic, session) {
+      const u = state.ui;
+      const cats = session.categories || [];
+      const bp1Names = cats.filter(c => u.c5Assign[c.id] === "bp1").map(c => c.label);
+      const bp2Names = cats.filter(c => u.c5Assign[c.id] === "bp2").map(c => c.label);
+
+      return `
+        <div class="card">
+          <div class="chart-box">
+            <div class="chart-controls">
+              <h3 class="serif" style="font-size:1.04rem;">${esc(session.chartTitle)}</h3>
+              <div class="small muted" style="display:flex; gap:0.75rem;">
+                ${session.startLabel ? `<span><strong style="opacity:0.45;">■</strong> ${esc(session.startLabel)}</span>` : ""}
+                <span><strong>■</strong> ${esc(session.endLabel)}</span>
+              </div>
+            </div>
+            ${buildBucketBarSVG(session, u.c5Assign)}
+          </div>
+
+          <div class="tray-row">
+            ${cats.map(c => {
+              const b = u.c5Assign[c.id];
+              return `
+                <div class="cat-chip ${b === "bp1" ? "in-bp1" : b === "bp2" ? "in-bp2" : ""}" draggable="true" data-drag-id="${esc(c.id)}">
+                  <span>${esc(c.label)}</span>
+                  <button class="b-mini ${b === "bp1" ? "on-bp1" : ""}" data-b-assign="${esc(c.id)}:bp1">BP1</button>
+                  <button class="b-mini ${b === "bp2" ? "on-bp2" : ""}" data-b-assign="${esc(c.id)}:bp2">BP2</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="grid-2">
+            <div class="bucket-zone bp1" data-drop-bucket="bp1">
+              <div class="field-label" style="color:var(--gold);">Body Paragraph 1 (Gold)</div>
+              <input class="input" id="c5Bp1Input" placeholder="Name your BP1 grouping logic..." value="${esc(u.c5Bp1Label)}" style="margin-bottom:0.55rem;" />
+              <div class="small muted">${bp1Names.length ? bp1Names.join(" • ") : "Click BP1 or drag chips here"}</div>
+            </div>
+            <div class="bucket-zone bp2" data-drop-bucket="bp2">
+              <div class="field-label" style="color:var(--teal);">Body Paragraph 2 (Slate-Teal)</div>
+              <input class="input" id="c5Bp2Input" placeholder="Name your BP2 grouping logic..." value="${esc(u.c5Bp2Label)}" style="margin-bottom:0.55rem;" />
+              <div class="small muted">${bp2Names.length ? bp2Names.join(" • ") : "Click BP2 or drag chips here"}</div>
+            </div>
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c5Reveal === "hint" ? "active" : ""}" data-c5-rev="hint">Grouping Hint</button>
+            <button class="reveal-pill ${u.c5Reveal === "check" ? "active" : ""}" data-c5-rev="check">Check Grouping &amp; Coach Logic</button>
+            <button class="reveal-pill ${u.c5Reveal === "skel" ? "active" : ""}" data-c5-rev="skel">Topic-Sentence Skeletons</button>
+            <button class="reveal-pill" id="c5ApplyIdeal">Apply Model Split</button>
+          </div>
+
+          ${u.c5Reveal === "hint" ? `<div class="reveal-panel"><strong>Hint:</strong> ${esc(session.hint)}</div>` : ""}
+          ${u.c5Reveal === "check" ? `<div class="reveal-panel"><strong>Coach Logic:</strong> ${esc(session.coachLogic)}</div>` : ""}
+          ${u.c5Reveal === "skel" ? `
+            <div class="reveal-panel">
+              <p style="margin-bottom:0.55rem;"><strong>BP1 (${esc(session.idealBp1Title)}):</strong> <em>“${esc(session.bp1Skeleton)}”</em></p>
+              <p><strong>BP2 (${esc(session.idealBp2Title)}):</strong> <em>“${esc(session.bp2Skeleton)}”</em></p>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function bindBucketSorter(session) {
+      const u = state.ui;
+      document.querySelectorAll("[data-b-assign]").forEach(btn => {
+        btn.onclick = () => {
+          const [id, b] = btn.dataset.bAssign.split(":");
+          u.c5Assign[id] = u.c5Assign[id] === b ? null : b;
+          renderApp();
+        };
+      });
+      document.querySelectorAll("[data-drag-id]").forEach(el => {
+        el.ondragstart = (e) => e.dataTransfer.setData("text/plain", el.dataset.dragId);
+      });
+      document.querySelectorAll("[data-drop-bucket]").forEach(zone => {
+        zone.ondragover = (e) => { e.preventDefault(); zone.classList.add("drag-over"); };
+        zone.ondragleave = () => zone.classList.remove("drag-over");
+        zone.ondrop = (e) => {
+          e.preventDefault();
+          zone.classList.remove("drag-over");
+          const id = e.dataTransfer.getData("text/plain");
+          if (id) { u.c5Assign[id] = zone.dataset.dropBucket; renderApp(); }
+        };
+      });
+      document.getElementById("c5Bp1Input").oninput = (e) => { u.c5Bp1Label = e.target.value; };
+      document.getElementById("c5Bp2Input").oninput = (e) => { u.c5Bp2Label = e.target.value; };
+      document.querySelectorAll("[data-c5-rev]").forEach(btn => {
+        btn.onclick = () => { u.c5Reveal = u.c5Reveal === btn.dataset.c5Rev ? null : btn.dataset.c5Rev; renderApp(); };
+      });
+      document.getElementById("c5ApplyIdeal").onclick = () => {
+        u.c5Assign = {};
+        (session.categories || []).forEach(c => { u.c5Assign[c.id] = c.idealBucket; });
+        u.c5Bp1Label = session.idealBp1Title || "";
+        u.c5Bp2Label = session.idealBp2Title || "";
+        u.c5Reveal = "check";
+        renderApp();
+      };
+    }
+
+    /* ========================================================================
+       CLINIC 6: TWO-INTO-ONE SENTENCE SURGERY
+       ======================================================================== */
+    function buildSparklineSVG(s) {
+      const W = 420, H = 122;
+      const pad = { top: 24, right: 34, bottom: 26, left: 34 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const pts = s.points || [];
+      const vals = pts.map(p => p.value);
+      const minV = Math.max(0, Math.min(...vals) - 10);
+      const maxV = Math.max(...vals) + 10;
+
+      const xPos = (i) => pad.left + (pts.length > 1 ? (i / (pts.length - 1)) * plotW : plotW / 2);
+      const yPos = (v) => pad.top + plotH - ((v - minV) / Math.max(1, maxV - minV)) * plotH;
+      const poly = pts.map((p, i) => `${xPos(i)},${yPos(p.value)}`).join(" ");
+
+      const nodes = pts.map((p, i) => `
+        <circle cx="${xPos(i)}" cy="${yPos(p.value)}" r="4.5" fill="var(--surface)" stroke="var(--gold)" stroke-width="2.5" />
+        <text x="${xPos(i)}" y="${yPos(p.value) - 9}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--gold)">${p.value}${esc(s.unit || "")}</text>
+        <text x="${xPos(i)}" y="${H - 7}" text-anchor="middle" font-size="11" fill="var(--ink-muted)">${esc(p.label)}</text>
+      `).join("");
+
+      return `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" style="max-height:132px;">
+        <line x1="${pad.left}" y1="${H - pad.bottom}" x2="${W - pad.right}" y2="${H - pad.bottom}" stroke="var(--border)" />
+        <polyline fill="none" stroke="var(--gold)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+        ${nodes}
+      </svg>`;
+    }
+
+    function renderSentenceSurgery(clinic, session) {
+      const u = state.ui;
+      const transforms = session.transforms || [];
+
+      return `
+        <div class="card">
+          <div class="grid-2" style="align-items:center; margin-bottom:1rem;">
+            <div class="chart-box" style="margin:0;">${buildSparklineSVG(session)}</div>
+            <div class="baseline-box">
+              <div class="field-label" style="color:var(--crimson);">Band 6 Choppy Baseline</div>
+              <p>${esc(session.baseline)}</p>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1rem;">
+            <label class="field-label">Your Combined Band 7+ Sentence</label>
+            <textarea class="textarea" id="c6DraftInput" style="min-height:74px;" placeholder="Fuse the two sentences cleanly into one...">${esc(u.c6Draft)}</textarea>
+          </div>
+
+          <div style="margin-bottom:0.6rem;">
+            <div class="field-label">Interactive Surgery Moves (Toggle to reveal)</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              ${transforms.map((t, i) => `
+                <button class="btn btn-sm ${u.c6ActiveMoves[i] ? "btn-teal" : ""}" data-c6-move="${i}">${esc(t.label)}</button>
+              `).join("")}
+            </div>
+            ${transforms.map((t, i) => u.c6ActiveMoves[i] ? `
+              <div class="reveal-panel" style="margin-top:0.55rem;">
+                <strong style="color:var(--teal);">${esc(t.label)}:</strong> ${esc(t.text)}
+              </div>
+            ` : "").join("")}
+          </div>
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${u.c6Reveal === "trap" ? "active" : ""}" data-c6-rev="trap">Thesaurus Trap Check</button>
+            <button class="reveal-pill ${u.c6Reveal === "models" ? "active" : ""}" data-c6-rev="models">Band 7+ &amp; Band 8 Syntheses</button>
+          </div>
+
+          ${u.c6Reveal === "trap" ? `
+            <div class="reveal-panel" style="background:var(--crimson-soft); border-color:color-mix(in srgb, var(--crimson) 35%, transparent);">
+              <strong style="color:var(--crimson);">Avoid This Band 6.5 Trap:</strong>
+              <p style="margin:0.3rem 0; font-style:italic;">“${session.trapSentence}”</p>
+              <p class="small muted"><strong>Examiner Warning:</strong> ${esc(session.trapWarning)}</p>
+            </div>
+          ` : ""}
+
+          ${u.c6Reveal === "models" ? `
+            <div class="reveal-panel">
+              <div class="grid-2">
+                <div class="compare-card">
+                  <div class="field-label" style="color:var(--teal);">Band 7+ Model</div>
+                  <p>${esc(session.modelB7)}</p>
+                </div>
+                <div class="compare-card">
+                  <div class="field-label" style="color:var(--sage);">Band 8 Model</div>
+                  <p>${esc(session.modelB8)}</p>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function bindSentenceSurgery() {
+      const u = state.ui;
+      document.getElementById("c6DraftInput").oninput = (e) => { u.c6Draft = e.target.value; };
+      document.querySelectorAll("[data-c6-move]").forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.c6Move);
+          u.c6ActiveMoves[i] = !u.c6ActiveMoves[i];
+          renderApp();
+        };
+      });
+      document.querySelectorAll("[data-c6-rev]").forEach(btn => {
+        btn.onclick = () => { u.c6Reveal = u.c6Reveal === btn.dataset.c6Rev ? null : btn.dataset.c6Rev; renderApp(); };
+      });
+    }
+
+    /* ========================================================================
+       DUAL EXPORT ENGINE (JSON + OBSIDIAN-FLAVORED COACH MARKDOWN)
+       ======================================================================== */
+    function getIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function generateObsidianMarkdown(studio) {
+      const dateStr = getIsoDate();
+      const totalSessions = studio.clinics.reduce((acc, c) => acc + (c.sessions ? c.sessions.length : 0), 0);
+      let md = `---\n`;
+      md += `title: "${studio.studioTitle || "IELTS 6 -> 7+ Coaching Studio"} — Coach Handbook"\n`;
+      md += `created: ${dateStr}\n`;
+      md += `schema_version: "${studio.schemaVersion || "2.0"}"\n`;
+      md += `clinics_count: ${studio.clinics.length}\n`;
+      md += `sessions_count: ${totalSessions}\n`;
+      md += `tags: [ielts, coaching, speaking-part-2, writing-task-1]\n`;
+      md += `---\n\n`;
+      md += `# ${studio.studioTitle || "IELTS 6 → 7+ Coaching Studio"} — Coach's Handbook\n\n`;
+      md += `## Table of Contents\n`;
+      studio.clinics.forEach((c, idx) => {
+        md += `- [[#Clinic ${idx + 1}: ${c.title}]]\n`;
+      });
+      md += `\n---\n\n`;
+
+      studio.clinics.forEach((c, ci) => {
+        md += `## Clinic ${ci + 1}: ${c.title}\n`;
+        md += `- **Skill:** ${c.skill}\n`;
+        md += `- **Mechanism Type:** \`${c.type}\`\n`;
+        md += `- **Band 6 → 7+ Shift:** ${c.bandShift}\n`;
+        md += `- **Coach Guide:** ${c.coachGuide}\n\n`;
+        md += `> [!INFO]- Learner Instructions\n`;
+        md += `> **Goal:** ${c.learnerGoal || c.bandShift}\n`;
+        (c.learnerInstructions || []).forEach((inst, i) => {
+          md += `> ${i + 1}. ${inst}\n`;
+        });
+        md += `\n`;
+
+        (c.sessions || []).forEach((s, si) => {
+          md += `### Session ${si + 1}: ${s.title}\n`;
+          if (s.coachNotes) md += `**Coach Notes:** ${s.coachNotes}\n\n`;
+
+          if (c.type === "lexical-ladder") {
+            md += `**Cue Card:** ${s.cueCard}\n`;
+            if (s.bullets) s.bullets.forEach(b => { md += `- ${b}\n`; });
+            md += `\n> [!SUCCESS]- Solutions & Model Answers\n`;
+            const b8 = (s.segments || []).map(seg => seg.chip ? seg.levels[2] : seg.text).join("");
+            md += `> **Full Band 8 Script:** ${b8}\n>\n`;
+            (s.segments || []).filter(seg => seg.chip).forEach(seg => {
+              md += `> - \`${seg.levels[0]}\` → \`${seg.levels[1]}\` → \`${seg.levels[2]}\` — ${seg.note}\n`;
+            });
+            md += `\n> [!WARNING]- Band 6 Traps & Examiner Notes\n> ${s.examinerFocus || "Avoid generic modifiers."}\n\n`;
+          } else if (c.type === "pacing-radar") {
+            md += `**Cue Card:** ${s.cueCard}\n`;
+            if (s.bullets) s.bullets.forEach(b => { md += `- ${b}\n`; });
+            md += `\n> [!SUCCESS]- Solutions & Model Answers\n`;
+            md += `> **Band 7+ Skeleton:** ${s.skeleton}\n`;
+            (s.arcs || []).forEach(a => { md += `> - **${a.name} (${a.range}):** _"${a.signpost}"_\n`; });
+            md += `\n`;
+          } else if (c.type === "nuance-dial") {
+            md += `**Context:** ${s.context}\n**Question:** ${s.question}\n\n`;
+            md += `> [!SUCCESS]- Solutions & Model Answers\n`;
+            md += `> **Model Band 7+ Answer:** ${s.modelAnswer}\n>\n`;
+            (s.lenses || []).forEach(l => { md += `> - **${l.name}:** _${l.frame}_\n`; });
+            md += `\n> [!WARNING]- Band 6 Traps & Examiner Notes\n> ${s.whyB6Stalls}\n\n`;
+          } else if (c.type === "blur-studio") {
+            md += `**Chart:** ${s.chartTitle}\n\n`;
+            md += `| Series | ${(s.years || []).join(" | ")} |\n`;
+            md += `| --- | ${(s.years || []).map(() => "---").join(" | ")} |\n`;
+            (s.series || []).forEach(ser => {
+              md += `| ${ser.name} | ${ser.values.map(v => `${v}${s.unit || ""}`).join(" | ")} |\n`;
+            });
+            md += `\n> [!SUCCESS]- Solutions & Model Answers\n> **Band 7+ Overview:** ${s.b7Solution}\n> **Macro Hint:** ${s.hint}\n\n`;
+            md += `> [!WARNING]- Band 6 Traps & Examiner Notes\n> **Band 6 Number-Dump Anti-Example:** ${s.b6AntiExample}\n\n`;
+          } else if (c.type === "bucket-sorter") {
+            md += `**Chart:** ${s.chartTitle}\n\n`;
+            md += `| Category | ${s.startLabel || "Start"} | ${s.endLabel || "End"} | Ideal Bucket |\n`;
+            md += `| --- | --- | --- | --- |\n`;
+            (s.categories || []).forEach(cat => {
+              md += `| ${cat.label} | ${cat.startVal ?? "—"} | ${cat.endVal}${s.unit || ""} | ${cat.idealBucket.toUpperCase()} |\n`;
+            });
+            md += `\n> [!SUCCESS]- Solutions & Model Answers\n`;
+            md += `> **Coach Logic:** ${s.coachLogic}\n`;
+            md += `> - **BP1 (${s.idealBp1Title}):** _${s.bp1Skeleton}_\n`;
+            md += `> - **BP2 (${s.idealBp2Title}):** _${s.bp2Skeleton}_\n\n`;
+          } else if (c.type === "sentence-surgery") {
+            md += `**Sparkline Data:** ${(s.points || []).map(p => `${p.label}: ${p.value}${s.unit || ""}`).join(" → ")}\n`;
+            md += `**Band 6 Baseline:** ${s.baseline}\n\n`;
+            md += `> [!SUCCESS]- Solutions & Model Answers\n`;
+            md += `> - **Band 7+ Model:** ${s.modelB7}\n`;
+            md += `> - **Band 8 Model:** ${s.modelB8}\n`;
+            (s.transforms || []).forEach(t => { md += `> - **${t.label}:** ${t.text}\n`; });
+            md += `\n> [!WARNING]- Band 6 Traps & Examiner Notes\n> **Trap:** ${s.trapSentence.replace(/<[^>]+>/g, "")}\n> **Why:** ${s.trapWarning}\n\n`;
+          }
+        });
+        md += `---\n\n`;
+      });
+
+      return md;
+    }
+
+    function exportAllDual() {
+      const dateStr = getIsoDate();
+      const jsonStr = JSON.stringify(state.studio, null, 2);
+      const mdStr = generateObsidianMarkdown(state.studio);
+      triggerDownload(`ielts-coaching-studio-${dateStr}.json`, jsonStr, "application/json");
+      setTimeout(() => {
+        triggerDownload(`IELTS-COACHING-STUDIO-GUIDE-${dateStr}.md`, mdStr, "text/markdown");
+      }, 260);
+    }
+
+    /* ========================================================================
+       UPLOAD & MERGE / REPLACE VALIDATOR
+       ======================================================================== */
+    function validateUploadedJson(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        // Case A: Full studio object { clinics: [...] }
+        if (parsed && Array.isArray(parsed.clinics) && parsed.clinics.length > 0) {
+          const sCount = parsed.clinics.reduce((acc, c) => acc + (Array.isArray(c.sessions) ? c.sessions.length : 0), 0);
+          return { ok: true, kind: "studio", clinics: parsed.clinics, summary: `Validated: ${parsed.clinics.length} clinic(s), ${sCount} session(s) ready.` };
+        }
+        // Case B: Array of clinic objects
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].type && Array.isArray(parsed[0].sessions)) {
+          const sCount = parsed.reduce((acc, c) => acc + c.sessions.length, 0);
+          return { ok: true, kind: "clinics", clinics: parsed, summary: `Validated: ${parsed.length} clinic(s), ${sCount} session(s) ready.` };
+        }
+        // Case C: Partial clinic/sessions update { clinicId, sessions: [...] }
+        if (parsed && (parsed.clinicId || parsed.type) && Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
+          return { ok: true, kind: "partial", clinicId: parsed.clinicId, type: parsed.type, sessions: parsed.sessions, summary: `Validated: ${parsed.sessions.length} session(s) for ${parsed.clinicId || parsed.type}.` };
+        }
+        return { ok: false, error: "JSON structure not recognized. Expected { clinics: [...] }, an array of clinics, or { clinicId, sessions: [...] }." };
+      } catch (err) {
+        return { ok: false, error: `Invalid JSON syntax: ${err.message}` };
+      }
+    }
+
+    function applyPendingImport() {
+      const imp = state.pendingImport;
+      if (!imp || !imp.ok) return;
+
+      if (state.importMode === "replace") {
+        if (imp.kind === "partial") {
+          state.importStatus = { ok: false, msg: "Cannot REPLACE entire studio with a partial session object. Switch to MERGE." };
+          renderCoachDrawer();
+          return;
+        }
+        state.studio = {
+          schemaVersion: "2.0",
+          studioTitle: state.studio.studioTitle || "IELTS 6 -> 7+ Coaching Studio",
+          clinics: deepClone(imp.clinics)
+        };
+        state.activeClinicIdx = 0;
+        state.activeSessionIdx = 0;
+      } else {
+        // MERGE mode
+        if (imp.kind === "partial") {
+          const target = state.studio.clinics.find(c => c.id === imp.clinicId || c.type === imp.type);
+          if (!target) {
+            state.importStatus = { ok: false, msg: `No matching clinic found for '${imp.clinicId || imp.type}'.` };
+            renderCoachDrawer();
+            return;
+          }
+          imp.sessions.forEach(ns => {
+            const idx = target.sessions.findIndex(s => s.id && s.id === ns.id);
+            if (idx >= 0) target.sessions[idx] = deepClone(ns);
+            else target.sessions.push(deepClone(ns));
+          });
+        } else {
+          imp.clinics.forEach(nc => {
+            const existing = state.studio.clinics.find(c => c.id === nc.id || c.type === nc.type);
+            if (existing) {
+              (nc.sessions || []).forEach(ns => {
+                const sIdx = existing.sessions.findIndex(s => s.id && s.id === ns.id);
+                if (sIdx >= 0) existing.sessions[sIdx] = deepClone(ns);
+                else existing.sessions.push(deepClone(ns));
+              });
+            } else {
+              state.studio.clinics.push(deepClone(nc));
+            }
+          });
+        }
+      }
+
+      saveStudioData();
+      resetSessionUI();
+      state.pendingImport = null;
+      state.importStatus = { ok: true, msg: `Import applied successfully (${state.importMode.toUpperCase()}).` };
+      renderApp();
+      renderCoachDrawer();
+    }
+
+    /* ========================================================================
+       COACH DRAWER RENDERING (PASSWORD "rb" + 3 TABS)
+       ======================================================================== */
+    function openCoachDrawer() {
+      state.drawerOpen = true;
+      document.getElementById("drawerBackdrop").classList.add("open");
+      const dr = document.getElementById("coachDrawer");
+      dr.classList.add("open");
+      dr.setAttribute("aria-hidden", "false");
+      renderCoachDrawer();
+    }
+
+    function closeCoachDrawer() {
+      state.drawerOpen = false;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      const dr = document.getElementById("coachDrawer");
+      dr.classList.remove("open");
+      dr.setAttribute("aria-hidden", "true");
+    }
+
+    function renderCoachDrawer() {
+      const body = document.getElementById("drawerBody");
+      const tabs = document.getElementById("drawerTabs");
+      const lockBtn = document.getElementById("lockCoachBtn");
+      const title = document.getElementById("drawerTitle");
+
+      if (!state.coachUnlocked) {
+        title.textContent = "Coach Page";
+        tabs.style.display = "none";
+        lockBtn.style.display = "none";
+        body.innerHTML = `
+          <form id="coachAuthForm" style="margin-top:2rem;">
+            <label class="field-label" for="coachPwd">Secret Password</label>
+            <input class="input" type="password" id="coachPwd" autocomplete="off" placeholder="Enter coach password" />
+            <div id="coachAuthErr" class="small" style="color:var(--crimson); min-height:1.25rem; margin-top:0.35rem;"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%; margin-top:0.4rem;">Unlock Coach Page</button>
+          </form>
+        `;
+        const inp = document.getElementById("coachPwd");
+        setTimeout(() => inp && inp.focus(), 60);
+        document.getElementById("coachAuthForm").onsubmit = (e) => {
+          e.preventDefault();
+          if (inp.value === "rb") {
+            state.coachUnlocked = true;
+            renderTopNav();
+            renderCoachDrawer();
+          } else {
+            document.getElementById("coachAuthErr").textContent = "Incorrect password.";
+            inp.classList.remove("shake");
+            void inp.offsetWidth;
+            inp.classList.add("shake");
+            inp.value = "";
+            inp.focus();
+          }
+        };
+        return;
+      }
+
+      title.textContent = "Coach Configurator";
+      tabs.style.display = "flex";
+      lockBtn.style.display = "inline-flex";
+      tabs.querySelectorAll(".drawer-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.tab === state.coachTab);
+        t.onclick = () => { state.coachTab = t.dataset.tab; renderCoachDrawer(); };
+      });
+
+      const clinic = getActiveClinic();
+      const session = getActiveSession();
+
+      /* ---------------- TAB 1: CLINIC & SESSION EDITOR ---------------- */
+      if (state.coachTab === "editor") {
+        body.innerHTML = `
+          <div class="coach-brief">
+            <p style="margin-bottom:0.35rem;"><strong>Band 6 → 7+ Shift:</strong> ${esc(clinic.bandShift)}</p>
+            <p><strong>Coach Guide:</strong> ${esc(clinic.coachGuide)}</p>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:0.85rem;">
+            <div>
+              <label class="field-label">Active Clinic</label>
+              <select class="select" id="edClinicSel">
+                ${state.studio.clinics.map((c, i) => `<option value="${i}" ${i === state.activeClinicIdx ? "selected" : ""}>${i + 1}. ${esc(c.title)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Active Session</label>
+              <select class="select" id="edSessionSel">
+                ${clinic.sessions.map((s, i) => `<option value="${i}" ${i === state.activeSessionIdx ? "selected" : ""}>S${i + 1}: ${esc(s.title)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1rem;">
+            <button class="btn btn-sm btn-teal" id="edAddSession">+ Add New Session</button>
+            <button class="btn btn-sm" id="edDupSession">Duplicate Session</button>
+            <button class="btn btn-sm btn-danger" id="edDelSession" ${clinic.sessions.length <= 1 ? "disabled style='opacity:0.45; cursor:not-allowed;'" : ""}>Delete Session</button>
+            <button class="btn btn-sm" id="edToggleRaw">${state.showRawJson ? "Quick Fields" : "Raw Session JSON"}</button>
+          </div>
+
+          ${!state.showRawJson ? `
+            <div class="field-group">
+              <label class="field-label">Session Title</label>
+              <input class="input" id="edTitle" value="${esc(session.title)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Prompt / Chart Title / Question</label>
+              <textarea class="textarea" id="edPrompt" style="min-height:62px;">${esc(session.cueCard || session.question || session.chartTitle || session.baseline || "")}</textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Coach Notes</label>
+              <textarea class="textarea" id="edCoachNotes" style="min-height:60px;">${esc(session.coachNotes || "")}</textarea>
+            </div>
+            <button class="btn btn-primary" id="edSaveQuick" style="width:100%;">Save Quick Edits</button>
+          ` : `
+            <div class="field-group">
+              <label class="field-label">Raw Session JSON (Full Live Control)</label>
+              <textarea class="textarea mono" id="edRawJson" style="min-height:260px; font-size:0.78rem;">${esc(JSON.stringify(session, null, 2))}</textarea>
+            </div>
+            <button class="btn btn-primary" id="edSaveRaw" style="width:100%;">Validate &amp; Save Session JSON</button>
+          `}
+          <div id="edStatus"></div>
+        `;
+
+        document.getElementById("edClinicSel").onchange = (e) => {
+          state.activeClinicIdx = Number(e.target.value);
+          state.activeSessionIdx = 0;
+          resetSessionUI();
+          renderApp();
+          renderCoachDrawer();
+        };
+        document.getElementById("edSessionSel").onchange = (e) => {
+          state.activeSessionIdx = Number(e.target.value);
+          resetSessionUI();
+          renderApp();
+          renderCoachDrawer();
+        };
+        document.getElementById("edToggleRaw").onclick = () => { state.showRawJson = !state.showRawJson; renderCoachDrawer(); };
+
+        document.getElementById("edAddSession").onclick = () => {
+          const clone = deepClone(clinic.sessions[0]);
+          clone.id = `${clinic.id}-s${Date.now().toString(36)}`;
+          clone.title = `New Session ${clinic.sessions.length + 1}`;
+          clinic.sessions.push(clone);
+          state.activeSessionIdx = clinic.sessions.length - 1;
+          saveStudioData();
+          resetSessionUI();
+          renderApp();
+          renderCoachDrawer();
+        };
+
+        document.getElementById("edDupSession").onclick = () => {
+          const clone = deepClone(session);
+          clone.id = `${clinic.id}-s${Date.now().toString(36)}`;
+          clone.title = `${session.title} (Copy)`;
+          clinic.sessions.splice(state.activeSessionIdx + 1, 0, clone);
+          state.activeSessionIdx++;
+          saveStudioData();
+          resetSessionUI();
+          renderApp();
+          renderCoachDrawer();
+        };
+
+        document.getElementById("edDelSession").onclick = () => {
+          if (clinic.sessions.length <= 1) return;
+          clinic.sessions.splice(state.activeSessionIdx, 1);
+          state.activeSessionIdx = Math.max(0, state.activeSessionIdx - 1);
+          saveStudioData();
+          resetSessionUI();
+          renderApp();
+          renderCoachDrawer();
+        };
+
+        const saveQuick = document.getElementById("edSaveQuick");
+        if (saveQuick) {
+          saveQuick.onclick = () => {
+            session.title = document.getElementById("edTitle").value.trim() || session.title;
+            const pVal = document.getElementById("edPrompt").value.trim();
+            if ("cueCard" in session) session.cueCard = pVal;
+            else if ("question" in session) session.question = pVal;
+            else if ("chartTitle" in session) session.chartTitle = pVal;
+            else if ("baseline" in session) session.baseline = pVal;
+            session.coachNotes = document.getElementById("edCoachNotes").value.trim();
+            saveStudioData();
+            renderApp();
+            document.getElementById("edStatus").innerHTML = `<div class="status-banner status-ok">Session updated ✓</div>`;
+          };
+        }
+
+        const saveRaw = document.getElementById("edSaveRaw");
+        if (saveRaw) {
+          saveRaw.onclick = () => {
+            try {
+              const parsed = JSON.parse(document.getElementById("edRawJson").value);
+              clinic.sessions[state.activeSessionIdx] = parsed;
+              saveStudioData();
+              resetSessionUI();
+              renderApp();
+              document.getElementById("edStatus").innerHTML = `<div class="status-banner status-ok">Raw JSON validated &amp; saved ✓</div>`;
+            } catch (err) {
+              document.getElementById("edStatus").innerHTML = `<div class="status-banner status-err">JSON Error: ${esc(err.message)}</div>`;
+            }
+          };
+        }
+        return;
+      }
+
+      /* ---------------- TAB 2: EXPORT STUDIO (DUAL SIMULTANEOUS) ---------------- */
+      if (state.coachTab === "export") {
+        const mdPreview = generateObsidianMarkdown(state.studio);
+        const totalSessions = state.studio.clinics.reduce((a, c) => a + c.sessions.length, 0);
+
+        body.innerHTML = `
+          <div class="coach-brief">
+            <p><strong>Active Studio:</strong> ${state.studio.clinics.length} Clinics • ${totalSessions} Sessions</p>
+            <p style="margin-top:0.3rem;">Export downloads <strong>both</strong> the complete JSON backup and a descriptive Obsidian-flavored Coach's Handbook Markdown file (with YAML frontmatter, wikilinks, data tables, and solutions).</p>
+          </div>
+
+          <button class="btn btn-primary" id="expDualBtn" style="width:100%; padding:0.72rem; font-size:0.9rem; margin-bottom:0.75rem;">
+            Export ALL Clinics &amp; Sessions (JSON + Obsidian Coach MD)
+          </button>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1rem;">
+            <button class="btn btn-sm" id="expJsonOnly">Download JSON Only</button>
+            <button class="btn btn-sm" id="expMdOnly">Download Obsidian MD Only</button>
+            <button class="btn btn-sm btn-teal" id="expCopyMd">Copy Obsidian MD</button>
+          </div>
+
+          <div id="expStatus"></div>
+
+          <div class="field-group" style="margin-top:0.85rem;">
+            <label class="field-label">Obsidian Coach's Handbook Preview</label>
+            <textarea class="textarea mono" id="expPreviewBox" readonly style="min-height:240px; font-size:0.76rem;">${esc(mdPreview)}</textarea>
+          </div>
+        `;
+
+        document.getElementById("expDualBtn").onclick = () => {
+          exportAllDual();
+          document.getElementById("expStatus").innerHTML = `<div class="status-banner status-ok">Downloading JSON + Obsidian Coach MD ✓</div>`;
+        };
+        document.getElementById("expJsonOnly").onclick = () => {
+          triggerDownload(`ielts-coaching-studio-${getIsoDate()}.json`, JSON.stringify(state.studio, null, 2), "application/json");
+        };
+        document.getElementById("expMdOnly").onclick = () => {
+          triggerDownload(`IELTS-COACHING-STUDIO-GUIDE-${getIsoDate()}.md`, mdPreview, "text/markdown");
+        };
+        document.getElementById("expCopyMd").onclick = () => {
+          const box = document.getElementById("expPreviewBox");
+          box.select();
+          document.execCommand("copy");
+          document.getElementById("expStatus").innerHTML = `<div class="status-banner status-ok">Obsidian Markdown copied to clipboard ✓</div>`;
+        };
+        return;
+      }
+
+      /* ---------------- TAB 3: UPLOAD & RESTORE DATA ---------------- */
+      if (state.coachTab === "upload") {
+        body.innerHTML = `
+          <div class="field-group">
+            <label class="field-label">Import Mode</label>
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn btn-sm ${state.importMode === "merge" ? "btn-teal" : ""}" id="impModeMerge" style="flex:1;">MERGE (Keep Current + Add)</button>
+              <button class="btn btn-sm ${state.importMode === "replace" ? "btn-primary" : ""}" id="impModeReplace" style="flex:1;">REPLACE All Active</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Upload JSON File</label>
+            <input type="file" accept=".json,application/json" id="impFileInput" class="input" style="padding:0.45rem;" />
+          </div>
+
+          <details style="margin-bottom:0.9rem;">
+            <summary class="small muted" style="cursor:pointer; font-weight:600; margin-bottom:0.45rem;">Or Paste JSON Directly (e.g., from Gemini Generator)</summary>
+            <textarea class="textarea mono" id="impPasteBox" style="min-height:130px; font-size:0.78rem;" placeholder='Paste { "clinics": [...] } or { "clinicId": "clinic-1", "sessions": [...] }'></textarea>
+            <button class="btn btn-sm" id="impValidatePaste" style="margin-top:0.45rem;">Validate Pasted JSON</button>
+          </details>
+
+          ${state.pendingImport ? `
+            <div class="status-banner ${state.pendingImport.ok ? "status-ok" : "status-err"}">
+              ${esc(state.pendingImport.ok ? state.pendingImport.summary : state.pendingImport.error)}
+            </div>
+            ${state.pendingImport.ok ? `<button class="btn btn-primary" id="impApplyBtn" style="width:100%; margin-top:0.65rem;">Apply Import (${state.importMode.toUpperCase()})</button>` : ""}
+          ` : ""}
+
+          ${state.importStatus ? `<div class="status-banner ${state.importStatus.ok ? "status-ok" : "status-err"}">${esc(state.importStatus.msg)}</div>` : ""}
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1.35rem 0;" />
+
+          <div class="card-subtle">
+            <div class="field-label">Restore Built-In Defaults</div>
+            <p class="small muted" style="margin-bottom:0.75rem;">The 6 default clinics × 3 default sessions (18 sessions total) are permanently embedded inside this HTML file and can be restored at any time.</p>
+            ${!state.confirmRestore ? `
+              <button class="btn btn-sm btn-danger" id="restoreInitBtn">Restore All Built-In Defaults</button>
+            ` : `
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <span class="small" style="color:var(--crimson); font-weight:700;">Confirm reset to 18 default sessions?</span>
+                <button class="btn btn-sm btn-danger" id="restoreConfirmBtn">Yes, Restore Defaults</button>
+                <button class="btn btn-sm" id="restoreCancelBtn">Cancel</button>
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById("impModeMerge").onclick = () => { state.importMode = "merge"; renderCoachDrawer(); };
+        document.getElementById("impModeReplace").onclick = () => { state.importMode = "replace"; renderCoachDrawer(); };
+
+        document.getElementById("impFileInput").onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            state.importStatus = null;
+            state.pendingImport = validateUploadedJson(ev.target.result);
+            renderCoachDrawer();
+          };
+          reader.readAsText(file);
+        };
+
+        document.getElementById("impValidatePaste").onclick = () => {
+          state.importStatus = null;
+          state.pendingImport = validateUploadedJson(document.getElementById("impPasteBox").value);
+          renderCoachDrawer();
+        };
+
+        const applyBtn = document.getElementById("impApplyBtn");
+        if (applyBtn) applyBtn.onclick = applyPendingImport;
+
+        const rInit = document.getElementById("restoreInitBtn");
+        if (rInit) rInit.onclick = () => { state.confirmRestore = true; renderCoachDrawer(); };
+        const rCancel = document.getElementById("restoreCancelBtn");
+        if (rCancel) rCancel.onclick = () => { state.confirmRestore = false; renderCoachDrawer(); };
+        const rConfirm = document.getElementById("restoreConfirmBtn");
+        if (rConfirm) {
+          rConfirm.onclick = () => {
+            state.studio = deepClone(DEFAULT_STUDIO_DATA);
+            state.activeClinicIdx = 0;
+            state.activeSessionIdx = 0;
+            state.confirmRestore = false;
+            state.pendingImport = null;
+            state.importStatus = { ok: true, msg: "All 6 default clinics & 18 default sessions restored ✓" };
+            saveStudioData();
+            resetSessionUI();
+            renderApp();
+            renderCoachDrawer();
+          };
+        }
+      }
+    }
+
+    /* ========================================================================
+       MAIN RENDER LOOP & INITIALIZATION
+       ======================================================================== */
+    function renderApp() {
+      renderTopNav();
+      const clinic = getActiveClinic();
+      const session = getActiveSession();
+      const root = document.getElementById("appRoot");
+
+      if (!clinic || !session) {
+        root.innerHTML = `<div class="card"><p>No active session found. Open the Coach Page (⚙) to restore defaults.</p></div>`;
+        return;
+      }
+
+      let bodyHtml = "";
+      if (clinic.type === "lexical-ladder") bodyHtml = renderLexicalLadder(clinic, session);
+      else if (clinic.type === "pacing-radar") bodyHtml = renderPacingRadar(clinic, session);
+      else if (clinic.type === "nuance-dial") bodyHtml = renderNuanceDial(clinic, session);
+      else if (clinic.type === "blur-studio") bodyHtml = renderBlurStudio(clinic, session);
+      else if (clinic.type === "bucket-sorter") bodyHtml = renderBucketSorter(clinic, session);
+      else if (clinic.type === "sentence-surgery") bodyHtml = renderSentenceSurgery(clinic, session);
+      else bodyHtml = `<div class="card"><p>Custom clinic type: <code>${esc(clinic.type)}</code></p></div>`;
+
+      root.innerHTML = renderClinicChrome(clinic, session, bodyHtml);
+
+      // Bind Session Selector Pills
+      root.querySelectorAll("[data-session-idx]").forEach(btn => {
+        btn.onclick = () => {
+          state.activeSessionIdx = Number(btn.dataset.sessionIdx);
+          resetSessionUI();
+          renderApp();
+          if (state.drawerOpen && state.coachUnlocked) renderCoachDrawer();
+        };
+      });
+
+      // Bind active clinic mechanism
+      if (clinic.type === "lexical-ladder") bindLexicalLadder();
+      else if (clinic.type === "pacing-radar") bindPacingRadar(session);
+      else if (clinic.type === "nuance-dial") bindNuanceDial();
+      else if (clinic.type === "blur-studio") bindBlurStudio();
+      else if (clinic.type === "bucket-sorter") bindBucketSorter(session);
+      else if (clinic.type === "sentence-surgery") bindSentenceSurgery();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyTheme();
+
+      document.getElementById("themeToggleBtn").onclick = () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        applyTheme();
+      };
+
+      document.getElementById("coachBtn").onclick = openCoachDrawer;
+      document.getElementById("closeDrawerBtn").onclick = closeCoachDrawer;
+      document.getElementById("drawerBackdrop").onclick = closeCoachDrawer;
+      document.getElementById("lockCoachBtn").onclick = () => {
+        state.coachUnlocked = false;
+        renderTopNav();
+        renderCoachDrawer();
+      };
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.drawerOpen) closeCoachDrawer();
+      });
+
+      renderApp();
+    });
+  </script>
+</body>
+</html>
