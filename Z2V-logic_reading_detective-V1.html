@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logic Reading Detective — A1 · A2 · B1</title>
+  <style>
+    /* ==========================================================================
+       1. THEME TOKENS (Parchment-to-Goldenrod Light & Warm Obsidian Dark)
+       ========================================================================== */
+    :root,
+    [data-theme="light"] {
+      --bg-page-start: #F3E6C3;
+      --bg-page-end: #EBD69F;
+      --bg-card: #FAF3DE;
+      --bg-surface: #F4E9C9;
+      --bg-surface-hover: #EDE0B8;
+      --bg-input: #FFFDF7;
+
+      --border-main: #D9C289;
+      --border-strong: #C2A45E;
+
+      --text-primary: #241C11;
+      --text-secondary: #4D3E28;
+      --text-muted: #6A5739;
+
+      --accent-primary: #B67B12;
+      --accent-primary-hover: #98630B;
+      --accent-primary-soft: rgba(182, 123, 18, 0.14);
+      --accent-primary-ring: rgba(182, 123, 18, 0.35);
+
+      --accent-teal: #1A6E62;
+      --accent-teal-hover: #13544B;
+      --accent-teal-soft: rgba(26, 110, 98, 0.11);
+
+      /* Highlighter Swatches */
+      --hl-yellow-bg: rgba(245, 194, 46, 0.55);
+      --hl-yellow-line: #CA8A04;
+      --hl-blue-bg: rgba(78, 168, 222, 0.38);
+      --hl-blue-line: #0284C7;
+      --hl-pink-bg: rgba(232, 114, 152, 0.38);
+      --hl-pink-line: #DB2777;
+
+      /* Active Question Clue Highlight */
+      --clue-bg: rgba(182, 123, 18, 0.22);
+      --clue-underline: #98630B;
+      --clue-ring: rgba(182, 123, 18, 0.45);
+
+      --shadow-sm: 0 2px 6px rgba(72, 52, 18, 0.08);
+      --shadow-md: 0 6px 18px rgba(72, 52, 18, 0.10);
+      --tooltip-bg: #241C11;
+      --tooltip-text: #FAF3DE;
+    }
+
+    [data-theme="dark"] {
+      --bg-page-start: #171410;
+      --bg-page-end: #13100C;
+      --bg-card: #231E18;
+      --bg-surface: #2C251D;
+      --bg-surface-hover: #383026;
+      --bg-input: #1C1813;
+
+      --border-main: #3B3226;
+      --border-strong: #574936;
+
+      --text-primary: #F3EBD8;
+      --text-secondary: #D4C8B0;
+      --text-muted: #B2A389;
+
+      --accent-primary: #E6B038;
+      --accent-primary-hover: #F2C252;
+      --accent-primary-soft: rgba(230, 176, 56, 0.16);
+      --accent-primary-ring: rgba(230, 176, 56, 0.4);
+
+      --accent-teal: #2FA392;
+      --accent-teal-hover: #3BB8A6;
+      --accent-teal-soft: rgba(47, 163, 146, 0.16);
+
+      /* Highlighter Swatches */
+      --hl-yellow-bg: rgba(245, 194, 46, 0.35);
+      --hl-yellow-line: #F5C22E;
+      --hl-blue-bg: rgba(78, 168, 222, 0.35);
+      --hl-blue-line: #5BB8F0;
+      --hl-pink-bg: rgba(232, 114, 152, 0.35);
+      --hl-pink-line: #F288AB;
+
+      /* Active Question Clue Highlight */
+      --clue-bg: rgba(230, 176, 56, 0.24);
+      --clue-underline: #F2C252;
+      --clue-ring: rgba(230, 176, 56, 0.5);
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --tooltip-bg: #F3EBD8;
+      --tooltip-text: #171410;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg-page-start) 0%, var(--bg-page-end) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    button:focus-visible {
+      outline: 2.5px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       3. CLEAN CSS TOOLTIPS FOR ALL ICON-ONLY BUTTONS
+       ========================================================================== */
+    [data-tip] {
+      position: relative;
+    }
+
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background-color: var(--tooltip-bg);
+      color: var(--tooltip-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 0.38rem 0.62rem;
+      border-radius: 7px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      box-shadow: var(--shadow-sm);
+      z-index: 100;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    [data-tip]:hover::after,
+    [data-tip]:focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Keep tooltips inside viewport for header buttons */
+    .top-header [data-tip]::after {
+      bottom: auto;
+      top: calc(100% + 8px);
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    .top-header [data-tip]:hover::after,
+    .top-header [data-tip]:focus-visible::after {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       4. TOP HEADER BAR: BRAND, LEVEL TABS, STUDENT PICKER, THEME TOGGLE
+       ========================================================================== */
+    .top-header {
+      background-color: var(--bg-card);
+      border-bottom: 1.5px solid var(--border-main);
+      padding: 0.65rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .brand-icon {
+      color: #171410;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    /* Segmented Level Tabs (A1, A2, B1) */
+    .level-tabs {
+      display: inline-flex;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      padding: 0.22rem;
+      border-radius: 12px;
+      gap: 0.22rem;
+    }
+
+    .level-btn {
+      padding: 0.42rem 1rem;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .level-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-surface-hover);
+    }
+
+    .level-btn.active {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .level-btn.active {
+      color: #171410;
+    }
+
+    /* Right Header Controls: Student Turn Picker + Theme Toggle */
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .turn-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      padding: 0.24rem 0.35rem;
+      border-radius: 12px;
+    }
+
+    .student-chip {
+      min-width: 30px;
+      height: 30px;
+      padding: 0 0.35rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background-color: transparent;
+    }
+
+    .student-chip:hover {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .student-chip.active {
+      background-color: var(--accent-teal);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-divider {
+      width: 1.5px;
+      height: 20px;
+      background-color: var(--border-main);
+      margin: 0 0.2rem;
+      flex-shrink: 0;
+    }
+
+    /* Reusable Icon-Only Button */
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      color: var(--text-secondary);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.compact {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border-color: transparent;
+      background-color: transparent;
+    }
+
+    .icon-btn.compact:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .icon-btn.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--accent-primary-ring);
+    }
+
+    [data-theme="dark"] .icon-btn.active {
+      color: #171410;
+    }
+
+    /* ==========================================================================
+       5. PUZZLE CASE SELECTOR BAR (1, 2, 3)
+       ========================================================================== */
+    .sub-nav {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0.85rem auto 0;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .puzzle-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .puzzle-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: 11px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .puzzle-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .puzzle-tab.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .puzzle-tab.active {
+      color: #171410;
+    }
+
+    .puzzle-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .puzzle-tab.active .puzzle-num {
+      background-color: rgba(255, 255, 255, 0.25);
+      color: inherit;
+    }
+
+    [data-theme="dark"] .puzzle-tab.active .puzzle-num {
+      background-color: rgba(23, 20, 16, 0.22);
+    }
+
+    .kbd-legend {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .kbd-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 5px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-main);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       6. MAIN CLASSROOM WORKSPACE (16:9 BALANCED TWO-COLUMN LAYOUT)
+       ========================================================================== */
+    .workspace {
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1.2fr 0.85fr;
+      gap: 1.2rem;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       7. PASSAGE CARD (HERO FOCAL POINT + ICON-ONLY MARKER TOOLBAR)
+       ========================================================================== */
+    .passage-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      overflow: visible;
+    }
+
+    .passage-header {
+      padding: 1rem 1.3rem 0.85rem;
+      border-bottom: 1.5px solid var(--border-main);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .passage-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .passage-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .level-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .passage-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .grammar-badge {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .grammar-badge strong {
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    /* Compact Single-Row Toolbar: Icon-Only Markers (Left) + Spotlight (Right) */
+    .passage-toolbar {
+      padding: 0.65rem 1.3rem;
+      background-color: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-main);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .marker-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .marker-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      color: var(--text-secondary);
+    }
+
+    .marker-icon-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .marker-icon-btn.active {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 2.5px var(--accent-primary-ring);
+    }
+
+    .marker-icon-btn.key-active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 2.5px var(--accent-primary-ring);
+    }
+
+    [data-theme="dark"] .marker-icon-btn.key-active {
+      color: #171410;
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(36, 28, 17, 0.25);
+    }
+
+    /* Sentence Spotlight Selector */
+    .spotlight-bar {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 10px;
+      padding: 0.18rem;
+      gap: 0.18rem;
+    }
+
+    .spotlight-btn {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 0.5rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .spotlight-btn:hover {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .spotlight-btn.active {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .spotlight-btn.active {
+      color: #171410;
+    }
+
+    /* Passage Body (Hero Projection Typography) */
+    .passage-body {
+      padding: 1.45rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .sentence-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      padding: 0.78rem 0.95rem;
+      border-radius: 13px;
+      background-color: var(--bg-input);
+      border: 1.5px solid transparent;
+      transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .sentence-row.dimmed {
+      opacity: 0.2;
+      filter: grayscale(0.5);
+    }
+
+    .sentence-row.spotlighted {
+      border-color: var(--accent-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sentence-badge {
+      flex-shrink: 0;
+      margin-top: 0.35rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border-main);
+    }
+
+    .sentence-badge:hover {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .sentence-badge:hover {
+      color: #171410;
+    }
+
+    .sentence-text {
+      font-size: clamp(1.35rem, 2.15vw, 1.78rem);
+      line-height: 1.8;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .word-token {
+      display: inline;
+      padding: 0.08em 0.18em;
+      margin: 0 -0.02em;
+      border-radius: 6px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.16s ease;
+    }
+
+    .word-token:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .word-token.hl-yellow {
+      background-color: var(--hl-yellow-bg);
+      border-bottom-color: var(--hl-yellow-line);
+    }
+
+    .word-token.hl-blue {
+      background-color: var(--hl-blue-bg);
+      border-bottom-color: var(--hl-blue-line);
+    }
+
+    .word-token.hl-pink {
+      background-color: var(--hl-pink-bg);
+      border-bottom-color: var(--hl-pink-line);
+    }
+
+    /* Distinct Question Clue Highlight (stands out from manual markers) */
+    @keyframes clueGlow {
+      0% { box-shadow: 0 0 0 0 var(--clue-ring); }
+      50% { box-shadow: 0 0 0 5px var(--clue-ring); }
+      100% { box-shadow: 0 0 0 2px var(--clue-ring); }
+    }
+
+    .word-token.q-clue {
+      background-color: var(--clue-bg);
+      border-bottom: 2.5px dashed var(--clue-underline);
+      box-shadow: 0 0 0 2px var(--clue-ring);
+      animation: clueGlow 0.65s ease-out;
+    }
+
+    .punct-token {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       8. QUESTIONS PANEL (COMPACT ICON-ONLY Q-ACTION BUTTONS)
+       ========================================================================== */
+    .questions-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .questions-top-bar {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 14px;
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .questions-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .question-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.clue-active {
+      border-color: var(--accent-primary);
+    }
+
+    .question-card.answered {
+      border-color: var(--accent-teal);
+    }
+
+    .question-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .question-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .q-badge {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 8px;
+      background-color: var(--text-primary);
+      color: var(--bg-card);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .question-card.answered .q-badge {
+      background-color: var(--accent-teal);
+      color: #FFFFFF;
+    }
+
+    .q-text {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .q-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      flex-shrink: 0;
+    }
+
+    .q-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      color: var(--text-secondary);
+    }
+
+    .q-icon-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .q-icon-btn.clue-on {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 2.5px var(--accent-primary-ring);
+    }
+
+    [data-theme="dark"] .q-icon-btn.clue-on {
+      color: #171410;
+    }
+
+    .q-icon-btn.ans-on {
+      background-color: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #FFFFFF;
+    }
+
+    /* Smooth Answer Reveal Drawer */
+    .answer-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease, margin-top 0.24s ease;
+      margin-top: 0;
+    }
+
+    .answer-drawer.open {
+      grid-template-rows: 1fr;
+      margin-top: 0.8rem;
+    }
+
+    .answer-drawer-inner {
+      overflow: hidden;
+    }
+
+    .answer-box {
+      background-color: var(--accent-teal-soft);
+      border-left: 4px solid var(--accent-teal);
+      border-radius: 0 10px 10px 0;
+      padding: 0.72rem 0.95rem;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER: BRAND, LEVEL TABS (A1 / A2 / B1), STUDENT PICKER, THEME TOGGLE
+       ======================================================================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h1 class="brand-title">Logic Reading Detective</h1>
+      </div>
+
+      <!-- Segmented Level Tabs -->
+      <nav class="level-tabs" aria-label="CEFR Level">
+        <button type="button" class="level-btn active" data-level="A1">A1</button>
+        <button type="button" class="level-btn" data-level="A2">A2</button>
+        <button type="button" class="level-btn" data-level="B1">B1</button>
+      </nav>
+
+      <!-- Student Turn Picker + Light/Dark Mode Toggle -->
+      <div class="header-right">
+        <div class="turn-picker" role="region" aria-label="Student Turn Picker">
+          <button type="button" class="student-chip active" data-student="0">S1</button>
+          <button type="button" class="student-chip" data-student="1">S2</button>
+          <button type="button" class="student-chip" data-student="2">S3</button>
+          <button type="button" class="student-chip" data-student="3">S4</button>
+          <button type="button" class="student-chip" data-student="4">S5</button>
+          <button type="button" class="student-chip" data-student="5">S6</button>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <button type="button" class="icon-btn compact" id="nextStudentBtn" aria-label="Next student" data-tip="Next student">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn compact" id="randomStudentBtn" aria-label="Random student" data-tip="Random student">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" data-tip="Switch to dark mode"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       PUZZLE CASE SELECTOR (1, 2, 3)
+       ======================================================================== -->
+  <div class="sub-nav">
+    <div class="puzzle-tabs" id="puzzleTabsContainer" role="tablist" aria-label="Puzzles"></div>
+    <div class="kbd-legend" aria-hidden="true">
+      <span>Keys</span>
+      <span class="kbd-pill">1</span>
+      <span class="kbd-pill">2</span>
+      <span class="kbd-pill">3</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN WORKSPACE: PASSAGE CARD (LEFT) + QUESTIONS PANEL (RIGHT)
+       ======================================================================== -->
+  <main class="workspace">
+    <!-- Left: Interactive Reading Passage Card -->
+    <section class="passage-card" aria-labelledby="puzzleTitle">
+      <div class="passage-header">
+        <div class="passage-title-block">
+          <div class="passage-title-row">
+            <span class="level-pill" id="levelPill">A1 · CASE 1</span>
+            <h2 class="passage-title" id="puzzleTitle">The Three Pets</h2>
+          </div>
+          <div class="grammar-badge" id="grammarBadge"></div>
+        </div>
+      </div>
+
+      <!-- Compact Icon-Only Marker Toolbar + Sentence Spotlight -->
+      <div class="passage-toolbar">
+        <div class="marker-bar" role="toolbar" aria-label="Highlighting tools">
+          <!-- Yellow Marker -->
+          <button type="button" class="marker-icon-btn active" data-tool="yellow" aria-label="Yellow marker" data-tip="Yellow marker">
+            <span class="swatch-dot" style="background-color: #F5C22E;"></span>
+          </button>
+          <!-- Blue Marker -->
+          <button type="button" class="marker-icon-btn" data-tool="blue" aria-label="Blue marker" data-tip="Blue marker">
+            <span class="swatch-dot" style="background-color: #4EA8DE;"></span>
+          </button>
+          <!-- Pink Marker -->
+          <button type="button" class="marker-icon-btn" data-tool="pink" aria-label="Pink marker" data-tip="Pink marker">
+            <span class="swatch-dot" style="background-color: #E87298;"></span>
+          </button>
+          <!-- Eraser -->
+          <button type="button" class="marker-icon-btn" data-tool="eraser" aria-label="Eraser" data-tip="Eraser">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 20H7L3 16a1 1 0 0 1 0-1.41l9.59-9.59a2 2 0 0 1 2.82 0l5.59 5.59a2 2 0 0 1 0 2.82L15 20"></path>
+              <line x1="6.5" y1="11.5" x2="14.5" y2="19.5"></line>
+            </svg>
+          </button>
+
+          <span class="toolbar-divider" aria-hidden="true"></span>
+
+          <!-- Clear All Highlights -->
+          <button type="button" class="marker-icon-btn" id="clearHighlightsBtn" aria-label="Clear all highlights" data-tip="Clear all highlights">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
+
+          <!-- Teacher: Show Key Clues -->
+          <button type="button" class="marker-icon-btn" id="teacherCluesBtn" aria-label="Teacher: Show key clues" data-tip="Teacher: Show key clues">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7.5" cy="15.5" r="5.5"></circle>
+              <path d="M21 2l-9.6 9.6"></path>
+              <path d="M15.5 7.5l3 3L22 7l-3-3"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Sentence Spotlight Selector -->
+        <div class="spotlight-bar" role="group" aria-label="Sentence spotlight">
+          <button type="button" class="spotlight-btn active" data-spotlight="all">All</button>
+          <button type="button" class="spotlight-btn" data-spotlight="0">1</button>
+          <button type="button" class="spotlight-btn" data-spotlight="1">2</button>
+          <button type="button" class="spotlight-btn" data-spotlight="2">3</button>
+        </div>
+      </div>
+
+      <!-- 3-Sentence Passage Container -->
+      <div class="passage-body" id="passageContainer"></div>
+    </section>
+
+    <!-- Right: Questions Panel -->
+    <section class="questions-panel" aria-label="Questions">
+      <div class="questions-top-bar">
+        <h3 class="questions-heading">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span>Detective Questions</span>
+        </h3>
+        <button type="button" class="icon-btn" id="resetAnswersBtn" aria-label="Reset answers" data-tip="Reset answers">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <polyline points="3 3 3 8 8 8"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div id="questionsContainer" style="display: flex; flex-direction: column; gap: 0.9rem;"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         INLINE SVG ICONS
+         ====================================================================== */
+      const ICONS = {
+        sun: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`,
+        moon: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+        search: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
+        eye: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`,
+        eyeOff: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`
+      };
+
+      /* ======================================================================
+         COMPLETE 9-PUZZLE DATASET (A1, A2, B1 — 3 PUZZLES PER LEVEL)
+         Clues use exact sentence index (s: 0|1|2) + exact phrase strings so
+         the phrase-span matcher highlights cleanly with zero false positives.
+         ====================================================================== */
+      const DATA = {
+        A1: [
+          {
+            title: "The Three Pets",
+            grammar: "has / does not have · can · colors",
+            sentences: [
+              "An, Binh, and Chi have three pets: a cat, a dog, and a fish.",
+              "An’s pet can swim in water, and Binh does not have a dog.",
+              "The dog is brown, the cat is white, and the fish is orange."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 1, phrases: ["can swim in water", "does not have a dog"] },
+              { color: "blue", s: 0, phrases: ["An", "Binh", "Chi"] },
+              { color: "blue", s: 1, phrases: ["An’s", "Binh"] },
+              { color: "pink", s: 2, phrases: ["dog is brown", "cat is white", "fish is orange"] }
+            ],
+            questions: [
+              {
+                q: "Which pet does An have?",
+                clues: [{ s: 1, phrases: ["An’s pet can swim in water"] }],
+                answer: "A fish. Sentence 2 says An’s pet can swim in water."
+              },
+              {
+                q: "Who has the cat?",
+                clues: [{ s: 1, phrases: ["Binh does not have a dog"] }],
+                answer: "Binh. An has the fish, and Binh does not have a dog, so Binh has the cat."
+              },
+              {
+                q: "What color is Chi’s pet, and how do you know?",
+                clues: [
+                  { s: 1, phrases: ["does not have a dog"] },
+                  { s: 2, phrases: ["The dog is brown"] }
+                ],
+                answer: "Brown. An has the fish and Binh has the cat, so Chi has the dog, and Sentence 3 says the dog is brown."
+              }
+            ]
+          },
+          {
+            title: "Classroom Desks",
+            grammar: "Prepositions of place (between, next to, near, on) · There is",
+            sentences: [
+              "Three students—Lan, Minh, and Duc—sit in one row next to the window.",
+              "Minh sits between Lan and Duc, and Lan sits next to the door.",
+              "There is a green water bottle on the middle desk, and a red pencil case is on the desk near the door."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 1, phrases: ["between Lan and Duc", "next to the door"] },
+              { color: "blue", s: 2, phrases: ["middle desk", "desk near the door"] },
+              { color: "pink", s: 2, phrases: ["green water bottle", "red pencil case"] }
+            ],
+            questions: [
+              {
+                q: "Who sits at the middle desk?",
+                clues: [{ s: 1, phrases: ["Minh sits between Lan and Duc"] }],
+                answer: "Minh. Sitting between Lan and Duc means Minh is in the middle."
+              },
+              {
+                q: "What is on Minh’s desk?",
+                clues: [
+                  { s: 1, phrases: ["between"] },
+                  { s: 2, phrases: ["green water bottle on the middle desk"] }
+                ],
+                answer: "A green water bottle, because Minh sits at the middle desk."
+              },
+              {
+                q: "Whose red pencil case is near the door?",
+                clues: [
+                  { s: 1, phrases: ["Lan sits next to the door"] },
+                  { s: 2, phrases: ["red pencil case is on the desk near the door"] }
+                ],
+                answer: "Lan’s. Lan sits next to the door, where the red pencil case is."
+              }
+            ]
+          },
+          {
+            title: "The Fruit Basket",
+            grammar: "There are · numbers · Present Simple negation (does not like)",
+            sentences: [
+              "There are five apples and three bananas in a basket on the table.",
+              "Vy does not like apples, so she takes two bananas for her snack.",
+              "Her brother Huy eats two apples, and nobody else touches the basket."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["five apples", "three bananas"] },
+              { color: "blue", s: 1, phrases: ["does not like apples", "takes two bananas"] },
+              { color: "blue", s: 2, phrases: ["eats two apples"] },
+              { color: "pink", s: 2, phrases: ["nobody else touches"] }
+            ],
+            questions: [
+              {
+                q: "Why does Vy take bananas instead of apples?",
+                clues: [{ s: 1, phrases: ["Vy does not like apples"] }],
+                answer: "Because she does not like apples."
+              },
+              {
+                q: "How many bananas are left in the basket?",
+                clues: [
+                  { s: 0, phrases: ["three bananas"] },
+                  { s: 1, phrases: ["takes two bananas"] }
+                ],
+                answer: "One banana (3 bananas minus the 2 bananas Vy takes)."
+              },
+              {
+                q: "How many pieces of fruit are still in the basket now?",
+                clues: [
+                  { s: 0, phrases: ["five apples", "three bananas"] },
+                  { s: 1, phrases: ["two bananas"] },
+                  { s: 2, phrases: ["two apples", "nobody else"] }
+                ],
+                answer: "Four pieces of fruit: 3 apples (5 − 2) and 1 banana (3 − 2)."
+              }
+            ]
+          }
+        ],
+
+        A2: [
+          {
+            title: "The School Bag Lineup",
+            grammar: "Comparatives & Superlatives · Possessive 's · \"the other\"",
+            sentences: [
+              "Nam, Linh, and Mai put their school bags in a line next to the classroom door.",
+              "Linh’s bag is heavier than Nam’s bag, and Mai’s bag is lighter than Nam’s bag.",
+              "The heaviest bag is blue, the lightest bag is red, and the other bag is green."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 1, phrases: ["heavier than", "lighter than"] },
+              { color: "blue", s: 2, phrases: ["heaviest bag is blue", "lightest bag is red"] },
+              { color: "pink", s: 2, phrases: ["the other bag is green"] }
+            ],
+            questions: [
+              {
+                q: "Whose bag is the heaviest?",
+                clues: [{ s: 1, phrases: ["Linh’s bag is heavier than Nam’s", "Mai’s bag is lighter than Nam’s"] }],
+                answer: "Linh’s bag. It is heavier than Nam’s, and Mai’s is lighter than Nam’s (Linh > Nam > Mai)."
+              },
+              {
+                q: "What color is Mai’s bag?",
+                clues: [
+                  { s: 1, phrases: ["Mai’s bag is lighter than Nam’s"] },
+                  { s: 2, phrases: ["the lightest bag is red"] }
+                ],
+                answer: "Red. Mai’s bag is the lightest, and the lightest bag is red."
+              },
+              {
+                q: "What color is Nam’s bag, and how do you know?",
+                clues: [
+                  { s: 1, phrases: ["heavier than Nam’s", "lighter than Nam’s"] },
+                  { s: 2, phrases: ["the other bag is green"] }
+                ],
+                answer: "Green. Nam’s bag is in the middle (neither heaviest nor lightest), so it is “the other bag.”"
+              }
+            ]
+          },
+          {
+            title: "Khoa’s Tuesday Plan",
+            grammar: "either...or · Past Simple negation · because · Present Simple schedule",
+            sentences: [
+              "Every Tuesday afternoon, Khoa has either a football match, a piano lesson, or an English club meeting.",
+              "Today is Tuesday, and Khoa did not bring his sports shoes or his music books to school.",
+              "However, his English dictionary is inside his backpack because his activity starts right after school at 4:30 PM."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["either", "football match", "piano lesson", "English club meeting"] },
+              { color: "blue", s: 1, phrases: ["did not bring", "sports shoes", "music books"] },
+              { color: "pink", s: 2, phrases: ["English dictionary", "because", "starts", "4:30 PM"] }
+            ],
+            questions: [
+              {
+                q: "Which activity is Khoa going to do today?",
+                clues: [
+                  { s: 1, phrases: ["did not bring his sports shoes or his music books"] },
+                  { s: 2, phrases: ["his English dictionary is inside his backpack"] }
+                ],
+                answer: "The English club meeting. He left his football and piano gear at home and brought his English dictionary."
+              },
+              {
+                q: "Why can’t Khoa have his piano lesson today?",
+                clues: [{ s: 1, phrases: ["did not bring", "his music books"] }],
+                answer: "Because he did not bring his music books to school."
+              },
+              {
+                q: "What time does Khoa’s activity begin?",
+                clues: [{ s: 2, phrases: ["starts right after school at 4:30 PM"] }],
+                answer: "At 4:30 PM, right after school."
+              }
+            ]
+          },
+          {
+            title: "The Missing Cupcake",
+            grammar: "Time clauses (before, when) · there was · quantifiers · nobody / any",
+            sentences: [
+              "Mom put four cupcakes on the kitchen table before she went to work, and only Dad, Tom, and Anna stayed at home.",
+              "At lunchtime, Tom ate one cupcake, and Anna gave one cupcake to her best friend.",
+              "When Mom came home, there was only one cupcake left on the plate, and nobody opened the door for any visitors."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["four cupcakes"] },
+              { color: "yellow", s: 1, phrases: ["one cupcake"] },
+              { color: "yellow", s: 2, phrases: ["only one cupcake left"] },
+              { color: "blue", s: 0, phrases: ["only Dad, Tom, and Anna stayed at home"] },
+              { color: "pink", s: 2, phrases: ["nobody opened the door for any visitors"] }
+            ],
+            questions: [
+              {
+                q: "How many cupcakes were on the table in the morning?",
+                clues: [{ s: 0, phrases: ["four cupcakes", "before she went to work"] }],
+                answer: "Four cupcakes."
+              },
+              {
+                q: "How many cupcakes did Tom and Anna take in total?",
+                clues: [{ s: 1, phrases: ["Tom ate one cupcake", "Anna gave one cupcake"] }],
+                answer: "Two cupcakes (1 eaten by Tom + 1 given away by Anna = 2 taken, so 2 should remain)."
+              },
+              {
+                q: "Who probably ate the missing cupcake, and why?",
+                clues: [
+                  { s: 0, phrases: ["only Dad, Tom, and Anna stayed at home"] },
+                  { s: 2, phrases: ["only one cupcake left", "nobody opened the door for any visitors"] }
+                ],
+                answer: "Dad. Only Dad, Tom, and Anna were home, Tom and Anna took 2, 1 was left, and nobody let any visitors inside."
+              }
+            ]
+          }
+        ],
+
+        B1: [
+          {
+            title: "The Canteen Witness",
+            grammar: "Past Continuous vs. Past Simple (while, when) · Although · deduction",
+            sentences: [
+              "When the school trophy disappeared from the glass case at 4:15 PM, only three students—Huy, Trang, and Phong—were in the corridor.",
+              "While Trang was buying a sandwich at the counter around the corner, Phong was sitting directly under the library camera with his teacher.",
+              "Although Huy claimed he saw Trang near the trophy case at 4:15 PM, the video showed that she never left the counter and only one student approached the case."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["only three students—Huy, Trang, and Phong"] },
+              { color: "blue", s: 1, phrases: ["was buying a sandwich", "was sitting directly under the library camera with his teacher"] },
+              { color: "pink", s: 2, phrases: ["Although Huy claimed", "never left the counter", "only one student approached"] }
+            ],
+            questions: [
+              {
+                q: "Why must Huy’s story be false?",
+                clues: [{ s: 2, phrases: ["Huy claimed he saw Trang near the trophy case", "the video showed that she never left the counter"] }],
+                answer: "Huy claimed he saw Trang near the trophy case at 4:15 PM, but the video proved she never left the counter."
+              },
+              {
+                q: "Why can’t Phong be the student who took the trophy?",
+                clues: [{ s: 1, phrases: ["Phong was sitting directly under the library camera with his teacher"] }],
+                answer: "Because he was sitting directly under the library camera with his teacher at that exact time."
+              },
+              {
+                q: "Who must have approached the trophy case, and what proves it?",
+                clues: [
+                  { s: 0, phrases: ["only three students"] },
+                  { s: 1, phrases: ["under the library camera"] },
+                  { s: 2, phrases: ["never left the counter", "only one student approached"] }
+                ],
+                answer: "Huy. Only three students were in the corridor, both Trang and Phong have solid alibis, and Huy lied to shift blame onto Trang."
+              }
+            ]
+          },
+          {
+            title: "The Locked Science Lab",
+            grammar: "First Conditional (if...will) · unless · passive & sequence",
+            sentences: [
+              "The red door of the science lab will not open unless the green switch is turned off first.",
+              "If anyone turns off the green switch before removing the blue battery, the alarm will immediately ring and lock all the exits.",
+              "Right now, the blue battery is still inside the control box, and the students have not touched anything yet."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["will not open unless", "green switch is turned off first"] },
+              { color: "blue", s: 1, phrases: ["If anyone turns off", "before removing the blue battery", "alarm will immediately ring"] },
+              { color: "pink", s: 2, phrases: ["blue battery is still inside"] }
+            ],
+            questions: [
+              {
+                q: "What will happen if the students turn off the green switch right now?",
+                clues: [
+                  { s: 1, phrases: ["turns off the green switch before removing the blue battery", "alarm will immediately ring and lock all the exits"] },
+                  { s: 2, phrases: ["blue battery is still inside"] }
+                ],
+                answer: "The alarm will immediately ring and lock all the exits, because the blue battery is still inside the control box."
+              },
+              {
+                q: "What must the students do FIRST before touching the green switch?",
+                clues: [{ s: 1, phrases: ["before removing the blue battery"] }],
+                answer: "They must remove the blue battery from the control box first."
+              },
+              {
+                q: "What is the exact 3-step order to open the red door safely?",
+                clues: [
+                  { s: 0, phrases: ["red door", "unless the green switch is turned off first"] },
+                  { s: 1, phrases: ["before removing the blue battery"] }
+                ],
+                answer: "1) Remove the blue battery, 2) turn off the green switch, and 3) open the red door."
+              }
+            ]
+          },
+          {
+            title: "The Delayed Bus to Da Lat",
+            grammar: "Past Perfect (had already left) · By the time · neither...nor",
+            sentences: [
+              "By the time Minh arrived at the bus station at 6:40 AM, the express bus had already left ten minutes earlier.",
+              "Because neither the 7:00 AM bus nor the 7:30 AM bus had any empty seats, the ticket clerk told him to wait for the next coach, which leaves every thirty minutes.",
+              "Minh checked his watch after buying his ticket and realized he still had more than an hour to wait before boarding."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["arrived", "6:40 AM", "had already left ten minutes earlier"] },
+              { color: "blue", s: 1, phrases: ["neither the 7:00 AM bus nor the 7:30 AM bus had any empty seats"] },
+              { color: "pink", s: 1, phrases: ["leaves every thirty minutes"] },
+              { color: "pink", s: 2, phrases: ["more than an hour to wait"] }
+            ],
+            questions: [
+              {
+                q: "What time did the express bus leave the station?",
+                clues: [{ s: 0, phrases: ["6:40 AM", "had already left ten minutes earlier"] }],
+                answer: "At 6:30 AM. Minh arrived at 6:40 AM, and the bus had already left ten minutes earlier."
+              },
+              {
+                q: "Why couldn’t Minh take the 7:00 AM or 7:30 AM bus?",
+                clues: [{ s: 1, phrases: ["neither the 7:00 AM bus nor the 7:30 AM bus had any empty seats"] }],
+                answer: "Because neither of those buses had any empty seats."
+              },
+              {
+                q: "What time is Minh’s new bus scheduled to leave, and how do you know?",
+                clues: [
+                  { s: 1, phrases: ["7:30 AM", "leaves every thirty minutes"] },
+                  { s: 2, phrases: ["more than an hour to wait"] }
+                ],
+                answer: "At 8:00 AM. Coaches depart every 30 minutes, both 7:00 AM and 7:30 AM were full, and 8:00 AM is over an hour after 6:40 AM."
+              }
+            ]
+          }
+        ]
+      };
+
+      /* ======================================================================
+         TOKENIZER & EXACT PHRASE-SPAN MATCHING ENGINE
+         Splits text into word tokens & non-word separators (spaces, em-dashes,
+         punctuation) so every word is clickable and multi-word phrases match
+         exact contiguous word sequences with zero off-by-one errors.
+         ====================================================================== */
+      function normalizeWord(str) {
+        return str.replace(/[’']/g, "'").toLowerCase();
+      }
+
+      function tokenizeSentence(sentence) {
+        // Matches word tokens (letters, digits, apostrophes, colons inside times like 4:30)
+        // vs everything else (spaces, punctuation, em-dashes)
+        const regex = /([A-Za-z0-9]+(?:[’':-][A-Za-z0-9]+)*)|([^A-Za-z0-9]+)/g;
+        const segments = [];
+        const wordTokens = [];
+        let match;
+
+        while ((match = regex.exec(sentence)) !== null) {
+          if (match[1]) {
+            const wordIndex = wordTokens.length;
+            const tokenObj = {
+              type: "word",
+              text: match[1],
+              norm: normalizeWord(match[1]),
+              wordIndex
+            };
+            segments.push(tokenObj);
+            wordTokens.push(tokenObj);
+          } else {
+            segments.push({ type: "sep", text: match[2] });
+          }
+        }
+        return { segments, wordTokens };
+      }
+
+      function extractPhraseWords(phrase) {
+        const regex = /[A-Za-z0-9]+(?:[’':-][A-Za-z0-9]+)*/g;
+        const matches = phrase.match(regex);
+        return matches ? matches.map(normalizeWord) : [];
+      }
+
+      function findPhraseMatches(wordTokens, phrase) {
+        const target = extractPhraseWords(phrase);
+        const matchedIndices = [];
+        if (target.length === 0) return matchedIndices;
+
+        for (let i = 0; i <= wordTokens.length - target.length; i++) {
+          let allMatch = true;
+          for (let j = 0; j < target.length; j++) {
+            if (wordTokens[i + j].norm !== target[j]) {
+              allMatch = false;
+              break;
+            }
+          }
+          if (allMatch) {
+            for (let j = 0; j < target.length; j++) {
+              matchedIndices.push(i + j);
+            }
+          }
+        }
+        return matchedIndices;
+      }
+
+      /* ======================================================================
+         STATE MANAGEMENT
+         ====================================================================== */
+      const state = {
+        theme: "light",
+        level: "A1",
+        puzzleIndex: 0,
+        activeTool: "yellow", // 'yellow' | 'blue' | 'pink' | 'eraser'
+        activeStudent: 0,     // 0..5
+        spotlight: "all",     // 'all' | 0 | 1 | 2
+        manualHighlights: {}, // key: `${sIdx}-${wIdx}` -> 'yellow' | 'blue' | 'pink'
+        teacherCluesOn: false,
+        activeClueQ: null,    // null | 0 | 1 | 2
+        revealedAnswers: [false, false, false]
+      };
+
+      function getCurrentPuzzle() {
+        return DATA[state.level][state.puzzleIndex];
+      }
+
+      function resetPuzzleSessionState() {
+        state.spotlight = "all";
+        state.manualHighlights = {};
+        state.teacherCluesOn = false;
+        state.activeClueQ = null;
+        state.revealedAnswers = [false, false, false];
+      }
+
+      /* ======================================================================
+         DOM ELEMENTS
+         ====================================================================== */
+      const htmlEl = document.documentElement;
+      const levelBtns = document.querySelectorAll(".level-btn");
+      const studentChips = document.querySelectorAll(".student-chip");
+      const nextStudentBtn = document.getElementById("nextStudentBtn");
+      const randomStudentBtn = document.getElementById("randomStudentBtn");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+
+      const puzzleTabsContainer = document.getElementById("puzzleTabsContainer");
+      const levelPill = document.getElementById("levelPill");
+      const puzzleTitle = document.getElementById("puzzleTitle");
+      const grammarBadge = document.getElementById("grammarBadge");
+
+      const markerToolBtns = document.querySelectorAll(".marker-icon-btn[data-tool]");
+      const clearHighlightsBtn = document.getElementById("clearHighlightsBtn");
+      const teacherCluesBtn = document.getElementById("teacherCluesBtn");
+      const spotlightBtns = document.querySelectorAll(".spotlight-btn");
+
+      const passageContainer = document.getElementById("passageContainer");
+      const questionsContainer = document.getElementById("questionsContainer");
+      const resetAnswersBtn = document.getElementById("resetAnswersBtn");
+
+      /* ======================================================================
+         THEME PERSISTENCE (Default: Light Mode)
+         ====================================================================== */
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem("lrd-theme");
+          if (saved === "dark" || saved === "light") {
+            state.theme = saved;
+          }
+        } catch (_) {
+          state.theme = "light";
+        }
+        applyTheme();
+      }
+
+      function applyTheme() {
+        htmlEl.setAttribute("data-theme", state.theme);
+        if (state.theme === "dark") {
+          themeToggleBtn.innerHTML = ICONS.sun;
+          themeToggleBtn.setAttribute("aria-label", "Switch to light mode");
+          themeToggleBtn.setAttribute("data-tip", "Switch to light mode");
+        } else {
+          themeToggleBtn.innerHTML = ICONS.moon;
+          themeToggleBtn.setAttribute("aria-label", "Switch to dark mode");
+          themeToggleBtn.setAttribute("data-tip", "Switch to dark mode");
+        }
+      }
+
+      /* ======================================================================
+         COMPUTE ACTIVE CLUE MAPS (Teacher Key Clues + Active Question Clue)
+         ====================================================================== */
+      function computeHighlightMaps(puzzle, tokenizedSentences) {
+        const teacherMap = {}; // `${sIdx}-${wIdx}` -> color
+        const questionClueSet = new Set(); // `${sIdx}-${wIdx}`
+
+        if (state.teacherCluesOn) {
+          puzzle.teacherClues.forEach((group) => {
+            const tokens = tokenizedSentences[group.s].wordTokens;
+            group.phrases.forEach((phrase) => {
+              const indices = findPhraseMatches(tokens, phrase);
+              indices.forEach((wIdx) => {
+                teacherMap[`${group.s}-${wIdx}`] = group.color;
+              });
+            });
+          });
+        }
+
+        if (state.activeClueQ !== null) {
+          const qItem = puzzle.questions[state.activeClueQ];
+          qItem.clues.forEach((clueGroup) => {
+            const tokens = tokenizedSentences[clueGroup.s].wordTokens;
+            clueGroup.phrases.forEach((phrase) => {
+              const indices = findPhraseMatches(tokens, phrase);
+              indices.forEach((wIdx) => {
+                questionClueSet.add(`${clueGroup.s}-${wIdx}`);
+              });
+            });
+          });
+        }
+
+        return { teacherMap, questionClueSet };
+      }
+
+      /* ======================================================================
+         RENDERING FUNCTIONS
+         ====================================================================== */
+      function renderAll() {
+        renderLevelAndPuzzleTabs();
+        renderToolbarStates();
+        renderPassage();
+        renderQuestions();
+      }
+
+      function renderLevelAndPuzzleTabs() {
+        levelBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.level === state.level);
+        });
+
+        const puzzles = DATA[state.level];
+        puzzleTabsContainer.innerHTML = "";
+        puzzles.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `puzzle-tab${idx === state.puzzleIndex ? " active" : ""}`;
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(idx === state.puzzleIndex));
+          btn.innerHTML = `<span class="puzzle-num">${idx + 1}</span><span>${p.title}</span>`;
+          btn.addEventListener("click", () => {
+            if (state.puzzleIndex !== idx) {
+              state.puzzleIndex = idx;
+              resetPuzzleSessionState();
+              renderAll();
+            }
+          });
+          puzzleTabsContainer.appendChild(btn);
+        });
+
+        const current = getCurrentPuzzle();
+        levelPill.textContent = `${state.level} · CASE ${state.puzzleIndex + 1}`;
+        puzzleTitle.textContent = current.title;
+        grammarBadge.innerHTML = `<strong>Grammar:</strong> ${current.grammar}`;
+      }
+
+      function renderToolbarStates() {
+        markerToolBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tool === state.activeTool);
+        });
+
+        teacherCluesBtn.classList.toggle("key-active", state.teacherCluesOn);
+        teacherCluesBtn.setAttribute(
+          "data-tip",
+          state.teacherCluesOn ? "Teacher: Hide key clues" : "Teacher: Show key clues"
+        );
+
+        spotlightBtns.forEach((btn) => {
+          const val = btn.dataset.spotlight;
+          const isMatch =
+            (val === "all" && state.spotlight === "all") ||
+            (val !== "all" && Number(val) === state.spotlight);
+          btn.classList.toggle("active", isMatch);
+        });
+      }
+
+      function renderPassage() {
+        const puzzle = getCurrentPuzzle();
+        const tokenizedSentences = puzzle.sentences.map(tokenizeSentence);
+        const { teacherMap, questionClueSet } = computeHighlightMaps(puzzle, tokenizedSentences);
+
+        passageContainer.innerHTML = "";
+
+        tokenizedSentences.forEach((parsed, sIdx) => {
+          const row = document.createElement("div");
+          row.className = "sentence-row";
+
+          if (state.spotlight !== "all") {
+            if (state.spotlight === sIdx) {
+              row.classList.add("spotlighted");
+            } else {
+              row.classList.add("dimmed");
+            }
+          }
+
+          const badge = document.createElement("button");
+          badge.type = "button";
+          badge.className = "sentence-badge";
+          badge.textContent = String(sIdx + 1);
+          badge.setAttribute("aria-label", `Spotlight sentence ${sIdx + 1}`);
+          badge.setAttribute("data-tip", `Spotlight sentence ${sIdx + 1}`);
+          badge.addEventListener("click", () => {
+            state.spotlight = state.spotlight === sIdx ? "all" : sIdx;
+            renderToolbarStates();
+            renderPassage();
+          });
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "sentence-text";
+
+          parsed.segments.forEach((seg) => {
+            if (seg.type === "sep") {
+              const sepSpan = document.createElement("span");
+              sepSpan.className = "punct-token";
+              sepSpan.textContent = seg.text;
+              textWrap.appendChild(sepSpan);
+            } else {
+              const key = `${sIdx}-${seg.wordIndex}`;
+              const wordSpan = document.createElement("span");
+              wordSpan.className = "word-token";
+              wordSpan.textContent = seg.text;
+              wordSpan.setAttribute("role", "button");
+              wordSpan.setAttribute("tabindex", "0");
+
+              // Layer 1: Manual marker or Teacher Key Clue color
+              const color = state.manualHighlights[key] || teacherMap[key];
+              if (color) {
+                wordSpan.classList.add(`hl-${color}`);
+              }
+
+              // Layer 2: Distinct Question Clue underline + glow
+              if (questionClueSet.has(key)) {
+                wordSpan.classList.add("q-clue");
+              }
+
+              const toggleWordHighlight = () => {
+                if (state.activeTool === "eraser") {
+                  delete state.manualHighlights[key];
+                } else if (state.manualHighlights[key] === state.activeTool) {
+                  delete state.manualHighlights[key];
+                } else {
+                  state.manualHighlights[key] = state.activeTool;
+                }
+                renderPassage();
+              };
+
+              wordSpan.addEventListener("click", toggleWordHighlight);
+              wordSpan.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  toggleWordHighlight();
+                }
+              });
+
+              textWrap.appendChild(wordSpan);
+            }
+          });
+
+          row.appendChild(badge);
+          row.appendChild(textWrap);
+          passageContainer.appendChild(row);
+        });
+      }
+
+      function renderQuestions() {
+        const puzzle = getCurrentPuzzle();
+        questionsContainer.innerHTML = "";
+
+        puzzle.questions.forEach((item, qIdx) => {
+          const isClueOn = state.activeClueQ === qIdx;
+          const isRevealed = state.revealedAnswers[qIdx];
+
+          const card = document.createElement("article");
+          card.className = "question-card";
+          if (isClueOn) card.classList.add("clue-active");
+          if (isRevealed) card.classList.add("answered");
+
+          const row = document.createElement("div");
+          row.className = "question-row";
+
+          const left = document.createElement("div");
+          left.className = "question-left";
+
+          const qBadge = document.createElement("span");
+          qBadge.className = "q-badge";
+          qBadge.textContent = `Q${qIdx + 1}`;
+
+          const qText = document.createElement("p");
+          qText.className = "q-text";
+          qText.textContent = item.q;
+
+          left.appendChild(qBadge);
+          left.appendChild(qText);
+
+          // Icon-only action buttons (NO text)
+          const actions = document.createElement("div");
+          actions.className = "q-actions";
+
+          const clueBtn = document.createElement("button");
+          clueBtn.type = "button";
+          clueBtn.className = `q-icon-btn${isClueOn ? " clue-on" : ""}`;
+          clueBtn.innerHTML = ICONS.search;
+          clueBtn.setAttribute("aria-label", isClueOn ? "Hide clue in text" : "Show clue in text");
+          clueBtn.setAttribute("data-tip", isClueOn ? "Hide clue in text" : "Show clue in text");
+          clueBtn.addEventListener("click", () => {
+            state.activeClueQ = isClueOn ? null : qIdx;
+            if (state.activeClueQ !== null) {
+              state.spotlight = "all";
+            }
+            renderToolbarStates();
+            renderPassage();
+            renderQuestions();
+          });
+
+          const revealBtn = document.createElement("button");
+          revealBtn.type = "button";
+          revealBtn.className = `q-icon-btn${isRevealed ? " ans-on" : ""}`;
+          revealBtn.innerHTML = isRevealed ? ICONS.eyeOff : ICONS.eye;
+          revealBtn.setAttribute("aria-label", isRevealed ? "Hide answer" : "Reveal answer");
+          revealBtn.setAttribute("data-tip", isRevealed ? "Hide answer" : "Reveal answer");
+          revealBtn.addEventListener("click", () => {
+            state.revealedAnswers[qIdx] = !state.revealedAnswers[qIdx];
+            renderQuestions();
+          });
+
+          actions.appendChild(clueBtn);
+          actions.appendChild(revealBtn);
+
+          row.appendChild(left);
+          row.appendChild(actions);
+
+          // Smooth Answer Drawer
+          const drawer = document.createElement("div");
+          drawer.className = `answer-drawer${isRevealed ? " open" : ""}`;
+
+          const inner = document.createElement("div");
+          inner.className = "answer-drawer-inner";
+
+          const box = document.createElement("div");
+          box.className = "answer-box";
+          box.textContent = item.answer;
+
+          inner.appendChild(box);
+          drawer.appendChild(inner);
+
+          card.appendChild(row);
+          card.appendChild(drawer);
+          questionsContainer.appendChild(card);
+        });
+      }
+
+      /* ======================================================================
+         EVENT LISTENERS
+         ====================================================================== */
+      // Level Tabs (A1, A2, B1)
+      levelBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextLevel = btn.dataset.level;
+          if (nextLevel !== state.level) {
+            state.level = nextLevel;
+            state.puzzleIndex = 0;
+            resetPuzzleSessionState();
+            renderAll();
+          }
+        });
+      });
+
+      // Student Turn Picker
+      function setActiveStudent(index) {
+        state.activeStudent = index;
+        studentChips.forEach((chip, idx) => {
+          chip.classList.toggle("active", idx === index);
+        });
+      }
+
+      studentChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          setActiveStudent(Number(chip.dataset.student));
+        });
+      });
+
+      nextStudentBtn.addEventListener("click", () => {
+        setActiveStudent((state.activeStudent + 1) % 6);
+      });
+
+      randomStudentBtn.addEventListener("click", () => {
+        let rand = Math.floor(Math.random() * 6);
+        if (rand === state.activeStudent) rand = (rand + 1) % 6;
+        setActiveStudent(rand);
+      });
+
+      // Theme Toggle
+      themeToggleBtn.addEventListener("click", () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        try {
+          localStorage.setItem("lrd-theme", state.theme);
+        } catch (_) {}
+        applyTheme();
+      });
+
+      // Marker Tools
+      markerToolBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTool = btn.dataset.tool;
+          renderToolbarStates();
+        });
+      });
+
+      // Clear All Highlights
+      clearHighlightsBtn.addEventListener("click", () => {
+        state.manualHighlights = {};
+        state.teacherCluesOn = false;
+        state.activeClueQ = null;
+        renderToolbarStates();
+        renderPassage();
+        renderQuestions();
+      });
+
+      // Teacher: Show Key Clues
+      teacherCluesBtn.addEventListener("click", () => {
+        state.teacherCluesOn = !state.teacherCluesOn;
+        if (state.teacherCluesOn) {
+          state.spotlight = "all";
+        }
+        renderToolbarStates();
+        renderPassage();
+      });
+
+      // Sentence Spotlight
+      spotlightBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.spotlight;
+          state.spotlight = val === "all" ? "all" : Number(val);
+          renderToolbarStates();
+          renderPassage();
+        });
+      });
+
+      // Reset Answers
+      resetAnswersBtn.addEventListener("click", () => {
+        state.revealedAnswers = [false, false, false];
+        state.activeClueQ = null;
+        renderPassage();
+        renderQuestions();
+      });
+
+      // Keyboard Shortcuts: 1, 2, 3 to switch puzzles within current level
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        if (e.key === "1" || e.key === "2" || e.key === "3") {
+          const idx = Number(e.key) - 1;
+          if (idx !== state.puzzleIndex) {
+            state.puzzleIndex = idx;
+            resetPuzzleSessionState();
+            renderAll();
+          }
+        }
+      });
+
+      // Initialize
+      initTheme();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

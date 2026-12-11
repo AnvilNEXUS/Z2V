@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logic Reading Detective — A1 · A2 · B1</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME PALETTES (PARCHMENT-GOLDENROD LIGHT / OBSIDIAN DARK)
+       ========================================================================== */
+    :root {
+      /* Light Mode: Warm Parchment to Goldenrod */
+      --bg-page-top: #F5E9C8;
+      --bg-page-bottom: #E8D196;
+      --bg-card: #FCF7E8;
+      --bg-surface: #F3E5BE;
+      --bg-surface-hover: #EBD8A5;
+      --bg-input: #FFFDF5;
+
+      --text-primary: #261D11;
+      --text-secondary: #4D3D26;
+      --text-muted: #766142;
+
+      --border-main: #DCC58C;
+      --border-strong: #C5A75E;
+
+      --accent-primary: #A6630C;
+      --accent-primary-hover: #8A5108;
+      --accent-primary-soft: rgba(166, 99, 12, 0.14);
+      --accent-primary-ring: rgba(166, 99, 12, 0.30);
+
+      --accent-teal: #0F766E;
+      --accent-teal-hover: #0B5E58;
+      --accent-teal-soft: rgba(15, 118, 110, 0.13);
+
+      /* Highlight Markers */
+      --hl-yellow-bg: #FDE047;
+      --hl-yellow-text: #261D11;
+      --hl-yellow-border: #CA8A04;
+
+      --hl-blue-bg: #BAE6FD;
+      --hl-blue-text: #0C4A6E;
+      --hl-blue-border: #0284C7;
+
+      --hl-pink-bg: #FBCFE8;
+      --hl-pink-text: #831843;
+      --hl-pink-border: #DB2777;
+
+      --clue-focus-bg: rgba(15, 118, 110, 0.22);
+      --clue-focus-ring: #0F766E;
+
+      --shadow-card: 0 8px 24px rgba(84, 57, 15, 0.10);
+      --shadow-soft: 0 2px 8px rgba(84, 57, 15, 0.08);
+      --tooltip-bg: #261D11;
+      --tooltip-text: #FCF7E8;
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode: Warm Obsidian & Burnished Gold */
+      --bg-page-top: #171410;
+      --bg-page-bottom: #211C15;
+      --bg-card: #262018;
+      --bg-surface: #322A1F;
+      --bg-surface-hover: #3F3527;
+      --bg-input: #1E1913;
+
+      --text-primary: #F6EDD8;
+      --text-secondary: #D9C9A8;
+      --text-muted: #A69574;
+
+      --border-main: #443929;
+      --border-strong: #61513B;
+
+      --accent-primary: #E8A838;
+      --accent-primary-hover: #F2BA54;
+      --accent-primary-soft: rgba(232, 168, 56, 0.18);
+      --accent-primary-ring: rgba(232, 168, 56, 0.34);
+
+      --accent-teal: #2DD4BF;
+      --accent-teal-hover: #5EEAD4;
+      --accent-teal-soft: rgba(45, 212, 191, 0.15);
+
+      --hl-yellow-bg: rgba(250, 204, 21, 0.34);
+      --hl-yellow-text: #FEF9C3;
+      --hl-yellow-border: #FACC15;
+
+      --hl-blue-bg: rgba(56, 189, 248, 0.30);
+      --hl-blue-text: #E0F2FE;
+      --hl-blue-border: #38BDF8;
+
+      --hl-pink-bg: rgba(244, 114, 182, 0.30);
+      --hl-pink-text: #FCE7F3;
+      --hl-pink-border: #F472B6;
+
+      --clue-focus-bg: rgba(45, 212, 191, 0.25);
+      --clue-focus-ring: #2DD4BF;
+
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
+      --shadow-soft: 0 3px 10px rgba(0, 0, 0, 0.28);
+      --tooltip-bg: #F6EDD8;
+      --tooltip-text: #1A1510;
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--bg-page-top) 0%, var(--bg-page-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2.5px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.9rem 1.15rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    /* ==========================================================================
+       3. HOVER TOOLTIPS FOR ICON-ONLY CONTROLS
+       ========================================================================== */
+    [data-tip] {
+      position: relative;
+    }
+
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background-color: var(--tooltip-bg);
+      color: var(--tooltip-text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.34rem 0.6rem;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+      z-index: 120;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    [data-tip]:hover::after,
+    [data-tip]:focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Place header tooltips below buttons so they never clip at top of viewport */
+    .top-header [data-tip]::after {
+      bottom: auto;
+      top: calc(100% + 8px);
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    .top-header [data-tip]:hover::after,
+    .top-header [data-tip]:focus-visible::after {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       4. TOP HEADER BAR (BRAND, LEVEL TABS, STUDENT PICKER, THEME & SETTINGS)
+       ========================================================================== */
+    .top-header {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 18px;
+      padding: 0.7rem 1rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
+      color: #FFFDF7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .brand-badge {
+      color: #1A140C;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* CEFR Level Segmented Control */
+    .level-tabs {
+      display: inline-flex;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: 12px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .level-btn {
+      padding: 0.42rem 0.9rem;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .level-btn:hover {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .level-btn.active {
+      background-color: var(--accent-primary);
+      color: #FFFDF8;
+      box-shadow: var(--shadow-soft);
+    }
+
+    [data-theme="dark"] .level-btn.active {
+      color: #1A140C;
+    }
+
+    /* Student Turn Picker */
+    .student-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: 12px;
+      padding: 0.22rem 0.35rem;
+    }
+
+    .student-chip {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 0.42rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .student-chip:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .student-chip.active {
+      background-color: var(--accent-teal);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.3);
+    }
+
+    [data-theme="dark"] .student-chip.active {
+      color: #10201E;
+    }
+
+    .bar-divider {
+      width: 1.5px;
+      height: 22px;
+      background-color: var(--border-main);
+      margin: 0 0.15rem;
+    }
+
+    /* Icon-Only Buttons */
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.compact {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border-color: transparent;
+      background-color: transparent;
+    }
+
+    .icon-btn.compact:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-main);
+    }
+
+    .icon-btn.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--accent-primary-ring);
+    }
+
+    [data-theme="dark"] .icon-btn.active {
+      color: #1A140C;
+    }
+
+    .icon-btn.teal-active {
+      background-color: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .icon-btn.teal-active {
+      color: #0D1F1D;
+    }
+
+    /* ==========================================================================
+       5. SUB-NAV (PUZZLE CASE SELECTOR + KEYBOARD SHORTCUT LEGEND)
+       ========================================================================== */
+    .sub-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .puzzle-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .puzzle-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 12px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .puzzle-tab:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .puzzle-tab.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFDF7;
+    }
+
+    [data-theme="dark"] .puzzle-tab.active {
+      color: #1A140C;
+    }
+
+    .puzzle-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background-color: rgba(0, 0, 0, 0.10);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .puzzle-tab.active .puzzle-num {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    [data-theme="dark"] .puzzle-tab.active .puzzle-num {
+      background-color: rgba(0, 0, 0, 0.22);
+    }
+
+    .kbd-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kbd-pill {
+      padding: 0.16rem 0.48rem;
+      border-radius: 6px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       6. MAIN 2-COLUMN WORKSPACE
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 20px;
+      padding: 1.2rem 1.35rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .case-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .grammar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+      padding: 0.24rem 0.68rem;
+      border-radius: 999px;
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       7. ICON-ONLY MARKER TOOLBAR & SENTENCE SPOTLIGHT
+       ========================================================================== */
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+    }
+
+    .marker-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .swatch-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid var(--border-main);
+      background-color: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swatch-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(0, 0, 0, 0.16);
+    }
+
+    .swatch-dot.yellow { background-color: #FDE047; border-color: #CA8A04; }
+    .swatch-dot.blue   { background-color: #7DD3FC; border-color: #0284C7; }
+    .swatch-dot.pink   { background-color: #F9A8D4; border-color: #DB2777; }
+
+    .swatch-btn.active {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-primary-ring);
+      background-color: var(--bg-input);
+    }
+
+    /* Spotlight Control */
+    .spotlight-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 10px;
+      padding: 0.18rem;
+    }
+
+    .spotlight-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 0.5rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .spotlight-btn:hover {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .spotlight-btn.active {
+      background-color: var(--accent-primary);
+      color: #FFFDF7;
+    }
+
+    [data-theme="dark"] .spotlight-btn.active {
+      color: #1A140C;
+    }
+
+    /* ==========================================================================
+       8. INTERACTIVE PASSAGE & WORD TOKENS
+       ========================================================================== */
+    .passage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .sentence-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      padding: 0.85rem 0.95rem;
+      border-radius: 14px;
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-main);
+      transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sentence-row.dimmed {
+      opacity: 0.22;
+      filter: blur(0.6px);
+      pointer-events: none;
+    }
+
+    .sentence-row.spotlighted {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-primary-soft);
+    }
+
+    .sentence-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.25rem;
+    }
+
+    .sentence-text {
+      font-size: clamp(1.3rem, 2.05vw, 1.72rem);
+      line-height: 1.72;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: -0.008em;
+      user-select: none;
+    }
+
+    .word-token {
+      display: inline;
+      padding: 0.08em 0.16em;
+      margin: 0 -0.02em;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+    }
+
+    .word-token:hover {
+      background-color: var(--accent-primary-soft);
+    }
+
+    /* Manual or Teacher Highlights */
+    .word-token.hl-yellow {
+      background-color: var(--hl-yellow-bg);
+      color: var(--hl-yellow-text);
+      box-shadow: inset 0 -2px 0 var(--hl-yellow-border);
+    }
+
+    .word-token.hl-blue {
+      background-color: var(--hl-blue-bg);
+      color: var(--hl-blue-text);
+      box-shadow: inset 0 -2px 0 var(--hl-blue-border);
+    }
+
+    .word-token.hl-pink {
+      background-color: var(--hl-pink-bg);
+      color: var(--hl-pink-text);
+      box-shadow: inset 0 -2px 0 var(--hl-pink-border);
+    }
+
+    /* Active Question Clue Focus */
+    @keyframes cluePulse {
+      0%, 100% { box-shadow: 0 0 0 2px var(--clue-focus-ring); }
+      50%      { box-shadow: 0 0 0 4px var(--clue-focus-ring); }
+    }
+
+    .word-token.clue-focus {
+      background-color: var(--clue-focus-bg);
+      color: var(--text-primary);
+      font-weight: 700;
+      animation: cluePulse 1.5s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       9. QUESTIONS PANEL (ICON-ONLY CLUE & REVEAL CONTROLS)
+       ========================================================================== */
+    .questions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .section-heading {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .question-card {
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-main);
+      border-radius: 15px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .question-card.clue-active {
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 3px var(--accent-teal-soft);
+    }
+
+    .question-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .question-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .q-badge {
+      padding: 0.22rem 0.54rem;
+      border-radius: 8px;
+      background-color: var(--text-primary);
+      color: var(--bg-card);
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 0.12rem;
+    }
+
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+
+    .q-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .answer-box {
+      background-color: var(--accent-teal-soft);
+      border-left: 4px solid var(--accent-teal);
+      border-radius: 0 10px 10px 0;
+      padding: 0.72rem 0.95rem;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       10. TEACHER SETTINGS MODAL (PASSCODE GATE + SETTINGS PANEL)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(20, 15, 8, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      padding: 1rem 1.25rem;
+      background-color: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .passcode-gate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1.25rem 0.5rem;
+      gap: 0.9rem;
+    }
+
+    .passcode-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .passcode-form {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .passcode-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 0.85rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .passcode-error {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #B91C1C;
+      min-height: 1.2em;
+    }
+
+    [data-theme="dark"] .passcode-error {
+      color: #F87171;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shakeX 0.34s ease;
+    }
+
+    .dataset-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.7rem 0.95rem;
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .status-badge.default {
+      background-color: var(--accent-teal-soft);
+      color: var(--accent-teal);
+    }
+
+    .status-badge.custom {
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .settings-section {
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-main);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .settings-section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .settings-section-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .modal-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .modal-btn.primary {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .modal-btn.primary:hover {
+      background-color: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    [data-theme="dark"] .modal-btn.primary {
+      color: #171410;
+    }
+
+    .modal-btn.teal {
+      background-color: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #FFFFFF;
+    }
+
+    .modal-btn.teal:hover {
+      background-color: var(--accent-teal-hover);
+      border-color: var(--accent-teal-hover);
+    }
+
+    [data-theme="dark"] .modal-btn.teal {
+      color: #0E221F;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: 10px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+      align-self: flex-start;
+    }
+
+    .mode-btn {
+      padding: 0.36rem 0.78rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .mode-btn.active {
+      color: #171410;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone.drag-over {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+    }
+
+    .feedback-banner {
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-banner.success {
+      background-color: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      border: 1px solid var(--accent-teal);
+    }
+
+    .feedback-banner.error {
+      background-color: rgba(185, 28, 28, 0.12);
+      color: #B91C1C;
+      border: 1px solid #B91C1C;
+    }
+
+    [data-theme="dark"] .feedback-banner.error {
+      color: #FCA5A5;
+      border-color: #F87171;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 0.65rem 0.75rem 1.5rem;
+      }
+      .panel-card {
+        padding: 1rem;
+      }
+      .question-top {
+        flex-direction: column;
+      }
+      .q-actions {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         TOP HEADER BAR
+         ====================================================================== -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Logic Reading Detective</div>
+          <div class="brand-sub">EFL Deductive Reading · A1 · A2 · B1</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- CEFR Level Switcher -->
+        <div class="level-tabs" role="tablist" aria-label="CEFR Level">
+          <button type="button" class="level-btn active" data-level="A1" role="tab" aria-selected="true">A1</button>
+          <button type="button" class="level-btn" data-level="A2" role="tab" aria-selected="false">A2</button>
+          <button type="button" class="level-btn" data-level="B1" role="tab" aria-selected="false">B1</button>
+        </div>
+
+        <!-- Student Turn Picker (S1-S6 + Icon-Only Next & Random) -->
+        <div class="student-bar" aria-label="Student Turn Picker">
+          <button type="button" class="student-chip active" data-student="0">S1</button>
+          <button type="button" class="student-chip" data-student="1">S2</button>
+          <button type="button" class="student-chip" data-student="2">S3</button>
+          <button type="button" class="student-chip" data-student="3">S4</button>
+          <button type="button" class="student-chip" data-student="4">S5</button>
+          <button type="button" class="student-chip" data-student="5">S6</button>
+          <span class="bar-divider" aria-hidden="true"></span>
+          <button type="button" class="icon-btn compact" id="nextStudentBtn" aria-label="Next Student" data-tip="Next Student">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn compact" id="randomStudentBtn" aria-label="Random Student" data-tip="Random Student">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Theme Toggle (Icon-Only) -->
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" data-tip="Switch to Dark Mode"></button>
+
+        <!-- Teacher Settings Gear Icon -->
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Teacher Settings" data-tip="Teacher Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         PUZZLE CASE SELECTOR (DYNAMIC 1..N)
+         ====================================================================== -->
+    <div class="sub-nav">
+      <div class="puzzle-tabs" id="puzzleTabsContainer" role="tablist" aria-label="Puzzles"></div>
+      <div class="kbd-legend" aria-hidden="true">
+        <span>Keys</span>
+        <span class="kbd-pill">1–9</span>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MAIN 2-COLUMN WORKSPACE (PASSAGE LEFT, QUESTIONS RIGHT)
+         ====================================================================== -->
+    <main class="workspace">
+      <!-- Left Card: Reading Passage & Interactive Clue Highlighter -->
+      <section class="panel-card" aria-label="Reading Passage">
+        <div class="card-header">
+          <div>
+            <h1 class="case-title" id="puzzleTitle">Loading...</h1>
+            <div class="grammar-pill" id="puzzleGrammar">Grammar Focus</div>
+          </div>
+        </div>
+
+        <!-- Compact Icon-Only Marker Toolbar + Sentence Spotlight -->
+        <div class="tools-row">
+          <div class="marker-group" role="toolbar" aria-label="Highlighter Tools">
+            <button type="button" class="swatch-btn active" data-tool="yellow" aria-label="Yellow Marker" data-tip="Yellow Marker">
+              <span class="swatch-dot yellow"></span>
+            </button>
+            <button type="button" class="swatch-btn" data-tool="blue" aria-label="Blue Marker" data-tip="Blue Marker">
+              <span class="swatch-dot blue"></span>
+            </button>
+            <button type="button" class="swatch-btn" data-tool="pink" aria-label="Pink Marker" data-tip="Pink Marker">
+              <span class="swatch-dot pink"></span>
+            </button>
+            <button type="button" class="icon-btn" data-tool="eraser" aria-label="Eraser" data-tip="Eraser">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L14 19"></path>
+                <path d="M6 11l7 7"></path>
+              </svg>
+            </button>
+
+            <span class="bar-divider" aria-hidden="true"></span>
+
+            <button type="button" class="icon-btn" id="clearHighlightsBtn" aria-label="Clear All Highlights" data-tip="Clear All Highlights">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+
+            <button type="button" class="icon-btn" id="teacherCluesBtn" aria-label="Teacher: Show Key Clues" data-tip="Teacher: Show Key Clues">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6"></path>
+                <path d="M10 22h4"></path>
+                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="spotlight-group" id="spotlightContainer" role="group" aria-label="Sentence Spotlight"></div>
+        </div>
+
+        <!-- Passage Sentences -->
+        <div class="passage-list" id="passageContainer"></div>
+      </section>
+
+      <!-- Right Card: Detective Questions -->
+      <section class="panel-card" aria-label="Detective Questions">
+        <div class="questions-header">
+          <h2 class="section-heading">Detective Questions</h2>
+          <button type="button" class="icon-btn" id="resetAnswersBtn" aria-label="Reset Answers" data-tip="Reset Answers & Clues">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <polyline points="3 3 3 8 8 8"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div id="questionsContainer" style="display: flex; flex-direction: column; gap: 0.9rem;"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       TEACHER SETTINGS MODAL (PASSCODE PROTECTED: "rb")
+       ======================================================================== -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Teacher Settings</span>
+        </h2>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Step 1: Passcode Gate -->
+        <div class="passcode-gate" id="passcodeGate">
+          <div class="passcode-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="settings-section-title">Enter Teacher Passcode</div>
+            <p class="settings-section-desc" style="margin-top: 0.25rem;">Unlock to export, upload, or regenerate classroom question sets.</p>
+          </div>
+          <form class="passcode-form" id="passcodeForm">
+            <input type="password" class="passcode-input" id="passcodeInput" placeholder="Passcode" autocomplete="off" />
+            <button type="submit" class="modal-btn primary">Unlock</button>
+          </form>
+          <div class="passcode-error" id="passcodeError" role="alert"></div>
+        </div>
+
+        <!-- Step 2: Unlocked Teacher Settings Panel -->
+        <div id="settingsPanel" class="hidden" style="display: flex; flex-direction: column; gap: 1rem;">
+          <div class="dataset-status-bar">
+            <span id="datasetCountsText">A1: 3 · A2: 3 · B1: 3</span>
+            <span class="status-badge default" id="datasetStatusBadge">Default Set</span>
+          </div>
+
+          <div class="feedback-banner" id="settingsFeedback" role="status"></div>
+
+          <!-- Section A: Export Current Question Sets -->
+          <div class="settings-section">
+            <div class="settings-section-title">Export Current Question Sets</div>
+            <p class="settings-section-desc">Download the active puzzles as an upload-ready JSON file or a formatted Markdown Teacher Guide &amp; Answer Key.</p>
+            <div class="btn-row">
+              <button type="button" class="modal-btn primary" id="downloadJsonBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download JSON</span>
+              </button>
+              <button type="button" class="modal-btn teal" id="downloadMdBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span>Download Markdown Guide &amp; Key</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section B: Upload Custom Question Sets (.json) -->
+          <div class="settings-section">
+            <div class="settings-section-title">Upload Custom Question Sets (.json)</div>
+            <p class="settings-section-desc">Choose whether to merge new puzzles into the current sets or replace them completely.</p>
+            <div class="mode-switch" role="group" aria-label="Upload mode">
+              <button type="button" class="mode-btn active" data-upload-mode="merge">Merge with current sets</button>
+              <button type="button" class="mode-btn" data-upload-mode="replace">Replace current sets</button>
+            </div>
+            <div class="dropzone" id="uploadDropzone">
+              Drop a <strong>.json</strong> question set file here, or click to browse
+            </div>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+            <div class="btn-row">
+              <button type="button" class="modal-btn primary" id="triggerUploadBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Upload JSON File</span>
+              </button>
+              <button type="button" class="modal-btn" id="restoreDefaultBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <polyline points="3 3 3 8 8 8"></polyline>
+                </svg>
+                <span>Restore Default Set</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section C: AI Question Set Generator Prompt -->
+          <div class="settings-section">
+            <div class="settings-section-title">AI Question Set Generator Prompt</div>
+            <p class="settings-section-desc">Download or copy the complete AI prompt to generate fresh A1, A2, or B1 logic puzzles as upload-ready JSON plus a companion Markdown Teacher Guide.</p>
+            <div class="btn-row">
+              <button type="button" class="modal-btn primary" id="downloadPromptBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download Prompt</span>
+              </button>
+              <button type="button" class="modal-btn" id="copyPromptBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copyPromptLabel">Copy Prompt</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. COMPLETE 9-PUZZLE DEFAULT DATASET (A1, A2, B1 — 3 PUZZLES PER LEVEL)
+         ====================================================================== */
+      const DEFAULT_DATA = {
+        A1: [
+          {
+            id: "a1-pencil-cases",
+            title: "The Three Pencil Cases",
+            grammar: "Prepositions of place (on, under, next to) · colors · There is / There are",
+            sentences: [
+              "There are three pencil cases in the classroom: a yellow one, a green one, and a blue one.",
+              "An’s pencil case is on the desk, and Binh’s pencil case is under the desk.",
+              "The yellow pencil case is next to the desk, and the blue pencil case is not on the desk."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["yellow one", "green one", "blue one"] },
+              { color: "blue", s: 1, phrases: ["An’s pencil case is on the desk", "Binh’s pencil case is under the desk"] },
+              { color: "pink", s: 2, phrases: ["yellow pencil case is next to the desk", "blue pencil case is not on the desk"] }
+            ],
+            questions: [
+              {
+                q: "Where is the yellow pencil case?",
+                clues: [{ s: 2, phrases: ["The yellow pencil case is next to the desk"] }],
+                answer: "Next to the desk. Sentence 3 states it directly."
+              },
+              {
+                q: "What color is An’s pencil case?",
+                clues: [
+                  { s: 1, phrases: ["An’s pencil case is on the desk"] },
+                  { s: 2, phrases: ["yellow pencil case is next to the desk", "blue pencil case is not on the desk"] }
+                ],
+                answer: "Green. An’s is on the desk, the yellow one is next to the desk, and the blue one is not on the desk."
+              },
+              {
+                q: "What color is Binh’s pencil case, and how do you know?",
+                clues: [
+                  { s: 1, phrases: ["Binh’s pencil case is under the desk"] },
+                  { s: 2, phrases: ["yellow pencil case is next to the desk", "blue pencil case is not on the desk"] }
+                ],
+                answer: "Blue. Yellow is next to the desk and green is on the desk (An’s), so the blue one must be under the desk (Binh’s)."
+              }
+            ]
+          },
+          {
+            id: "a1-lunchbox-mixup",
+            title: "Lunchbox Mix-Up",
+            grammar: "Present Simple (likes / does not like) · have / has",
+            sentences: [
+              "Lan, Bao, and Vy have three lunchboxes: one has banh mi, one has noodles, and one has rice.",
+              "Lan does not like noodles or rice, so she always eats bread for lunch.",
+              "Bao does not like noodles, and Vy loves hot noodles."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["banh mi", "noodles", "rice"] },
+              { color: "blue", s: 1, phrases: ["Lan does not like noodles or rice", "always eats bread"] },
+              { color: "pink", s: 2, phrases: ["Bao does not like noodles", "Vy loves hot noodles"] }
+            ],
+            questions: [
+              {
+                q: "What is in Lan’s lunchbox?",
+                clues: [{ s: 1, phrases: ["Lan does not like noodles or rice", "always eats bread"] }],
+                answer: "Banh mi. She does not like noodles or rice and always eats bread."
+              },
+              {
+                q: "Who has the noodles?",
+                clues: [{ s: 2, phrases: ["Vy loves hot noodles"] }],
+                answer: "Vy. Lan and Bao do not like noodles, and Vy loves hot noodles."
+              },
+              {
+                q: "What is in Bao’s lunchbox, and how do you know?",
+                clues: [
+                  { s: 1, phrases: ["does not like noodles or rice"] },
+                  { s: 2, phrases: ["Bao does not like noodles"] }
+                ],
+                answer: "Rice. Lan has banh mi and Vy has noodles, so Bao has the rice."
+              }
+            ]
+          },
+          {
+            id: "a1-missing-pet",
+            title: "The Missing Pet",
+            grammar: "Present Continuous · can / can't · prepositions of place",
+            sentences: [
+              "A cat, a dog, and a bird are in a small house, and one pet is hiding under the bed.",
+              "The bird is singing in a cage near the window, and the dog is sleeping on the sofa.",
+              "The dog cannot fit under the bed, and the bird is not leaving its cage."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["one pet is hiding under the bed"] },
+              { color: "blue", s: 1, phrases: ["bird is singing in a cage", "dog is sleeping on the sofa"] },
+              { color: "pink", s: 2, phrases: ["dog cannot fit under the bed", "bird is not leaving its cage"] }
+            ],
+            questions: [
+              {
+                q: "Where is the dog?",
+                clues: [{ s: 1, phrases: ["the dog is sleeping on the sofa"] }],
+                answer: "On the sofa. Sentence 2 says the dog is sleeping on the sofa."
+              },
+              {
+                q: "What is the bird doing right now?",
+                clues: [{ s: 1, phrases: ["The bird is singing in a cage near the window"] }],
+                answer: "It is singing in a cage near the window."
+              },
+              {
+                q: "Where is the cat hiding, and how do you know?",
+                clues: [
+                  { s: 0, phrases: ["one pet is hiding under the bed"] },
+                  { s: 1, phrases: ["bird is singing in a cage", "dog is sleeping on the sofa"] }
+                ],
+                answer: "Under the bed. The bird is in its cage and the dog is on the sofa, so the cat is the pet hiding under the bed."
+              }
+            ]
+          }
+        ],
+
+        A2: [
+          {
+            id: "a2-school-bag-lineup",
+            title: "The School Bag Lineup",
+            grammar: "Comparatives & Superlatives · Possessive 's · \"the other\"",
+            sentences: [
+              "Nam, Linh, and Mai put their school bags in a line next to the classroom door.",
+              "Linh’s bag is heavier than Nam’s bag, and Mai’s bag is lighter than Nam’s bag.",
+              "The heaviest bag is blue, the lightest bag is red, and the other bag is green."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 1, phrases: ["heavier than", "lighter than"] },
+              { color: "blue", s: 2, phrases: ["heaviest bag is blue", "lightest bag is red"] },
+              { color: "pink", s: 2, phrases: ["the other bag is green"] }
+            ],
+            questions: [
+              {
+                q: "Whose bag is the heaviest?",
+                clues: [{ s: 1, phrases: ["Linh’s bag is heavier than Nam’s", "Mai’s bag is lighter than Nam’s"] }],
+                answer: "Linh’s bag. It is heavier than Nam’s, and Mai’s is lighter than Nam’s (Linh > Nam > Mai)."
+              },
+              {
+                q: "What color is Mai’s bag?",
+                clues: [
+                  { s: 1, phrases: ["Mai’s bag is lighter than Nam’s"] },
+                  { s: 2, phrases: ["the lightest bag is red"] }
+                ],
+                answer: "Red. Mai’s bag is the lightest, and the lightest bag is red."
+              },
+              {
+                q: "What color is Nam’s bag, and how do you know?",
+                clues: [
+                  { s: 1, phrases: ["heavier than Nam’s", "lighter than Nam’s"] },
+                  { s: 2, phrases: ["the other bag is green"] }
+                ],
+                answer: "Green — Nam’s bag is heavier than Mai’s and lighter than Linh’s, so it is in the middle."
+              }
+            ]
+          },
+          {
+            id: "a2-khoa-tuesday-plan",
+            title: "Khoa’s Tuesday Plan",
+            grammar: "either...or · Past Simple negation · because · scheduled Present Simple",
+            sentences: [
+              "Every Tuesday afternoon, Khoa has either a football match, a piano lesson, or an English club meeting.",
+              "Today is Tuesday, and Khoa did not bring his sports shoes or his music books to school.",
+              "However, his English dictionary is inside his backpack because his activity starts right after school at 4:30 PM."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["either", "football match", "piano lesson", "English club meeting"] },
+              { color: "blue", s: 1, phrases: ["did not bring", "sports shoes", "music books"] },
+              { color: "pink", s: 2, phrases: ["English dictionary", "because", "starts", "4:30 PM"] }
+            ],
+            questions: [
+              {
+                q: "Which activity is Khoa going to do today?",
+                clues: [
+                  { s: 1, phrases: ["did not bring his sports shoes or his music books"] },
+                  { s: 2, phrases: ["his English dictionary is inside his backpack"] }
+                ],
+                answer: "The English club meeting. He left his football and piano gear at home and brought his English dictionary."
+              },
+              {
+                q: "Why can’t Khoa have his piano lesson today?",
+                clues: [{ s: 1, phrases: ["did not bring", "his music books"] }],
+                answer: "He did not bring his music books to school."
+              },
+              {
+                q: "What time does Khoa’s activity begin?",
+                clues: [{ s: 2, phrases: ["starts right after school at 4:30 PM"] }],
+                answer: "At 4:30 PM."
+              }
+            ]
+          },
+          {
+            id: "a2-missing-cupcake",
+            title: "The Missing Cupcake",
+            grammar: "Time clauses (before, when) · there was · quantifiers · nobody / any",
+            sentences: [
+              "Mom put four cupcakes on the kitchen table before she went to work, and only Dad, Tom, and Anna stayed at home.",
+              "At lunchtime, Tom ate one cupcake, and Anna gave one cupcake to her best friend.",
+              "When Mom came home, there was only one cupcake left on the plate, and nobody opened the door for any visitors."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["four cupcakes"] },
+              { color: "yellow", s: 1, phrases: ["one cupcake"] },
+              { color: "yellow", s: 2, phrases: ["only one cupcake left"] },
+              { color: "blue", s: 0, phrases: ["only Dad, Tom, and Anna stayed at home"] },
+              { color: "pink", s: 2, phrases: ["nobody opened the door for any visitors"] }
+            ],
+            questions: [
+              {
+                q: "How many cupcakes were on the table in the morning?",
+                clues: [{ s: 0, phrases: ["four cupcakes", "before she went to work"] }],
+                answer: "Four cupcakes."
+              },
+              {
+                q: "How many cupcakes did Tom and Anna take in total?",
+                clues: [{ s: 1, phrases: ["Tom ate one cupcake", "Anna gave one cupcake"] }],
+                answer: "Two cupcakes (1 eaten by Tom + 1 given away by Anna)."
+              },
+              {
+                q: "Who probably ate the missing cupcake, and why?",
+                clues: [
+                  { s: 0, phrases: ["only Dad, Tom, and Anna stayed at home"] },
+                  { s: 2, phrases: ["only one cupcake left", "nobody opened the door for any visitors"] }
+                ],
+                answer: "Dad, because he was the only other person at home and nobody opened the door for visitors."
+              }
+            ]
+          }
+        ],
+
+        B1: [
+          {
+            id: "b1-canteen-witness",
+            title: "The Canteen Witness",
+            grammar: "Past Continuous vs. Past Simple (while, when) · contradiction",
+            sentences: [
+              "When the school trophy disappeared from the glass case at 4:15 PM, only Huy, Trang, and Phong were near the canteen.",
+              "While Trang was buying a sandwich at the counter facing the solid back wall, Phong was talking with a teacher outside the doorway.",
+              "Huy claimed he saw Trang take the trophy while she was standing at the counter, even though the counter faces away from the glass case."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["only Huy, Trang, and Phong were near the canteen"] },
+              { color: "blue", s: 1, phrases: ["was buying a sandwich at the counter facing the solid back wall", "was talking with a teacher outside the doorway"] },
+              { color: "pink", s: 2, phrases: ["Huy claimed he saw Trang take the trophy", "counter faces away from the glass case"] }
+            ],
+            questions: [
+              {
+                q: "Why is Huy’s statement impossible?",
+                clues: [
+                  { s: 1, phrases: ["counter facing the solid back wall"] },
+                  { s: 2, phrases: ["Huy claimed he saw Trang take the trophy while she was standing at the counter", "counter faces away from the glass case"] }
+                ],
+                answer: "Trang was standing at the counter facing a solid wall away from the glass case, so she could not reach the trophy from there."
+              },
+              {
+                q: "Who has an alibi with a teacher at 4:15 PM?",
+                clues: [{ s: 1, phrases: ["Phong was talking with a teacher outside the doorway"] }],
+                answer: "Phong. He was talking with a teacher outside the doorway when the trophy disappeared."
+              },
+              {
+                q: "Who is the most likely suspect, and why?",
+                clues: [
+                  { s: 0, phrases: ["only Huy, Trang, and Phong"] },
+                  { s: 2, phrases: ["Huy claimed he saw Trang take the trophy", "counter faces away from the glass case"] }
+                ],
+                answer: "Huy. Both Trang and Phong were occupied elsewhere, and Huy made up an impossible story to blame Trang."
+              }
+            ]
+          },
+          {
+            id: "b1-science-lab-lockout",
+            title: "Science Lab Lockout",
+            grammar: "First Conditional (if / unless) · modals of deduction",
+            sentences: [
+              "The science cabinet will not unlock unless you turn the silver key before pressing the green switch.",
+              "If anyone presses the green switch while the red alarm is still active, the cabinet will stay locked for an hour.",
+              "Right now the red alarm is blinking, and the blue button is the only control that turns off the red alarm."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["will not unlock unless", "turn the silver key before pressing the green switch"] },
+              { color: "blue", s: 1, phrases: ["If anyone presses the green switch while the red alarm is still active", "will stay locked"] },
+              { color: "pink", s: 2, phrases: ["red alarm is blinking", "blue button is the only control that turns off the red alarm"] }
+            ],
+            questions: [
+              {
+                q: "What will happen if you press the green switch right now?",
+                clues: [
+                  { s: 1, phrases: ["presses the green switch while the red alarm is still active", "will stay locked for an hour"] },
+                  { s: 2, phrases: ["red alarm is blinking"] }
+                ],
+                answer: "The cabinet will stay locked for an hour because the red alarm is still active."
+              },
+              {
+                q: "Which control must you use to turn off the red alarm?",
+                clues: [{ s: 2, phrases: ["blue button is the only control that turns off the red alarm"] }],
+                answer: "The blue button."
+              },
+              {
+                q: "What is the safe 3-step sequence to unlock the cabinet?",
+                clues: [
+                  { s: 0, phrases: ["turn the silver key before pressing the green switch"] },
+                  { s: 2, phrases: ["blue button is the only control that turns off the red alarm"] }
+                ],
+                answer: "1) Press the blue button (turn off the red alarm), 2) turn the silver key, and 3) press the green switch."
+              }
+            ]
+          },
+          {
+            id: "b1-late-ferry-ticket",
+            title: "The Late Ferry Ticket",
+            grammar: "Present Perfect · Past Simple · neither...nor · modals",
+            sentences: [
+              "Three classmates—Khang, Nhi, and Tuan—booked tickets for the 8:00 AM coastal ferry, and only one of them missed the boat.",
+              "Neither Khang nor Nhi has ever arrived late for a class trip, and both of them sent photos from the ferry deck at 7:55 AM.",
+              "Tuan left his backpack on the bus at 7:45 AM and had to run back to the terminal after the gate had closed."
+            ],
+            teacherClues: [
+              { color: "yellow", s: 0, phrases: ["only one of them missed the boat"] },
+              { color: "blue", s: 1, phrases: ["Neither Khang nor Nhi has ever arrived late", "sent photos from the ferry deck at 7:55 AM"] },
+              { color: "pink", s: 2, phrases: ["Tuan left his backpack on the bus", "after the gate had closed"] }
+            ],
+            questions: [
+              {
+                q: "How do we know Khang and Nhi boarded the ferry on time?",
+                clues: [{ s: 1, phrases: ["both of them sent photos from the ferry deck at 7:55 AM"] }],
+                answer: "They both sent photos from the ferry deck at 7:55 AM, five minutes before the 8:00 AM departure."
+              },
+              {
+                q: "Why did Tuan have to run back to the terminal?",
+                clues: [{ s: 2, phrases: ["Tuan left his backpack on the bus at 7:45 AM"] }],
+                answer: "Because he left his backpack on the bus at 7:45 AM."
+              },
+              {
+                q: "Who missed the ferry, and what proves it?",
+                clues: [
+                  { s: 0, phrases: ["only one of them missed the boat"] },
+                  { s: 2, phrases: ["Tuan", "after the gate had closed"] }
+                ],
+                answer: "Tuan. Khang and Nhi were already on the deck at 7:55 AM, and Tuan ran back after the gate had closed."
+              }
+            ]
+          }
+        ]
+      };
+
+      /* ======================================================================
+         2. STATE MANAGEMENT & PERSISTENCE
+         ====================================================================== */
+      const STORAGE_KEYS = {
+        theme: "lrd-theme",
+        customSets: "lrd-custom-sets"
+      };
+
+      function cloneData(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      const state = {
+        theme: "light",
+        data: cloneData(DEFAULT_DATA),
+        isCustomDataset: false,
+        level: "A1",
+        puzzleIndex: 0,
+        activeTool: "yellow", // 'yellow' | 'blue' | 'pink' | 'eraser'
+        activeStudent: 0,     // 0..5
+        spotlight: "all",     // 'all' | 0 | 1 | 2 ...
+        manualHighlights: {}, // `${sIdx}-${wIdx}` -> 'yellow' | 'blue' | 'pink'
+        teacherCluesOn: false,
+        activeClueQ: null,    // null | question index
+        revealedAnswers: [],
+        modalOpen: false,
+        modalUnlocked: false,
+        uploadMode: "merge"   // 'merge' | 'replace'
+      };
+
+      function loadSavedDatasets() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.customSets);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.A1) && Array.isArray(parsed.A2) && Array.isArray(parsed.B1)) {
+            state.data = parsed;
+            state.isCustomDataset = true;
+          }
+        } catch (_) {
+          state.data = cloneData(DEFAULT_DATA);
+          state.isCustomDataset = false;
+        }
+      }
+
+      function saveCustomDatasets() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.customSets, JSON.stringify(state.data));
+        } catch (_) {}
+      }
+
+      function getCurrentPuzzle() {
+        const list = state.data[state.level] || [];
+        if (state.puzzleIndex >= list.length) state.puzzleIndex = 0;
+        return list[state.puzzleIndex] || DEFAULT_DATA[state.level][0];
+      }
+
+      function resetPuzzleSessionState() {
+        const puzzle = getCurrentPuzzle();
+        state.spotlight = "all";
+        state.manualHighlights = {};
+        state.teacherCluesOn = false;
+        state.activeClueQ = null;
+        state.revealedAnswers = puzzle.questions.map(() => false);
+      }
+
+      /* ======================================================================
+         3. DOM REFERENCES
+         ====================================================================== */
+      const levelBtns = document.querySelectorAll(".level-btn");
+      const studentChips = document.querySelectorAll(".student-chip");
+      const nextStudentBtn = document.getElementById("nextStudentBtn");
+      const randomStudentBtn = document.getElementById("randomStudentBtn");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const puzzleTabsContainer = document.getElementById("puzzleTabsContainer");
+      const puzzleTitle = document.getElementById("puzzleTitle");
+      const puzzleGrammar = document.getElementById("puzzleGrammar");
+      const toolBtns = document.querySelectorAll("[data-tool]");
+      const clearHighlightsBtn = document.getElementById("clearHighlightsBtn");
+      const teacherCluesBtn = document.getElementById("teacherCluesBtn");
+      const spotlightContainer = document.getElementById("spotlightContainer");
+      const passageContainer = document.getElementById("passageContainer");
+      const questionsContainer = document.getElementById("questionsContainer");
+      const resetAnswersBtn = document.getElementById("resetAnswersBtn");
+
+      // Teacher Settings Modal DOM
+      const settingsBtn = document.getElementById("settingsBtn");
+      const settingsModal = document.getElementById("settingsModal");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const passcodeGate = document.getElementById("passcodeGate");
+      const passcodeForm = document.getElementById("passcodeForm");
+      const passcodeInput = document.getElementById("passcodeInput");
+      const passcodeError = document.getElementById("passcodeError");
+      const settingsPanel = document.getElementById("settingsPanel");
+      const datasetCountsText = document.getElementById("datasetCountsText");
+      const datasetStatusBadge = document.getElementById("datasetStatusBadge");
+      const settingsFeedback = document.getElementById("settingsFeedback");
+      const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+      const downloadMdBtn = document.getElementById("downloadMdBtn");
+      const uploadModeBtns = document.querySelectorAll(".mode-btn[data-upload-mode]");
+      const uploadDropzone = document.getElementById("uploadDropzone");
+      const jsonFileInput = document.getElementById("jsonFileInput");
+      const triggerUploadBtn = document.getElementById("triggerUploadBtn");
+      const restoreDefaultBtn = document.getElementById("restoreDefaultBtn");
+      const downloadPromptBtn = document.getElementById("downloadPromptBtn");
+      const copyPromptBtn = document.getElementById("copyPromptBtn");
+      const copyPromptLabel = document.getElementById("copyPromptLabel");
+
+      /* ======================================================================
+         4. INLINE SVG ICON HELPERS
+         ====================================================================== */
+      const ICONS = {
+        moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+        search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        eye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+        eyeOff: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>'
+      };
+
+      /* ======================================================================
+         5. THEME HANDLING (LIGHT PARCHMENT-GOLDENROD / DARK OBSIDIAN)
+         ====================================================================== */
+      function applyTheme(theme) {
+        state.theme = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        themeToggleBtn.innerHTML = state.theme === "dark" ? ICONS.sun : ICONS.moon;
+        themeToggleBtn.setAttribute(
+          "data-tip",
+          state.theme === "dark" ? "Switch to Parchment Light" : "Switch to Dark Mode"
+        );
+        themeToggleBtn.setAttribute(
+          "aria-label",
+          state.theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+        );
+        try {
+          localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+        } catch (_) {}
+      }
+
+      function initTheme() {
+        let saved = "light";
+        try {
+          saved = localStorage.getItem(STORAGE_KEYS.theme) || "light";
+        } catch (_) {}
+        applyTheme(saved);
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      /* ======================================================================
+         6. EXACT PHRASE-SPAN TOKENIZER & CLUE MATCHER
+         ====================================================================== */
+      function normalizeToken(token) {
+        return String(token)
+          .toLowerCase()
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, "");
+      }
+
+      function tokenizeSentence(sentence) {
+        return String(sentence).trim().split(/\s+/).filter(Boolean);
+      }
+
+      function findPhraseTokenIndices(sentenceTokens, phrase) {
+        const phraseTokens = tokenizeSentence(phrase).map(normalizeToken).filter(Boolean);
+        if (phraseTokens.length === 0) return [];
+        const normSentence = sentenceTokens.map(normalizeToken);
+        const matches = [];
+
+        for (let i = 0; i <= normSentence.length - phraseTokens.length; i++) {
+          let allMatch = true;
+          for (let j = 0; j < phraseTokens.length; j++) {
+            const sTok = normSentence[i + j];
+            const pTok = phraseTokens[j];
+            if (sTok !== pTok && !sTok.includes(pTok)) {
+              allMatch = false;
+              break;
+            }
+          }
+          if (allMatch) {
+            for (let j = 0; j < phraseTokens.length; j++) {
+              matches.push(i + j);
+            }
+          }
+        }
+        return matches;
+      }
+
+      function buildTeacherClueMap(puzzle) {
+        const map = {};
+        if (!state.teacherCluesOn || !Array.isArray(puzzle.teacherClues)) return map;
+        puzzle.teacherClues.forEach((entry) => {
+          const sent = puzzle.sentences[entry.s];
+          if (!sent) return;
+          const tokens = tokenizeSentence(sent);
+          const color = ["yellow", "blue", "pink"].includes(entry.color) ? entry.color : "yellow";
+          (entry.phrases || []).forEach((phrase) => {
+            findPhraseTokenIndices(tokens, phrase).forEach((wIdx) => {
+              map[`${entry.s}-${wIdx}`] = color;
+            });
+          });
+        });
+        return map;
+      }
+
+      function buildQuestionClueSet(puzzle) {
+        const set = new Set();
+        if (state.activeClueQ === null) return set;
+        const qObj = puzzle.questions[state.activeClueQ];
+        if (!qObj || !Array.isArray(qObj.clues)) return set;
+        qObj.clues.forEach((entry) => {
+          const sent = puzzle.sentences[entry.s];
+          if (!sent) return;
+          const tokens = tokenizeSentence(sent);
+          (entry.phrases || []).forEach((phrase) => {
+            findPhraseTokenIndices(tokens, phrase).forEach((wIdx) => {
+              set.add(`${entry.s}-${wIdx}`);
+            });
+          });
+        });
+        return set;
+      }
+
+      /* ======================================================================
+         7. RENDERING FUNCTIONS
+         ====================================================================== */
+      function renderLevelAndPuzzleTabs() {
+        levelBtns.forEach((btn) => {
+          const isActive = btn.dataset.level === state.level;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", String(isActive));
+        });
+
+        const puzzles = state.data[state.level] || [];
+        if (state.puzzleIndex >= puzzles.length) state.puzzleIndex = 0;
+        puzzleTabsContainer.innerHTML = "";
+
+        puzzles.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "puzzle-tab" + (idx === state.puzzleIndex ? " active" : "");
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(idx === state.puzzleIndex));
+          btn.innerHTML = `<span class="puzzle-num">${idx + 1}</span><span>${escapeHtml(p.title)}</span>`;
+          btn.addEventListener("click", () => {
+            if (state.puzzleIndex !== idx) {
+              state.puzzleIndex = idx;
+              resetPuzzleSessionState();
+              renderAll();
+            }
+          });
+          puzzleTabsContainer.appendChild(btn);
+        });
+      }
+
+      function renderStudentPicker() {
+        studentChips.forEach((chip) => {
+          chip.classList.toggle("active", Number(chip.dataset.student) === state.activeStudent);
+        });
+      }
+
+      function renderToolbar() {
+        toolBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tool === state.activeTool);
+        });
+        teacherCluesBtn.classList.toggle("active", state.teacherCluesOn);
+
+        const puzzle = getCurrentPuzzle();
+        spotlightContainer.innerHTML = "";
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "spotlight-btn" + (state.spotlight === "all" ? " active" : "");
+        allBtn.textContent = "All";
+        allBtn.setAttribute("data-tip", "Show All Sentences");
+        allBtn.addEventListener("click", () => {
+          state.spotlight = "all";
+          renderToolbar();
+          renderPassage();
+        });
+        spotlightContainer.appendChild(allBtn);
+
+        puzzle.sentences.forEach((_, idx) => {
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "spotlight-btn" + (state.spotlight === idx ? " active" : "");
+          sBtn.textContent = String(idx + 1);
+          sBtn.setAttribute("data-tip", `Spotlight Sentence ${idx + 1}`);
+          sBtn.addEventListener("click", () => {
+            state.spotlight = idx;
+            renderToolbar();
+            renderPassage();
+          });
+          spotlightContainer.appendChild(sBtn);
+        });
+      }
+
+      function renderPassage() {
+        const puzzle = getCurrentPuzzle();
+        puzzleTitle.textContent = puzzle.title;
+        puzzleGrammar.textContent = puzzle.grammar || "Deductive Reading";
+
+        const teacherMap = buildTeacherClueMap(puzzle);
+        const questionClueSet = buildQuestionClueSet(puzzle);
+
+        passageContainer.innerHTML = "";
+        puzzle.sentences.forEach((sentence, sIdx) => {
+          const row = document.createElement("div");
+          const isDimmed = state.spotlight !== "all" && state.spotlight !== sIdx;
+          const isSpotlighted = state.spotlight === sIdx;
+          row.className = "sentence-row" + (isDimmed ? " dimmed" : "") + (isSpotlighted ? " spotlighted" : "");
+
+          const badge = document.createElement("span");
+          badge.className = "sentence-badge";
+          badge.textContent = String(sIdx + 1);
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "sentence-text";
+
+          const tokens = tokenizeSentence(sentence);
+          tokens.forEach((word, wIdx) => {
+            const key = `${sIdx}-${wIdx}`;
+            const span = document.createElement("span");
+            span.className = "word-token";
+            span.textContent = word;
+
+            const manualColor = state.manualHighlights[key];
+            const teacherColor = teacherMap[key];
+            const appliedColor = manualColor || teacherColor;
+            if (appliedColor) {
+              span.classList.add(`hl-${appliedColor}`);
+            }
+            if (questionClueSet.has(key)) {
+              span.classList.add("clue-focus");
+            }
+
+            span.addEventListener("click", () => {
+              if (state.activeTool === "eraser") {
+                delete state.manualHighlights[key];
+              } else if (state.manualHighlights[key] === state.activeTool) {
+                delete state.manualHighlights[key];
+              } else {
+                state.manualHighlights[key] = state.activeTool;
+              }
+              renderPassage();
+            });
+
+            textWrap.appendChild(span);
+            if (wIdx < tokens.length - 1) {
+              textWrap.appendChild(document.createTextNode(" "));
+            }
+          });
+
+          row.appendChild(badge);
+          row.appendChild(textWrap);
+          passageContainer.appendChild(row);
+        });
+      }
+
+      function renderQuestions() {
+        const puzzle = getCurrentPuzzle();
+        while (state.revealedAnswers.length < puzzle.questions.length) {
+          state.revealedAnswers.push(false);
+        }
+
+        questionsContainer.innerHTML = "";
+        puzzle.questions.forEach((qObj, qIdx) => {
+          const isClueOn = state.activeClueQ === qIdx;
+          const isRevealed = Boolean(state.revealedAnswers[qIdx]);
+
+          const card = document.createElement("article");
+          card.className = "question-card" + (isClueOn ? " clue-active" : "");
+
+          const top = document.createElement("div");
+          top.className = "question-top";
+
+          const main = document.createElement("div");
+          main.className = "question-main";
+          main.innerHTML = `<span class="q-badge">Q${qIdx + 1}</span><div class="q-text">${escapeHtml(qObj.q)}</div>`;
+
+          const actions = document.createElement("div");
+          actions.className = "q-actions";
+
+          // Icon-only Show Clue in Text button
+          const clueBtn = document.createElement("button");
+          clueBtn.type = "button";
+          clueBtn.className = "icon-btn" + (isClueOn ? " teal-active" : "");
+          clueBtn.innerHTML = ICONS.search;
+          clueBtn.setAttribute("aria-label", "Show Clue in Text");
+          clueBtn.setAttribute("data-tip", isClueOn ? "Hide Clue in Text" : "Show Clue in Text");
+          clueBtn.addEventListener("click", () => {
+            if (state.activeClueQ === qIdx) {
+              state.activeClueQ = null;
+            } else {
+              state.activeClueQ = qIdx;
+              // Ensure all sentences are visible if clue is outside spotlighted sentence
+              if (state.spotlight !== "all") {
+                const clueSentences = (qObj.clues || []).map((c) => c.s);
+                if (!clueSentences.includes(state.spotlight)) {
+                  state.spotlight = "all";
+                }
+              }
+            }
+            renderToolbar();
+            renderPassage();
+            renderQuestions();
+          });
+
+          // Icon-only Reveal Answer button
+          const revealBtn = document.createElement("button");
+          revealBtn.type = "button";
+          revealBtn.className = "icon-btn" + (isRevealed ? " active" : "");
+          revealBtn.innerHTML = isRevealed ? ICONS.eyeOff : ICONS.eye;
+          revealBtn.setAttribute("aria-label", isRevealed ? "Hide Answer" : "Reveal Answer");
+          revealBtn.setAttribute("data-tip", isRevealed ? "Hide Answer" : "Reveal Answer");
+          revealBtn.addEventListener("click", () => {
+            state.revealedAnswers[qIdx] = !state.revealedAnswers[qIdx];
+            renderQuestions();
+          });
+
+          actions.appendChild(clueBtn);
+          actions.appendChild(revealBtn);
+          top.appendChild(main);
+          top.appendChild(actions);
+          card.appendChild(top);
+
+          if (isRevealed) {
+            const ansBox = document.createElement("div");
+            ansBox.className = "answer-box";
+            ansBox.textContent = qObj.answer;
+            card.appendChild(ansBox);
+          }
+
+          questionsContainer.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderAll() {
+        renderLevelAndPuzzleTabs();
+        renderStudentPicker();
+        renderToolbar();
+        renderPassage();
+        renderQuestions();
+      }
+
+      /* ======================================================================
+         8. CORE INTERACTION LISTENERS
+         ====================================================================== */
+      levelBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextLevel = btn.dataset.level;
+          if (state.level !== nextLevel) {
+            state.level = nextLevel;
+            state.puzzleIndex = 0;
+            resetPuzzleSessionState();
+            renderAll();
+          }
+        });
+      });
+
+      studentChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.activeStudent = Number(chip.dataset.student);
+          renderStudentPicker();
+        });
+      });
+
+      nextStudentBtn.addEventListener("click", () => {
+        state.activeStudent = (state.activeStudent + 1) % 6;
+        renderStudentPicker();
+      });
+
+      randomStudentBtn.addEventListener("click", () => {
+        let pick = state.activeStudent;
+        while (pick === state.activeStudent) {
+          pick = Math.floor(Math.random() * 6);
+        }
+        state.activeStudent = pick;
+        renderStudentPicker();
+      });
+
+      toolBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTool = btn.dataset.tool;
+          renderToolbar();
+        });
+      });
+
+      clearHighlightsBtn.addEventListener("click", () => {
+        state.manualHighlights = {};
+        state.teacherCluesOn = false;
+        state.activeClueQ = null;
+        renderToolbar();
+        renderPassage();
+        renderQuestions();
+      });
+
+      teacherCluesBtn.addEventListener("click", () => {
+        state.teacherCluesOn = !state.teacherCluesOn;
+        renderToolbar();
+        renderPassage();
+      });
+
+      resetAnswersBtn.addEventListener("click", () => {
+        const puzzle = getCurrentPuzzle();
+        state.revealedAnswers = puzzle.questions.map(() => false);
+        state.activeClueQ = null;
+        renderPassage();
+        renderQuestions();
+      });
+
+      // Keyboard Shortcuts: 1-9 to switch puzzles, Escape to close modal
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.modalOpen) {
+          closeSettingsModal();
+          return;
+        }
+        if (state.modalOpen) return;
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        if (/^[1-9]$/.test(e.key)) {
+          const idx = Number(e.key) - 1;
+          const list = state.data[state.level] || [];
+          if (idx < list.length && idx !== state.puzzleIndex) {
+            state.puzzleIndex = idx;
+            resetPuzzleSessionState();
+            renderAll();
+          }
+        }
+      });
+
+      /* ======================================================================
+         9. TEACHER SETTINGS MODAL (PASSCODE "rb", EXPORT, UPLOAD, AI PROMPT)
+         ====================================================================== */
+      function showSettingsFeedback(message, type) {
+        settingsFeedback.textContent = message;
+        settingsFeedback.className = `feedback-banner show ${type}`;
+      }
+
+      function clearSettingsFeedback() {
+        settingsFeedback.className = "feedback-banner";
+        settingsFeedback.textContent = "";
+      }
+
+      function updateDatasetStatusUI() {
+        const a1 = (state.data.A1 || []).length;
+        const a2 = (state.data.A2 || []).length;
+        const b1 = (state.data.B1 || []).length;
+        datasetCountsText.textContent = `A1: ${a1} · A2: ${a2} · B1: ${b1}`;
+        datasetStatusBadge.textContent = state.isCustomDataset ? "Custom / Modified Set" : "Default Set";
+        datasetStatusBadge.className = `status-badge ${state.isCustomDataset ? "custom" : "default"}`;
+      }
+
+      function openSettingsModal() {
+        state.modalOpen = true;
+        state.modalUnlocked = false;
+        passcodeGate.classList.remove("hidden");
+        settingsPanel.classList.add("hidden");
+        passcodeInput.value = "";
+        passcodeError.textContent = "";
+        clearSettingsFeedback();
+        settingsModal.classList.add("open");
+        setTimeout(() => passcodeInput.focus(), 60);
+      }
+
+      function closeSettingsModal() {
+        state.modalOpen = false;
+        state.modalUnlocked = false;
+        settingsModal.classList.remove("open");
+        passcodeInput.value = "";
+        passcodeError.textContent = "";
+      }
+
+      settingsBtn.addEventListener("click", openSettingsModal);
+      closeModalBtn.addEventListener("click", closeSettingsModal);
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      passcodeForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = passcodeInput.value.trim().toLowerCase();
+        if (code === "rb") {
+          state.modalUnlocked = true;
+          passcodeGate.classList.add("hidden");
+          settingsPanel.classList.remove("hidden");
+          updateDatasetStatusUI();
+        } else {
+          passcodeError.textContent = "Incorrect passcode. Please try again.";
+          passcodeInput.classList.remove("shake");
+          void passcodeInput.offsetWidth;
+          passcodeInput.classList.add("shake");
+          passcodeInput.select();
+        }
+      });
+
+      function triggerFileDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Export JSON
+      downloadJsonBtn.addEventListener("click", () => {
+        const payload = {
+          schemaVersion: 1,
+          app: "Logic Reading Detective",
+          exportedAt: new Date().toISOString(),
+          levels: state.data
+        };
+        triggerFileDownload(
+          "logic-reading-detective-sets.json",
+          JSON.stringify(payload, null, 2),
+          "application/json"
+        );
+        showSettingsFeedback("Downloaded logic-reading-detective-sets.json.", "success");
+      });
+
+      // Export Markdown Guide & Key
+      function buildMarkdownGuide() {
+        const lines = [
+          "# Logic Reading Detective — Teacher Guide & Answer Key",
+          "",
+          "## Classroom Facilitation Instructions",
+          "1. **Display the 3-sentence passage** on screen. Use the **Spotlight** buttons (`All`, `1`, `2`, `3`) to slow down fast guessers and read one sentence at a time.",
+          "2. **Assign speaker turns** using the `S1`–`S6` chips (with Next/Random buttons) so every student in a 4–6 student class speaks.",
+          "3. **Highlight clue words together** using the three color markers:",
+          "   - **Yellow:** Core facts, quantities, or options",
+          "   - **Blue:** Actions, locations, or eliminations",
+          "   - **Pink:** Negations, time/condition markers, or final proof",
+          "4. **Check understanding** using the magnifying glass icon (**Show Clue in Text**) before revealing the answer with the eye icon (**Reveal Answer**).",
+          ""
+        ];
+
+        ["A1", "A2", "B1"].forEach((lvl) => {
+          const puzzles = state.data[lvl] || [];
+          lines.push("---", "", `## Level ${lvl} (${puzzles.length} Puzzles)`, "");
+          puzzles.forEach((p, idx) => {
+            lines.push(`### ${lvl} · Case ${idx + 1}: ${p.title}`);
+            if (p.grammar) lines.push(`**Grammar Focus:** ${p.grammar}`, "");
+            lines.push("**Passage:**");
+            p.sentences.forEach((s, sIdx) => {
+              lines.push(`${sIdx + 1}. ${s}`);
+            });
+            lines.push("");
+            if (p.teacherClues && p.teacherClues.length) {
+              const clueSummary = p.teacherClues
+                .map((tc) => `[S${tc.s + 1} · ${tc.color}] ${tc.phrases.join(" / ")}`)
+                .join("; ");
+              lines.push(`**Key Clues:** ${clueSummary}`, "");
+            }
+            lines.push("**Questions & Answer Key:**");
+            p.questions.forEach((qObj, qIdx) => {
+              lines.push(`- **Q${qIdx + 1}:** ${qObj.q}`);
+              lines.push(`  - **Answer:** ${qObj.answer}`);
+            });
+            lines.push("");
+          });
+        });
+
+        return lines.join("\n");
+      }
+
+      downloadMdBtn.addEventListener("click", () => {
+        triggerFileDownload(
+          "logic-reading-detective-guide.md",
+          buildMarkdownGuide(),
+          "text/markdown;charset=utf-8"
+        );
+        showSettingsFeedback("Downloaded logic-reading-detective-guide.md.", "success");
+      });
+
+      // Upload JSON (Merge / Replace) & Restore Default
+      uploadModeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.uploadMode = btn.dataset.uploadMode;
+          uploadModeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      function normalizeUploadedPuzzle(raw, fallbackLevel, idx) {
+        if (!raw || typeof raw !== "object") return null;
+        if (typeof raw.title !== "string" || !raw.title.trim()) return null;
+        if (!Array.isArray(raw.sentences) || raw.sentences.length === 0) return null;
+        if (!Array.isArray(raw.questions) || raw.questions.length === 0) return null;
+
+        const cleanSentences = raw.sentences.map((s) => String(s).trim()).filter(Boolean);
+        const cleanQuestions = raw.questions
+          .filter((q) => q && typeof q.q === "string" && typeof q.answer === "string")
+          .map((q) => ({
+            q: q.q.trim(),
+            clues: Array.isArray(q.clues)
+              ? q.clues.filter((c) => c && typeof c.s === "number" && Array.isArray(c.phrases))
+              : [],
+            answer: q.answer.trim()
+          }));
+
+        if (cleanSentences.length === 0 || cleanQuestions.length === 0) return null;
+
+        return {
+          id: typeof raw.id === "string" && raw.id.trim()
+            ? raw.id.trim()
+            : `${fallbackLevel.toLowerCase()}-custom-${Date.now()}-${idx}`,
+          title: raw.title.trim(),
+          grammar: typeof raw.grammar === "string" ? raw.grammar.trim() : "Deductive Reading",
+          sentences: cleanSentences,
+          teacherClues: Array.isArray(raw.teacherClues)
+            ? raw.teacherClues.filter((tc) => tc && typeof tc.s === "number" && Array.isArray(tc.phrases))
+            : [],
+          questions: cleanQuestions
+        };
+      }
+
+      function processUploadedJsonText(text) {
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (_) {
+          showSettingsFeedback("Invalid JSON file. Please check the file syntax.", "error");
+          return;
+        }
+
+        const incoming = { A1: [], A2: [], B1: [] };
+
+        if (Array.isArray(parsed)) {
+          parsed.forEach((item, idx) => {
+            const lvl = String(item.level || "").toUpperCase();
+            if (incoming[lvl]) {
+              const norm = normalizeUploadedPuzzle(item, lvl, idx);
+              if (norm) incoming[lvl].push(norm);
+            }
+          });
+        } else if (parsed && typeof parsed === "object") {
+          const source = parsed.levels && typeof parsed.levels === "object" ? parsed.levels : parsed;
+          ["A1", "A2", "B1"].forEach((lvl) => {
+            if (Array.isArray(source[lvl])) {
+              source[lvl].forEach((item, idx) => {
+                const norm = normalizeUploadedPuzzle(item, lvl, idx);
+                if (norm) incoming[lvl].push(norm);
+              });
+            }
+          });
+        }
+
+        const totalIncoming = incoming.A1.length + incoming.A2.length + incoming.B1.length;
+        if (totalIncoming === 0) {
+          showSettingsFeedback("No valid puzzles found. Each puzzle needs title, sentences, and questions.", "error");
+          return;
+        }
+
+        if (state.uploadMode === "replace") {
+          ["A1", "A2", "B1"].forEach((lvl) => {
+            if (incoming[lvl].length > 0) {
+              state.data[lvl] = incoming[lvl];
+            }
+          });
+          state.isCustomDataset = true;
+          saveCustomDatasets();
+          state.puzzleIndex = 0;
+          resetPuzzleSessionState();
+          renderAll();
+          updateDatasetStatusUI();
+          showSettingsFeedback(
+            `Replaced sets with ${totalIncoming} puzzles (A1: ${incoming.A1.length}, A2: ${incoming.A2.length}, B1: ${incoming.B1.length}).`,
+            "success"
+          );
+        } else {
+          const added = { A1: 0, A2: 0, B1: 0 };
+          ["A1", "A2", "B1"].forEach((lvl) => {
+            const existingIds = new Set(state.data[lvl].map((p) => p.id));
+            incoming[lvl].forEach((p) => {
+              let uniqueId = p.id;
+              let counter = 2;
+              while (existingIds.has(uniqueId)) {
+                uniqueId = `${p.id}-${counter++}`;
+              }
+              p.id = uniqueId;
+              existingIds.add(uniqueId);
+              state.data[lvl].push(p);
+              added[lvl]++;
+            });
+          });
+          state.isCustomDataset = true;
+          saveCustomDatasets();
+          renderAll();
+          updateDatasetStatusUI();
+          showSettingsFeedback(
+            `Merged ${added.A1 + added.A2 + added.B1} new puzzles (A1: +${added.A1}, A2: +${added.A2}, B1: +${added.B1}).`,
+            "success"
+          );
+        }
+      }
+
+      function handleFileSelection(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => processUploadedJsonText(String(ev.target.result || ""));
+        reader.onerror = () => showSettingsFeedback("Could not read the selected file.", "error");
+        reader.readAsText(file);
+      }
+
+      triggerUploadBtn.addEventListener("click", () => jsonFileInput.click());
+      uploadDropzone.addEventListener("click", () => jsonFileInput.click());
+      jsonFileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFileSelection(e.target.files[0]);
+          jsonFileInput.value = "";
+        }
+      });
+
+      uploadDropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.add("drag-over");
+      });
+      uploadDropzone.addEventListener("dragleave", () => {
+        uploadDropzone.classList.remove("drag-over");
+      });
+      uploadDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.remove("drag-over");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFileSelection(e.dataTransfer.files[0]);
+        }
+      });
+
+      restoreDefaultBtn.addEventListener("click", () => {
+        state.data = cloneData(DEFAULT_DATA);
+        state.isCustomDataset = false;
+        try {
+          localStorage.removeItem(STORAGE_KEYS.customSets);
+        } catch (_) {}
+        state.puzzleIndex = 0;
+        resetPuzzleSessionState();
+        renderAll();
+        updateDatasetStatusUI();
+        showSettingsFeedback("Restored the built-in 9-puzzle default set.", "success");
+      });
+
+      // Build AI Question Set Generator Prompt safely without raw triple backticks
+      function buildAiGeneratorPrompt() {
+        const BT = String.fromCharCode(96);
+        const FENCE = BT + BT + BT;
+        const sampleSchema = {
+          schemaVersion: 1,
+          app: "Logic Reading Detective",
+          levels: {
+            A1: [DEFAULT_DATA.A1[0]],
+            A2: [],
+            B1: []
+          }
+        };
+
+        return [
+          "# AI Prompt: Generate Question Sets for Logic Reading Detective",
+          "",
+          "You are an expert EFL curriculum designer. Generate fresh, engaging **3-sentence deductive logic reading puzzles** for the **Logic Reading Detective** classroom web app.",
+          "",
+          "## 1. Customization (Edit before sending)",
+          "- **Target Levels:** A1, A2, and/or B1 (default: 3 puzzles per level)",
+          "- **Learners:** Almost-teens (ages 10-13) in Vietnam (use familiar, relatable names and contexts)",
+          "- **Optional Theme / Grammar Focus:** [Insert any theme or grammar points here, or leave blank for a balanced mix]",
+          "",
+          "## 2. Strict Pedagogical & Logic Rules",
+          "1. Every puzzle MUST have **exactly 3 sentences** (" + BT + "sentences" + BT + " array of length 3).",
+          "2. Each sentence must carry a real logical constraint so the student **cannot guess** without reading the grammar carefully (e.g., negation, comparatives, prepositions, time clauses, conditionals, modals).",
+          "3. Every puzzle MUST have **exactly 3 questions**:",
+          "   - Q1: Direct fact/constraint check",
+          "   - Q2: Elimination or single-step inference",
+          "   - Q3: Full deductive conclusion (\"...and how do you know?\" / \"...and why?\")",
+          "4. **CRITICAL - Verbatim Clue Matching:** Every string inside " + BT + "clues[].phrases" + BT + " and " + BT + "teacherClues[].phrases" + BT + " MUST appear **verbatim** as a contiguous substring inside " + BT + "sentences[s]" + BT + " (where " + BT + "s" + BT + " is " + BT + "0" + BT + ", " + BT + "1" + BT + ", or " + BT + "2" + BT + ").",
+          "",
+          "## 3. Required Outputs",
+          "Produce **TWO** separate code blocks:",
+          "1. **Upload-Ready JSON** matching the exact schema below (save as " + BT + ".json" + BT + " and upload in Teacher Settings).",
+          "2. **Companion Markdown Teacher Guide & Answer Key** listing each level, puzzle title, grammar focus, numbered 3-sentence passage, key clues, and answers with brief logic explanations.",
+          "",
+          "## 4. Exact JSON Schema & Example",
+          FENCE + "json",
+          JSON.stringify(sampleSchema, null, 2),
+          FENCE
+        ].join("\n");
+      }
+
+      downloadPromptBtn.addEventListener("click", () => {
+        triggerFileDownload(
+          "logic-reading-detective-ai-prompt.md",
+          buildAiGeneratorPrompt(),
+          "text/markdown;charset=utf-8"
+        );
+        showSettingsFeedback("Downloaded logic-reading-detective-ai-prompt.md.", "success");
+      });
+
+      copyPromptBtn.addEventListener("click", () => {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = buildAiGeneratorPrompt();
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand("copy");
+          copyPromptLabel.textContent = "Copied!";
+          showSettingsFeedback("AI Generator Prompt copied to clipboard.", "success");
+          setTimeout(() => {
+            copyPromptLabel.textContent = "Copy Prompt";
+          }, 1800);
+        } catch (_) {
+          showSettingsFeedback("Copy failed. Please use Download Prompt instead.", "error");
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      /* ======================================================================
+         10. INITIALIZE APP
+         ====================================================================== */
+      loadSavedDatasets();
+      initTheme();
+      resetPuzzleSessionState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
