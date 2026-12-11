@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS 6 → 7+ Prompt Forge — Clinic-Session Prompt Generator</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM (Parchment Light | Obsidian Slate Dark)
+       ========================================================================== */
+    :root {
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      /* Light Mode (Default — Editorial Parchment) */
+      --bg-start: #FBF7EE;
+      --bg-end: #F2E8D5;
+      --surface: #FFFDF8;
+      --surface-subtle: #F7F1E4;
+      --surface-hover: #EFE5D1;
+      --border: #E3D6BE;
+      --border-strong: #C9B899;
+
+      --ink: #231F1B;
+      --ink-muted: #6B5E50;
+      --ink-faint: #8E7F6F;
+
+      --gold: #A67C2E;
+      --gold-bright: #C4973D;
+      --gold-soft: rgba(166, 124, 46, 0.12);
+      --gold-border: rgba(166, 124, 46, 0.42);
+
+      --sage: #2F6F4E;
+      --sage-soft: rgba(47, 111, 78, 0.12);
+      --sage-border: rgba(47, 111, 78, 0.36);
+
+      --burgundy: #9E3B33;
+      --burgundy-soft: rgba(158, 59, 51, 0.11);
+      --burgundy-border: rgba(158, 59, 51, 0.36);
+
+      --slate-accent: #2E5666;
+      --slate-soft: rgba(46, 86, 102, 0.12);
+      --slate-border: rgba(46, 86, 102, 0.36);
+
+      --shadow-sm: 0 2px 8px rgba(35, 31, 27, 0.05);
+      --shadow-md: 0 10px 26px rgba(35, 31, 27, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-start: #12161C;
+      --bg-end: #181E27;
+      --surface: #1E2530;
+      --surface-subtle: #171D26;
+      --surface-hover: #252E3C;
+      --border: #2D3748;
+      --border-strong: #435168;
+
+      --ink: #EAE3D2;
+      --ink-muted: #B0A798;
+      --ink-faint: #7E7970;
+
+      --gold: #D4AF5A;
+      --gold-bright: #E4C272;
+      --gold-soft: rgba(212, 175, 90, 0.15);
+      --gold-border: rgba(212, 175, 90, 0.44);
+
+      --sage: #5FB589;
+      --sage-soft: rgba(95, 181, 137, 0.15);
+      --sage-border: rgba(95, 181, 137, 0.4);
+
+      --burgundy: #E07A72;
+      --burgundy-soft: rgba(224, 122, 114, 0.15);
+      --burgundy-border: rgba(224, 122, 114, 0.4);
+
+      --slate-accent: #74AEC4;
+      --slate-soft: rgba(116, 174, 196, 0.15);
+      --slate-border: rgba(116, 174, 196, 0.4);
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       3. TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 0.62rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.16rem 0.55rem;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      white-space: nowrap;
+    }
+
+    .badge-sage { background: var(--sage-soft); color: var(--sage); border-color: var(--sage-border); }
+    .badge-burgundy { background: var(--burgundy-soft); color: var(--burgundy); border-color: var(--burgundy-border); }
+    .badge-slate { background: var(--slate-soft); color: var(--slate-accent); border-color: var(--slate-border); }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.2rem;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.36rem 0.85rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover { color: var(--ink); background: var(--surface-hover); }
+    .mode-tab.active {
+      background: var(--gold);
+      color: #FFFDF8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+    [data-theme="dark"] .mode-tab.active { color: #12161C; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       4. BUTTONS, INPUTS & SHARED PRIMITIVES
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.46rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 0.32rem 0.65rem; font-size: 0.77rem; }
+
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #FFFDF8; }
+    [data-theme="dark"] .btn-primary { color: #12161C; }
+    .btn-primary:hover:not(:disabled) { background: var(--gold-bright); border-color: var(--gold-bright); }
+
+    .btn-sage { background: var(--sage); border-color: var(--sage); color: #FFFDF8; }
+    [data-theme="dark"] .btn-sage { color: #12161C; }
+
+    .btn-slate { background: var(--slate-accent); border-color: var(--slate-accent); color: #FFFDF8; }
+    [data-theme="dark"] .btn-slate { color: #12161C; }
+
+    .btn-danger { color: var(--burgundy); border-color: var(--burgundy-border); background: var(--burgundy-soft); }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--border-strong); }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 0.52rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.87rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
+    .textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+    .mono { font-family: var(--font-mono); }
+    .muted { color: var(--ink-muted); }
+    .small { font-size: 0.8rem; }
+
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--ink-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    /* ==========================================================================
+       5. LAYOUT & CARDS
+       ========================================================================== */
+    .workspace {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.35rem 1.25rem 3.5rem;
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .builder-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem 1.3rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.05rem;
+    }
+
+    .card-dimmed {
+      opacity: 0.55;
+      filter: grayscale(0.25);
+      transition: opacity 0.2s ease;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.95rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 1.08rem;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .workspace { padding: 1rem 0.85rem 2.5rem; }
+    }
+
+    /* Quick Presets Bar */
+    .presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      padding: 0.7rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 1.05rem;
+    }
+
+    .preset-btn {
+      padding: 0.34rem 0.72rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover { border-color: var(--gold-border); color: var(--gold); background: var(--gold-soft); }
+
+    /* Radio Pills & Multi-Select Chips */
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.42rem; }
+
+    .pill-choice {
+      padding: 0.36rem 0.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .pill-choice:hover { border-color: var(--border-strong); color: var(--ink); }
+    .pill-choice.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .pill-choice.active-slate {
+      background: var(--slate-soft);
+      border-color: var(--slate-accent);
+      color: var(--slate-accent);
+    }
+
+    /* Clinic Selection Cards */
+    .clinic-card {
+      padding: 0.72rem 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      text-align: left;
+    }
+
+    .clinic-card:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    .clinic-card.selected {
+      background: var(--surface);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px var(--gold-soft);
+    }
+
+    .clinic-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .clinic-card-title { font-weight: 700; font-size: 0.85rem; color: var(--ink); }
+    .clinic-card-id { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-faint); }
+
+    /* Trap Pills with inline descriptions */
+    .trap-card {
+      padding: 0.52rem 0.72rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .trap-card:hover { border-color: var(--border-strong); }
+    .trap-card.active {
+      background: var(--burgundy-soft);
+      border-color: var(--burgundy-border);
+    }
+    .trap-name { font-size: 0.8rem; font-weight: 700; color: var(--ink); display: block; }
+    .trap-card.active .trap-name { color: var(--burgundy); }
+    .trap-desc { font-size: 0.72rem; color: var(--ink-muted); display: block; margin-top: 0.12rem; }
+
+    /* SVG Data Shape Cards */
+    .shape-card {
+      padding: 0.65rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .shape-card:hover { border-color: var(--border-strong); }
+    .shape-card.active {
+      background: var(--surface);
+      border-color: var(--slate-accent);
+      box-shadow: 0 0 0 2px var(--slate-soft);
+    }
+    .shape-svg {
+      width: 100%;
+      height: 54px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .shape-title { font-size: 0.79rem; font-weight: 700; color: var(--ink); }
+    .shape-desc { font-size: 0.71rem; color: var(--ink-muted); line-height: 1.35; }
+
+    /* Checkboxes */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.83rem;
+    }
+    .check-row input { margin-top: 0.22rem; accent-color: var(--gold); cursor: pointer; }
+
+    /* ==========================================================================
+       6. RIGHT STICKY PANEL — LIVE COMPILED PROMPT
+       ========================================================================== */
+    .sticky-panel {
+      position: sticky;
+      top: 72px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (max-width: 1020px) {
+      .sticky-panel { position: static; }
+    }
+
+    .prompt-header {
+      padding: 0.9rem 1.1rem;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metrics-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.55rem;
+    }
+
+    .metric-chip {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .prompt-body {
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+    }
+
+    .prompt-output {
+      width: 100%;
+      height: 470px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.55;
+      padding: 0.85rem;
+      resize: vertical;
+    }
+
+    .prompt-footer {
+      padding: 0.85rem 1.1rem;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       7. MODE 2: VALIDATE & PACKAGE JSON
+       ========================================================================== */
+    .validator-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .validator-grid { grid-template-columns: 1fr; }
+    }
+
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.65rem 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+
+    .check-item {
+      padding: 0.48rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .check-item.ok { border-color: var(--sage-border); background: var(--sage-soft); color: var(--sage); }
+    .check-item.warn { border-color: var(--gold-border); background: var(--gold-soft); color: var(--gold); }
+    .check-item.err { border-color: var(--burgundy-border); background: var(--burgundy-soft); color: var(--burgundy); }
+
+    details.preview-clinic {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      margin-bottom: 0.55rem;
+      overflow: hidden;
+    }
+
+    details.preview-clinic summary {
+      padding: 0.58rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.preview-clinic summary:hover { background: var(--surface-hover); }
+
+    .preview-sessions {
+      padding: 0.55rem 0.85rem 0.75rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.81rem;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 100;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: var(--sage-soft);
+      border: 1px solid var(--sage-border);
+      color: var(--sage);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       MINIMAL ESSENTIAL TOP NAVIGATION
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">IELTS 6 → 7+ Prompt Forge</span>
+        <span class="badge">Studio Schema v2.0</span>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Workspace Mode">
+        <button class="mode-tab active" id="tabBuilder" role="tab" aria-selected="true">1. Prompt Builder</button>
+        <button class="mode-tab" id="tabValidator" role="tab" aria-selected="false">2. Validate &amp; Package JSON</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <input type="file" id="syncFileInput" accept=".json,application/json" style="display:none;" />
+        <div id="syncStatusWrap" style="display:flex; align-items:center; gap:0.35rem;"></div>
+        <button class="btn btn-sm" id="syncStudioBtn" title="Upload an exported ielts-coaching-studio .json to avoid duplicate titles & adopt exact schema keys">⇄ Sync Studio JSON</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN WORKSPACE CONTAINER
+       ======================================================================== -->
+  <main class="workspace" id="appRoot"></main>
+
+  <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       1. STATIC CATALOGS (CLINICS, TOPICS, TRAPS, DATA SHAPES, SCHEMA TEMPLATES)
+       ======================================================================== */
+    const THEME_KEY = "ielts_prompt_forge_theme";
+
+    const CLINICS_CATALOG = [
+      {
+        id: "lexical-ladder",
+        number: 1,
+        skill: "Speaking Part 2",
+        name: "Clinic 1: Lexical Upgrade Ladder",
+        short: "Lexical Ladder",
+        desc: "Upgrade generic Band 6 modifiers into natural Band 7/8 collocations with stress hints."
+      },
+      {
+        id: "pacing-radar",
+        number: 2,
+        skill: "Speaking Part 2",
+        name: "Clinic 2: 3-Arc Pacing Radar",
+        short: "3-Arc Radar",
+        desc: "2-minute narrative pacing across Setup (0–35s), Sensory Core (35–90s), and Reflection (90–120s)."
+      },
+      {
+        id: "nuance-dial",
+        number: 3,
+        skill: "Speaking Part 2",
+        name: "Clinic 3: Nuance & Extension Dial",
+        short: "Nuance Dial",
+        desc: "Transform sweeping Band 6 absolutes into hedged Concession + Pivot rounding-off answers."
+      },
+      {
+        id: "blur-spotlight",
+        number: 4,
+        skill: "Writing Task 1",
+        name: "Clinic 4: 30-Second Blur & Spotlight Studio",
+        short: "Blur Studio",
+        desc: "Macro-trend Overview mastery with zero raw numbers, contrasting Band 6 number-dumps."
+      },
+      {
+        id: "lego-sorter",
+        number: 5,
+        skill: "Writing Task 1",
+        name: "Clinic 5: Visual Data-Grouping 'Lego' Sorter",
+        short: "Lego Sorter",
+        desc: "Logical 2-bucket body paragraph grouping with topic-sentence skeletons."
+      },
+      {
+        id: "sentence-surgery",
+        number: 6,
+        skill: "Writing Task 1",
+        name: "Clinic 6: Two-Into-One Sentence Surgery",
+        short: "Sentence Surgery",
+        desc: "Fuse choppy Band 6 sentences via nominalization, participles, fractions, and time openers."
+      }
+    ];
+
+    const SPEAKING_TOPICS = [
+      "Practical Skills & Craft",
+      "Setbacks & Unplanned Journeys",
+      "Mentors & Turning Points",
+      "Everyday Tools & Tech",
+      "Spaces & Urban Architecture",
+      "High-Stakes Decisions",
+      "Books/Media & Ideas",
+      "Work & Ambition"
+    ];
+
+    const WRITING_TOPICS = [
+      "Renewable Energy & Grid Mix",
+      "Urban Commuting & Transit",
+      "Digital vs Print Media",
+      "Household Expenditure",
+      "Higher Ed & STEM Enrolment",
+      "Global Tourism & Trade",
+      "Demographics & Public Health",
+      "Agriculture & Water Use"
+    ];
+
+    const SPEAKING_TRAPS = [
+      { id: "vanilla-adj", name: "Generic 'Vanilla' Adjectives", desc: "Overusing 'very good / hard / useful' instead of natural collocations." },
+      { id: "60s-stall", name: "60-Second Cue-Card Stall", desc: "Reading cue-card bullets mechanically and running dry halfway." },
+      { id: "single-tense", name: "Single-Tense Flatness", desc: "Staying in simple past/present without conditional or present-perfect shifts." },
+      { id: "absolutes", name: "Sweeping Absolutes", desc: "Unhedged claims using 'everyone', 'always', 'never', or 'completely'." },
+      { id: "robotic-markers", name: "Memorized Robotic Discourse Markers", desc: "Unnatural openers like 'In a nutshell' or 'Last but not least' in casual speech." },
+      { id: "vague-gen", name: "Vague Generalities", desc: "Summarizing broadly with zero concrete sensory zoom or specific moment." }
+    ];
+
+    const WRITING_TRAPS = [
+      { id: "num-dump", name: "Number-Dumping in Overview", desc: "Listing raw percentages/figures inside the 'Overall...' paragraph." },
+      { id: "shopping-list", name: "Left-to-Right 'Shopping List'", desc: "Describing categories sequentially without logical 2-paragraph grouping." },
+      { id: "sva-loop", name: "Repetitive [S + V + Adv] Loop", desc: "Repeating 'X rose sharply. Y fell slightly.' sentence after sentence." },
+      { id: "thesaurus-trap", name: "Band 6.5 Thesaurus Traps", desc: "Clashing/informal collocations like 'skyrocketed dramatically' or 'plummeted slightly'." },
+      { id: "raw-pct", name: "Raw Percentage Overload", desc: "Never converting clean figures (24%, 49%, 68%) into natural fractions." },
+      { id: "static-openers", name: "Static Sentence Openings", desc: "Starting every sentence with the chart subject rather than time phrases or nominalization." }
+    ];
+
+    const DATA_SHAPES = [
+      {
+        id: "crossover",
+        title: "Crossover & Divergence",
+        desc: "Rising series overtakes a falling leader mid-timeline.",
+        svg: `<polyline points="8,42 35,34 65,20 112,10" fill="none" stroke="var(--gold)" stroke-width="2.2"/><polyline points="8,14 40,20 75,32 112,44" fill="none" stroke="var(--slate-accent)" stroke-width="2.2"/>`
+      },
+      {
+        id: "demo-bars",
+        title: "Demographic Split Bars",
+        desc: "Grouped comparative categories across age/income brackets.",
+        svg: `<rect x="14" y="16" width="12" height="30" rx="2" fill="var(--gold)"/><rect x="29" y="28" width="12" height="18" rx="2" fill="var(--slate-accent)"/><rect x="54" y="26" width="12" height="20" rx="2" fill="var(--gold)"/><rect x="69" y="12" width="12" height="34" rx="2" fill="var(--slate-accent)"/><rect x="94" y="34" width="12" height="12" rx="2" fill="var(--gold)"/>`
+      },
+      {
+        id: "tiered-leaders",
+        title: "Tiered Leaders vs Niche",
+        desc: "Clean 2-bucket high-share vs low-share split for Lego Sorter.",
+        svg: `<rect x="10" y="10" width="13" height="36" rx="2" fill="var(--gold)"/><rect x="28" y="15" width="13" height="31" rx="2" fill="var(--gold)"/><rect x="46" y="19" width="13" height="27" rx="2" fill="var(--gold)"/><rect x="70" y="34" width="13" height="12" rx="2" fill="var(--slate-accent)"/><rect x="88" y="38" width="13" height="8" rx="2" fill="var(--slate-accent)"/>`
+      },
+      {
+        id: "surge-pullback",
+        title: "Surge & Slight Pullback",
+        desc: "Sharp peak followed by modest dip—ideal for participial merges.",
+        svg: `<polyline points="12,42 66,12 108,20" fill="none" stroke="var(--gold)" stroke-width="2.4"/><circle cx="12" cy="42" r="3" fill="var(--gold)"/><circle cx="66" cy="12" r="3" fill="var(--gold)"/><circle cx="108" cy="20" r="3" fill="var(--gold)"/>`
+      },
+      {
+        id: "stepwise-decline",
+        title: "Sustained Stepwise Decline",
+        desc: "Steady 20-year drop across 3 anchor years—ideal for fractions.",
+        svg: `<polyline points="12,12 60,26 108,42" fill="none" stroke="var(--burgundy)" stroke-width="2.4"/><circle cx="12" cy="12" r="3" fill="var(--burgundy)"/><circle cx="60" cy="26" r="3" fill="var(--burgundy)"/><circle cx="108" cy="42" r="3" fill="var(--burgundy)"/>`
+      },
+      {
+        id: "two-era",
+        title: "Two-Era Snapshot",
+        desc: "Clear start-year vs end-year structural shift.",
+        svg: `<line x1="20" y1="38" x2="100" y2="12" stroke="var(--gold)" stroke-width="2.2"/><line x1="20" y1="16" x2="100" y2="36" stroke="var(--slate-accent)" stroke-width="2.2"/><circle cx="20" cy="38" r="2.8" fill="var(--gold)"/><circle cx="100" cy="12" r="2.8" fill="var(--gold)"/><circle cx="20" cy="16" r="2.8" fill="var(--slate-accent)"/><circle cx="100" cy="36" r="2.8" fill="var(--slate-accent)"/>`
+      }
+    ];
+
+    /* Standard schemaVersion 2.0 session templates per clinic */
+    const DEFAULT_SCHEMAS = {
+      "lexical-ladder": {
+        id: "lexical-ladder",
+        skill: "Speaking Part 2",
+        title: "Lexical Upgrade Ladder",
+        sessions: [
+          {
+            id: "ll-unique-kebab-id",
+            title: "Concise Session Title",
+            topic: "Topic Category",
+            cueCardPrompt: "Describe a ... You should say: what it is, when..., and explain why...",
+            band6Baseline: "Full natural 4-5 sentence Band 6 baseline paragraph containing the exact band6 phrases.",
+            upgrades: [
+              {
+                band6: "exact phrase from baseline",
+                band7: "natural Band 7 collocation",
+                band8: "idiomatic Band 8 stretch",
+                stressHint: "mark **STRESSED** syllable",
+                whyBetter: "Concise explanation of lexical precision"
+              }
+            ],
+            timerSeconds: 45,
+            coachTip: "1-on-1 delivery tip for the coach",
+            followUpQuestion: "Spontaneous rounding-off question"
+          }
+        ]
+      },
+      "pacing-radar": {
+        id: "pacing-radar",
+        skill: "Speaking Part 2",
+        title: "3-Arc Pacing Radar",
+        sessions: [
+          {
+            id: "pr-unique-kebab-id",
+            title: "Concise Session Title",
+            topic: "Topic Category",
+            cueCardPrompt: "Describe a ... You should say: ...",
+            keywords3: ["Arc 1 keyword", "Arc 2 keyword", "Arc 3 keyword"],
+            arcs: [
+              { label: "Arc 1: Setup", rangeSeconds: [0, 35], lens: "Past Origin", signpost: "Natural opener...", modelSnippet: "2-sentence model..." },
+              { label: "Arc 2: Sensory Core", rangeSeconds: [35, 90], lens: "Concrete Zoom", signpost: "What really stands out is...", modelSnippet: "2-3 sentence model..." },
+              { label: "Arc 3: Reflection", rangeSeconds: [90, 120], lens: "Present Perfect / Conditional", signpost: "Looking back, if I hadn't...", modelSnippet: "2-sentence model..." }
+            ],
+            freezeRescuePivots: ["To put that in perspective...", "Let me give you a quick example..."],
+            coachTip: "1-on-1 pacing diagnosis tip"
+          }
+        ]
+      },
+      "nuance-dial": {
+        id: "nuance-dial",
+        skill: "Speaking Part 2",
+        title: "Nuance & Extension Dial",
+        sessions: [
+          {
+            id: "nd-unique-kebab-id",
+            title: "Concise Session Title",
+            topic: "Topic Category",
+            bluntBand6Claim: "Overly absolute Band 6 claim (e.g., Everyone is addicted...)",
+            trapExplanation: "Why examiners cap sweeping absolutes at Band 6",
+            concessionFrame: "Admittedly, ...",
+            pivotFrame: "...having said that, it largely depends on...",
+            band7Model: "Complete balanced Band 7+ response anchoring to a specific group",
+            hedgingPhrases: ["to a large extent", "by and large", "tends to"],
+            followUpChallenge: "Quick unscripted pushback question for the coach",
+            coachTip: "1-on-1 coaching cue"
+          }
+        ]
+      },
+      "blur-spotlight": {
+        id: "blur-spotlight",
+        skill: "Writing Task 1",
+        title: "30-Second Blur & Spotlight Studio",
+        sessions: [
+          {
+            id: "bs-unique-kebab-id",
+            title: "Concise Session Title",
+            topic: "Topic Category",
+            chartTitle: "Clear Academic Chart Title (Unit, Timeframe)",
+            unit: "%",
+            xLabels: ["2005", "2010", "2015", "2020", "2025"],
+            series: [
+              { name: "Series A", values: [24, 32, 45, 61, 74] },
+              { name: "Series B", values: [58, 51, 43, 34, 22] }
+            ],
+            macroTakeaways: ["Overall direction", "Clear leader or crossover"],
+            band6BadOverview: "Number-dump overview listing raw figures (anti-example)",
+            band7GoodOverview: "Crisp 2-sentence macro overview with ZERO raw data figures",
+            coachTip: "What to verify when sliding Blur to 0px"
+          }
+        ]
+      },
+      "lego-sorter": {
+        id: "lego-sorter",
+        skill: "Writing Task 1",
+        title: "Visual Data-Grouping 'Lego' Sorter",
+        sessions: [
+          {
+            id: "ls-unique-kebab-id",
+            title: "Concise Session Title",
+            topic: "Topic Category",
+            chartTitle: "Clear Academic Chart Title",
+            unit: "%",
+            xLabels: ["2015", "2025"],
+            series: [
+              { name: "Category 1", values: [42, 78], recommendedBucket: 1, miniTrend: "Rapid Surge" },
+              { name: "Category 2", values: [12, 14], recommendedBucket: 2, miniTrend: "Lagging" }
+            ],
+            groupingRuleName: "Short <=5 word rule (e.g., High-Growth vs Lagging)",
+            bucket1Label: "Body Paragraph 1 Group Name",
+            bucket2Label: "Body Paragraph 2 Group Name",
+            bp1Skeleton: "Topic sentence frame for BP1...",
+            bp2Skeleton: "Topic sentence frame for BP2...",
+            coachTip: "How to evaluate alternative student groupings"
+          }
+        ]
+      },
+      "sentence-surgery": {
+        id: "sentence-surgery",
+        skill: "Writing Task 1",
+        title: "Two-Into-One Sentence Surgery",
+        sessions: [
+          {
+            id: "ss-unique-kebab-id",
+            title: "Concise Session Title",
+            topic: "Topic Category",
+            contextLabel: "Brief chart segment label",
+            sparkline: { xLabels: ["2015", "2020", "2025"], values: [24, 68, 61], unit: "%" },
+            band6Baseline: "Two choppy Band 6 sentences using repetitive S+V+Adv.",
+            moves: {
+              nominalize: "Nominalized verb version...",
+              participial: "Merged with participial clause (before + -ing)...",
+              fraction: "Natural fraction/approximation version...",
+              timeOpener: "Time-phrase opener version..."
+            },
+            band7Synthesis: "Clean combined Band 7.5+ synthesis sentence",
+            trapExample: "Awkward Band 6.5 thesaurus trap sentence (e.g. skyrocketed dramatically)",
+            trapExplanation: "Why examiners penalize this collocation",
+            coachTip: "1-on-1 surgery drill tip"
+          }
+        ]
+      }
+    };
+
+    /* ========================================================================
+       2. APPLICATION STATE
+       ======================================================================== */
+    const state = {
+      mode: "builder", // "builder" | "validator"
+      theme: localStorage.getItem(THEME_KEY) || "light",
+
+      // Synced Studio JSON state
+      syncedStudio: null, // { filename, clinicCount, sessionCount, titles[], clinicsMap{} }
+      adoptSyncedSchema: true,
+
+      // Step 1
+      uploadMode: "merge", // "merge" | "replace"
+      selectedClinics: ["lexical-ladder", "pacing-radar", "nuance-dial", "blur-spotlight", "lego-sorter", "sentence-surgery"],
+      sessionsPerClinic: 3,
+      bandShift: "Band 6.0 → 7.0+",
+      learnerContext: "Vietnamese EFL University / Young Adult",
+      customFocus: "",
+
+      // Step 2
+      themeMode: "distinct", // "unified" | "distinct"
+      speakingTopics: ["Practical Skills & Craft", "Mentors & Turning Points", "Everyday Tools & Tech"],
+      writingTopics: ["Renewable Energy & Grid Mix", "Urban Commuting & Transit", "Household Expenditure"],
+      customTopics: "",
+      avoidTopics: "",
+
+      // Step 3
+      speakingTraps: ["vanilla-adj", "60s-stall", "absolutes"],
+      writingTraps: ["num-dump", "shopping-list", "thesaurus-trap"],
+
+      // Step 4
+      dataShapes: ["crossover", "tiered-leaders", "surge-pullback"],
+      seriesCount: "5 series (Recommended)",
+      timeAnchor: "2000–2025 (5–6 points)",
+      unitVariety: "Mixed realistic units (%, millions, index, USD)",
+
+      // Step 5
+      optTiers: true,
+      optTraps: true,
+      optCoachNotes: true,
+      optRawJsonOnly: true,
+      spelling: "British Academic English (IELTS Standard)",
+
+      // Mode 2: Validator
+      rawJsonInput: "",
+      exportFilename: `ielts-studio-pack-${getIsoDate()}.json`
+    };
+
+    /* ========================================================================
+       3. UTILITIES
+       ======================================================================== */
+    function getIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg || "Copied to clipboard ✓");
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg || "Copied ✓"));
+        }
+      }
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function hasWritingSelected() {
+      return state.selectedClinics.some(id => ["blur-spotlight", "lego-sorter", "sentence-surgery"].includes(id));
+    }
+
+    function hasSpeakingSelected() {
+      return state.selectedClinics.some(id => ["lexical-ladder", "pacing-radar", "nuance-dial"].includes(id));
+    }
+
+    /* ========================================================================
+       4. LIVE GEMINI PROMPT COMPILER
+       ======================================================================== */
+    function compileGeminiPrompt() {
+      const selectedObjs = CLINICS_CATALOG.filter(c => state.selectedClinics.includes(c.id));
+      const totalSessions = selectedObjs.length * state.sessionsPerClinic;
+      const dateStr = getIsoDate();
+
+      const lines = [];
+      lines.push(`# ROLE & COACHING MANDATE`);
+      lines.push(`You are an expert IELTS Academic curriculum designer and 1-on-1 examiner-calibrated coach.`);
+      lines.push(`Generate a complete, authentic, upload-ready JSON pack for "ielts-coaching-studio.html" (schemaVersion "2.0").`);
+      lines.push(`- Target Band Shift: ${state.bandShift}`);
+      lines.push(`- Learner Profile: ${state.learnerContext}${state.customFocus.trim() ? ` | Custom Focus: ${state.customFocus.trim()}` : ""}`);
+      lines.push(`- Spelling Standard: ${state.spelling}`);
+      lines.push(`- Upload Mode: ${state.uploadMode.toUpperCase()} (${state.uploadMode === "merge" ? "append new sessions into existing clinics" : "complete standalone clinic deck"})`);
+      lines.push(``);
+
+      lines.push(`# GENERATION SCOPE`);
+      lines.push(`- Selected Clinics (${selectedObjs.length}): ${selectedObjs.map(c => `${c.name} [\`${c.id}\`]`).join(", ") || "NONE"}`);
+      lines.push(`- Sessions per Clinic: ${state.sessionsPerClinic} (Total Sessions to Generate: ${totalSessions})`);
+      lines.push(`- Thematic Alignment: ${state.themeMode === "unified" ? "Unified Cross-Skill Theme (connect Speaking & Writing topics cohesively)" : "Distinct Speaking Part 2 & Writing Task 1 Topics"}`);
+
+      if (hasSpeakingSelected()) {
+        lines.push(`- Speaking Part 2 Topics: ${state.speakingTopics.length ? state.speakingTopics.join(", ") : "Coach's choice (authentic IELTS Part 2)"}`);
+      }
+      if (hasWritingSelected()) {
+        lines.push(`- Writing Task 1 Topics: ${state.writingTopics.length ? state.writingTopics.join(", ") : "Coach's choice (authentic Academic Task 1)"}`);
+      }
+      if (state.customTopics.trim()) {
+        lines.push(`- Custom Topics to Prioritize: ${state.customTopics.trim()}`);
+      }
+      if (state.avoidTopics.trim()) {
+        lines.push(`- Existing Titles / Topics to AVOID (Do NOT duplicate):`);
+        state.avoidTopics.split(/\n+/).map(t => t.trim()).filter(Boolean).forEach(t => {
+          lines.push(`  * ${t}`);
+        });
+      }
+      lines.push(``);
+
+      lines.push(`# TARGET BAND 6 HABITS & EXAMINER TRAPS TO EXPOSE`);
+      if (hasSpeakingSelected()) {
+        const spTrapNames = SPEAKING_TRAPS.filter(t => state.speakingTraps.includes(t.id)).map(t => `${t.name} (${t.desc})`);
+        lines.push(`- Speaking Part 2 Traps: ${spTrapNames.length ? spTrapNames.join("; ") : "General Band 6 fluency & lexical precision traps"}`);
+      }
+      if (hasWritingSelected()) {
+        const wrTrapNames = WRITING_TRAPS.filter(t => state.writingTraps.includes(t.id)).map(t => `${t.name} (${t.desc})`);
+        lines.push(`- Writing Task 1 Traps: ${wrTrapNames.length ? wrTrapNames.join("; ") : "General Band 6 overview & sentence variety traps"}`);
+      }
+      lines.push(``);
+
+      if (hasWritingSelected()) {
+        const chosenShapes = DATA_SHAPES.filter(s => state.dataShapes.includes(s.id)).map(s => `${s.title} (${s.desc})`);
+        lines.push(`# WRITING TASK 1 DATA SHAPES & CHART DESIGN`);
+        lines.push(`- Target Visual Shapes: ${chosenShapes.length ? chosenShapes.join("; ") : "Balanced mix of trends and comparative bars"}`);
+        lines.push(`- Series Count per Chart: ${state.seriesCount}`);
+        lines.push(`- Time Anchor Style: ${state.timeAnchor}`);
+        lines.push(`- Unit Variety: ${state.unitVariety}`);
+        lines.push(``);
+      }
+
+      lines.push(`# SCAFFOLDING & QUALITY GUARDRAILS`);
+      if (state.optTiers) lines.push(`- Include clear Band 6 → Band 7 → Band 8 progression tiers wherever applicable.`);
+      if (state.optTraps) lines.push(`- Include explicit Examiner Trap Alerts explaining WHY examiners penalize each Band 6/6.5 habit.`);
+      if (state.optCoachNotes) lines.push(`- Include concise 1-on-1 Coach Delivery Notes & Follow-Up Prompts for every session.`);
+      lines.push(`- Every session ID MUST be unique kebab-case (e.g., "ll-urban-sketching-01").`);
+      lines.push(`- ZERO placeholder ellipses ("...") or stubbed arrays—write complete, realistic, classroom-ready content.`);
+      lines.push(`- MATH INTEGRITY: In every chart, each series' values array MUST have the exact same length as xLabels (or years).`);
+      lines.push(`- OVERVIEW RULE: Every Task 1 Band 7+ Overview MUST contain ZERO raw data figures/percentages (years are allowed, raw numbers are not).`);
+      lines.push(``);
+
+      // Dynamic Schema Specification
+      lines.push(`# STRICT JSON SCHEMA SPECIFICATION (schemaVersion: "2.0")`);
+      if (state.syncedStudio && state.adoptSyncedSchema) {
+        lines.push(`NOTE: Adopting the EXACT observed schema keys from synced Studio file "${state.syncedStudio.filename}" for 100% compatibility.`);
+        const syncedTemplate = {
+          schemaVersion: "2.0",
+          exportMode: state.uploadMode,
+          packTitle: `Custom IELTS ${state.bandShift} Pack (${dateStr})`,
+          createdAt: dateStr,
+          clinics: selectedObjs.map(c => {
+            const matched = findSyncedClinic(c.id);
+            if (matched) {
+              return {
+                id: matched.id,
+                type: matched.type,
+                skill: matched.skill,
+                title: matched.title,
+                sessions: matched.sessions && matched.sessions[0] ? [matched.sessions[0]] : []
+              };
+            }
+            return DEFAULT_SCHEMAS[c.id];
+          })
+        };
+        lines.push("```json");
+        lines.push(JSON.stringify(syncedTemplate, null, 2));
+        lines.push("```");
+      } else {
+        const schemaObj = {
+          schemaVersion: "2.0",
+          exportMode: state.uploadMode,
+          packTitle: `IELTS ${state.bandShift} Coaching Pack (${dateStr})`,
+          createdAt: dateStr,
+          clinics: selectedObjs.map(c => DEFAULT_SCHEMAS[c.id])
+        };
+        lines.push(`Return a JSON object matching this exact structure (generate ${state.sessionsPerClinic} distinct sessions inside each clinic's "sessions" array):`);
+        lines.push("```json");
+        lines.push(JSON.stringify(schemaObj, null, 2));
+        lines.push("```");
+      }
+
+      lines.push(``);
+      if (state.optRawJsonOnly) {
+        lines.push(`# OUTPUT FORMAT (CRITICAL)`);
+        lines.push(`Output ONLY the raw, valid JSON object. Do NOT include any introductory text, markdown commentary, or closing notes outside the JSON.`);
+      } else {
+        lines.push(`# OUTPUT FORMAT`);
+        lines.push(`Provide the complete, valid JSON inside a single \`\`\`json code block.`);
+      }
+
+      return lines.join("\n");
+    }
+
+    function findSyncedClinic(forgeId) {
+      if (!state.syncedStudio || !state.syncedStudio.clinics) return null;
+      const mapAlias = {
+        "lexical-ladder": ["lexical-ladder", "clinic-1"],
+        "pacing-radar": ["pacing-radar", "clinic-2"],
+        "nuance-dial": ["nuance-dial", "clinic-3"],
+        "blur-spotlight": ["blur-spotlight", "blur-studio", "clinic-4"],
+        "lego-sorter": ["lego-sorter", "bucket-sorter", "clinic-5"],
+        "sentence-surgery": ["sentence-surgery", "clinic-6"]
+      };
+      const aliases = mapAlias[forgeId] || [forgeId];
+      return state.syncedStudio.clinics.find(c => aliases.includes(c.id) || aliases.includes(c.type)) || null;
+    }
+
+    /* ========================================================================
+       5. MODE 2: LIVE JSON VALIDATION ENGINE
+       ======================================================================== */
+    function stripMarkdownFences(raw) {
+      const trimmed = (raw || "").trim();
+      const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+      return fenceMatch ? fenceMatch[1].trim() : trimmed;
+    }
+
+    function validateStudioJson(rawText) {
+      const cleaned = stripMarkdownFences(rawText);
+      const result = {
+        status: "empty", // empty | pass | warn | error
+        cleaned,
+        parsed: null,
+        canAutoFix: false,
+        checks: [],
+        clinicsPreview: []
+      };
+
+      if (!cleaned) return result;
+
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch (err) {
+        result.status = "error";
+        result.checks.push({ level: "err", msg: `JSON Syntax Error: ${err.message}` });
+        return result;
+      }
+
+      result.parsed = parsed;
+      let hasError = false;
+      let hasWarn = false;
+
+      // Check top-level wrapper
+      if (Array.isArray(parsed)) {
+        hasWarn = true;
+        result.canAutoFix = true;
+        result.checks.push({ level: "warn", msg: "Root is an array of clinics rather than a schemaVersion 2.0 wrapper object. Click 'Auto-Fix Wrapper' below." });
+      } else if (typeof parsed === "object" && parsed !== null) {
+        if (parsed.schemaVersion === "2.0") {
+          result.checks.push({ level: "ok", msg: 'schemaVersion: "2.0" verified.' });
+        } else {
+          hasWarn = true;
+          result.canAutoFix = true;
+          result.checks.push({ level: "warn", msg: `Missing or mismatched schemaVersion (found: ${JSON.stringify(parsed.schemaVersion)}). Click 'Auto-Fix Wrapper'.` });
+        }
+      } else {
+        hasError = true;
+        result.checks.push({ level: "err", msg: "Root JSON must be an object or array." });
+      }
+
+      const clinicsArr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.clinics) ? parsed.clinics : null);
+      if (!clinicsArr || clinicsArr.length === 0) {
+        hasError = true;
+        result.checks.push({ level: "err", msg: 'Missing non-empty "clinics" array.' });
+      } else {
+        result.checks.push({ level: "ok", msg: `Detected ${clinicsArr.length} clinic(s).` });
+
+        const seenIds = new Set();
+        let totalSessions = 0;
+        let dupIds = 0;
+        let mathIssues = 0;
+
+        clinicsArr.forEach((c, ci) => {
+          const sessions = Array.isArray(c.sessions) ? c.sessions : [];
+          totalSessions += sessions.length;
+          if (sessions.length === 0) {
+            hasWarn = true;
+            result.checks.push({ level: "warn", msg: `Clinic #${ci + 1} (${c.title || c.id || "unnamed"}) has 0 sessions.` });
+          }
+
+          sessions.forEach((s, si) => {
+            if (s.id) {
+              if (seenIds.has(s.id)) dupIds++;
+              seenIds.add(s.id);
+            }
+            // Chart array length verification
+            const xAxis = s.xLabels || s.years;
+            if (Array.isArray(xAxis) && Array.isArray(s.series)) {
+              s.series.forEach(ser => {
+                if (Array.isArray(ser.values) && ser.values.length !== xAxis.length) {
+                  mathIssues++;
+                  hasWarn = true;
+                  result.checks.push({
+                    level: "warn",
+                    msg: `Chart mismatch in "${s.title || s.id}": series "${ser.name}" has ${ser.values.length} values vs ${xAxis.length} x-axis labels.`
+                  });
+                }
+              });
+            }
+            if (s.sparkline && Array.isArray(s.sparkline.xLabels) && Array.isArray(s.sparkline.values)) {
+              if (s.sparkline.xLabels.length !== s.sparkline.values.length) {
+                mathIssues++;
+                hasWarn = true;
+                result.checks.push({ level: "warn", msg: `Sparkline mismatch in "${s.title || s.id}".` });
+              }
+            }
+          });
+
+          result.clinicsPreview.push({
+            id: c.id || c.type || `clinic-${ci + 1}`,
+            title: c.title || c.id || `Clinic ${ci + 1}`,
+            skill: c.skill || "",
+            sessions: sessions.map((s, si) => ({
+              id: s.id || `s-${si + 1}`,
+              title: s.title || "Untitled Session",
+              topic: s.topic || ""
+            }))
+          });
+        });
+
+        result.checks.push({ level: "ok", msg: `Total sessions parsed: ${totalSessions}.` });
+        if (dupIds > 0) {
+          hasWarn = true;
+          result.checks.push({ level: "warn", msg: `Found ${dupIds} duplicate session ID(s).` });
+        } else if (totalSessions > 0) {
+          result.checks.push({ level: "ok", msg: "All session IDs are unique." });
+        }
+        if (mathIssues === 0 && totalSessions > 0) {
+          result.checks.push({ level: "ok", msg: "Chart data integrity verified (all series lengths match x-axis labels)." });
+        }
+      }
+
+      result.status = hasError ? "error" : (hasWarn ? "warn" : "pass");
+      return result;
+    }
+
+    function buildSampleValidJson() {
+      return JSON.stringify({
+        schemaVersion: "2.0",
+        exportMode: "merge",
+        packTitle: `Sample IELTS 6->7+ Diagnostic Pack (${getIsoDate()})`,
+        createdAt: getIsoDate(),
+        clinics: [
+          {
+            id: "lexical-ladder",
+            skill: "Speaking Part 2",
+            title: "Lexical Upgrade Ladder",
+            sessions: [
+              {
+                id: "ll-sample-coffee-roasting",
+                title: "Learning Specialty Coffee Brewing",
+                topic: "Practical Skills & Craft",
+                cueCardPrompt: "Describe a practical skill you recently tried to learn.",
+                band6Baseline: "At first, pour-over coffee looks very hard, yet it is really useful for starting the morning calmly.",
+                upgrades: [
+                  { band6: "very hard", band7: "quite tricky to get right", band8: "a steep learning curve", stressHint: "steep **LEARN**ing curve", whyBetter: "Natural collocation replacing 'very + adj'." },
+                  { band6: "really useful", band7: "genuinely rewarding", band8: "a grounding daily ritual", stressHint: "grounding daily **RIT**ual", whyBetter: "Adds personal specificity." }
+                ],
+                timerSeconds: 45,
+                coachTip: "Have the learner speak the upgraded version without looking at the screen.",
+                followUpQuestion: "Do you think people today have enough patience for slow hobbies?"
+              }
+            ]
+          },
+          {
+            id: "blur-spotlight",
+            skill: "Writing Task 1",
+            title: "30-Second Blur & Spotlight Studio",
+            sessions: [
+              {
+                id: "bs-sample-urban-rail",
+                title: "Commuter Mode Share in River City (2005–2025)",
+                topic: "Urban Commuting & Transit",
+                chartTitle: "Commuter Mode Share in River City (2005–2025, %)",
+                unit: "%",
+                xLabels: ["2005", "2010", "2015", "2020", "2025"],
+                series: [
+                  { name: "Metro Rail", values: [18, 25, 34, 44, 52] },
+                  { name: "Private Car", values: [54, 48, 40, 31, 24] },
+                  { name: "Bus", values: [22, 20, 17, 14, 11] },
+                  { name: "Cycling", values: [6, 7, 9, 11, 13] }
+                ],
+                macroTakeaways: ["Metro rail overtook private cars as the primary mode.", "Cycling doubled its modest share while bus use declined steadily."],
+                band6BadOverview: "Overall, metro rail rose from 18% to 52% and cars fell from 54% to 24%.",
+                band7GoodOverview: "Overall, River City experienced a decisive shift away from road vehicles toward rail and cycling, with metro rail overtaking private cars as the dominant commuting choice by the end of the period.",
+                coachTip: "Keep Blur at 10px until the student spots the crossover."
+              }
+            ]
+          }
+        ]
+      }, null, 2);
+    }
+
+    /* ========================================================================
+       6. SYNC STUDIO JSON HANDLER
+       ======================================================================== */
+    function handleStudioSync(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const clinics = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.clinics) ? parsed.clinics : null);
+          if (!clinics || clinics.length === 0) {
+            showToast("Invalid Studio JSON: no clinics array found.");
+            return;
+          }
+          const titles = [];
+          clinics.forEach(c => {
+            (c.sessions || []).forEach(s => {
+              if (s.title) titles.push(s.title);
+            });
+          });
+          state.syncedStudio = {
+            filename: file.name,
+            clinicCount: clinics.length,
+            sessionCount: titles.length,
+            titles,
+            clinics
+          };
+          state.avoidTopics = titles.join("\n");
+          showToast(`Synced ${clinics.length} clinics & ${titles.length} existing sessions ✓`);
+          renderSyncBadge();
+          renderApp();
+        } catch (err) {
+          showToast(`Sync failed: ${err.message}`);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderSyncBadge() {
+      const wrap = document.getElementById("syncStatusWrap");
+      if (!state.syncedStudio) {
+        wrap.innerHTML = "";
+        return;
+      }
+      wrap.innerHTML = `
+        <span class="sync-pill" title="Synced from ${esc(state.syncedStudio.filename)}">
+          ✓ Synced (${state.syncedStudio.sessionCount} sessions)
+          <button id="clearSyncBtn" style="border:none; background:transparent; color:inherit; font-weight:800; cursor:pointer; padding:0 0.15rem;" title="Clear Sync">✕</button>
+        </span>
+      `;
+      document.getElementById("clearSyncBtn").onclick = () => {
+        state.syncedStudio = null;
+        document.getElementById("syncFileInput").value = "";
+        renderSyncBadge();
+        renderApp();
+        showToast("Studio sync cleared");
+      };
+    }
+
+    /* ========================================================================
+       7. RENDER MODE 1: PROMPT BUILDER
+       ======================================================================== */
+    function renderBuilderMode() {
+      const promptText = compileGeminiPrompt();
+      const estTokens = Math.ceil(promptText.length / 4);
+      const totalSessions = state.selectedClinics.length * state.sessionsPerClinic;
+      const writingActive = hasWritingSelected();
+
+      return `
+        <div class="builder-grid">
+          <!-- LEFT COLUMN: 5-STEP INTERACTIVE CONFIGURATOR -->
+          <div>
+            <!-- Quick Presets Bar -->
+            <div class="presets-bar">
+              <span class="field-label" style="margin:0 0.35rem 0 0;">Quick Presets:</span>
+              <button class="preset-btn" data-preset="full">Full Studio Pack (6×3)</button>
+              <button class="preset-btn" data-preset="speaking">Speaking P2 Intensive (3×3)</button>
+              <button class="preset-btn" data-preset="writing">Writing T1 Data Pack (3×3)</button>
+              <button class="preset-btn" data-preset="diagnostic">Quick 1-on-1 Diagnostic (6×1)</button>
+            </div>
+
+            <!-- STEP 1: STUDIO SCOPE & CALIBRATION -->
+            <section class="card">
+              <div class="step-header">
+                <h2 class="step-title"><span class="step-num">1</span> Studio Scope &amp; Calibration</h2>
+                <div style="display:flex; gap:0.35rem;">
+                  <button class="btn btn-sm" id="selAllClinics">Select All</button>
+                  <button class="btn btn-sm" id="selSpClinics">Speaking Only</button>
+                  <button class="btn btn-sm" id="selWrClinics">Writing Only</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:0.95rem;">
+                <span class="field-label">Studio Upload Strategy</span>
+                <div class="pill-row">
+                  <button class="pill-choice ${state.uploadMode === "merge" ? "active" : ""}" data-upload-mode="merge">MERGE (Append new sessions into existing clinics)</button>
+                  <button class="pill-choice ${state.uploadMode === "replace" ? "active" : ""}" data-upload-mode="replace">REPLACE (Complete standalone clinic deck)</button>
+                </div>
+              </div>
+
+              ${state.syncedStudio ? `
+                <label class="check-row" style="margin-bottom:0.95rem; border-color:var(--sage-border); background:var(--sage-soft);">
+                  <input type="checkbox" id="adoptSchemaChk" ${state.adoptSyncedSchema ? "checked" : ""} />
+                  <span><strong>Adopt exact schema keys from "${esc(state.syncedStudio.filename)}"</strong> — guarantees 100% key match with your current Studio export.</span>
+                </label>
+              ` : ""}
+
+              <span class="field-label">Select Target Clinics (${state.selectedClinics.length} of 6)</span>
+              <div class="grid-2" style="margin-bottom:1rem;">
+                ${CLINICS_CATALOG.map(c => {
+                  const isSel = state.selectedClinics.includes(c.id);
+                  const isSp = c.skill.includes("Speaking");
+                  return `
+                    <button type="button" class="clinic-card ${isSel ? "selected" : ""}" data-clinic-toggle="${c.id}">
+                      <div class="clinic-card-top">
+                        <span class="badge ${isSp ? "" : "badge-slate"}">${esc(c.skill)}</span>
+                        <span class="clinic-card-id">${esc(c.id)}</span>
+                      </div>
+                      <span class="clinic-card-title">${esc(c.name)}</span>
+                      <span class="small muted" style="font-size:0.74rem; line-height:1.35;">${esc(c.desc)}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <label class="field-label">Sessions per Clinic</label>
+                  <div class="pill-row">
+                    ${[1, 2, 3, 4].map(n => `
+                      <button type="button" class="pill-choice ${state.sessionsPerClinic === n ? "active" : ""}" data-sess-count="${n}">${n}</button>
+                    `).join("")}
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="bandShiftSel">Target Band Shift</label>
+                  <select class="select" id="bandShiftSel">
+                    ${["Band 5.5 → 6.5", "Band 6.0 → 7.0+", "Band 6.5 → 7.5+", "Band 7.0 → 8.0+"].map(b => `
+                      <option value="${esc(b)}" ${state.bandShift === b ? "selected" : ""}>${esc(b)}</option>
+                    `).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="learnerCtxSel">Learner Context</label>
+                  <select class="select" id="learnerCtxSel">
+                    ${[
+                      "Vietnamese EFL University / Young Adult",
+                      "Vietnamese Working Professional",
+                      "General International Academic",
+                      "Teen / Pre-University IELTS"
+                    ].map(ctx => `<option value="${esc(ctx)}" ${state.learnerContext === ctx ? "selected" : ""}>${esc(ctx)}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-top:0.85rem;">
+                <label class="field-label" for="customFocusInp">Optional Learner Interests / Specific Weaknesses (Keep Zero-PII — no real names)</label>
+                <input class="input" id="customFocusInp" placeholder="e.g., architecture student, struggles with hedging & Task 1 comparisons" value="${esc(state.customFocus)}" />
+              </div>
+            </section>
+
+            <!-- STEP 2: IELTS TOPICS & THEMATIC FOCUS -->
+            <section class="card">
+              <div class="step-header">
+                <h2 class="step-title"><span class="step-num">2</span> IELTS Topics &amp; Thematic Focus</h2>
+                <div class="pill-row">
+                  <button type="button" class="pill-choice ${state.themeMode === "distinct" ? "active" : ""}" data-theme-mode="distinct">Distinct Topics</button>
+                  <button type="button" class="pill-choice ${state.themeMode === "unified" ? "active" : ""}" data-theme-mode="unified">Unified Cross-Skill Theme</button>
+                </div>
+              </div>
+
+              <div style="margin-bottom:0.85rem;">
+                <span class="field-label">Speaking Part 2 Topic Chips</span>
+                <div class="pill-row">
+                  ${SPEAKING_TOPICS.map(t => `
+                    <button type="button" class="pill-choice ${state.speakingTopics.includes(t) ? "active" : ""}" data-sp-topic="${esc(t)}">${esc(t)}</button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div style="margin-bottom:0.85rem;">
+                <span class="field-label">Writing Task 1 Topic Chips</span>
+                <div class="pill-row">
+                  ${WRITING_TOPICS.map(t => `
+                    <button type="button" class="pill-choice ${state.writingTopics.includes(t) ? "active-slate" : ""}" data-wr-topic="${esc(t)}">${esc(t)}</button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="customTopicsInp">Custom Topics (comma-separated)</label>
+                  <input class="input" id="customTopicsInp" placeholder="e.g., Coffee culture, AI in healthcare" value="${esc(state.customTopics)}" />
+                </div>
+                <div>
+                  <label class="field-label" for="avoidTopicsInp">Topics / Titles to Avoid ${state.syncedStudio ? "(Auto-filled from Sync)" : ""}</label>
+                  <textarea class="textarea" id="avoidTopicsInp" style="min-height:68px;" placeholder="One title or topic per line...">${esc(state.avoidTopics)}</textarea>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 3: TARGET BAND 6 HABITS & EXAMINER TRAPS -->
+            <section class="card">
+              <div class="step-header">
+                <h2 class="step-title"><span class="step-num">3</span> Target Band 6 Habits &amp; Examiner Traps</h2>
+              </div>
+
+              <div style="margin-bottom:0.9rem;">
+                <span class="field-label">Speaking Part 2 Traps</span>
+                <div class="grid-2">
+                  ${SPEAKING_TRAPS.map(tr => `
+                    <button type="button" class="trap-card ${state.speakingTraps.includes(tr.id) ? "active" : ""}" data-sp-trap="${tr.id}">
+                      <span class="trap-name">${esc(tr.name)}</span>
+                      <span class="trap-desc">${esc(tr.desc)}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div>
+                <span class="field-label">Writing Task 1 Traps</span>
+                <div class="grid-2">
+                  ${WRITING_TRAPS.map(tr => `
+                    <button type="button" class="trap-card ${state.writingTraps.includes(tr.id) ? "active" : ""}" data-wr-trap="${tr.id}">
+                      <span class="trap-name">${esc(tr.name)}</span>
+                      <span class="trap-desc">${esc(tr.desc)}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 4: WRITING TASK 1 DATA SHAPES & CHART DESIGN -->
+            <section class="card ${writingActive ? "" : "card-dimmed"}">
+              <div class="step-header">
+                <h2 class="step-title"><span class="step-num">4</span> Writing Task 1 Data Shapes &amp; Chart Design</h2>
+                ${!writingActive ? `<span class="badge badge-burgundy">No Writing Clinics Selected</span>` : `<span class="badge badge-slate">Active for Task 1</span>`}
+              </div>
+
+              <div class="grid-3" style="margin-bottom:0.95rem;">
+                ${DATA_SHAPES.map(sh => `
+                  <button type="button" class="shape-card ${state.dataShapes.includes(sh.id) ? "active" : ""}" data-shape-id="${sh.id}">
+                    <svg class="shape-svg" viewBox="0 0 120 54">${sh.svg}</svg>
+                    <span class="shape-title">${esc(sh.title)}</span>
+                    <span class="shape-desc">${esc(sh.desc)}</span>
+                  </button>
+                `).join("")}
+              </div>
+
+              <div class="grid-3">
+                <div>
+                  <label class="field-label" for="seriesCountSel">Series Count per Chart</label>
+                  <select class="select" id="seriesCountSel">
+                    ${["4 series", "5 series (Recommended)", "6 series"].map(v => `<option value="${esc(v)}" ${state.seriesCount === v ? "selected" : ""}>${esc(v)}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="timeAnchorSel">Time Anchor Style</label>
+                  <select class="select" id="timeAnchorSel">
+                    ${[
+                      "2000–2025 (5–6 points)",
+                      "2010–2030 incl. projections",
+                      "Static single-year cross-section",
+                      "Mixed dynamic & static"
+                    ].map(v => `<option value="${esc(v)}" ${state.timeAnchor === v ? "selected" : ""}>${esc(v)}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="unitVarietySel">Unit Variety</label>
+                  <select class="select" id="unitVarietySel">
+                    ${["Percentages (%) only", "Mixed realistic units (%, millions, index, USD)"].map(v => `<option value="${esc(v)}" ${state.unitVariety === v ? "selected" : ""}>${esc(v)}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <!-- STEP 5: SCAFFOLDING & OUTPUT GUARDRAILS -->
+            <section class="card">
+              <div class="step-header">
+                <h2 class="step-title"><span class="step-num">5</span> Scaffolding &amp; Output Guardrails</h2>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:0.9rem;">
+                <label class="check-row"><input type="checkbox" id="optTiers" ${state.optTiers ? "checked" : ""} /><span>Include Band 6 → Band 7 → Band 8 progression tiers</span></label>
+                <label class="check-row"><input type="checkbox" id="optTraps" ${state.optTraps ? "checked" : ""} /><span>Include explicit Examiner Trap Alerts &amp; penalties</span></label>
+                <label class="check-row"><input type="checkbox" id="optCoachNotes" ${state.optCoachNotes ? "checked" : ""} /><span>Include Coach Delivery Notes &amp; Follow-Up Prompts</span></label>
+                <label class="check-row"><input type="checkbox" id="optRawJsonOnly" ${state.optRawJsonOnly ? "checked" : ""} /><span>Enforce Raw JSON-Only Output (zero filler)</span></label>
+              </div>
+
+              <div>
+                <span class="field-label">Spelling Standard</span>
+                <div class="pill-row">
+                  <button type="button" class="pill-choice ${state.spelling.includes("British") ? "active" : ""}" data-spelling="British Academic English (IELTS Standard)">British Academic English (IELTS Standard)</button>
+                  <button type="button" class="pill-choice ${state.spelling.includes("Neutral") ? "active" : ""}" data-spelling="Neutral International English">Neutral International English</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- RIGHT STICKY PANEL: LIVE COMPILED GEMINI PROMPT -->
+          <aside class="sticky-panel">
+            <div class="prompt-header">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+                <h2 class="serif" style="font-size:1.08rem;">Live Compiled Gemini Prompt</h2>
+                <span class="badge ${state.uploadMode === "merge" ? "badge-sage" : ""}">${state.uploadMode.toUpperCase()}</span>
+              </div>
+              <div class="metrics-strip">
+                <span class="metric-chip">${state.selectedClinics.length} Clinics</span>
+                <span class="metric-chip">${totalSessions} Sessions</span>
+                <span class="metric-chip">~${estTokens.toLocaleString()} Tokens</span>
+              </div>
+            </div>
+
+            <div class="prompt-body">
+              <textarea class="prompt-output" id="compiledPromptBox" readonly aria-label="Compiled Gemini Prompt">${esc(promptText)}</textarea>
+            </div>
+
+            <div class="prompt-footer">
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="copyPromptBtn">Copy Gemini Prompt</button>
+                <button class="btn" id="downloadPromptMdBtn">Download Prompt (.md)</button>
+              </div>
+              <button class="btn btn-slate" id="goToValidatorBtn">Open Validator →</button>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function bindBuilderEvents() {
+      // Presets
+      document.querySelectorAll("[data-preset]").forEach(btn => {
+        btn.onclick = () => {
+          const p = btn.dataset.preset;
+          if (p === "full") {
+            state.selectedClinics = CLINICS_CATALOG.map(c => c.id);
+            state.sessionsPerClinic = 3;
+          } else if (p === "speaking") {
+            state.selectedClinics = ["lexical-ladder", "pacing-radar", "nuance-dial"];
+            state.sessionsPerClinic = 3;
+          } else if (p === "writing") {
+            state.selectedClinics = ["blur-spotlight", "lego-sorter", "sentence-surgery"];
+            state.sessionsPerClinic = 3;
+          } else if (p === "diagnostic") {
+            state.selectedClinics = CLINICS_CATALOG.map(c => c.id);
+            state.sessionsPerClinic = 1;
+          }
+          renderApp();
+          showToast("Preset applied ✓");
+        };
+      });
+
+      // Clinic quick select helpers
+      document.getElementById("selAllClinics").onclick = () => { state.selectedClinics = CLINICS_CATALOG.map(c => c.id); renderApp(); };
+      document.getElementById("selSpClinics").onclick = () => { state.selectedClinics = ["lexical-ladder", "pacing-radar", "nuance-dial"]; renderApp(); };
+      document.getElementById("selWrClinics").onclick = () => { state.selectedClinics = ["blur-spotlight", "lego-sorter", "sentence-surgery"]; renderApp(); };
+
+      // Upload mode
+      document.querySelectorAll("[data-upload-mode]").forEach(btn => {
+        btn.onclick = () => { state.uploadMode = btn.dataset.uploadMode; renderApp(); };
+      });
+
+      const adoptChk = document.getElementById("adoptSchemaChk");
+      if (adoptChk) adoptChk.onchange = (e) => { state.adoptSyncedSchema = e.target.checked; renderApp(); };
+
+      // Clinic toggles
+      document.querySelectorAll("[data-clinic-toggle]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.clinicToggle;
+          if (state.selectedClinics.includes(id)) {
+            if (state.selectedClinics.length > 1) state.selectedClinics = state.selectedClinics.filter(x => x !== id);
+            else showToast("Keep at least 1 clinic selected.");
+          } else {
+            state.selectedClinics.push(id);
+          }
+          renderApp();
+        };
+      });
+
+      // Sessions per clinic
+      document.querySelectorAll("[data-sess-count]").forEach(btn => {
+        btn.onclick = () => { state.sessionsPerClinic = Number(btn.dataset.sessCount); renderApp(); };
+      });
+
+      document.getElementById("bandShiftSel").onchange = (e) => { state.bandShift = e.target.value; renderApp(); };
+      document.getElementById("learnerCtxSel").onchange = (e) => { state.learnerContext = e.target.value; renderApp(); };
+      document.getElementById("customFocusInp").oninput = (e) => { state.customFocus = e.target.value; updatePromptLive(); };
+
+      // Step 2
+      document.querySelectorAll("[data-theme-mode]").forEach(btn => {
+        btn.onclick = () => { state.themeMode = btn.dataset.themeMode; renderApp(); };
+      });
+      document.querySelectorAll("[data-sp-topic]").forEach(btn => {
+        btn.onclick = () => {
+          const t = btn.dataset.spTopic;
+          state.speakingTopics = state.speakingTopics.includes(t) ? state.speakingTopics.filter(x => x !== t) : [...state.speakingTopics, t];
+          renderApp();
+        };
+      });
+      document.querySelectorAll("[data-wr-topic]").forEach(btn => {
+        btn.onclick = () => {
+          const t = btn.dataset.wrTopic;
+          state.writingTopics = state.writingTopics.includes(t) ? state.writingTopics.filter(x => x !== t) : [...state.writingTopics, t];
+          renderApp();
+        };
+      });
+      document.getElementById("customTopicsInp").oninput = (e) => { state.customTopics = e.target.value; updatePromptLive(); };
+      document.getElementById("avoidTopicsInp").oninput = (e) => { state.avoidTopics = e.target.value; updatePromptLive(); };
+
+      // Step 3
+      document.querySelectorAll("[data-sp-trap]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.spTrap;
+          state.speakingTraps = state.speakingTraps.includes(id) ? state.speakingTraps.filter(x => x !== id) : [...state.speakingTraps, id];
+          renderApp();
+        };
+      });
+      document.querySelectorAll("[data-wr-trap]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.wrTrap;
+          state.writingTraps = state.writingTraps.includes(id) ? state.writingTraps.filter(x => x !== id) : [...state.writingTraps, id];
+          renderApp();
+        };
+      });
+
+      // Step 4
+      document.querySelectorAll("[data-shape-id]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.shapeId;
+          state.dataShapes = state.dataShapes.includes(id) ? state.dataShapes.filter(x => x !== id) : [...state.dataShapes, id];
+          renderApp();
+        };
+      });
+      document.getElementById("seriesCountSel").onchange = (e) => { state.seriesCount = e.target.value; renderApp(); };
+      document.getElementById("timeAnchorSel").onchange = (e) => { state.timeAnchor = e.target.value; renderApp(); };
+      document.getElementById("unitVarietySel").onchange = (e) => { state.unitVariety = e.target.value; renderApp(); };
+
+      // Step 5
+      document.getElementById("optTiers").onchange = (e) => { state.optTiers = e.target.checked; renderApp(); };
+      document.getElementById("optTraps").onchange = (e) => { state.optTraps = e.target.checked; renderApp(); };
+      document.getElementById("optCoachNotes").onchange = (e) => { state.optCoachNotes = e.target.checked; renderApp(); };
+      document.getElementById("optRawJsonOnly").onchange = (e) => { state.optRawJsonOnly = e.target.checked; renderApp(); };
+      document.querySelectorAll("[data-spelling]").forEach(btn => {
+        btn.onclick = () => { state.spelling = btn.dataset.spelling; renderApp(); };
+      });
+
+      // Sticky Panel Actions
+      document.getElementById("copyPromptBtn").onclick = () => {
+        copyTextToClipboard(compileGeminiPrompt(), "Gemini Prompt copied to clipboard ✓");
+      };
+      document.getElementById("downloadPromptMdBtn").onclick = () => {
+        const d = getIsoDate();
+        const md = `---\ntitle: "IELTS Studio Gemini Prompt (${d})"\nschema_version: "2.0"\nupload_mode: "${state.uploadMode}"\ntags: [ielts, gemini-prompt, coaching-studio]\n---\n\n${compileGeminiPrompt()}\n`;
+        triggerDownload(`IELTS-STUDIO-PROMPT-${d}.md`, md, "text/markdown");
+        showToast("Prompt (.md) downloaded ✓");
+      };
+      document.getElementById("goToValidatorBtn").onclick = () => {
+        state.mode = "validator";
+        renderApp();
+      };
+    }
+
+    function updatePromptLive() {
+      const box = document.getElementById("compiledPromptBox");
+      if (box) box.value = compileGeminiPrompt();
+    }
+
+    /* ========================================================================
+       8. RENDER MODE 2: VALIDATE & PACKAGE JSON
+       ======================================================================== */
+    function renderValidatorMode() {
+      const v = validateStudioJson(state.rawJsonInput);
+      const badgeClass = v.status === "pass" ? "badge-sage" : (v.status === "warn" ? "" : (v.status === "error" ? "badge-burgundy" : "badge-slate"));
+      const badgeText = v.status === "pass" ? "PASS — READY" : (v.status === "warn" ? "WARNINGS" : (v.status === "error" ? "ERROR" : "AWAITING JSON"));
+
+      return `
+        <div class="card" style="padding:0.85rem 1.15rem; margin-bottom:1.1rem; background:var(--surface-subtle);">
+          <p class="small muted">
+            <strong>Round-Trip Verification:</strong> Paste Gemini's JSON response below. This tool strips markdown fences, validates <code>schemaVersion: "2.0"</code> structure, previews every generated clinic and session, and packages a clean <code>.json</code> file ready for <strong>ielts-coaching-studio.html → ⚙ Coach Page → Upload &amp; Restore</strong>.
+          </p>
+        </div>
+
+        <div class="validator-grid">
+          <!-- LEFT: JSON PASTE & CONTROLS -->
+          <div class="card" style="margin:0;">
+            <div class="step-header">
+              <h2 class="serif" style="font-size:1.06rem;">Paste Gemini JSON Output</h2>
+              <div style="display:flex; gap:0.4rem;">
+                <button class="btn btn-sm btn-slate" id="loadSampleBtn">Load Sample Valid JSON</button>
+                <button class="btn btn-sm" id="clearJsonBtn">Clear</button>
+              </div>
+            </div>
+
+            <textarea class="textarea mono" id="validatorTextarea" style="min-height:430px; font-size:0.78rem;" placeholder='Paste raw JSON or \`\`\`json ... \`\`\` block here...'>${esc(state.rawJsonInput)}</textarea>
+          </div>
+
+          <!-- RIGHT: PRE-FLIGHT INSPECTION & EXPORT -->
+          <div class="card" style="margin:0;">
+            <div class="step-header">
+              <h2 class="serif" style="font-size:1.06rem;">Pre-Flight Inspection</h2>
+              <span class="badge ${badgeClass}">${badgeText}</span>
+            </div>
+
+            ${v.canAutoFix ? `
+              <button class="btn btn-primary btn-sm" id="autoFixBtn" style="width:100%; margin-bottom:0.8rem;">
+                ⚡ Auto-Fix Missing Wrapper / schemaVersion: "2.0"
+              </button>
+            ` : ""}
+
+            ${v.checks.length ? `
+              <ul class="check-list">
+                ${v.checks.map(ch => `
+                  <li class="check-item ${ch.level}">
+                    <span>${ch.level === "ok" ? "✓" : ch.level === "warn" ? "⚠" : "✕"}</span>
+                    <span>${esc(ch.msg)}</span>
+                  </li>
+                `).join("")}
+              </ul>
+            ` : `<p class="small muted">Paste JSON on the left (or click "Load Sample Valid JSON") to run live validation.</p>`}
+
+            ${v.clinicsPreview.length ? `
+              <div style="margin-top:1.1rem;">
+                <span class="field-label">Detected Clinics &amp; Sessions Preview</span>
+                ${v.clinicsPreview.map(c => `
+                  <details class="preview-clinic" open>
+                    <summary>
+                      <span>${esc(c.title)} <span class="mono muted" style="font-size:0.72rem;">(${esc(c.id)})</span></span>
+                      <span class="badge">${c.sessions.length} session${c.sessions.length === 1 ? "" : "s"}</span>
+                    </summary>
+                    <div class="preview-sessions">
+                      ${c.sessions.length ? `
+                        <ol style="margin:0; padding-left:1.2rem;">
+                          ${c.sessions.map(s => `<li style="margin-bottom:0.25rem;"><strong>${esc(s.title)}</strong>${s.topic ? ` <span class="muted">— ${esc(s.topic)}</span>` : ""} <span class="mono muted" style="font-size:0.7rem;">[${esc(s.id)}]</span></li>`).join("")}
+                        </ol>
+                      ` : `<span class="muted">No sessions found.</span>`}
+                    </div>
+                  </details>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            <hr style="border:none; border-top:1px solid var(--border); margin:1.15rem 0;" />
+
+            <div>
+              <label class="field-label" for="exportFilenameInp">Package Filename</label>
+              <input class="input mono" id="exportFilenameInp" value="${esc(state.exportFilename)}" style="margin-bottom:0.75rem;" />
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <button class="btn btn-primary" id="downloadCleanJsonBtn" ${v.status === "error" || v.status === "empty" ? "disabled" : ""}>Download Upload-Ready .json</button>
+                <button class="btn" id="copyCleanJsonBtn" ${v.status === "error" || v.status === "empty" ? "disabled" : ""}>Copy Clean JSON</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindValidatorEvents() {
+      const ta = document.getElementById("validatorTextarea");
+      ta.oninput = (e) => {
+        state.rawJsonInput = e.target.value;
+        renderApp();
+        const newTa = document.getElementById("validatorTextarea");
+        if (newTa) {
+          newTa.focus();
+          newTa.selectionStart = newTa.selectionEnd = newTa.value.length;
+        }
+      };
+
+      document.getElementById("loadSampleBtn").onclick = () => {
+        state.rawJsonInput = buildSampleValidJson();
+        renderApp();
+        showToast("Sample valid Studio JSON loaded ✓");
+      };
+
+      document.getElementById("clearJsonBtn").onclick = () => {
+        state.rawJsonInput = "";
+        renderApp();
+      };
+
+      const fixBtn = document.getElementById("autoFixBtn");
+      if (fixBtn) {
+        fixBtn.onclick = () => {
+          const v = validateStudioJson(state.rawJsonInput);
+          if (!v.parsed) return;
+          let fixed;
+          if (Array.isArray(v.parsed)) {
+            fixed = {
+              schemaVersion: "2.0",
+              exportMode: state.uploadMode,
+              packTitle: `IELTS Studio Pack (${getIsoDate()})`,
+              createdAt: getIsoDate(),
+              clinics: v.parsed
+            };
+          } else {
+            fixed = Object.assign({ schemaVersion: "2.0", exportMode: state.uploadMode, createdAt: getIsoDate() }, v.parsed, { schemaVersion: "2.0" });
+          }
+          state.rawJsonInput = JSON.stringify(fixed, null, 2);
+          renderApp();
+          showToast('Auto-fixed wrapper & schemaVersion: "2.0" ✓');
+        };
+      }
+
+      document.getElementById("exportFilenameInp").oninput = (e) => { state.exportFilename = e.target.value; };
+
+      document.getElementById("downloadCleanJsonBtn").onclick = () => {
+        const v = validateStudioJson(state.rawJsonInput);
+        if (!v.parsed) return;
+        const fname = (state.exportFilename.trim() || `ielts-studio-pack-${getIsoDate()}.json`).replace(/\.json$/i, "") + ".json";
+        triggerDownload(fname, JSON.stringify(v.parsed, null, 2), "application/json");
+        showToast(`Downloaded ${fname} ✓`);
+      };
+
+      document.getElementById("copyCleanJsonBtn").onclick = () => {
+        const v = validateStudioJson(state.rawJsonInput);
+        if (!v.parsed) return;
+        copyTextToClipboard(JSON.stringify(v.parsed, null, 2), "Clean JSON copied to clipboard ✓");
+      };
+    }
+
+    /* ========================================================================
+       9. MAIN RENDER & INITIALIZATION
+       ======================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggleBtn").textContent = state.theme === "light" ? "☾" : "☀";
+      localStorage.setItem(THEME_KEY, state.theme);
+    }
+
+    function renderApp() {
+      const tabB = document.getElementById("tabBuilder");
+      const tabV = document.getElementById("tabValidator");
+      tabB.classList.toggle("active", state.mode === "builder");
+      tabB.setAttribute("aria-selected", String(state.mode === "builder"));
+      tabV.classList.toggle("active", state.mode === "validator");
+      tabV.setAttribute("aria-selected", String(state.mode === "validator"));
+
+      const root = document.getElementById("appRoot");
+      if (state.mode === "builder") {
+        root.innerHTML = renderBuilderMode();
+        bindBuilderEvents();
+      } else {
+        root.innerHTML = renderValidatorMode();
+        bindValidatorEvents();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      applyTheme();
+      renderSyncBadge();
+
+      document.getElementById("themeToggleBtn").onclick = () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        applyTheme();
+      };
+
+      document.getElementById("tabBuilder").onclick = () => { state.mode = "builder"; renderApp(); };
+      document.getElementById("tabValidator").onclick = () => { state.mode = "validator"; renderApp(); };
+
+      document.getElementById("syncStudioBtn").onclick = () => {
+        document.getElementById("syncFileInput").click();
+      };
+      document.getElementById("syncFileInput").onchange = (e) => {
+        handleStudioSync(e.target.files[0]);
+      };
+
+      renderApp();
+    });
+  </script>
+</body>
+</html>
