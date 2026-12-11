@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Two-Bucket Architect — Extended IELTS Task 1 Grouping Clinic</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEMES (Exact Match to IELTS 6 -> 7+ Studio V2)
+       ========================================================================== */
+    :root {
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      /* Light Theme (Cream-Parchment Default) */
+      --bg-start: #FAF6EE;
+      --bg-end: #F2E9D8;
+      --surface: #FFFDF8;
+      --surface-subtle: #F7F1E4;
+      --surface-hover: #EFE5D1;
+      --border: #DFD4BE;
+      --border-strong: #C9B899;
+      --ink: #24211D;
+      --ink-muted: #5C5449;
+      --ink-faint: #8A7F70;
+
+      --gold: #9E7227;
+      --gold-soft: rgba(158, 114, 39, 0.13);
+      --gold-border: rgba(158, 114, 39, 0.38);
+      --teal: #2E5666;
+      --teal-soft: rgba(46, 86, 102, 0.12);
+      --teal-border: rgba(46, 86, 102, 0.36);
+      --sage: #356958;
+      --sage-soft: rgba(53, 105, 88, 0.12);
+      --sage-border: rgba(53, 105, 88, 0.38);
+      --crimson: #A13832;
+      --crimson-soft: rgba(161, 56, 50, 0.11);
+      --crimson-border: rgba(161, 56, 50, 0.36);
+
+      --shadow-sm: 0 2px 8px rgba(36, 33, 29, 0.05);
+      --shadow-md: 0 10px 26px rgba(36, 33, 29, 0.08);
+      --shadow-drawer: -10px 0 36px rgba(36, 33, 29, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-start: #12161D;
+      --bg-end: #191F2A;
+      --surface: #1E2532;
+      --surface-subtle: #181E29;
+      --surface-hover: #252E3E;
+      --border: #2E3748;
+      --border-strong: #435068;
+      --ink: #EFEAE0;
+      --ink-muted: #B4ADA2;
+      --ink-faint: #7E7971;
+
+      --gold: #D9AA4E;
+      --gold-soft: rgba(217, 170, 78, 0.15);
+      --gold-border: rgba(217, 170, 78, 0.42);
+      --teal: #6FA8BC;
+      --teal-soft: rgba(111, 168, 188, 0.15);
+      --teal-border: rgba(111, 168, 188, 0.42);
+      --sage: #67B39B;
+      --sage-soft: rgba(103, 179, 155, 0.15);
+      --sage-border: rgba(103, 179, 155, 0.42);
+      --crimson: #E37C75;
+      --crimson-soft: rgba(227, 124, 117, 0.15);
+      --crimson-border: rgba(227, 124, 117, 0.42);
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.36);
+      --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    p { margin: 0; }
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+
+    /* ==========================================================================
+       3. STICKY GLASSMORPHIC TOPBAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .brand-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.16rem 0.52rem;
+      border-radius: var(--radius-pill);
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+
+    .nav-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.16rem 0.28rem 0.16rem 0.55rem;
+    }
+
+    .nav-group-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-faint);
+      margin-right: 0.15rem;
+      white-space: nowrap;
+    }
+
+    .nav-num {
+      position: relative;
+      min-width: 27px;
+      height: 27px;
+      padding: 0 0.35rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .nav-num:hover { background: var(--surface-hover); color: var(--ink); }
+    .nav-num.active {
+      background: var(--gold);
+      color: #FFFDF8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    [data-theme="dark"] .nav-num.active { color: #12161D; }
+
+    .nav-num .done-dot {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sage);
+      border: 1px solid var(--surface);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .progress-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.24rem 0.62rem;
+      border-radius: var(--radius-pill);
+      background: var(--sage-soft);
+      color: var(--sage);
+      border: 1px solid var(--sage-border);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-hover); color: var(--ink); border-color: var(--border-strong); }
+    .icon-btn.unlocked { color: var(--gold); border-color: var(--gold-border); background: var(--gold-soft); }
+
+    /* ==========================================================================
+       4. MAIN WORKSPACE & SHARED UI
+       ========================================================================== */
+    .main-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3.5rem;
+    }
+
+    .clinic-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .clinic-kicker {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 0.2rem;
+    }
+
+    .clinic-title {
+      font-size: clamp(1.38rem, 2.4vw, 1.85rem);
+      line-height: 1.22;
+      color: var(--ink);
+    }
+
+    /* Default-Collapsed Learner Guide */
+    details.learner-guide {
+      margin-bottom: 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    details.learner-guide summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.65rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+
+    details.learner-guide summary::-webkit-details-marker { display: none; }
+    details.learner-guide summary:hover { background: var(--surface-subtle); color: var(--ink); }
+    details.learner-guide summary::after { content: "▾"; font-size: 0.85rem; transition: transform 0.15s ease; }
+    details.learner-guide[open] summary::after { transform: rotate(180deg); }
+
+    .learner-guide-body {
+      padding: 0.85rem 1rem 1rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .learner-guide-body ol { margin: 0.45rem 0 0; padding-left: 1.2rem; }
+    .learner-guide-body li { margin-bottom: 0.25rem; }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+    }
+
+    .prompt-banner {
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 0.72rem 1rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+    .prompt-banner strong { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.36rem;
+      padding: 0.46rem 0.86rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #FFFDF8; }
+    [data-theme="dark"] .btn-primary { color: #12161D; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--gold); border-color: var(--gold); }
+    .btn-teal { background: var(--teal); border-color: var(--teal); color: #FFFDF8; }
+    [data-theme="dark"] .btn-teal { color: #12161D; }
+    .btn-sage { background: var(--sage); border-color: var(--sage); color: #FFFDF8; }
+    [data-theme="dark"] .btn-sage { color: #12161D; }
+    .btn-danger { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+    .btn-sm { padding: 0.32rem 0.64rem; font-size: 0.77rem; }
+
+    /* Inputs & Grids */
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 0.54rem 0.76rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+    .textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+    .field-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 0.28rem;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    @media (max-width: 920px) { .grid-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 740px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .topbar { padding: 0.5rem 0.75rem; } .main-wrap { padding: 1.1rem 0.85rem 3rem; } }
+
+    .muted { color: var(--ink-muted); }
+    .small { font-size: 0.82rem; }
+    .mono { font-family: var(--font-mono); }
+
+    /* ==========================================================================
+       5. SVG BAR CHART CANVAS & TOOLBAR
+       ========================================================================== */
+    .chart-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .preview-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+    .preview-pill.active-cat { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+    .preview-pill.active-series { background: var(--crimson-soft); border-color: var(--crimson-border); color: var(--crimson); }
+
+    .svg-chart { width: 100%; height: auto; display: block; }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .legend-items { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+    .legend-swatch {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 0.3rem;
+      vertical-align: -1px;
+    }
+
+    /* ==========================================================================
+       6. DUAL-MODE SEGMENTED TABS
+       ========================================================================== */
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 0.22rem;
+      gap: 0.22rem;
+      margin-bottom: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.42rem 0.95rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-tab:hover { color: var(--ink); }
+    .mode-tab.active {
+      background: var(--teal);
+      color: #FFFDF8;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+    [data-theme="dark"] .mode-tab.active { color: #12161D; }
+
+    /* ==========================================================================
+       7. 3D FLIPPING GROUPING LOGIC CARDS (CSS Grid Stacking — Zero Clipping)
+       ========================================================================== */
+    .flip-scene {
+      perspective: 1200px;
+    }
+
+    .flip-inner {
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 100%;
+    }
+
+    .flip-scene.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.05rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .flip-scene.is-previewing .flip-face {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft), var(--shadow-md);
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      background: var(--surface-subtle);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .opt-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.18rem 0.56rem;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+
+    .rank-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.16rem 0.55rem;
+      border-radius: var(--radius-pill);
+    }
+    .rank-tag.r1 { background: var(--sage-soft); color: var(--sage); border: 1px solid var(--sage-border); }
+    .rank-tag.r2 { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
+    .rank-tag.r3 { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+
+    .tier-badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 0.18rem 0.54rem;
+      border-radius: var(--radius-pill);
+    }
+    .tier-opt { background: var(--sage-soft); color: var(--sage); border: 1px solid var(--sage-border); }
+    .tier-via { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
+    .tier-trap { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+
+    .bucket-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      font-size: 0.8rem;
+    }
+
+    .bucket-mini-row {
+      padding: 0.42rem 0.6rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      line-height: 1.4;
+    }
+    .bucket-mini-row.bp1 { border-left: 3px solid var(--gold); }
+    .bucket-mini-row.bp2 { border-left: 3px solid var(--teal); }
+    .bucket-mini-row strong { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 0.3rem; }
+    .bucket-mini-row.bp1 strong { color: var(--gold); }
+    .bucket-mini-row.bp2 strong { color: var(--teal); }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.32rem;
+    }
+
+    .rank-btn {
+      padding: 0.34rem 0.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rank-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+    .rank-btn.sel-1 { background: var(--sage); border-color: var(--sage); color: #FFFDF8; }
+    .rank-btn.sel-2 { background: var(--gold); border-color: var(--gold); color: #FFFDF8; }
+    .rank-btn.sel-3 { background: var(--crimson); border-color: var(--crimson); color: #FFFDF8; }
+    [data-theme="dark"] .rank-btn.sel-1,
+    [data-theme="dark"] .rank-btn.sel-2,
+    [data-theme="dark"] .rank-btn.sel-3 { color: #12161D; }
+
+    .card-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .card-actions .btn { flex: 1; }
+
+    .blueprint-quote {
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+    .blueprint-quote strong { color: var(--ink); }
+
+    .signpost-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.32rem;
+    }
+    .signpost-pill {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 0.14rem 0.5rem;
+      border-radius: var(--radius-pill);
+      background: var(--teal-soft);
+      color: var(--teal);
+      border: 1px solid var(--teal-border);
+    }
+
+    /* ==========================================================================
+       8. VERDICT PANEL, REVEAL BAR & DIY SANDBOX
+       ========================================================================== */
+    .verdict-panel {
+      margin-top: 1.15rem;
+      padding: 1.1rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .verdict-banner {
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 0.85rem;
+    }
+    .verdict-banner.perfect { background: var(--sage-soft); color: var(--sage); border: 1px solid var(--sage-border); }
+    .verdict-banner.good { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold-border); }
+    .verdict-banner.trap { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+
+    .verdict-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      margin-bottom: 0.8rem;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .verdict-table th, .verdict-table td {
+      padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .verdict-table th {
+      background: var(--surface-subtle);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .verdict-table tr:last-child td { border-bottom: none; }
+
+    .reveal-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.48rem;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    .reveal-pill {
+      padding: 0.35rem 0.78rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .reveal-pill:hover { border-color: var(--gold-border); color: var(--ink); }
+    .reveal-pill.active { background: var(--gold-soft); border-color: var(--gold-border); color: var(--gold); }
+
+    .reveal-panel {
+      margin-top: 0.85rem;
+      padding: 1rem 1.1rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.89rem;
+      animation: fadeIn 0.18s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* DIY Sandbox (Clinic 5 Lego Sorter) */
+    .tray-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .cat-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.32rem 0.5rem 0.32rem 0.72rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.83rem; font-weight: 600;
+      cursor: grab;
+    }
+    .cat-chip.in-bp1 { border-color: var(--gold); background: var(--gold-soft); }
+    .cat-chip.in-bp2 { border-color: var(--teal); background: var(--teal-soft); }
+
+    .b-mini {
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-muted);
+      font-size: 0.68rem; font-weight: 700; padding: 0.14rem 0.4rem; border-radius: 5px; cursor: pointer;
+    }
+    .b-mini.on-bp1 { background: var(--gold); border-color: var(--gold); color: #FFFDF8; }
+    .b-mini.on-bp2 { background: var(--teal); border-color: var(--teal); color: #FFFDF8; }
+    [data-theme="dark"] .b-mini.on-bp1, [data-theme="dark"] .b-mini.on-bp2 { color: #12161D; }
+
+    .bucket-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      background: var(--surface-subtle);
+      min-height: 110px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .bucket-zone.bp1 { border-color: var(--gold-border); }
+    .bucket-zone.bp2 { border-color: var(--teal-border); }
+    .bucket-zone.drag-over { background: var(--surface-hover); }
+
+    /* ==========================================================================
+       9. PASSWORD-PROTECTED COACH DRAWER (Exact Parity with V2)
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(14, 17, 24, 0.48);
+      backdrop-filter: blur(3px); z-index: 90; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .coach-drawer {
+      position: fixed; top: 0; right: 0; width: min(560px, 95vw); height: 100vh;
+      background: var(--surface); border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer); z-index: 100;
+      transform: translateX(100%); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column;
+    }
+    .coach-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 0.95rem 1.2rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+
+    .drawer-tabs {
+      display: flex; border-bottom: 1px solid var(--border); background: var(--surface-subtle);
+      padding: 0 0.8rem; gap: 0.25rem;
+    }
+
+    .drawer-tab {
+      padding: 0.62rem 0.85rem; border: none; background: transparent;
+      font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); cursor: pointer;
+      border-bottom: 2px solid transparent; transition: all 0.15s ease;
+    }
+    .drawer-tab:hover { color: var(--ink); }
+    .drawer-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    .drawer-body { padding: 1.15rem 1.2rem; overflow-y: auto; flex: 1; }
+
+    .coach-brief {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-left: 3px solid var(--gold); border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem; font-size: 0.84rem; margin-bottom: 1rem;
+    }
+
+    .field-group { margin-bottom: 0.82rem; }
+    .status-banner {
+      padding: 0.62rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600;
+      margin-top: 0.65rem;
+    }
+    .status-ok { background: var(--sage-soft); color: var(--sage); border: 1px solid var(--sage-border); }
+    .status-err { background: var(--crimson-soft); color: var(--crimson); border: 1px solid var(--crimson-border); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.32s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY GLASSMORPHIC TOP NAVIGATION
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title">IELTS 6 → 7+ Studio</span>
+        <span class="brand-pill">Two-Bucket Architect</span>
+      </div>
+
+      <nav class="nav-switcher" id="chartNav" aria-label="12 Bar Chart Switcher"></nav>
+
+      <div class="topbar-controls">
+        <span class="progress-pill" id="progressBadge">0/12 Ranked</span>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle Light / Dark Mode" aria-label="Toggle Theme">☾</button>
+        <button class="icon-btn" id="coachBtn" title="Coach Page" aria-label="Coach Page">⚙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN ACTIVITY WORKSPACE
+       ======================================================================== -->
+  <main class="main-wrap" id="appRoot"></main>
+
+  <!-- ========================================================================
+       PASSWORD-PROTECTED COACH DRAWER
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="coach-drawer" id="coachDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="serif" style="font-size:1.12rem;" id="drawerTitle">Coach Page</h2>
+      <div style="display:flex; gap:0.4rem; align-items:center;">
+        <button class="btn btn-sm" id="lockCoachBtn" style="display:none;">Lock Coach Page</button>
+        <button class="icon-btn" id="closeDrawerBtn" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="drawer-tabs" id="drawerTabs" style="display:none;">
+      <button class="drawer-tab active" data-tab="editor">Chart &amp; Option Editor</button>
+      <button class="drawer-tab" data-tab="export">Export Studio</button>
+      <button class="drawer-tab" data-tab="upload">Upload &amp; Restore</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    /* ========================================================================
+       1. IMMUTABLE BUILT-IN DATASET: 12 COMPLETE IELTS TASK 1 BAR CHARTS
+       ======================================================================== */
+    const STORAGE_KEY = "two_bucket_architect_v1_studio";
+    const PROGRESS_KEY = "two_bucket_architect_v1_progress";
+    const THEME_KEY = "two_bucket_architect_v1_theme";
+
+    const DEFAULT_STUDIO_DATA = Object.freeze({
+      schemaVersion: "1.0",
+      studioTitle: "Two-Bucket Architect — Extended IELTS Task 1 Grouping Clinic",
+      charts: [
+        /* ---------------- CHART 1: DYNAMIC ---------------- */
+        {
+          id: "chart-1",
+          number: 1,
+          group: "Dynamic",
+          title: "Electric Vehicle Market Share Across 6 Countries (2018 vs. 2025)",
+          prompt: "The bar chart compares the percentage of new passenger car sales that were electric vehicles in six countries in 2018 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "2018",
+          series2Label: "2025",
+          unit: "%",
+          yMax: 100,
+          categories: [
+            { id: "nor", label: "Norway", v1: 49, v2: 92 },
+            { id: "uk", label: "UK", v1: 3, v2: 24 },
+            { id: "chn", label: "China", v1: 4, v2: 48 },
+            { id: "usa", label: "USA", v1: 2, v2: 14 },
+            { id: "swe", label: "Sweden", v1: 8, v2: 58 },
+            { id: "jpn", label: "Japan", v1: 1, v2: 6 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "By Growth Multiplier",
+              pitch: "Group the four nations whose EV share multiplied 7-to-12-fold in BP1, and place the two nations with lower relative multipliers in BP2.",
+              splitMode: "category",
+              bp1Ids: ["chn", "uk", "swe", "usa"],
+              bp2Ids: ["jpn", "nor"],
+              bp1Summary: "China (12x), UK (8x), Sweden (7.3x), USA (7x)",
+              bp2Summary: "Japan (6x), Norway (1.9x)",
+              diagnosis: "Analytically clever, but pairing Norway (92% market dominance) with Japan (6% laggard) in BP2 feels awkward unless carefully framed as 'extremes of baseline size'.",
+              bp1Sentence: "In terms of relative expansion, China, Sweden, the UK, and the USA all recorded at least a sevenfold rise in EV adoption between 2018 and 2025...",
+              bp2Sentence: "By contrast, the two remaining nations showed smaller percentage multipliers for opposite reasons: Norway started from an already high 49%, whereas Japan remained marginal at 6%.",
+              signposts: ["In terms of relative expansion", "For opposite reasons", "From a low base"]
+            },
+            {
+              key: "B",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "2025 Adoption Tiers (Breakthrough vs. Lagging)",
+              pitch: "Separate the three breakthrough markets that reached roughly half to over 90% by 2025 from the three slower-moving major economies under 25%.",
+              splitMode: "category",
+              bp1Ids: ["nor", "swe", "chn"],
+              bp2Ids: ["uk", "usa", "jpn"],
+              bp1Summary: "Norway, Sweden, China (48%–92% in 2025)",
+              bp2Summary: "UK, USA, Japan (under 25% in 2025)",
+              diagnosis: "Cleanest Band 8 Coherence & Cohesion. It creates an unmistakable narrative contrast between mass-adoption leaders and modest/lagging markets with balanced 3-vs-3 weight.",
+              bp1Sentence: "Turning first to the breakthrough EV markets, Norway maintained a commanding lead—climbing from 49% to 92%—while Sweden and China surged to 58% and 48% respectively.",
+              bp2Sentence: "By contrast, adoption progressed far more modestly across the remaining three economies, with the UK reaching just under a quarter of sales, well ahead of the USA (14%) and Japan (6%).",
+              signposts: ["Turning first to", "By contrast", "Well ahead of"]
+            },
+            {
+              key: "C",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Chronological Year Split (2018 vs. 2025)",
+              pitch: "Report all six countries' 2018 figures in BP1, then report all six countries' 2025 figures in BP2.",
+              splitMode: "series",
+              bp1Ids: [],
+              bp2Ids: [],
+              bp1Summary: "All 6 nations in 2018",
+              bp2Summary: "All 6 nations in 2025",
+              diagnosis: "Classic Band 6 trap. Splitting by year forces you to list six tiny 2018 numbers (1%–8%) in BP1 and repeat every country name in BP2, breaking direct change-over-time comparisons.",
+              bp1Sentence: "Trap Opening: In 2018, Norway was 49%, Sweden was 8%, China was 4%, the UK was 3%, the USA was 2%, and Japan was 1%...",
+              bp2Sentence: "Trap Opening: Moving to 2025, Norway rose to 92%, Sweden to 58%, China to 48%, the UK to 24%... (mechanical shopping-list repetition).",
+              signposts: ["Avoid: listing 6 countries twice", "Breaks trend synthesis"]
+            }
+          ],
+          debrief: "Option B wins because grouping by 2025 adoption tiers lets you report each country's 2018→2025 trajectory once inside a meaningful category. Option C (Year Split) forces you to repeat all six countries twice and turns BP1 into a dull list of tiny percentages.",
+          overview: "Overall, electric vehicle market share expanded substantially across all six nations between 2018 and 2025. Norway remained by far the dominant leader throughout, while Sweden and China achieved dramatic breakthroughs to pull well ahead of the UK, the USA, and Japan.",
+          bp1Skeleton: "Turning first to the leading EV markets, Norway maintained a commanding lead, climbing from nearly half of new car sales in 2018 to 92% by 2025. Sweden and China also achieved dramatic surges, jumping from single-digit shares (8% and 4%) to 58% and 48% respectively.",
+          bp2Skeleton: "By contrast, adoption progressed far more modestly across the remaining three economies. Although the UK multiplied eightfold to reach nearly a quarter of sales (24%), the USA trailed at 14% and Japan remained the clear laggard, edging up from 1% to just 6%.",
+          antiExample: "In 2018, Norway had 49% electric cars. The UK had 3%, China had 4%, USA had 2%, Sweden had 8%, and Japan had 1%. In 2025, Norway increased to 92%, UK increased to 24%, China increased to 48%, USA increased to 14%, Sweden increased to 58%, and Japan increased to 6%.",
+          coachTip: "Click 'Preview on Chart' on Option C first so the student visually sees why painting all 2018 bars Gold and all 2025 bars Teal fails to group countries by story."
+        },
+
+        /* ---------------- CHART 2: DYNAMIC ---------------- */
+        {
+          id: "chart-2",
+          number: 2,
+          group: "Dynamic",
+          title: "University Library Resource Usage by Format (2005 vs. 2025)",
+          prompt: "The bar chart shows the average monthly usage (in thousands) of six university library resource formats in 2005 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "2005",
+          series2Label: "2025",
+          unit: "k",
+          yMax: 100,
+          categories: [
+            { id: "pb", label: "Print Books", v1: 74, v2: 26 },
+            { id: "ej", label: "E-Journals", v1: 18, v2: 86 },
+            { id: "mic", label: "Microfilm", v1: 22, v2: 4 },
+            { id: "db", label: "Databases", v1: 14, v2: 72 },
+            { id: "np", label: "Print News", v1: 38, v2: 9 },
+            { id: "aud", label: "Audio Lect.", v1: 6, v2: 44 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Directional Split: Digital Risers vs. Physical Fallers",
+              pitch: "Group the three digital formats that surged over the twenty-year period in BP1, and the three physical formats that contracted sharply in BP2.",
+              splitMode: "category",
+              bp1Ids: ["ej", "db", "aud"],
+              bp2Ids: ["pb", "np", "mic"],
+              bp1Summary: "E-Journals, Databases, Audio Lectures (all rising)",
+              bp2Summary: "Print Books, Print News, Microfilm (all falling)",
+              diagnosis: "Textbook Band 8 'Risers vs. Fallers' architecture. It aligns both direction of change and medium type (digital vs. physical), unlocking effortless contrasting lexis.",
+              bp1Sentence: "Looking first at digital resources, all three formats underwent rapid expansion between 2005 and 2025, led by e-journals, which nearly quintupled from 18,000 to 86,000 monthly uses.",
+              bp2Sentence: "Conversely, traditional physical media fell sharply out of favour: print book loans dropped by nearly two-thirds to 26,000, while print newspapers and microfilm shrank to marginal levels.",
+              signposts: ["Looking first at", "Conversely", "Fell sharply out of favour"]
+            },
+            {
+              key: "B",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Left-to-Right Chart Slicing",
+              pitch: "Describe the first three bars on the left of the chart in BP1, and the remaining three bars on the right in BP2.",
+              splitMode: "category",
+              bp1Ids: ["pb", "ej", "mic"],
+              bp2Ids: ["db", "np", "aud"],
+              bp1Summary: "Print Books, E-Journals, Microfilm",
+              bp2Summary: "Databases, Print News, Audio Lectures",
+              diagnosis: "Classic Band 6 'positional' trap. Because the X-axis is deliberately scrambled, left-to-right slicing mixes risers and fallers inside both paragraphs, destroying paragraph unity.",
+              bp1Sentence: "Trap Opening: First, print books fell from 74k to 26k, while e-journals rose from 18k to 86k, and microfilm dropped from 22k to 4k...",
+              bp2Sentence: "Trap Opening: Next, databases grew from 14k to 72k, whereas print news fell from 38k to 9k, and audio lectures rose to 44k.",
+              signposts: ["Avoid: mixing risers & fallers", "No unifying topic sentence"]
+            },
+            {
+              key: "C",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "2025 High-Volume vs. Niche Usage",
+              pitch: "Group the four formats that remained widely used in 2025 (26k–86k) in BP1, and isolate the two near-obsolete formats (<10k) in BP2.",
+              splitMode: "category",
+              bp1Ids: ["ej", "db", "aud", "pb"],
+              bp2Ids: ["np", "mic"],
+              bp1Summary: "E-Journals, Databases, Audio Lectures, Print Books (26k–86k)",
+              bp2Summary: "Print News, Microfilm (<10k in 2025)",
+              diagnosis: "Workable Band 7 option if you contrast Print Books' decline against the three digital risers inside BP1, though BP2 becomes slightly thin with only two minor items.",
+              bp1Sentence: "By 2025, four formats still attracted substantial monthly demand, though via opposing trajectories: digital platforms surged while print books declined to 26,000.",
+              bp2Sentence: "At the lower end of the spectrum, print newspapers and microfilm had become virtually obsolete by 2025, falling below 10,000 monthly uses each.",
+              signposts: ["Via opposing trajectories", "At the lower end of the spectrum", "Virtually obsolete"]
+            }
+          ],
+          debrief: "Option A is unbeatable here because the data splits cleanly 3-vs-3 along both direction (up vs. down) and category type (digital vs. physical). Option B falls into the Band 6 trap of blindly following the scrambled X-axis.",
+          overview: "Overall, university library usage underwent a decisive shift from physical to digital formats between 2005 and 2025. While all three electronic resources surged in popularity—with e-journals replacing print books as the most consulted format—traditional print and microfilm collections contracted steeply.",
+          bp1Skeleton: "Looking first at digital resources, all three formats expanded dramatically over the twenty-year period. E-journals nearly quintupled from 18,000 to 86,000 monthly uses, closely followed by online databases (14,000 to 72,000), while audio lectures rose more than sevenfold to 44,000.",
+          bp2Skeleton: "Conversely, traditional physical formats experienced steep declines. Print books, once the dominant resource at 74,000 monthly uses in 2005, fell by nearly two-thirds to 26,000, while print newspapers (38,000 to 9,000) and microfilm (22,000 to 4,000) shrank to marginal levels.",
+          antiExample: "Print books went down from 74k to 26k. E-journals went up from 18k to 86k. Microfilm went down from 22k to 4k. Databases went up from 14k to 72k. Print news went down from 38k to 9k. Audio lectures went up from 6k to 44k.",
+          coachTip: "Toggle 'Group Bars Visually' ON while previewing Option A—students immediately gasp when the scrambled bars snap into 3 rising Gold bars on the left and 3 falling Teal bars on the right."
+        },
+
+        /* ---------------- CHART 3: DYNAMIC ---------------- */
+        {
+          id: "chart-3",
+          number: 3,
+          group: "Dynamic",
+          title: "Municipal Waste Recycling Rates in 6 European Cities (2010 vs. 2024)",
+          prompt: "The bar chart illustrates the proportion of municipal waste recycled in six European cities in 2010 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "2010",
+          series2Label: "2024",
+          unit: "%",
+          yMax: 80,
+          categories: [
+            { id: "vie", label: "Vienna", v1: 48, v2: 64 },
+            { id: "mad", label: "Madrid", v1: 29, v2: 31 },
+            { id: "lju", label: "Ljubljana", v1: 34, v2: 71 },
+            { id: "ath", label: "Athens", v1: 18, v2: 21 },
+            { id: "ant", label: "Antwerp", v1: 52, v2: 68 },
+            { id: "lis", label: "Lisbon", v1: 22, v2: 26 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Alphabetical Split (A–L vs. M–V)",
+              pitch: "Group the four cities starting with letters A through L in BP1, and the two cities starting with M through V in BP2.",
+              splitMode: "category",
+              bp1Ids: ["ant", "ath", "lis", "lju"],
+              bp2Ids: ["mad", "vie"],
+              bp1Summary: "Antwerp, Athens, Lisbon, Ljubljana",
+              bp2Summary: "Madrid, Vienna",
+              diagnosis: "Arbitrary alphabetical grouping has zero analytical meaning in IELTS Task 1. It lumps top performers (Ljubljana 71%, Antwerp 68%) with laggards (Athens 21%) purely by spelling.",
+              bp1Sentence: "Trap Opening: Looking at Antwerp, Athens, Lisbon, and Ljubljana, Antwerp rose to 68%, Athens stayed low at 21%, Lisbon was 26%, and Ljubljana jumped to 71%...",
+              bp2Sentence: "Trap Opening: Meanwhile, Madrid rose slightly from 29% to 31%, whereas Vienna increased from 48% to 64%.",
+              signposts: ["Avoid: arbitrary alphabetical splits", "Zero analytical logic"]
+            },
+            {
+              key: "B",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "Breakout Surger vs. Steady & Stagnant Cities",
+              pitch: "Highlight Ljubljana's massive +37-point leap in BP1, and group the remaining five cities (steady improvers + stagnant laggards) in BP2.",
+              splitMode: "category",
+              bp1Ids: ["lju"],
+              bp2Ids: ["ant", "vie", "mad", "lis", "ath"],
+              bp1Summary: "Ljubljana (+37 pts to 71%)",
+              bp2Summary: "Antwerp, Vienna, Madrid, Lisbon, Athens",
+              diagnosis: "Highlights the standout outlier well, but a 1-vs-5 split leaves BP1 very short and forces BP2 to juggle both high-performing cities (64%–68%) and stagnant ones (21%–31%).",
+              bp1Sentence: "By far the most dramatic transformation occurred in Ljubljana, which more than doubled its recycling rate from 34% in 2010 to a chart-topping 71% by 2024.",
+              bp2Sentence: "Among the remaining five cities, Antwerp and Vienna posted solid 16-point gains to exceed 60%, whereas Madrid, Lisbon, and Athens barely moved.",
+              signposts: ["By far the most dramatic", "Among the remaining five", "Barely moved"]
+            },
+            {
+              key: "C",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "High-Performing Improvers (>60%) vs. Stagnant Low-Tier (<35%)",
+              pitch: "Group the three cities that achieved strong double-digit gains to surpass 60% in BP1, and contrast them with the three cities that stagnated below 35% in BP2.",
+              splitMode: "category",
+              bp1Ids: ["lju", "ant", "vie"],
+              bp2Ids: ["mad", "lis", "ath"],
+              bp1Summary: "Ljubljana (71%), Antwerp (68%), Vienna (64%)",
+              bp2Summary: "Madrid (31%), Lisbon (26%), Athens (21%)",
+              diagnosis: "Ideal Band 8 architecture. It captures both final performance tier (>60% vs. <35%) AND rate of improvement (+16 to +37 pts vs. +2 to +4 pts) in a perfectly balanced 3-vs-3 split.",
+              bp1Sentence: "Three cities achieved substantial recycling gains to surpass the 60% threshold by 2024, spearheaded by Ljubljana's remarkable leap from 34% to 71%.",
+              bp2Sentence: "In stark contrast, recycling rates in Madrid, Lisbon, and Athens largely stagnated, inching up by only two to four percentage points to remain below a third of total waste.",
+              signposts: ["Spearheaded by", "In stark contrast", "Largely stagnated"]
+            }
+          ],
+          debrief: "Option C is superior because it unites both magnitude (>60% vs. <35%) and momentum (major gains vs. near-stagnation) cleanly. Option B creates an unbalanced 1-vs-5 paragraph split, while Option A uses meaningless alphabetical order.",
+          overview: "Overall, a sharp divide emerged among the six European cities between 2010 and 2024. While Ljubljana, Antwerp, and Vienna all made substantial progress—with Ljubljana overtaking Antwerp to take the lead—Madrid, Lisbon, and Athens recorded only marginal improvements and remained well behind.",
+          bp1Skeleton: "Three cities achieved substantial gains to recycle roughly two-thirds or more of their waste by 2024. Ljubljana recorded the sharpest surge, more than doubling from 34% to 71%, while Antwerp and Vienna each climbed by 16 percentage points to reach 68% and 64% respectively.",
+          bp2Skeleton: "In stark contrast, progress in the remaining three southern European capitals largely stalled. Madrid edged up by just two points to 31%, Lisbon rose modestly from 22% to 26%, and Athens remained at the bottom of the rankings, increasing slightly from 18% to 21%.",
+          antiExample: "Vienna increased from 48% to 64%. Madrid increased from 29% to 31%. Ljubljana increased from 34% to 71%. Athens increased from 18% to 21%. Antwerp increased from 52% to 68%. Lisbon increased from 22% to 26%.",
+          coachTip: "Point out to the student that every single city increased—so 'Risers vs. Fallers' doesn't apply here. Instead, we group by 'Strong Improvers vs. Stagnant Laggards'."
+        },
+
+        /* ---------------- CHART 4: DYNAMIC ---------------- */
+        {
+          id: "chart-4",
+          number: 4,
+          group: "Dynamic",
+          title: "Daily Media Consumption Among Young Adults by Platform (2014 vs. 2024)",
+          prompt: "The bar chart compares the average number of minutes per day young adults spent on six media platforms in 2014 and 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "2014",
+          series2Label: "2024",
+          unit: "m",
+          yMax: 120,
+          categories: [
+            { id: "tv", label: "Broadcast TV", v1: 112, v2: 38 },
+            { id: "sfv", label: "Short Video", v1: 14, v2: 96 },
+            { id: "prt", label: "Print News", v1: 28, v2: 6 },
+            { id: "pod", label: "Podcasts", v1: 12, v2: 44 },
+            { id: "rad", label: "Radio", v1: 54, v2: 22 },
+            { id: "str", label: "Streaming", v1: 42, v2: 88 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Rising On-Demand Digital vs. Declining Legacy Media",
+              pitch: "Group the three surging on-demand digital formats in BP1, and contrast them with the three declining traditional/legacy media formats in BP2.",
+              splitMode: "category",
+              bp1Ids: ["sfv", "str", "pod"],
+              bp2Ids: ["tv", "rad", "prt"],
+              bp1Summary: "Short-Form Video, Streaming, Podcasts (all rising)",
+              bp2Summary: "Broadcast TV, Radio, Print News (all falling)",
+              diagnosis: "Flawless Band 8 grouping. Every platform in BP1 surged (2x to nearly 7x), while every platform in BP2 plummeted by more than half, yielding crystal-clear paragraph cohesion.",
+              bp1Sentence: "On-demand digital platforms experienced dramatic growth over the decade, led by short-form video, which nearly septupled from 14 to 96 minutes per day.",
+              bp2Sentence: "Conversely, legacy media suffered steep audience erosion: broadcast TV plunged by almost two-thirds from 112 to 38 minutes, while radio and print news fell sharply as well.",
+              signposts: ["Experienced dramatic growth", "Conversely", "Suffered steep erosion"]
+            },
+            {
+              key: "B",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "Visual/Screen Media vs. Audio & Print",
+              pitch: "Group the three video/screen formats (TV, Streaming, Short Video) in BP1, and the three audio/text formats (Radio, Podcasts, Print News) in BP2.",
+              splitMode: "category",
+              bp1Ids: ["tv", "str", "sfv"],
+              bp2Ids: ["rad", "pod", "prt"],
+              bp1Summary: "Broadcast TV, Streaming, Short-Form Video",
+              bp2Summary: "Radio, Podcasts, Print News",
+              diagnosis: "A genuinely smart Band 7 alternative! It allows you to show a direct substitution inside each paragraph (TV → Streaming/Short Video in BP1; Radio → Podcasts in BP2), though it requires stronger contrastive grammar.",
+              bp1Sentence: "Within screen-based media, young adults pivoted decisively away from broadcast television (down from 112 to 38 minutes) toward short-form video (96 minutes) and streaming (88 minutes).",
+              bp2Sentence: "A parallel shift occurred across audio and print formats, as podcast listening nearly quadrupled to 44 minutes while radio more than halved and print news virtually disappeared.",
+              signposts: ["Pivoted decisively away from", "A parallel shift occurred", "Virtually disappeared"]
+            },
+            {
+              key: "C",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Separate Time Snapshots (2014 vs. 2024)",
+              pitch: "Summarize all six platforms in 2014 in BP1, then summarize all six platforms in 2024 in BP2.",
+              splitMode: "series",
+              bp1Ids: [],
+              bp2Ids: [],
+              bp1Summary: "All 6 platforms in 2014",
+              bp2Summary: "All 6 platforms in 2024",
+              diagnosis: "Band 6 time-split trap. Describing 2014 in isolation and then repeating all six platform names in 2024 obscures the dramatic substitution of legacy media by digital formats.",
+              bp1Sentence: "Trap Opening: In 2014, young adults watched broadcast TV for 112 minutes, listened to radio for 54 minutes, streamed for 42 minutes, read print news for 28 minutes...",
+              bp2Sentence: "Trap Opening: Ten years later in 2024, short-form video was 96 minutes, streaming was 88 minutes, podcasts were 44 minutes...",
+              signposts: ["Avoid: repeating all 6 items twice", "Hides direct cause/substitution"]
+            }
+          ],
+          debrief: "Option A is the safest Band 8 route (clean Risers vs. Fallers), while Option B is an impressive Band 7+ substitution structure (Screen vs. Audio/Print). Option C (Year Split) is the classic Band 6 trap that forces you to list all six platforms twice.",
+          overview: "Overall, young adults' media habits shifted decisively from traditional broadcast and print channels toward on-demand digital platforms between 2014 and 2024. Short-form video and streaming overtook broadcast television as the primary daily activities, whereas print news declined to a negligible share.",
+          bp1Skeleton: "On-demand digital formats surged across the board between 2014 and 2024. Short-form video climbed nearly sevenfold from 14 to 96 minutes per day, streaming more than doubled to 88 minutes, and podcast listening rose nearly fourfold from 12 to 44 minutes.",
+          bp2Skeleton: "Conversely, all three legacy platforms experienced steep declines. Broadcast television, which had dominated in 2014 at 112 minutes daily, plunged by nearly two-thirds to 38 minutes, while radio fell by more than half to 22 minutes and print news dropped from 28 to just 6 minutes.",
+          antiExample: "In 2014, broadcast TV was 112 minutes, short video was 14 minutes, print news was 28 minutes, podcasts were 12 minutes, radio was 54 minutes, and streaming was 42 minutes. In 2024, broadcast TV fell to 38 minutes...",
+          coachTip: "This is a great chart to discuss why Option B (Band 7) is still a respectable, examiner-approved alternative—remind students that Task 1 has more than one valid Band 7+ architecture!"
+        },
+
+        /* ---------------- CHART 5: STATIC ---------------- */
+        {
+          id: "chart-5",
+          number: 5,
+          group: "Static",
+          title: "Freshwater Withdrawal by Economic Sector (2024)",
+          prompt: "The bar chart shows the percentage of total national freshwater withdrawals accounted for by six economic sectors in 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "",
+          series2Label: "2024",
+          unit: "%",
+          yMax: 55,
+          categories: [
+            { id: "dom", label: "Households", v1: null, v2: 9 },
+            { id: "irr", label: "Irrigation", v1: null, v2: 46 },
+            { id: "com", label: "Commercial", v1: null, v2: 4 },
+            { id: "pwr", label: "Power Cool.", v1: null, v2: 22 },
+            { id: "liv", label: "Livestock", v1: null, v2: 5 },
+            { id: "mfg", label: "Manufact.", v1: null, v2: 14 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Left-to-Right Positional Split",
+              pitch: "Cover the first three bars on the left in BP1, and the last three bars on the right in BP2.",
+              splitMode: "category",
+              bp1Ids: ["dom", "irr", "com"],
+              bp2Ids: ["pwr", "liv", "mfg"],
+              bp1Summary: "Households (9%), Irrigation (46%), Commercial (4%)",
+              bp2Summary: "Power Cooling (22%), Livestock (5%), Manufacturing (14%)",
+              diagnosis: "Band 6 positional trap. Grouping the largest sector (46%) with the smallest (4%) purely because they sit next to each other on the X-axis prevents any meaningful scale comparison.",
+              bp1Sentence: "Trap Opening: First, households used 9% of water, irrigation used 46%, and commercial activities used 4%...",
+              bp2Sentence: "Trap Opening: Second, power cooling accounted for 22%, livestock used 5%, and manufacturing took 14%.",
+              signposts: ["Avoid: reading left-to-right", "Random mix of giant & tiny shares"]
+            },
+            {
+              key: "B",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Dominant Consumers (>80% Combined) vs. Minor Sectors (<10% Each)",
+              pitch: "Group the top three heavy-consumption sectors (which together exceed four-fifths of all water) in BP1, and the three minor sectors under 10% in BP2.",
+              splitMode: "category",
+              bp1Ids: ["irr", "pwr", "mfg"],
+              bp2Ids: ["dom", "liv", "com"],
+              bp1Summary: "Irrigation (46%), Power Cooling (22%), Manufacturing (14%)",
+              bp2Summary: "Households (9%), Livestock (5%), Commercial (4%)",
+              diagnosis: "Optimal Band 8 static-chart architecture. Summing the top three (82%) against the bottom three (18%) immediately demonstrates high-level data synthesis.",
+              bp1Sentence: "Agricultural and industrial operations dominated national freshwater demand in 2024, accounting for over four-fifths (82%) of total withdrawals, led overwhelmingly by crop irrigation at 46%.",
+              bp2Sentence: "In stark contrast, the remaining three sectors represented relatively minor shares, collectively consuming less than a fifth of the national total.",
+              signposts: ["Accounting for over four-fifths", "In stark contrast", "Collectively consuming"]
+            },
+            {
+              key: "C",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "Agricultural/Civic vs. Industrial/Commercial",
+              pitch: "Group food and domestic life (Irrigation, Livestock, Households) in BP1, and industrial/business uses (Power Cooling, Manufacturing, Commercial) in BP2.",
+              splitMode: "category",
+              bp1Ids: ["irr", "liv", "dom"],
+              bp2Ids: ["pwr", "mfg", "com"],
+              bp1Summary: "Irrigation (46%), Livestock (5%), Households (9%)",
+              bp2Summary: "Power Cooling (22%), Manufacturing (14%), Commercial (4%)",
+              diagnosis: "Thematically logical Band 7 split (60% agri/civic vs. 40% industrial/commercial), though each paragraph has to bridge a wide numerical gap between its leader and its smallest item.",
+              bp1Sentence: "Agriculture and domestic households together accounted for 60% of water use, though this was overwhelmingly driven by crop irrigation (46%) rather than households (9%) or livestock (5%).",
+              bp2Sentence: "Meanwhile, industrial and commercial sectors made up the remaining 40%, with power plant cooling (22%) and manufacturing (14%) far outstripping commercial premises (4%).",
+              signposts: ["Overwhelmingly driven by", "Made up the remaining", "Far outstripping"]
+            }
+          ],
+          debrief: "On static single-year charts with no time trend, grouping by scale (Option B: Dominant 82% vs. Minor 18%) is the cleanest Band 8 strategy. Option C is a solid thematic alternative, whereas Option A blindly follows the scrambled X-axis.",
+          overview: "Overall, freshwater withdrawal in 2024 was heavily concentrated in agriculture and heavy industry, with crop irrigation alone accounting for nearly half of all consumption. By contrast, domestic households, livestock, and commercial premises each represented less than a tenth of total water use.",
+          bp1Skeleton: "Three primary sectors accounted for over four-fifths (82%) of all freshwater withdrawals in 2024. Crop irrigation was by far the largest consumer at 46%—more than double the share of power plant cooling (22%) and over three times that of manufacturing (14%).",
+          bp2Skeleton: "By contrast, the remaining three sectors represented relatively minor shares totaling just 18%. Domestic households accounted for 9% of withdrawals, roughly double the proportions used by livestock (5%) and commercial activities (4%).",
+          antiExample: "Households used 9% of freshwater in 2024. Irrigation was the highest at 46%. Commercial was the lowest at 4%. Power cooling was 22%, livestock was 5%, and manufacturing was 14%.",
+          coachTip: "Highlight the power of mental addition in Task 1: noting that BP1 sums to 82% ('over four-fifths') and BP2 sums to 18% ('under a fifth') is an instant Band 8 Task Achievement signal."
+        },
+
+        /* ---------------- CHART 6: STATIC ---------------- */
+        {
+          id: "chart-6",
+          number: 6,
+          group: "Static",
+          title: "International Tourist Arrivals to 6 Southeast Asian Destinations (2024, Millions)",
+          prompt: "The bar chart compares the number of international tourist arrivals (in millions) to six Southeast Asian countries in 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "",
+          series2Label: "2024",
+          unit: "M",
+          yMax: 40,
+          categories: [
+            { id: "cam", label: "Cambodia", v1: null, v2: 6.7 },
+            { id: "tha", label: "Thailand", v1: null, v2: 35.5 },
+            { id: "sgp", label: "Singapore", v1: null, v2: 16.5 },
+            { id: "mys", label: "Malaysia", v1: null, v2: 25.0 },
+            { id: "lao", label: "Laos", v1: null, v2: 4.1 },
+            { id: "vnm", label: "Vietnam", v1: null, v2: 17.6 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "Top Heavyweights (25M+) vs. Mid-to-Smaller Markets",
+              pitch: "Place the two regional giants above 25 million (Thailand, Malaysia) in BP1, and the four remaining destinations (4.1M–17.6M) in BP2.",
+              splitMode: "category",
+              bp1Ids: ["tha", "mys"],
+              bp2Ids: ["vnm", "sgp", "cam", "lao"],
+              bp1Summary: "Thailand (35.5M), Malaysia (25.0M)",
+              bp2Summary: "Vietnam (17.6M), Singapore (16.5M), Cambodia (6.7M), Laos (4.1M)",
+              diagnosis: "A very solid Band 7 split. However, BP2 has to span a wide gap between bustling 17M hubs (Vietnam, Singapore) and much smaller 4M–6.7M markets (Laos, Cambodia).",
+              bp1Sentence: "Thailand and Malaysia stood out as Southeast Asia's premier tourist heavyweights in 2024, attracting 35.5 million and 25 million international visitors respectively.",
+              bp2Sentence: "Among the remaining four destinations, Vietnam (17.6 million) and Singapore (16.5 million) formed a clear middle tier, well ahead of Cambodia (6.7 million) and Laos (4.1 million).",
+              signposts: ["Stood out as", "Formed a clear middle tier", "Well ahead of"]
+            },
+            {
+              key: "B",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Single Outlier vs. Everything Else (1 vs. 5)",
+              pitch: "Dedicate BP1 solely to Thailand as the #1 leader, and crowd all five other nations into BP2.",
+              splitMode: "category",
+              bp1Ids: ["tha"],
+              bp2Ids: ["mys", "vnm", "sgp", "cam", "lao"],
+              bp1Summary: "Thailand (35.5M)",
+              bp2Summary: "Malaysia, Vietnam, Singapore, Cambodia, Laos",
+              diagnosis: "Unbalanced 1-vs-5 trap. On a static chart with only one number for Thailand (35.5M), you cannot sustain a full body paragraph on a single bar without padding or repeating yourself.",
+              bp1Sentence: "Trap Opening: Thailand was the most popular country in 2024 with 35.5 million tourists, which was much higher than all other countries. (Nowhere else to go!)",
+              bp2Sentence: "Trap Opening: Meanwhile, Malaysia had 25M, Vietnam had 17.6M, Singapore had 16.5M, Cambodia had 6.7M, and Laos had 4.1M.",
+              signposts: ["Avoid: 1-bar body paragraphs", "Severely unbalanced paragraphing"]
+            },
+            {
+              key: "C",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Natural Volume Cliff: Major Hubs (>16M) vs. Emerging Markets (<7M)",
+              pitch: "Follow the massive 10-million-visitor gap in the data: group the four major hubs above 16M in BP1, and the two smaller emerging markets under 7M in BP2.",
+              splitMode: "category",
+              bp1Ids: ["tha", "mys", "vnm", "sgp"],
+              bp2Ids: ["cam", "lao"],
+              bp1Summary: "Thailand (35.5M), Malaysia (25.0M), Vietnam (17.6M), Singapore (16.5M)",
+              bp2Summary: "Cambodia (6.7M), Laos (4.1M)",
+              diagnosis: "Band 8 mastery! It explicitly teaches that a 4-vs-2 split at a natural numerical cliff (16.5M down to 6.7M) is far sharper than forcing artificial 3-vs-3 symmetry or a weak 1-vs-5 split.",
+              bp1Sentence: "Four established tourism hubs each welcomed over 16 million international visitors in 2024, led overwhelmingly by Thailand (35.5 million) and Malaysia (25 million), with Vietnam and Singapore closely matched around 17 million.",
+              bp2Sentence: "Trailing well behind this leading group, Cambodia and Laos attracted substantially smaller visitor volumes, recording 6.7 million and 4.1 million arrivals respectively.",
+              signposts: ["Led overwhelmingly by", "Closely matched around", "Trailing well behind"]
+            }
+          ],
+          debrief: "Option C demonstrates a crucial Band 8 lesson: you do NOT have to force 3-vs-3 symmetry! Splitting 4-vs-2 right at the natural 10-million-visitor cliff (16.5M vs. 6.7M) creates two cohesive, well-proportioned paragraphs—unlike Option B's starved 1-bar BP1.",
+          overview: "Overall, international tourism in Southeast Asia in 2024 was heavily skewed toward four major hubs—Thailand, Malaysia, Vietnam, and Singapore—each attracting well over 16 million visitors. By contrast, Cambodia and Laos received far smaller inflows, together accounting for fewer arrivals than Singapore alone.",
+          bp1Skeleton: "Four major destinations dominated regional tourism in 2024, each surpassing 16 million arrivals. Thailand led by a wide margin at 35.5 million, roughly 10 million ahead of Malaysia (25 million), while Vietnam (17.6 million) and Singapore (16.5 million) were closely matched at approximately half Thailand's total.",
+          bp2Skeleton: "In stark contrast, the remaining two countries operated on a much smaller scale. Cambodia drew 6.7 million international visitors, while Laos recorded the lowest figure on the chart at 4.1 million—almost nine times fewer than Thailand.",
+          antiExample: "Cambodia had 6.7 million tourists. Thailand had 35.5 million tourists. Singapore had 16.5 million tourists. Malaysia had 25 million tourists. Laos had 4.1 million tourists. Vietnam had 17.6 million tourists.",
+          coachTip: "Use this chart to break the student's myth that '6 bars must always be split 3 and 3'. Show them the huge empty gap between 16.5M and 6.7M when 'Group Bars Visually' is toggled ON."
+        },
+
+        /* ---------------- CHART 7: STATIC ---------------- */
+        {
+          id: "chart-7",
+          number: 7,
+          group: "Static",
+          title: "Average Monthly Living Costs for Overseas Students in 6 Cities (2025, USD)",
+          prompt: "The bar chart compares the average monthly living expenses (in US dollars) for international university students in six cities in 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "",
+          series2Label: "2025",
+          unit: "$",
+          yMax: 3000,
+          categories: [
+            { id: "ber", label: "Berlin", v1: null, v2: 1450 },
+            { id: "zur", label: "Zurich", v1: null, v2: 2680 },
+            { id: "lis", label: "Lisbon", v1: null, v2: 1180 },
+            { id: "lon", label: "London", v1: null, v2: 2390 },
+            { id: "syd", label: "Sydney", v1: null, v2: 2240 },
+            { id: "prg", label: "Prague", v1: null, v2: 1060 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "High-Cost Premium Tier ($2,200+) vs. Budget-Friendly Tier (<$1,500)",
+              pitch: "Group the three expensive global hubs above $2,200/month in BP1, and the three more affordable European cities below $1,500/month in BP2.",
+              splitMode: "category",
+              bp1Ids: ["zur", "lon", "syd"],
+              bp2Ids: ["ber", "lis", "prg"],
+              bp1Summary: "Zurich ($2,680), London ($2,390), Sydney ($2,240)",
+              bp2Summary: "Berlin ($1,450), Lisbon ($1,180), Prague ($1,060)",
+              diagnosis: "Textbook Band 8 scale split. There is an unmistakable $800/month chasm between Sydney ($2,240) and Berlin ($1,450), creating two tightly clustered, balanced 3-city tiers.",
+              bp1Sentence: "Three cities formed a distinctly high-cost tier exceeding $2,200 per month, topped by Zurich at $2,680, followed closely by London ($2,390) and Sydney ($2,240).",
+              bp2Sentence: "By contrast, overseas students faced substantially lower expenses across the three remaining European capitals, all of which sat below $1,500 monthly.",
+              signposts: ["Formed a distinctly high-cost tier", "Followed closely by", "Substantially lower expenses"]
+            },
+            {
+              key: "B",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "Anglophone Destinations vs. Continental Europe",
+              pitch: "Group the two English-speaking study hubs (London, Sydney) in BP1, and the four Continental European cities in BP2.",
+              splitMode: "category",
+              bp1Ids: ["lon", "syd"],
+              bp2Ids: ["zur", "ber", "lis", "prg"],
+              bp1Summary: "London ($2,390), Sydney ($2,240)",
+              bp2Summary: "Zurich ($2,680), Berlin ($1,450), Lisbon ($1,180), Prague ($1,060)",
+              diagnosis: "Workable Band 7 geographic angle, though it splits Zurich ($2,680) away from its high-cost peers and forces BP2 to explain why Zurich is an extreme outlier in Continental Europe.",
+              bp1Sentence: "In the two English-speaking destinations, monthly living costs were comparably steep, averaging $2,390 in London and $2,240 in Sydney.",
+              bp2Sentence: "Continental Europe displayed far wider disparity: while Zurich was the costliest city overall at $2,680, Berlin ($1,450), Lisbon ($1,180), and Prague ($1,060) were dramatically more affordable.",
+              signposts: ["Comparably steep", "Displayed far wider disparity", "Dramatically more affordable"]
+            },
+            {
+              key: "C",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Alphabetical Split (B–L vs. P–Z)",
+              pitch: "Report Berlin, Lisbon, and London in BP1, followed by Prague, Sydney, and Zurich in BP2.",
+              splitMode: "category",
+              bp1Ids: ["ber", "lis", "lon"],
+              bp2Ids: ["prg", "syd", "zur"],
+              bp1Summary: "Berlin, Lisbon, London",
+              bp2Summary: "Prague, Sydney, Zurich",
+              diagnosis: "Classic Band 6 alphabetical trap. It mixes budget cities ($1,060–$1,450) with premium hubs ($2,240–$2,680) in both paragraphs for no analytical reason.",
+              bp1Sentence: "Trap Opening: First, Berlin costs $1,450, Lisbon costs $1,180, and London is much higher at $2,390...",
+              bp2Sentence: "Trap Opening: Turning to the other cities, Prague is $1,060, Sydney is $2,240, and Zurich is the highest at $2,680.",
+              signposts: ["Avoid: alphabetical grouping", "Breaks cost-tier comparison"]
+            }
+          ],
+          debrief: "Option A capitalizes on the massive ~$800/month gap between the top three ($2,240–$2,680) and bottom three ($1,060–$1,450). Option B is a clever geographic backup, while Option C's alphabetical split destroys cost-tier clarity.",
+          overview: "Overall, monthly living costs for overseas students in 2025 divided cleanly into two distinct tiers. Zurich, London, and Sydney were substantially more expensive—each requiring well over $2,200 per month—whereas Berlin, Lisbon, and Prague offered far more affordable budgets below $1,500.",
+          bp1Skeleton: "Three cities occupied a distinctly high-cost tier above $2,200 per month. Zurich was the most expensive destination at $2,680—more than double the cost of Lisbon or Prague—followed closely by London ($2,390) and Sydney ($2,240).",
+          bp2Skeleton: "Conversely, students studying in the remaining three European cities enjoyed far lower monthly expenses. Berlin topped this budget-friendly tier at $1,450, ahead of Lisbon ($1,180) and Prague, which was the most economical option at $1,060.",
+          antiExample: "Berlin was $1,450 per month. Zurich was the highest at $2,680. Lisbon was $1,180. London was $2,390. Sydney was $2,240. Prague was the lowest at $1,060.",
+          coachTip: "Ask the student to spot the exact dollar gap between #3 (Sydney $2,240) and #4 (Berlin $1,450)—almost $800! That visual cliff is their paragraph boundary."
+        },
+
+        /* ---------------- CHART 8: STATIC ---------------- */
+        {
+          id: "chart-8",
+          number: 8,
+          group: "Static",
+          title: "Key Factors Influencing Career Choice Among University Graduates (2025, %)",
+          prompt: "The bar chart shows the percentage of university graduates who cited six different factors as key influences on their career choice in 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "",
+          series2Label: "2025",
+          unit: "%",
+          yMax: 85,
+          categories: [
+            { id: "wlb", label: "Work-Life", v1: null, v2: 68 },
+            { id: "pre", label: "Prestige", v1: null, v2: 24 },
+            { id: "sal", label: "Salary", v1: null, v2: 74 },
+            { id: "rem", label: "Remote Work", v1: null, v2: 58 },
+            { id: "sec", label: "Job Security", v1: null, v2: 64 },
+            { id: "trv", label: "Global Travel", v1: null, v2: 19 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "Material/Status Drivers vs. Lifestyle Flexibility",
+              pitch: "Group traditional career rewards (Salary, Job Security, Prestige) in BP1, and modern lifestyle factors (Work-Life, Remote Work, Global Travel) in BP2.",
+              splitMode: "category",
+              bp1Ids: ["sal", "sec", "pre"],
+              bp2Ids: ["wlb", "rem", "trv"],
+              bp1Summary: "Salary (74%), Job Security (64%), Prestige (24%)",
+              bp2Summary: "Work-Life (68%), Remote Work (58%), Global Travel (19%)",
+              diagnosis: "A thoughtful Band 7 thematic split! Both paragraphs nicely contrast two high-priority essentials against one low-priority perk (Prestige 24%; Travel 19%).",
+              bp1Sentence: "Among traditional career drivers, practical financial rewards dominated—salary (74%) and job security (64%)—whereas company prestige mattered to less than a quarter of graduates (24%).",
+              bp2Sentence: "A similar divide appeared among lifestyle factors: work-life balance (68%) and remote flexibility (58%) were widely prioritized, while global travel appealed to just 19%.",
+              signposts: ["Among traditional career drivers", "A similar divide appeared", "Widely prioritized"]
+            },
+            {
+              key: "B",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Core Majority Priorities (>55%) vs. Niche Perks (<25%)",
+              pitch: "Group the four mainstream priorities cited by well over half of graduates (58%–74%) in BP1, and isolate the two minor perks below a quarter (19%–24%) in BP2.",
+              splitMode: "category",
+              bp1Ids: ["sal", "wlb", "sec", "rem"],
+              bp2Ids: ["pre", "trv"],
+              bp1Summary: "Salary (74%), Work-Life (68%), Job Security (64%), Remote Work (58%)",
+              bp2Summary: "Prestige (24%), Global Travel (19%)",
+              diagnosis: "Optimal Band 8 grouping. It directly mirrors the massive 34-point cliff between Remote Work (58%) and Prestige (24%), delivering crisp, high-impact contrast.",
+              bp1Sentence: "Four core priorities were cited by a clear majority of graduates in 2025, led by salary (74%) and work-life balance (68%), closely followed by job security (64%) and remote work (58%).",
+              bp2Sentence: "By contrast, aspirational perks carried far less weight, with company prestige (24%) and global travel opportunities (19%) each influencing fewer than a quarter of respondents.",
+              signposts: ["Cited by a clear majority", "Closely followed by", "Carried far less weight"]
+            },
+            {
+              key: "C",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Chart-Order Slicing (First 3 vs. Last 3)",
+              pitch: "Describe the first three bars on the left in BP1, and the last three bars on the right in BP2.",
+              splitMode: "category",
+              bp1Ids: ["wlb", "pre", "sal"],
+              bp2Ids: ["rem", "sec", "trv"],
+              bp1Summary: "Work-Life, Prestige, Salary",
+              bp2Summary: "Remote Work, Job Security, Global Travel",
+              diagnosis: "Band 6 positional trap. Because the chart order is scrambled, cutting down the middle fails to establish a unifying theme or numerical tier for either paragraph.",
+              bp1Sentence: "Trap Opening: First, work-life balance was 68%, prestige was 24%, and salary was the highest at 74%...",
+              bp2Sentence: "Trap Opening: Meanwhile, remote work was 58%, job security was 64%, and global travel was the lowest at 19%.",
+              signposts: ["Avoid: arbitrary left-to-right slicing", "Lacks clear comparison frame"]
+            }
+          ],
+          debrief: "Option B nails the unmistakable 34-point numerical cliff separating the four majority priorities (58%–74%) from the two niche perks (19%–24%). Option A is a strong thematic Band 7 alternative, while Option C blindly slices the scrambled X-axis.",
+          overview: "Overall, university graduates in 2025 overwhelmingly prioritized practical financial and lifestyle factors—namely salary, work-life balance, job security, and remote flexibility—over status or travel perks. Each of the top four considerations was cited by well over half of respondents, whereas prestige and global travel ranked far lower.",
+          bp1Skeleton: "Four core factors influenced a clear majority of graduates. Salary topped the survey at 74%, closely followed by work-life balance (68%) and job security (64%), while remote-work flexibility also resonated with nearly three-fifths of respondents (58%).",
+          bp2Skeleton: "In stark contrast, the remaining two considerations played a far more marginal role. Company prestige was cited by just under a quarter of graduates (24%), and opportunities for global travel ranked lowest of all at 19%—nearly four times less influential than salary.",
+          antiExample: "Work-life balance was 68%. Prestige was 24%. Salary was 74%. Remote work was 58%. Job security was 64%. Global travel was 19%.",
+          coachTip: "Point out the exact phrasing 'nearly three-fifths' (58%) and 'just under a quarter' (24%)—great lexical variety for static percentage charts."
+        },
+
+        /* ---------------- CHART 9: COMPARATIVE ---------------- */
+        {
+          id: "chart-9",
+          number: 9,
+          group: "Comparative",
+          title: "Weekly Participation in 6 Leisure Activities by Gender (2024, % of adults)",
+          prompt: "The bar chart compares the percentage of adult women and men who participated weekly in six leisure activities in 2024. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "Women",
+          series2Label: "Men",
+          unit: "%",
+          yMax: 85,
+          categories: [
+            { id: "rea", label: "Reading", v1: 62, v2: 38 },
+            { id: "spo", label: "Team Sports", v1: 24, v2: 58 },
+            { id: "str", label: "Streaming", v1: 71, v2: 73 },
+            { id: "coo", label: "Cooking", v1: 56, v2: 31 },
+            { id: "gam", label: "Gaming", v1: 22, v2: 54 },
+            { id: "din", label: "Dining Out", v1: 64, v2: 61 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Separate Genders (All Women in BP1, All Men in BP2)",
+              pitch: "Report women's participation across all six activities in BP1, then report men's participation across all six activities in BP2.",
+              splitMode: "series",
+              bp1Ids: [],
+              bp2Ids: [],
+              bp1Summary: "All 6 activities for Women",
+              bp2Summary: "All 6 activities for Men",
+              diagnosis: "Classic Band 6 comparative trap. Separating genders into two paragraphs forces you to repeat all six activity names twice and makes direct gender-gap comparisons clunky.",
+              bp1Sentence: "Trap Opening: For women, streaming was 71%, dining out was 64%, reading was 62%, cooking was 56%, team sports was 24%, and gaming was 22%...",
+              bp2Sentence: "Trap Opening: For men, streaming was 73%, dining out was 61%, team sports was 58%, gaming was 54%, reading was 38%, and cooking was 31%.",
+              signposts: ["Avoid: listing 6 activities twice", "Hides direct gender gaps"]
+            },
+            {
+              key: "B",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Gender-Skewed Activities vs. Broad Gender Parity",
+              pitch: "Group the four activities with wide 24-to-34-point gender gaps in BP1, and the two universally popular activities with near-identical participation in BP2.",
+              splitMode: "category",
+              bp1Ids: ["rea", "coo", "spo", "gam"],
+              bp2Ids: ["str", "din"],
+              bp1Summary: "Reading, Cooking (Female-led) & Team Sports, Gaming (Male-led)",
+              bp2Summary: "Streaming (71% vs 73%), Dining Out (64% vs 61%)",
+              diagnosis: "Band 8 gold standard for comparative charts! Grouping by 'Gap vs. Parity' lets you compare women and men side-by-side in every sentence with zero repetition.",
+              bp1Sentence: "Four leisure pursuits exhibited pronounced gender divides of over 20 percentage points: women far outpaced men in reading (62% vs. 38%) and cooking (56% vs. 31%), whereas men led sharply in team sports and gaming.",
+              bp2Sentence: "By contrast, the two most widely shared social and screen habits showed virtually no gender gap, with streaming and dining out attracting over three-fifths of both groups.",
+              signposts: ["Exhibited pronounced gender divides", "Far outpaced", "Virtually no gender gap"]
+            },
+            {
+              key: "C",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "Female-Led & Shared vs. Male-Dominated",
+              pitch: "Group the four activities where women led or matched men closely in BP1, and the two activities where men clearly dominated in BP2.",
+              splitMode: "category",
+              bp1Ids: ["rea", "coo", "din", "str"],
+              bp2Ids: ["spo", "gam"],
+              bp1Summary: "Reading, Cooking, Dining Out, Streaming",
+              bp2Summary: "Team Sports (58% vs 24%), Gaming (54% vs 22%)",
+              diagnosis: "Solid Band 7 comparative split. It keeps every activity compared side-by-side, though Streaming (where men slightly edge women 73% vs. 71%) sits a touch awkwardly in BP1.",
+              bp1Sentence: "Women participated at higher or comparable rates across four activities, leading decisively in reading (62%) and cooking (56%) while matching men closely in dining out and streaming.",
+              bp2Sentence: "Conversely, men held a commanding lead in the remaining two pursuits, with more than half taking part in team sports (58%) and gaming (54%), more than double the female rates.",
+              signposts: ["At higher or comparable rates", "Conversely", "More than double"]
+            }
+          ],
+          debrief: "Option B ('Wide Gaps vs. Near Parity') is the cleanest Band 8 structure for demographic comparison charts. Option A (All Women vs. All Men) is the #1 Band 6 trap that destroys side-by-side comparison.",
+          overview: "Overall, streaming and dining out were the most popular weekly leisure activities for both genders, showing minimal difference between women and men. By contrast, the remaining four pursuits displayed sharp gender divides, with women favoring reading and cooking while men participated far more heavily in team sports and gaming.",
+          bp1Skeleton: "Marked gender gaps of 24 to 34 percentage points characterized four activities. Women were far more likely than men to read (62% vs. 38%) and cook for leisure (56% vs. 31%). Conversely, men participated at more than double the female rate in both team sports (58% vs. 24%) and gaming (54% vs. 22%).",
+          bp2Skeleton: "By contrast, the two remaining activities enjoyed broad cross-gender parity and high overall popularity. Streaming topped the chart for both groups at 71% of women and 73% of men, while dining out was similarly balanced at 64% and 61% respectively.",
+          antiExample: "Women liked streaming (71%), dining out (64%), reading (62%), cooking (56%), team sports (24%), and gaming (22%). Men liked streaming (73%), dining out (61%), team sports (58%), gaming (54%), reading (38%), and cooking (31%).",
+          coachTip: "Preview Option A on the chart so the student sees the Series Split warning: painting all Women Gold and all Men Teal makes it impossible to group activities!"
+        },
+
+        /* ---------------- CHART 10: COMPARATIVE ---------------- */
+        {
+          id: "chart-10",
+          number: 10,
+          group: "Comparative",
+          title: "Public Trust in 6 Information Sources by Age Group (2025, %)",
+          prompt: "The bar chart compares the percentage of younger adults (aged 18–29) and older adults (aged 60+) who reported trusting six information sources in 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "Ages 18–29",
+          series2Label: "Ages 60+",
+          unit: "%",
+          yMax: 85,
+          categories: [
+            { id: "prt", label: "Print News", v1: 22, v2: 68 },
+            { id: "soc", label: "Social Media", v1: 54, v2: 12 },
+            { id: "sci", label: "Sci Journals", v1: 72, v2: 69 },
+            { id: "pod", label: "Podcasts", v1: 48, v2: 16 },
+            { id: "ptv", label: "Public TV", v1: 31, v2: 74 },
+            { id: "aca", label: "Acad. Books", v1: 66, v2: 64 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "High-Trust Anchors (>60% for Either) vs. Mid-Tier Digital",
+              pitch: "Group the four traditional/academic sources that exceeded 60% trust in at least one age group in BP1, and the two digital-native sources in BP2.",
+              splitMode: "category",
+              bp1Ids: ["ptv", "prt", "sci", "aca"],
+              bp2Ids: ["soc", "pod"],
+              bp1Summary: "Public TV, Print News, Sci Journals, Acad. Books",
+              bp2Summary: "Social Media (54% vs 12%), Podcasts (48% vs 16%)",
+              diagnosis: "A viable Band 7 split separating institutional/academic media from new digital media, though BP1 mixes consensus sources (Sci Journals) with deeply polarized ones (Print News).",
+              bp1Sentence: "Institutional and academic sources commanded over 60% trust from at least one generation: scientific journals and academic books were trusted broadly, whereas public TV and print news appealed mainly to seniors.",
+              bp2Sentence: "Conversely, newer digital formats drew moderate trust from younger adults—social media (54%) and podcasts (48%)—but were largely dismissed by those aged 60 and over (12% and 16%).",
+              signposts: ["Commanded over 60% trust", "Conversely", "Largely dismissed by"]
+            },
+            {
+              key: "B",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Left-to-Right Positional Split",
+              pitch: "Report the first three bars on the left in BP1, and the last three bars on the right in BP2.",
+              splitMode: "category",
+              bp1Ids: ["prt", "soc", "sci"],
+              bp2Ids: ["pod", "ptv", "aca"],
+              bp1Summary: "Print News, Social Media, Sci Journals",
+              bp2Summary: "Podcasts, Public TV, Acad. Books",
+              diagnosis: "Band 6 positional trap. Splitting the scrambled X-axis down the middle separates Print News from Public TV and splits Sci Journals from Academic Books.",
+              bp1Sentence: "Trap Opening: First, print news was trusted by 22% of young people and 68% of older people, social media was 54% vs. 12%, and scientific journals were 72% vs. 69%...",
+              bp2Sentence: "Trap Opening: Next, podcasts were 48% vs. 16%, public TV was 31% vs. 74%, and academic books were 66% vs. 64%.",
+              signposts: ["Avoid: splitting paired trends", "No clear paragraph thesis"]
+            },
+            {
+              key: "C",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Generational Divide vs. Cross-Generational Consensus",
+              pitch: "Group the four sharply polarized media sources (32-to-46-point age gaps) in BP1, and the two scholarly sources trusted equally by both generations in BP2.",
+              splitMode: "category",
+              bp1Ids: ["prt", "ptv", "soc", "pod"],
+              bp2Ids: ["sci", "aca"],
+              bp1Summary: "Public TV, Print News (Older-led) & Social Media, Podcasts (Younger-led)",
+              bp2Summary: "Sci Journals (72% vs 69%), Acad. Books (66% vs 64%)",
+              diagnosis: "Optimal Band 8 architecture. It isolates the exact analytical story of the chart: generational polarization on news/digital media vs. remarkable consensus on scholarly sources.",
+              bp1Sentence: "Sharp generational divides of 32 to 46 percentage points characterized four media channels: seniors placed far greater trust in public TV (74% vs. 31%) and print news (68% vs. 22%), while younger adults favoured social media and podcasts.",
+              bp2Sentence: "In stark contrast, scholarly publications enjoyed strong cross-generational consensus, with roughly two-thirds to three-quarters of both age groups trusting scientific journals and academic books.",
+              signposts: ["Sharp generational divides", "In stark contrast", "Cross-generational consensus"]
+            }
+          ],
+          debrief: "Option C ('Generational Divide vs. Consensus') delivers effortless Band 8 coherence by uniting all four polarized channels in BP1 and both consensus anchors in BP2. Option B's left-to-right slicing tears apart natural pairs.",
+          overview: "Overall, trust in news and digital media was deeply polarized along generational lines in 2025, with older adults favoring public television and print newspapers while younger adults leaned toward social media and podcasts. By contrast, scientific journals and academic books commanded consistently high trust across both age groups.",
+          bp1Skeleton: "Four information channels exhibited stark generational divides of 32 to 46 percentage points. Adults aged 60+ placed far greater faith in public TV (74% vs. 31%) and print news (68% vs. 22%). Conversely, 18–29-year-olds were roughly three to four times more likely than seniors to trust social media (54% vs. 12%) and podcasts (48% vs. 16%).",
+          bp2Skeleton: "By contrast, scholarly sources bridged the age gap with high consensus. Scientific journals earned the highest trust among younger adults (72%) and nearly matched that level among seniors (69%), while academic books were trusted by almost identical shares of both groups (66% and 64%).",
+          antiExample: "Print news was 22% for young people and 68% for old people. Social media was 54% for young people and 12% for old people. Scientific journals were 72% and 69%. Podcasts were 48% and 16%. Public TV was 31% and 74%. Academic books were 66% and 64%.",
+          coachTip: "Notice how Charts 9 and 10 both reward the 'Wide Gap vs. Parity/Consensus' pattern—pointing out this reusable blueprint helps students recognize it instantly on exam day."
+        },
+
+        /* ---------------- CHART 11: COMPARATIVE ---------------- */
+        {
+          id: "chart-11",
+          number: 11,
+          group: "Comparative",
+          title: "Remote-Work Availability by Industry: Small Firms vs. Large Corporations (2025, %)",
+          prompt: "The bar chart compares the percentage of employees offered remote-work options in small firms (<50 staff) and large corporations (500+ staff) across six industries in 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "Small (<50)",
+          series2Label: "Large (500+)",
+          unit: "%",
+          yMax: 95,
+          categories: [
+            { id: "it", label: "Software & IT", v1: 78, v2: 82 },
+            { id: "fin", label: "Finance", v1: 32, v2: 68 },
+            { id: "hos", label: "Hospitality", v1: 6, v2: 9 },
+            { id: "leg", label: "Legal", v1: 26, v2: 64 },
+            { id: "mkt", label: "Marketing", v1: 66, v2: 70 },
+            { id: "hlt", label: "Health Admin", v1: 22, v2: 54 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "High-Access Tech/Creative vs. Traditional/Service Sectors",
+              pitch: "Group the two high-access digital industries (Software & IT, Marketing) in BP1, and the four remaining traditional/service sectors in BP2.",
+              splitMode: "category",
+              bp1Ids: ["it", "mkt"],
+              bp2Ids: ["fin", "leg", "hlt", "hos"],
+              bp1Summary: "Software & IT (78%–82%), Marketing (66%–70%)",
+              bp2Summary: "Finance, Legal, Health Admin, Hospitality",
+              diagnosis: "A very clean Band 7 industry-tier split. It handles the high-access leaders well, though BP2 has to explain both the large corporate gap in Finance/Legal/Health AND the near-zero access in Hospitality.",
+              bp1Sentence: "Remote work was widely established regardless of company size in software and IT (78% in small firms; 82% in large corporations) and marketing (66% vs. 70%).",
+              bp2Sentence: "Across the remaining four sectors, firm size mattered sharply in finance, legal, and health administration—where large corporations offered over double the access—while hospitality remained below 10% across the board.",
+              signposts: ["Regardless of company size", "Mattered sharply in", "Across the board"]
+            },
+            {
+              key: "B",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Wide Corporate-Advantage Gap vs. Tight Firm-Size Parity",
+              pitch: "Group the three industries where large corporations offer more than double the remote share of small firms in BP1, and the three industries with near-identical firm-size parity in BP2.",
+              splitMode: "category",
+              bp1Ids: ["fin", "leg", "hlt"],
+              bp2Ids: ["it", "mkt", "hos"],
+              bp1Summary: "Finance, Legal, Health Admin (Large >2x Small)",
+              bp2Summary: "Software & IT, Marketing, Hospitality (3–4 pt gap only)",
+              diagnosis: "Band 8 analytical precision! Perfectly balanced 3-vs-3 split that directly answers the chart's core question ('When does company size actually change remote-work access?').",
+              bp1Sentence: "Company size proved decisive in three white-collar sectors—finance, legal, and health administration—where large corporations offered more than double the remote-work availability of small firms.",
+              bp2Sentence: "By contrast, firm size made almost no difference in the remaining three industries, which spanned both extremes: high access in software (78%–82%) and marketing (66%–70%), and minimal availability in hospitality (6%–9%).",
+              signposts: ["Proved decisive in", "By contrast", "Spanned both extremes"]
+            },
+            {
+              key: "C",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Separate Firm Sizes (All Small Firms in BP1, All Large in BP2)",
+              pitch: "List all six industries for Small Firms in BP1, then list all six industries for Large Corporations in BP2.",
+              splitMode: "series",
+              bp1Ids: [],
+              bp2Ids: [],
+              bp1Summary: "Small Firms (<50) across 6 industries",
+              bp2Summary: "Large Corporations (500+) across 6 industries",
+              diagnosis: "Band 6 series-split trap. Repeating all six industry names across two separate paragraphs obscures the striking 2x corporate advantage in Finance, Legal, and Health Admin.",
+              bp1Sentence: "Trap Opening: In small firms, software & IT was 78%, marketing was 66%, finance was 32%, legal was 26%, health admin was 22%, and hospitality was 6%...",
+              bp2Sentence: "Trap Opening: In large corporations, software & IT was 82%, marketing was 70%, finance was 68%, legal was 64%...",
+              signposts: ["Avoid: separating firm sizes", "Buries the 2x corporate gap"]
+            }
+          ],
+          debrief: "Option B ('Wide Corporate Gap vs. Firm-Size Parity') is a masterclass in Band 8 grouping: 3 industries where firm size doubles access vs. 3 where firm size barely matters (within 3–4 points). Option C's series split buries that insight.",
+          overview: "Overall, large corporations offered slightly or substantially greater remote-work availability than small firms in every industry surveyed in 2025. However, while firm size created a wide gap in finance, legal services, and health administration, it made minimal difference in software, marketing, and hospitality.",
+          bp1Skeleton: "Firm size proved decisive in three sectors where large corporations offered more than double the remote-work share of small businesses. In finance, availability jumped from 32% in small firms to 68% in large corporations, with similarly steep gaps in legal services (26% vs. 64%) and health administration (22% vs. 54%).",
+          bp2Skeleton: "By contrast, company scale had minimal impact on the remaining three industries, where gaps stayed within four percentage points. Remote options were widespread in software and IT (78% vs. 82%) and marketing (66% vs. 70%), whereas hospitality remained largely on-site regardless of size (6% vs. 9%).",
+          antiExample: "Small firms offered 78% remote work in Software & IT, 32% in Finance, 6% in Hospitality, 26% in Legal, 66% in Marketing, and 22% in Health Admin. Large corporations offered 82% in Software & IT, 68% in Finance...",
+          coachTip: "Challenge the student: 'Why is Hospitality in the SAME bucket as Software & IT in Option B?' Answer: Because both show firm-size parity (only 3–4 pts apart), proving that grouping by *relationship* beats grouping by raw height alone."
+        },
+
+        /* ---------------- CHART 12: COMPARATIVE ---------------- */
+        {
+          id: "chart-12",
+          number: 12,
+          group: "Comparative",
+          title: "Annual Energy Sector Investment Across 6 Economies (2025, USD Billions)",
+          prompt: "The bar chart compares annual investment (in US dollar billions) in clean energy and fossil fuels across six major economies in 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+          series1Label: "Clean Energy",
+          series2Label: "Fossil Fuels",
+          unit: "$B",
+          yMax: 320,
+          categories: [
+            { id: "ind", label: "India", v1: 44, v2: 38 },
+            { id: "chn", label: "China", v1: 290, v2: 115 },
+            { id: "sau", label: "Saudi Arabia", v1: 14, v2: 76 },
+            { id: "eu", label: "EU", v1: 185, v2: 42 },
+            { id: "bra", label: "Brazil", v1: 36, v2: 28 },
+            { id: "usa", label: "USA", v1: 165, v2: 122 }
+          ],
+          options: [
+            {
+              key: "A",
+              idealRank: 1,
+              bandLabel: "Band 7.5–8 • Optimal Architecture",
+              title: "Total Investment Scale: Global Heavyweights vs. Secondary Spenders",
+              pitch: "Group the three mega-spenders investing over $200B combined (China, EU, USA) in BP1, and the three smaller investors under $100B (India, Brazil, Saudi Arabia) in BP2.",
+              splitMode: "category",
+              bp1Ids: ["chn", "eu", "usa"],
+              bp2Ids: ["ind", "bra", "sau"],
+              bp1Summary: "China ($405B total), USA ($287B), EU ($227B)",
+              bp2Summary: "Saudi Arabia ($90B), India ($82B), Brazil ($64B)",
+              diagnosis: "Optimal Band 8 architecture. Balanced 3-vs-3 scale split that cleanly compares clean-vs-fossil ratios inside the global giants (BP1) and highlights Saudi Arabia's lone fossil reversal among the secondary spenders (BP2).",
+              bp1Sentence: "Three global heavyweights dominated total energy investment in 2025, each committing well over $200 billion and directing the majority toward clean energy—led overwhelmingly by China ($290B clean vs. $115B fossil).",
+              bp2Sentence: "Operating on a smaller scale below $100 billion each, India ($44B vs. $38B) and Brazil ($36B vs. $28B) still leaned modestly toward clean energy, whereas Saudi Arabia bucked the global trend by channelling $76B into fossil fuels versus just $14B into renewables.",
+              signposts: ["Dominated total energy investment", "Operating on a smaller scale", "Bucked the global trend"]
+            },
+            {
+              key: "B",
+              idealRank: 2,
+              bandLabel: "Band 7 • Viable Alternative",
+              title: "Clean-Led Economies vs. Fossil-Dominated Outlier",
+              pitch: "Group all five economies where clean energy outpaced fossil fuels in BP1, and isolate Saudi Arabia as the sole fossil-dominated exception in BP2.",
+              splitMode: "category",
+              bp1Ids: ["chn", "eu", "usa", "ind", "bra"],
+              bp2Ids: ["sau"],
+              bp1Summary: "China, EU, USA, India, Brazil (all clean-led)",
+              bp2Summary: "Saudi Arabia ($14B clean vs. $76B fossil)",
+              diagnosis: "Conceptually sharp, but a 5-vs-1 split overloads BP1 with five countries of vastly different sizes ($290B down to $28B) while leaving BP2 with only two numbers to report.",
+              bp1Sentence: "Across five of the six economies, clean energy attracted more capital than fossil fuels—ranging from massive commitments in China ($290B), the EU ($185B), and the USA ($165B) to more modest leads in India and Brazil.",
+              bp2Sentence: "Saudi Arabia stood out as the sole exception, investing more than five times as much in fossil fuels ($76B) as in clean energy ($14B).",
+              signposts: ["Across five of the six", "Stood out as the sole exception", "More than five times as much"]
+            },
+            {
+              key: "C",
+              idealRank: 3,
+              bandLabel: "Band 6–6.5 • Coherence Trap",
+              title: "Fuel-Type Split (All Clean in BP1, All Fossil in BP2)",
+              pitch: "Report Clean Energy investment for all six economies in BP1, then Fossil Fuel investment for all six economies in BP2.",
+              splitMode: "series",
+              bp1Ids: [],
+              bp2Ids: [],
+              bp1Summary: "Clean Energy across all 6 nations",
+              bp2Summary: "Fossil Fuels across all 6 nations",
+              diagnosis: "Classic Band 6 series-split trap. Listing all six economies twice makes it clumsy to show the EU's 4:1 clean ratio or Saudi Arabia's 5:1 fossil reversal.",
+              bp1Sentence: "Trap Opening: For clean energy, China spent $290B, the EU spent $185B, the USA spent $165B, India spent $44B, Brazil spent $36B, and Saudi Arabia spent $14B...",
+              bp2Sentence: "Trap Opening: For fossil fuels, the USA spent $122B, China spent $115B, Saudi Arabia spent $76B, the EU spent $42B...",
+              signposts: ["Avoid: splitting fuel types", "Obscures within-country ratios"]
+            }
+          ],
+          debrief: "Option A ('Global Heavyweights vs. Secondary Spenders') gives you a balanced 3-vs-3 layout while still spotlighting Saudi Arabia's lone reversal in BP2. Option B's 5-vs-1 split leaves BP2 too thin, and Option C repeats all six economies twice.",
+          overview: "Overall, clean energy attracted greater investment than fossil fuels in five of the six economies in 2025, with Saudi Arabia standing out as the sole fossil-dominated exception. In terms of total scale, China, the USA, and the EU accounted for the overwhelming majority of global energy spending, far outstripping India, Brazil, and Saudi Arabia.",
+          bp1Skeleton: "Three major economies dominated overall energy spending, each committing well over $200 billion in 2025. China led by a wide margin, investing $290 billion in clean energy—more than double its $115 billion fossil-fuel budget. The EU showed the strongest clean tilt ($185B vs. $42B), while the USA invested $165B in clean energy alongside the chart's largest fossil-fuel outlay ($122B).",
+          bp2Skeleton: "By contrast, the remaining three economies operated below $100 billion in total spending. India ($44B clean vs. $38B fossil) and Brazil ($36B vs. $28B) both maintained modest clean-energy leads. Bucking this global pattern, Saudi Arabia channelled $76 billion into fossil fuels—more than five times its $14 billion clean-energy allocation.",
+          antiExample: "India spent $44B on clean energy and $38B on fossil fuels. China spent $290B on clean energy and $115B on fossil fuels. Saudi Arabia spent $14B and $76B. The EU spent $185B and $42B. Brazil spent $36B and $28B. The USA spent $165B and $122B.",
+          coachTip: "Point out the phrase 'Bucking this global pattern'—it is one of the highest-value Band 8 cohesion signposts whenever one country reverses the trend of all others."
+        }
+      ]
+    });
+
+    /* ========================================================================
+       2. APPLICATION STATE & PERSISTENCE
+       ======================================================================== */
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function loadStudio() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.charts) && parsed.charts.length > 0) return parsed;
+        }
+      } catch (e) { console.warn("Studio load fallback:", e); }
+      return deepClone(DEFAULT_STUDIO_DATA);
+    }
+
+    function saveStudio() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.studio)); } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(PROGRESS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+
+    function saveProgress() {
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(state.progress)); } catch (e) {}
+    }
+
+    const state = {
+      studio: loadStudio(),
+      progress: loadProgress(), // { [chartId]: { ranks: {A,B,C}, justification: "", checked: bool } }
+      activeIdx: 0,
+      theme: localStorage.getItem(THEME_KEY) || "light",
+      mode: "evaluate", // "evaluate" | "sandbox"
+      previewOptionKey: null, // "A" | "B" | "C" | null
+      groupVisually: false,
+      flipped: { A: false, B: false, C: false },
+      activeReveal: null, // "overview" | "skeletons" | "anti" | "coach" | null
+      sandbox: { assign: {}, bp1Label: "", bp2Label: "" },
+      // Coach Drawer
+      coachUnlocked: false,
+      drawerOpen: false,
+      coachTab: "editor",
+      showRawJson: false,
+      importMode: "merge",
+      pendingImport: null,
+      importStatus: null,
+      confirmRestore: false
+    };
+
+    function getChart() {
+      if (state.activeIdx >= state.studio.charts.length) state.activeIdx = 0;
+      return state.studio.charts[state.activeIdx];
+    }
+
+    function getChartProgress(chartId) {
+      if (!state.progress[chartId]) {
+        state.progress[chartId] = { ranks: {}, justification: "", checked: false };
+      }
+      return state.progress[chartId];
+    }
+
+    function resetChartViewUI() {
+      state.previewOptionKey = null;
+      state.groupVisually = false;
+      state.flipped = { A: false, B: false, C: false };
+      state.activeReveal = null;
+      state.sandbox = { assign: {}, bp1Label: "", bp2Label: "" };
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function countRankedCharts() {
+      return state.studio.charts.filter(c => {
+        const p = state.progress[c.id];
+        return p && p.checked;
+      }).length;
+    }
+
+    /* ========================================================================
+       3. THEME & TOPBAR NAVIGATION
+       ======================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeToggleBtn").textContent = state.theme === "light" ? "☾" : "☀";
+      try { localStorage.setItem(THEME_KEY, state.theme); } catch (e) {}
+    }
+
+    function renderTopNav() {
+      document.getElementById("coachBtn").classList.toggle("unlocked", state.coachUnlocked);
+      document.getElementById("progressBadge").textContent = `${countRankedCharts()}/${state.studio.charts.length} Ranked`;
+
+      const groups = { Dynamic: [], Static: [], Comparative: [], Custom: [] };
+      state.studio.charts.forEach((c, idx) => {
+        if (groups[c.group]) groups[c.group].push({ c, idx });
+        else groups.Custom.push({ c, idx });
+      });
+
+      const groupHtml = (label, list) => list.length ? `
+        <div class="nav-group">
+          <span class="nav-group-label">${esc(label)}</span>
+          ${list.map(({ c, idx }) => {
+            const done = state.progress[c.id] && state.progress[c.id].checked;
+            return `<button class="nav-num ${idx === state.activeIdx ? "active" : ""}" data-chart-idx="${idx}" title="${esc(c.title)}">
+              ${idx + 1}${done ? `<span class="done-dot" title="Ranked"></span>` : ""}
+            </button>`;
+          }).join("")}
+        </div>
+      ` : "";
+
+      const nav = document.getElementById("chartNav");
+      nav.innerHTML = groupHtml("Dynamic", groups.Dynamic)
+        + groupHtml("Static", groups.Static)
+        + groupHtml("Comparative", groups.Comparative)
+        + groupHtml("Custom", groups.Custom);
+
+      nav.querySelectorAll("[data-chart-idx]").forEach(btn => {
+        btn.onclick = () => {
+          state.activeIdx = Number(btn.dataset.chartIdx);
+          resetChartViewUI();
+          renderApp();
+          if (state.drawerOpen && state.coachUnlocked) renderCoachDrawer();
+        };
+      });
+    }
+
+    /* ========================================================================
+       4. INLINE SVG BAR CHART ENGINE (SINGLE & PAIRED + LIVE GROUPING)
+       ======================================================================== */
+    function formatVal(val, unit) {
+      if (unit === "$") return `$${val}`;
+      if (unit === "$B") return `$${val}B`;
+      return `${val}${unit || ""}`;
+    }
+
+    function buildBarChartSVG(chart) {
+      const W = 760, H = 285;
+      const pad = { top: 28, right: 24, bottom: 42, left: 54 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const yMax = chart.yMax || 100;
+      const isPaired = chart.categories.some(c => c.v1 !== null && c.v1 !== undefined);
+
+      // Determine active coloring mode
+      let splitMode = "none"; // "none" | "category" | "series"
+      let bp1Set = new Set();
+      let bp2Set = new Set();
+
+      if (state.mode === "sandbox") {
+        const keys = Object.keys(state.sandbox.assign).filter(k => state.sandbox.assign[k]);
+        if (keys.length > 0) {
+          splitMode = "category";
+          keys.forEach(k => {
+            if (state.sandbox.assign[k] === "bp1") bp1Set.add(k);
+            else if (state.sandbox.assign[k] === "bp2") bp2Set.add(k);
+          });
+        }
+      } else if (state.previewOptionKey) {
+        const opt = chart.options.find(o => o.key === state.previewOptionKey);
+        if (opt) {
+          splitMode = opt.splitMode || "category";
+          (opt.bp1Ids || []).forEach(id => bp1Set.add(id));
+          (opt.bp2Ids || []).forEach(id => bp2Set.add(id));
+        }
+      }
+
+      // Order categories (optionally grouped visually BP1 left | BP2 right)
+      let ordered = [...chart.categories];
+      let dividerAfterIdx = -1;
+      if (state.groupVisually && splitMode === "category") {
+        const g1 = ordered.filter(c => bp1Set.has(c.id));
+        const g2 = ordered.filter(c => bp2Set.has(c.id));
+        const g0 = ordered.filter(c => !bp1Set.has(c.id) && !bp2Set.has(c.id));
+        ordered = [...g1, ...g2, ...g0];
+        if (g1.length > 0 && g2.length > 0) dividerAfterIdx = g1.length;
+      }
+
+      const yPos = (v) => pad.top + plotH - (v / yMax) * plotH;
+
+      // Horizontal Gridlines
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = Math.round((yMax / 4) * i);
+        const y = yPos(val);
+        grid += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 4" />`;
+        grid += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-faint)">${esc(formatVal(val, chart.unit))}</text>`;
+      }
+
+      const groupW = plotW / Math.max(1, ordered.length);
+
+      // Optional BP1 | BP2 vertical divider
+      let dividerSvg = "";
+      if (dividerAfterIdx > 0) {
+        const dx = pad.left + groupW * dividerAfterIdx;
+        dividerSvg = `
+          <line x1="${dx}" y1="${pad.top - 10}" x2="${dx}" y2="${H - pad.bottom + 4}" stroke="var(--border-strong)" stroke-width="1.6" stroke-dasharray="5 4" />
+          <text x="${dx - 8}" y="${pad.top - 12}" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--gold)">BP1</text>
+          <text x="${dx + 8}" y="${pad.top - 12}" text-anchor="start" font-size="10.5" font-weight="800" fill="var(--teal)">BP2</text>
+        `;
+      }
+
+      // Bars
+      const bars = ordered.map((c, i) => {
+        const cx = pad.left + groupW * i + groupW / 2;
+        let out = "";
+
+        if (isPaired) {
+          const bw = Math.min(28, groupW * 0.3);
+          const h1 = (c.v1 / yMax) * plotH;
+          const h2 = (c.v2 / yMax) * plotH;
+
+          let col1 = "var(--ink-faint)", op1 = 0.45;
+          let col2 = "var(--ink-muted)", op2 = 0.88;
+
+          if (splitMode === "category") {
+            if (bp1Set.has(c.id)) { col1 = "var(--gold)"; col2 = "var(--gold)"; op1 = 0.45; op2 = 0.95; }
+            else if (bp2Set.has(c.id)) { col1 = "var(--teal)"; col2 = "var(--teal)"; op1 = 0.45; op2 = 0.95; }
+          } else if (splitMode === "series") {
+            col1 = "var(--gold)"; op1 = 0.92;
+            col2 = "var(--teal)"; op2 = 0.92;
+          }
+
+          out += `<rect x="${cx - bw - 2}" y="${yPos(c.v1)}" width="${bw}" height="${h1}" rx="3" fill="${col1}" opacity="${op1}" />`;
+          out += `<text x="${cx - bw / 2 - 2}" y="${yPos(c.v1) - 5}" text-anchor="middle" font-size="10" font-weight="600" fill="${splitMode === 'series' ? 'var(--gold)' : 'var(--ink-muted)'}">${c.v1}</text>`;
+          out += `<rect x="${cx + 2}" y="${yPos(c.v2)}" width="${bw}" height="${h2}" rx="3" fill="${col2}" opacity="${op2}" />`;
+          out += `<text x="${cx + bw / 2 + 2}" y="${yPos(c.v2) - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${col2}">${c.v2}</text>`;
+        } else {
+          const bw = Math.min(44, groupW * 0.46);
+          const h2 = (c.v2 / yMax) * plotH;
+          let col = "var(--ink-muted)";
+          if (splitMode === "category") {
+            if (bp1Set.has(c.id)) col = "var(--gold)";
+            else if (bp2Set.has(c.id)) col = "var(--teal)";
+          }
+          out += `<rect x="${cx - bw / 2}" y="${yPos(c.v2)}" width="${bw}" height="${h2}" rx="4" fill="${col}" opacity="0.92" />`;
+          out += `<text x="${cx}" y="${yPos(c.v2) - 6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${col}">${esc(formatVal(c.v2, chart.unit))}</text>`;
+        }
+
+        out += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">${esc(c.label)}</text>`;
+        return out;
+      }).join("");
+
+      return `<svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(chart.title)}">${grid}${dividerSvg}${bars}</svg>`;
+    }
+
+    /* ========================================================================
+       5. MODE 1: 3D FLIPPING CARDS + RANKING ENGINE
+       ======================================================================== */
+    function renderEvaluateMode(chart) {
+      const prog = getChartProgress(chart.id);
+      const ranks = prog.ranks || {};
+      const allRanked = ["A", "B", "C"].every(k => [1, 2, 3].includes(ranks[k]));
+      const anyFlipped = state.flipped.A || state.flipped.B || state.flipped.C;
+
+      const cardsHtml = chart.options.map(opt => {
+        const k = opt.key;
+        const r = ranks[k];
+        const isFlipped = !!state.flipped[k];
+        const isPreview = state.previewOptionKey === k;
+        const tierCls = opt.idealRank === 1 ? "tier-opt" : opt.idealRank === 2 ? "tier-via" : "tier-trap";
+
+        return `
+          <div class="flip-scene ${isFlipped ? "flipped" : ""} ${isPreview ? "is-previewing" : ""}">
+            <div class="flip-inner">
+              <!-- CARD FRONT -->
+              <div class="flip-face flip-front">
+                <div style="display:flex; flex-direction:column; gap:0.62rem;">
+                  <div class="card-top-row">
+                    <span class="opt-badge">Option ${esc(k)}</span>
+                    ${r ? `<span class="rank-tag r${r}">Your Rank: #${r}</span>` : `<span class="small muted">Unranked</span>`}
+                  </div>
+                  <h3 class="serif" style="font-size:1.05rem; line-height:1.25;">${esc(opt.title)}</h3>
+                  <p class="small muted">${esc(opt.pitch)}</p>
+                  <div class="bucket-mini-list">
+                    <div class="bucket-mini-row bp1"><strong>BP1</strong> ${esc(opt.bp1Summary)}</div>
+                    <div class="bucket-mini-row bp2"><strong>BP2</strong> ${esc(opt.bp2Summary)}</div>
+                  </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.2rem;">
+                  <div>
+                    <div class="field-label" style="margin-bottom:0.25rem;">Assign Your Rank</div>
+                    <div class="rank-row">
+                      <button class="rank-btn ${r === 1 ? "sel-1" : ""}" data-rank-opt="${k}:1">#1 Best</button>
+                      <button class="rank-btn ${r === 2 ? "sel-2" : ""}" data-rank-opt="${k}:2">#2 Viable</button>
+                      <button class="rank-btn ${r === 3 ? "sel-3" : ""}" data-rank-opt="${k}:3">#3 Weakest</button>
+                    </div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="btn btn-sm ${isPreview ? "btn-primary" : ""}" data-preview-opt="${k}">
+                      ${isPreview ? "● Previewing" : "Preview on Chart"}
+                    </button>
+                    <button class="btn btn-sm btn-teal" data-flip-opt="${k}">Flip for Intel ↻</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CARD BACK -->
+              <div class="flip-face flip-back">
+                <div style="display:flex; flex-direction:column; gap:0.58rem;">
+                  <div class="card-top-row">
+                    <span class="opt-badge">Option ${esc(k)}</span>
+                    <span class="tier-badge ${tierCls}">${esc(opt.bandLabel)}</span>
+                  </div>
+                  <div class="small"><strong>Examiner Diagnosis:</strong> <span class="muted">${esc(opt.diagnosis)}</span></div>
+                  <div class="blueprint-quote"><strong>BP1:</strong> <em>“${esc(opt.bp1Sentence)}”</em></div>
+                  <div class="blueprint-quote"><strong>BP2:</strong> <em>“${esc(opt.bp2Sentence)}”</em></div>
+                  <div class="signpost-row">
+                    ${(opt.signposts || []).map(sp => `<span class="signpost-pill">${esc(sp)}</span>`).join("")}
+                  </div>
+                </div>
+
+                <div class="card-actions" style="margin-top:0.2rem;">
+                  <button class="btn btn-sm ${isPreview ? "btn-primary" : ""}" data-preview-opt="${k}">
+                    ${isPreview ? "● Previewing" : "Preview on Chart"}
+                  </button>
+                  <button class="btn btn-sm" data-flip-opt="${k}">Flip to Front ↺</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Verdict Section
+      let verdictHtml = "";
+      if (prog.checked && allRanked) {
+        const userByRank = [1, 2, 3].map(r => chart.options.find(o => ranks[o.key] === r));
+        const examByRank = [1, 2, 3].map(r => chart.options.find(o => o.idealRank === r));
+        const exactMatches = [0, 1, 2].filter(i => userByRank[i] && examByRank[i] && userByRank[i].key === examByRank[i].key).length;
+        const nailedTop = userByRank[0] && examByRank[0] && userByRank[0].key === examByRank[0].key;
+
+        let bannerCls = "trap", bannerText = "Trap Alert — Re-examine Your #1 Pick";
+        if (exactMatches === 3) { bannerCls = "perfect"; bannerText = "3/3 Exact Examiner Match! Band 8 Grouping Instinct."; }
+        else if (nailedTop) { bannerCls = "good"; bannerText = "Top Pick Nailed (#1 Correct) — Compare #2 vs #3 Below."; }
+
+        verdictHtml = `
+          <div style="margin-top:0.95rem; animation:fadeIn 0.2s ease;">
+            <div class="verdict-banner ${bannerCls}">${bannerText}</div>
+            <table class="verdict-table">
+              <thead>
+                <tr><th>Rank</th><th>Your Ranking</th><th>Examiner Ranking</th></tr>
+              </thead>
+              <tbody>
+                ${[0, 1, 2].map(i => `
+                  <tr>
+                    <td><strong>#${i + 1}</strong></td>
+                    <td>Option ${esc(userByRank[i].key)} — ${esc(userByRank[i].title)}</td>
+                    <td><span class="tier-badge ${i === 0 ? 'tier-opt' : i === 1 ? 'tier-via' : 'tier-trap'}">Option ${esc(examByRank[i].key)}</span> ${esc(examByRank[i].title)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <p class="small"><strong>Examiner Debrief:</strong> <span class="muted">${esc(chart.debrief)}</span></p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid-3">${cardsHtml}</div>
+
+        <div class="verdict-panel">
+          <div class="field-group">
+            <label class="field-label" for="studentJustify">Optional: Defend your #1 choice in one sentence (why does it produce cleaner comparisons?)</label>
+            <input class="input" id="studentJustify" placeholder="e.g., Grouping by 2025 tiers lets me contrast breakthrough leaders against laggards without repeating country names..." value="${esc(prog.justification || "")}" />
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <button class="btn btn-primary" id="checkRankingBtn" ${!allRanked ? "disabled" : ""}>Check My Ranking</button>
+              ${!allRanked ? `<span class="small muted">Rank all 3 options (#1, #2, #3) to unlock Examiner Verdict</span>` : ""}
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button class="btn btn-sm" id="flipAllBtn">${anyFlipped ? "Unflip All Cards" : "Flip All Cards"}</button>
+              <button class="btn btn-sm" id="resetRanksBtn">Reset Rankings</button>
+            </div>
+          </div>
+
+          ${verdictHtml}
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       6. MODE 2: DIY TWO-BUCKET SANDBOX (PRESERVED CLINIC 5 MECHANIC)
+       ======================================================================== */
+    function renderSandboxMode(chart) {
+      const sb = state.sandbox;
+      const bp1Names = chart.categories.filter(c => sb.assign[c.id] === "bp1").map(c => c.label);
+      const bp2Names = chart.categories.filter(c => sb.assign[c.id] === "bp2").map(c => c.label);
+
+      return `
+        <div class="card-subtle" style="margin-bottom:0.9rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+            <span class="small muted">Click <strong>BP1</strong> / <strong>BP2</strong> on any chip (or drag &amp; drop into the buckets) to test your own split live on the chart above.</span>
+            <button class="btn btn-sm" id="resetSandboxBtn">Reset Sandbox</button>
+          </div>
+
+          <div class="tray-row">
+            ${chart.categories.map(c => {
+              const b = sb.assign[c.id];
+              return `
+                <div class="cat-chip ${b === "bp1" ? "in-bp1" : b === "bp2" ? "in-bp2" : ""}" draggable="true" data-drag-id="${esc(c.id)}">
+                  <span>${esc(c.label)}</span>
+                  <button class="b-mini ${b === "bp1" ? "on-bp1" : ""}" data-sb-assign="${esc(c.id)}:bp1">BP1</button>
+                  <button class="b-mini ${b === "bp2" ? "on-bp2" : ""}" data-sb-assign="${esc(c.id)}:bp2">BP2</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="grid-2">
+            <div class="bucket-zone bp1" data-drop-bucket="bp1">
+              <div class="field-label" style="color:var(--gold);">Body Paragraph 1 (Gold)</div>
+              <input class="input" id="sbBp1Input" placeholder="Name your BP1 grouping logic..." value="${esc(sb.bp1Label)}" style="margin-bottom:0.5rem;" />
+              <div class="small muted">${bp1Names.length ? bp1Names.join(" • ") : "Click BP1 or drag chips here"}</div>
+            </div>
+            <div class="bucket-zone bp2" data-drop-bucket="bp2">
+              <div class="field-label" style="color:var(--teal);">Body Paragraph 2 (Slate-Teal)</div>
+              <input class="input" id="sbBp2Input" placeholder="Name your BP2 grouping logic..." value="${esc(sb.bp2Label)}" style="margin-bottom:0.5rem;" />
+              <div class="small muted">${bp2Names.length ? bp2Names.join(" • ") : "Click BP2 or drag chips here"}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ========================================================================
+       7. MAIN RENDER LOOP
+       ======================================================================== */
+    function renderApp() {
+      renderTopNav();
+      const chart = getChart();
+      const root = document.getElementById("appRoot");
+      if (!chart) {
+        root.innerHTML = `<div class="card"><p>No chart loaded. Open Coach Page (⚙) to restore defaults.</p></div>`;
+        return;
+      }
+
+      const isPaired = chart.categories.some(c => c.v1 !== null && c.v1 !== undefined);
+      const activeOpt = state.mode === "evaluate" && state.previewOptionKey
+        ? chart.options.find(o => o.key === state.previewOptionKey)
+        : null;
+      const isSeriesPreview = activeOpt && activeOpt.splitMode === "series";
+      const hasSandboxColors = state.mode === "sandbox" && Object.values(state.sandbox.assign).some(Boolean);
+
+      let previewPillHtml = `<span class="preview-pill">Chart Preview: Neutral</span>`;
+      if (state.mode === "sandbox" && hasSandboxColors) {
+        previewPillHtml = `<span class="preview-pill active-cat">● Visualizing DIY Sandbox Split</span>`;
+      } else if (activeOpt) {
+        if (isSeriesPreview) {
+          previewPillHtml = `<span class="preview-pill active-series">● Visualizing Series Split: ${esc(chart.series1Label)} vs ${esc(chart.series2Label)}</span>`;
+        } else {
+          previewPillHtml = `<span class="preview-pill active-cat">● Previewing Option ${esc(activeOpt.key)}: ${esc(activeOpt.title)}</span>`;
+        }
+      }
+
+      const canGroupVisually = !isSeriesPreview && (hasSandboxColors || (activeOpt && activeOpt.splitMode === "category"));
+
+      root.innerHTML = `
+        <div class="clinic-header">
+          <div>
+            <div class="clinic-kicker">Writing Task 1 • ${esc(chart.group)} • Chart ${state.activeIdx + 1} of ${state.studio.charts.length}</div>
+            <h1 class="clinic-title">${esc(chart.title)}</h1>
+          </div>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="btn btn-sm" id="prevChartBtn" ${state.activeIdx === 0 ? "disabled" : ""}>← Prev Chart</button>
+            <button class="btn btn-sm" id="nextChartBtn" ${state.activeIdx === state.studio.charts.length - 1 ? "disabled" : ""}>Next Chart →</button>
+          </div>
+        </div>
+
+        <details class="learner-guide">
+          <summary>Learner Guide &amp; Objective</summary>
+          <div class="learner-guide-body">
+            <p><strong>Band 6 → 7+ Goal:</strong> Break the Band 6 habit of describing bar charts left-to-right or repeating every category twice. Train yourself to spot the cleanest two-paragraph grouping logic in 60 seconds.</p>
+            <ol>
+              <li>Read the Task 1 prompt and inspect the bar chart (optionally try your own split in the <strong>DIY Two-Bucket Sandbox</strong> first).</li>
+              <li>Compare <strong>Options A, B, and C</strong>—click <em>Preview on Chart</em> and toggle <em>Group Bars Visually</em> to see how cleanly each split clusters the data.</li>
+              <li>Rank all three options from <strong>#1 Best</strong> to <strong>#3 Weakest</strong>, defend your #1 pick, and click <strong>Check My Ranking</strong>.</li>
+              <li>Flip the cards for Examiner diagnoses, topic-sentence blueprints, and cohesion signposts.</li>
+            </ol>
+          </div>
+        </details>
+
+        <div class="card">
+          <div class="prompt-banner"><strong>IELTS Task 1 Prompt:</strong> ${esc(chart.prompt)}</div>
+
+          <div class="chart-box">
+            <div class="chart-toolbar">
+              <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+                ${previewPillHtml}
+                ${(activeOpt || hasSandboxColors) ? `<button class="btn btn-sm" id="clearColorsBtn">Clear Colors</button>` : ""}
+              </div>
+              <button class="btn btn-sm ${state.groupVisually && canGroupVisually ? "btn-teal" : ""}" id="groupVisBtn" ${!canGroupVisually ? "disabled" : ""} title="${isSeriesPreview ? "Disabled during Series-Split previews" : "Reorder bars to cluster BP1 left and BP2 right"}">
+                ${isSeriesPreview ? "Group Bars (N/A for Series Split)" : (state.groupVisually ? "✓ Bars Grouped (BP1 | BP2)" : "Group Bars Visually")}
+              </button>
+            </div>
+
+            ${buildBarChartSVG(chart)}
+
+            <div class="chart-legend">
+              <div class="legend-items">
+                ${isPaired ? `
+                  <span><span class="legend-swatch" style="background:${isSeriesPreview ? 'var(--gold)' : 'var(--ink-faint)'}; opacity:${isSeriesPreview ? '0.92' : '0.45'};"></span>${esc(chart.series1Label)}</span>
+                  <span><span class="legend-swatch" style="background:${isSeriesPreview ? 'var(--teal)' : 'var(--ink-muted)'};"></span>${esc(chart.series2Label)}</span>
+                ` : `
+                  <span><span class="legend-swatch" style="background:var(--ink-muted);"></span>${esc(chart.series2Label)} (${esc(chart.unit)})</span>
+                `}
+              </div>
+              <div class="legend-items">
+                <span><span class="legend-swatch" style="background:var(--gold);"></span>BP1 (Gold)</span>
+                <span><span class="legend-swatch" style="background:var(--teal);"></span>BP2 (Slate-Teal)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab ${state.mode === "evaluate" ? "active" : ""}" data-mode="evaluate">Evaluate 3 Grouping Logics (Flip &amp; Rank)</button>
+            <button class="mode-tab ${state.mode === "sandbox" ? "active" : ""}" data-mode="sandbox">DIY Two-Bucket Sandbox</button>
+          </div>
+
+          ${state.mode === "evaluate" ? renderEvaluateMode(chart) : renderSandboxMode(chart)}
+
+          <div class="reveal-bar">
+            <button class="reveal-pill ${state.activeReveal === "overview" ? "active" : ""}" data-rev="overview">Band 7+ Zero-Number Overview</button>
+            <button class="reveal-pill ${state.activeReveal === "skeletons" ? "active" : ""}" data-rev="skeletons">Optimal BP1 &amp; BP2 Skeletons</button>
+            <button class="reveal-pill ${state.activeReveal === "anti" ? "active" : ""}" data-rev="anti">Band 6 "Shopping-List" Anti-Example</button>
+            <button class="reveal-pill ${state.activeReveal === "coach" ? "active" : ""}" data-rev="coach">Coach Quick Tip</button>
+          </div>
+
+          ${state.activeReveal === "overview" ? `<div class="reveal-panel" style="background:var(--sage-soft); border-color:var(--sage-border);"><strong>Band 7+ Zero-Number Overview:</strong><p style="margin-top:0.35rem;">${esc(chart.overview)}</p></div>` : ""}
+          ${state.activeReveal === "skeletons" ? `<div class="reveal-panel"><p style="margin-bottom:0.55rem;"><strong style="color:var(--gold);">Optimal BP1 Blueprint:</strong> <em>“${esc(chart.bp1Skeleton)}”</em></p><p><strong style="color:var(--teal);">Optimal BP2 Blueprint:</strong> <em>“${esc(chart.bp2Skeleton)}”</em></p></div>` : ""}
+          ${state.activeReveal === "anti" ? `<div class="reveal-panel" style="background:var(--crimson-soft); border-color:var(--crimson-border);"><strong>Band 6 "Shopping-List" Anti-Example:</strong><p style="margin-top:0.35rem;">${esc(chart.antiExample)}</p></div>` : ""}
+          ${state.activeReveal === "coach" ? `<div class="reveal-panel"><strong>1-on-1 Coach Tip:</strong> ${esc(chart.coachTip)}</div>` : ""}
+        </div>
+      `;
+
+      bindMainEvents(chart);
+    }
+
+    function bindMainEvents(chart) {
+      document.getElementById("prevChartBtn").onclick = () => {
+        if (state.activeIdx > 0) { state.activeIdx--; resetChartViewUI(); renderApp(); }
+      };
+      document.getElementById("nextChartBtn").onclick = () => {
+        if (state.activeIdx < state.studio.charts.length - 1) { state.activeIdx++; resetChartViewUI(); renderApp(); }
+      };
+
+      const clearBtn = document.getElementById("clearColorsBtn");
+      if (clearBtn) {
+        clearBtn.onclick = () => {
+          if (state.mode === "sandbox") state.sandbox.assign = {};
+          else state.previewOptionKey = null;
+          state.groupVisually = false;
+          renderApp();
+        };
+      }
+
+      document.getElementById("groupVisBtn").onclick = () => {
+        state.groupVisually = !state.groupVisually;
+        renderApp();
+      };
+
+      document.querySelectorAll("[data-mode]").forEach(btn => {
+        btn.onclick = () => {
+          state.mode = btn.dataset.mode;
+          state.groupVisually = false;
+          renderApp();
+        };
+      });
+
+      document.querySelectorAll("[data-rev]").forEach(btn => {
+        btn.onclick = () => {
+          state.activeReveal = state.activeReveal === btn.dataset.rev ? null : btn.dataset.rev;
+          renderApp();
+        };
+      });
+
+      if (state.mode === "evaluate") {
+        document.querySelectorAll("[data-preview-opt]").forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.previewOpt;
+            state.previewOptionKey = state.previewOptionKey === k ? null : k;
+            const opt = chart.options.find(o => o.key === state.previewOptionKey);
+            if (opt && opt.splitMode === "series") state.groupVisually = false;
+            renderApp();
+          };
+        });
+
+        document.querySelectorAll("[data-flip-opt]").forEach(btn => {
+          btn.onclick = () => {
+            const k = btn.dataset.flipOpt;
+            state.flipped[k] = !state.flipped[k];
+            renderApp();
+          };
+        });
+
+        document.querySelectorAll("[data-rank-opt]").forEach(btn => {
+          btn.onclick = () => {
+            const [k, rStr] = btn.dataset.rankOpt.split(":");
+            const r = Number(rStr);
+            const prog = getChartProgress(chart.id);
+            if (prog.ranks[k] === r) {
+              delete prog.ranks[k];
+            } else {
+              // Mutually exclusive: clear this rank from any other option
+              Object.keys(prog.ranks).forEach(otherKey => {
+                if (prog.ranks[otherKey] === r) delete prog.ranks[otherKey];
+              });
+              prog.ranks[k] = r;
+            }
+            prog.checked = false;
+            saveProgress();
+            renderApp();
+          };
+        });
+
+        const justInp = document.getElementById("studentJustify");
+        if (justInp) {
+          justInp.oninput = (e) => {
+            const prog = getChartProgress(chart.id);
+            prog.justification = e.target.value;
+            saveProgress();
+          };
+        }
+
+        const checkBtn = document.getElementById("checkRankingBtn");
+        if (checkBtn) {
+          checkBtn.onclick = () => {
+            const prog = getChartProgress(chart.id);
+            prog.checked = true;
+            saveProgress();
+            renderApp();
+          };
+        }
+
+        document.getElementById("flipAllBtn").onclick = () => {
+          const anyFlipped = state.flipped.A || state.flipped.B || state.flipped.C;
+          state.flipped = { A: !anyFlipped, B: !anyFlipped, C: !anyFlipped };
+          renderApp();
+        };
+
+        document.getElementById("resetRanksBtn").onclick = () => {
+          state.progress[chart.id] = { ranks: {}, justification: "", checked: false };
+          saveProgress();
+          renderApp();
+        };
+      } else {
+        // Sandbox bindings
+        document.getElementById("resetSandboxBtn").onclick = () => {
+          state.sandbox = { assign: {}, bp1Label: "", bp2Label: "" };
+          state.groupVisually = false;
+          renderApp();
+        };
+        document.querySelectorAll("[data-sb-assign]").forEach(btn => {
+          btn.onclick = () => {
+            const [id, b] = btn.dataset.sbAssign.split(":");
+            state.sandbox.assign[id] = state.sandbox.assign[id] === b ? null : b;
+            renderApp();
+          };
+        });
+        document.querySelectorAll("[data-drag-id]").forEach(el => {
+          el.ondragstart = (e) => e.dataTransfer.setData("text/plain", el.dataset.dragId);
+        });
+        document.querySelectorAll("[data-drop-bucket]").forEach(zone => {
+          zone.ondragover = (e) => { e.preventDefault(); zone.classList.add("drag-over"); };
+          zone.ondragleave = () => zone.classList.remove("drag-over");
+          zone.ondrop = (e) => {
+            e.preventDefault();
+            zone.classList.remove("drag-over");
+            const id = e.dataTransfer.getData("text/plain");
+            if (id) { state.sandbox.assign[id] = zone.dataset.dropBucket; renderApp(); }
+          };
+        });
+        document.getElementById("sbBp1Input").oninput = (e) => { state.sandbox.bp1Label = e.target.value; };
+        document.getElementById("sbBp2Input").oninput = (e) => { state.sandbox.bp2Label = e.target.value; };
+      }
+    }
+
+    /* ========================================================================
+       8. DUAL EXPORT ENGINE (JSON + OBSIDIAN COACH HANDBOOK MARKDOWN)
+       ======================================================================== */
+    function getIsoDate() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function generateObsidianMarkdown(studio) {
+      const dateStr = getIsoDate();
+      let md = `---\n`;
+      md += `title: "${studio.studioTitle || "Two-Bucket Architect"} — Coach Handbook"\n`;
+      md += `created: ${dateStr}\n`;
+      md += `schema_version: "${studio.schemaVersion || "1.0"}"\n`;
+      md += `charts_count: ${studio.charts.length}\n`;
+      md += `tags: [ielts, writing-task-1, bar-charts, two-bucket-architect]\n`;
+      md += `---\n\n`;
+      md += `# ${studio.studioTitle}\n\n`;
+      md += `## Table of Contents\n`;
+      studio.charts.forEach((c, i) => {
+        md += `- [[#Chart ${i + 1}: ${c.title}]] (${c.group})\n`;
+      });
+      md += `\n---\n\n`;
+
+      studio.charts.forEach((c, i) => {
+        const isPaired = c.categories.some(cat => cat.v1 !== null && cat.v1 !== undefined);
+        md += `## Chart ${i + 1}: ${c.title}\n`;
+        md += `- **Category:** ${c.group}\n`;
+        md += `- **Prompt:** ${c.prompt}\n\n`;
+
+        if (isPaired) {
+          md += `| Category | ${c.series1Label} | ${c.series2Label} |\n| --- | --- | --- |\n`;
+          c.categories.forEach(cat => { md += `| ${cat.label} | ${formatVal(cat.v1, c.unit)} | ${formatVal(cat.v2, c.unit)} |\n`; });
+        } else {
+          md += `| Category | ${c.series2Label} |\n| --- | --- |\n`;
+          c.categories.forEach(cat => { md += `| ${cat.label} | ${formatVal(cat.v2, c.unit)} |\n`; });
+        }
+        md += `\n> [!INFO]- 3 Grouping Options & Examiner Verdicts\n`;
+        c.options.forEach(o => {
+          md += `> - **Option ${o.key} (Rank #${o.idealRank} — ${o.bandLabel}): ${o.title}**\n`;
+          md += `>   - BP1: ${o.bp1Summary} | BP2: ${o.bp2Summary}\n`;
+          md += `>   - Diagnosis: ${o.diagnosis}\n`;
+        });
+        md += `\n> [!SUCCESS]- Band 7+ Overview & Optimal Blueprints\n`;
+        md += `> **Overview:** ${c.overview}\n>\n`;
+        md += `> **BP1:** ${c.bp1Skeleton}\n>\n`;
+        md += `> **BP2:** ${c.bp2Skeleton}\n\n`;
+        md += `> [!WARNING]- Band 6 Anti-Example & Coach Tip\n`;
+        md += `> **Anti-Example:** ${c.antiExample}\n>\n`;
+        md += `> **Coach Tip:** ${c.coachTip}\n\n---\n\n`;
+      });
+      return md;
+    }
+
+    function exportAllDual() {
+      const dateStr = getIsoDate();
+      triggerDownload(`two-bucket-architect-${dateStr}.json`, JSON.stringify(state.studio, null, 2), "application/json");
+      setTimeout(() => {
+        triggerDownload(`TWO-BUCKET-ARCHITECT-GUIDE-${dateStr}.md`, generateObsidianMarkdown(state.studio), "text/markdown");
+      }, 260);
+    }
+
+    /* ========================================================================
+       9. PASSWORD-PROTECTED COACH DRAWER ("rb")
+       ======================================================================== */
+    function openCoachDrawer() {
+      state.drawerOpen = true;
+      document.getElementById("drawerBackdrop").classList.add("open");
+      const dr = document.getElementById("coachDrawer");
+      dr.classList.add("open");
+      dr.setAttribute("aria-hidden", "false");
+      renderCoachDrawer();
+    }
+
+    function closeCoachDrawer() {
+      state.drawerOpen = false;
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      const dr = document.getElementById("coachDrawer");
+      dr.classList.remove("open");
+      dr.setAttribute("aria-hidden", "true");
+    }
+
+    function validateUploadedJson(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        if (parsed && Array.isArray(parsed.charts) && parsed.charts.length > 0) {
+          return { ok: true, charts: parsed.charts, summary: `Validated: ${parsed.charts.length} bar chart(s) ready.` };
+        }
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].categories && parsed[0].options) {
+          return { ok: true, charts: parsed, summary: `Validated: ${parsed.length} bar chart(s) ready.` };
+        }
+        return { ok: false, error: "Expected { charts: [...] } or an array of chart objects." };
+      } catch (err) {
+        return { ok: false, error: `Invalid JSON: ${err.message}` };
+      }
+    }
+
+    function applyPendingImport() {
+      const imp = state.pendingImport;
+      if (!imp || !imp.ok) return;
+      if (state.importMode === "replace") {
+        state.studio.charts = deepClone(imp.charts);
+        state.activeIdx = 0;
+      } else {
+        imp.charts.forEach(nc => {
+          const idx = state.studio.charts.findIndex(c => c.id && c.id === nc.id);
+          if (idx >= 0) state.studio.charts[idx] = deepClone(nc);
+          else state.studio.charts.push(deepClone(nc));
+        });
+      }
+      saveStudio();
+      resetChartViewUI();
+      state.pendingImport = null;
+      state.importStatus = { ok: true, msg: `Import applied (${state.importMode.toUpperCase()}) ✓` };
+      renderApp();
+      renderCoachDrawer();
+    }
+
+    function renderCoachDrawer() {
+      const body = document.getElementById("drawerBody");
+      const tabs = document.getElementById("drawerTabs");
+      const lockBtn = document.getElementById("lockCoachBtn");
+      const title = document.getElementById("drawerTitle");
+
+      if (!state.coachUnlocked) {
+        title.textContent = "Coach Page";
+        tabs.style.display = "none";
+        lockBtn.style.display = "none";
+        body.innerHTML = `
+          <form id="coachAuthForm" style="margin-top:2rem;">
+            <label class="field-label" for="coachPwd">Secret Password</label>
+            <input class="input" type="password" id="coachPwd" autocomplete="off" placeholder="Enter coach password" />
+            <div id="coachAuthErr" class="small" style="color:var(--crimson); min-height:1.25rem; margin-top:0.35rem;"></div>
+            <button class="btn btn-primary" type="submit" style="width:100%; margin-top:0.4rem;">Unlock Coach Page</button>
+          </form>
+        `;
+        const inp = document.getElementById("coachPwd");
+        setTimeout(() => inp && inp.focus(), 60);
+        document.getElementById("coachAuthForm").onsubmit = (e) => {
+          e.preventDefault();
+          if (inp.value === "rb") {
+            state.coachUnlocked = true;
+            renderTopNav();
+            renderCoachDrawer();
+          } else {
+            document.getElementById("coachAuthErr").textContent = "Incorrect password.";
+            inp.classList.remove("shake");
+            void inp.offsetWidth;
+            inp.classList.add("shake");
+            inp.value = "";
+            inp.focus();
+          }
+        };
+        return;
+      }
+
+      title.textContent = "Coach Configurator";
+      tabs.style.display = "flex";
+      lockBtn.style.display = "inline-flex";
+      tabs.querySelectorAll(".drawer-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.tab === state.coachTab);
+        t.onclick = () => { state.coachTab = t.dataset.tab; renderCoachDrawer(); };
+      });
+
+      const chart = getChart();
+
+      if (state.coachTab === "editor") {
+        body.innerHTML = `
+          <div class="coach-brief">
+            <p><strong>Active Chart (${esc(chart.group)}):</strong> ${esc(chart.title)}</p>
+            <p style="margin-top:0.3rem;"><strong>Coach Tip:</strong> ${esc(chart.coachTip)}</p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Select Chart to Edit</label>
+            <select class="select" id="edChartSel">
+              ${state.studio.charts.map((c, i) => `<option value="${i}" ${i === state.activeIdx ? "selected" : ""}>${i + 1}. [${esc(c.group)}] ${esc(c.title)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:1rem;">
+            <button class="btn btn-sm btn-teal" id="edAddChart">+ Add Chart</button>
+            <button class="btn btn-sm" id="edDupChart">Duplicate</button>
+            <button class="btn btn-sm btn-danger" id="edDelChart" ${state.studio.charts.length <= 1 ? "disabled" : ""}>Delete</button>
+            <button class="btn btn-sm" id="edToggleRaw">${state.showRawJson ? "Quick Fields" : "Raw Chart JSON"}</button>
+          </div>
+
+          ${!state.showRawJson ? `
+            <div class="field-group">
+              <label class="field-label">Chart Title</label>
+              <input class="input" id="edTitle" value="${esc(chart.title)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">IELTS Task 1 Prompt</label>
+              <textarea class="textarea" id="edPrompt" style="min-height:68px;">${esc(chart.prompt)}</textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Coach Quick Tip</label>
+              <textarea class="textarea" id="edTip" style="min-height:60px;">${esc(chart.coachTip)}</textarea>
+            </div>
+            <button class="btn btn-primary" id="edSaveQuick" style="width:100%;">Save Quick Edits</button>
+          ` : `
+            <div class="field-group">
+              <label class="field-label">Raw Chart JSON (Full Control)</label>
+              <textarea class="textarea mono" id="edRawJson" style="min-height:280px; font-size:0.76rem;">${esc(JSON.stringify(chart, null, 2))}</textarea>
+            </div>
+            <button class="btn btn-primary" id="edSaveRaw" style="width:100%;">Validate &amp; Save Chart JSON</button>
+          `}
+          <div id="edStatus"></div>
+        `;
+
+        document.getElementById("edChartSel").onchange = (e) => {
+          state.activeIdx = Number(e.target.value);
+          resetChartViewUI();
+          renderApp();
+          renderCoachDrawer();
+        };
+        document.getElementById("edToggleRaw").onclick = () => { state.showRawJson = !state.showRawJson; renderCoachDrawer(); };
+        document.getElementById("edAddChart").onclick = () => {
+          const clone = deepClone(state.studio.charts[0]);
+          clone.id = `chart-${Date.now().toString(36)}`;
+          clone.title = `Custom Bar Chart ${state.studio.charts.length + 1}`;
+          state.studio.charts.push(clone);
+          state.activeIdx = state.studio.charts.length - 1;
+          saveStudio(); resetChartViewUI(); renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("edDupChart").onclick = () => {
+          const clone = deepClone(chart);
+          clone.id = `chart-${Date.now().toString(36)}`;
+          clone.title = `${chart.title} (Copy)`;
+          state.studio.charts.splice(state.activeIdx + 1, 0, clone);
+          state.activeIdx++;
+          saveStudio(); resetChartViewUI(); renderApp(); renderCoachDrawer();
+        };
+        document.getElementById("edDelChart").onclick = () => {
+          if (state.studio.charts.length <= 1) return;
+          state.studio.charts.splice(state.activeIdx, 1);
+          state.activeIdx = Math.max(0, state.activeIdx - 1);
+          saveStudio(); resetChartViewUI(); renderApp(); renderCoachDrawer();
+        };
+
+        const sq = document.getElementById("edSaveQuick");
+        if (sq) sq.onclick = () => {
+          chart.title = document.getElementById("edTitle").value.trim() || chart.title;
+          chart.prompt = document.getElementById("edPrompt").value.trim() || chart.prompt;
+          chart.coachTip = document.getElementById("edTip").value.trim();
+          saveStudio(); renderApp();
+          document.getElementById("edStatus").innerHTML = `<div class="status-banner status-ok">Chart updated ✓</div>`;
+        };
+        const sr = document.getElementById("edSaveRaw");
+        if (sr) sr.onclick = () => {
+          try {
+            const parsed = JSON.parse(document.getElementById("edRawJson").value);
+            state.studio.charts[state.activeIdx] = parsed;
+            saveStudio(); resetChartViewUI(); renderApp();
+            document.getElementById("edStatus").innerHTML = `<div class="status-banner status-ok">Raw JSON saved ✓</div>`;
+          } catch (err) {
+            document.getElementById("edStatus").innerHTML = `<div class="status-banner status-err">JSON Error: ${esc(err.message)}</div>`;
+          }
+        };
+        return;
+      }
+
+      if (state.coachTab === "export") {
+        const mdPreview = generateObsidianMarkdown(state.studio);
+        body.innerHTML = `
+          <div class="coach-brief">
+            <p><strong>Active Clinic:</strong> ${state.studio.charts.length} Bar Charts • ${countRankedCharts()} Ranked by Student</p>
+            <p style="margin-top:0.3rem;">Exports both the complete JSON dataset and an Obsidian-flavored Coach Handbook Markdown file with data tables and collapsed callouts.</p>
+          </div>
+          <button class="btn btn-primary" id="expDualBtn" style="width:100%; padding:0.7rem; margin-bottom:0.75rem;">
+            Export ALL ${state.studio.charts.length} Charts (JSON + Obsidian Coach MD)
+          </button>
+          <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:0.9rem;">
+            <button class="btn btn-sm" id="expJsonOnly">Download JSON Only</button>
+            <button class="btn btn-sm" id="expMdOnly">Download MD Only</button>
+            <button class="btn btn-sm btn-teal" id="expCopyMd">Copy Obsidian MD</button>
+          </div>
+          <div id="expStatus"></div>
+          <div class="field-group" style="margin-top:0.8rem;">
+            <label class="field-label">Obsidian Coach Handbook Preview</label>
+            <textarea class="textarea mono" id="expPreviewBox" readonly style="min-height:240px; font-size:0.75rem;">${esc(mdPreview)}</textarea>
+          </div>
+        `;
+        document.getElementById("expDualBtn").onclick = () => {
+          exportAllDual();
+          document.getElementById("expStatus").innerHTML = `<div class="status-banner status-ok">Downloading JSON + Obsidian Coach MD ✓</div>`;
+        };
+        document.getElementById("expJsonOnly").onclick = () => triggerDownload(`two-bucket-architect-${getIsoDate()}.json`, JSON.stringify(state.studio, null, 2), "application/json");
+        document.getElementById("expMdOnly").onclick = () => triggerDownload(`TWO-BUCKET-ARCHITECT-GUIDE-${getIsoDate()}.md`, mdPreview, "text/markdown");
+        document.getElementById("expCopyMd").onclick = () => {
+          const box = document.getElementById("expPreviewBox");
+          box.select();
+          document.execCommand("copy");
+          document.getElementById("expStatus").innerHTML = `<div class="status-banner status-ok">Obsidian Markdown copied ✓</div>`;
+        };
+        return;
+      }
+
+      if (state.coachTab === "upload") {
+        body.innerHTML = `
+          <div class="field-group">
+            <label class="field-label">Import Mode</label>
+            <div style="display:flex; gap:0.5rem;">
+              <button class="btn btn-sm ${state.importMode === "merge" ? "btn-teal" : ""}" id="impModeMerge" style="flex:1;">MERGE (Keep Current + Add)</button>
+              <button class="btn btn-sm ${state.importMode === "replace" ? "btn-primary" : ""}" id="impModeReplace" style="flex:1;">REPLACE All Active</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Upload JSON File</label>
+            <input type="file" accept=".json,application/json" id="impFileInput" class="input" style="padding:0.45rem;" />
+          </div>
+          <details style="margin-bottom:0.9rem;">
+            <summary class="small muted" style="cursor:pointer; font-weight:600; margin-bottom:0.45rem;">Or Paste JSON Directly</summary>
+            <textarea class="textarea mono" id="impPasteBox" style="min-height:120px; font-size:0.76rem;" placeholder='Paste { "charts": [...] }'></textarea>
+            <button class="btn btn-sm" id="impValidatePaste" style="margin-top:0.45rem;">Validate Pasted JSON</button>
+          </details>
+          ${state.pendingImport ? `
+            <div class="status-banner ${state.pendingImport.ok ? "status-ok" : "status-err"}">${esc(state.pendingImport.ok ? state.pendingImport.summary : state.pendingImport.error)}</div>
+            ${state.pendingImport.ok ? `<button class="btn btn-primary" id="impApplyBtn" style="width:100%; margin-top:0.65rem;">Apply Import (${state.importMode.toUpperCase()})</button>` : ""}
+          ` : ""}
+          ${state.importStatus ? `<div class="status-banner ${state.importStatus.ok ? "status-ok" : "status-err"}">${esc(state.importStatus.msg)}</div>` : ""}
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:1.25rem 0;" />
+
+          <div class="card-subtle">
+            <div class="field-label">Restore Built-In Defaults</div>
+            <p class="small muted" style="margin-bottom:0.75rem;">All 12 default IELTS Task 1 bar charts are permanently embedded inside this file and can be restored anytime.</p>
+            ${!state.confirmRestore ? `
+              <button class="btn btn-sm btn-danger" id="restoreInitBtn">Restore All 12 Built-In Charts</button>
+            ` : `
+              <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <span class="small" style="color:var(--crimson); font-weight:700;">Confirm reset to 12 default charts?</span>
+                <button class="btn btn-sm btn-danger" id="restoreConfirmBtn">Yes, Restore</button>
+                <button class="btn btn-sm" id="restoreCancelBtn">Cancel</button>
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById("impModeMerge").onclick = () => { state.importMode = "merge"; renderCoachDrawer(); };
+        document.getElementById("impModeReplace").onclick = () => { state.importMode = "replace"; renderCoachDrawer(); };
+        document.getElementById("impFileInput").onchange = (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = (ev) => { state.importStatus = null; state.pendingImport = validateUploadedJson(ev.target.result); renderCoachDrawer(); };
+          r.readAsText(f);
+        };
+        document.getElementById("impValidatePaste").onclick = () => {
+          state.importStatus = null;
+          state.pendingImport = validateUploadedJson(document.getElementById("impPasteBox").value);
+          renderCoachDrawer();
+        };
+        const ab = document.getElementById("impApplyBtn");
+        if (ab) ab.onclick = applyPendingImport;
+        const ri = document.getElementById("restoreInitBtn");
+        if (ri) ri.onclick = () => { state.confirmRestore = true; renderCoachDrawer(); };
+        const rc = document.getElementById("restoreCancelBtn");
+        if (rc) rc.onclick = () => { state.confirmRestore = false; renderCoachDrawer(); };
+        const rcf = document.getElementById("restoreConfirmBtn");
+        if (rcf) rcf.onclick = () => {
+          state.studio = deepClone(DEFAULT_STUDIO_DATA);
+          state.activeIdx = 0;
+          state.confirmRestore = false;
+          state.pendingImport = null;
+          state.importStatus = { ok: true, msg: "All 12 built-in charts restored ✓" };
+          saveStudio(); resetChartViewUI(); renderApp(); renderCoachDrawer();
+        };
+      }
+    }
+
+    /* ========================================================================
+       10. INITIALIZATION
+       ======================================================================== */
+    document.addEventListener("DOMContentLoaded", () => {
+      applyTheme();
+      document.getElementById("themeToggleBtn").onclick = () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        applyTheme();
+      };
+      document.getElementById("coachBtn").onclick = openCoachDrawer;
+      document.getElementById("closeDrawerBtn").onclick = closeCoachDrawer;
+      document.getElementById("drawerBackdrop").onclick = closeCoachDrawer;
+      document.getElementById("lockCoachBtn").onclick = () => {
+        state.coachUnlocked = false;
+        renderTopNav();
+        renderCoachDrawer();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.drawerOpen) closeCoachDrawer();
+      });
+      renderApp();
+    });
+  </script>
+</body>
+</html>
