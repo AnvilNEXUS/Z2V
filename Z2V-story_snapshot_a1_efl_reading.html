@@ -1,0 +1,3778 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Story Snapshot — A1 EFL Reading</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & DUAL THEME PALETTES
+       ========================================================================== */
+    :root {
+      /* Light Mode: Warm Cream / Parchment Canvas */
+      --bg-page-top: #FAF5E8;
+      --bg-page-bottom: #EFE4CA;
+      --bg-card: #FFFDF7;
+      --bg-surface: #F4ECDA;
+      --bg-surface-hover: #EAE0C8;
+      --bg-input: #FFFFFF;
+
+      --text-primary: #1F1A14;
+      --text-secondary: #4C4235;
+      --text-muted: #786B59;
+
+      --border-main: #E3D6BC;
+      --border-strong: #CBB996;
+
+      --accent-primary: #C25E0C;
+      --accent-primary-hover: #A44D08;
+      --accent-primary-soft: rgba(194, 94, 12, 0.12);
+      --accent-primary-ring: rgba(194, 94, 12, 0.28);
+
+      --accent-teal: #0D9488;
+      --accent-teal-hover: #0F766E;
+      --accent-teal-soft: rgba(13, 148, 136, 0.12);
+      --accent-teal-border: rgba(13, 148, 136, 0.35);
+
+      --card-back-bg: #F0FDFA;
+      --card-back-border: #5EEAD4;
+
+      /* Highlight Markers */
+      --hl-yellow-bg: #FEF08A;
+      --hl-yellow-text: #1F1A14;
+      --hl-yellow-border: #CA8A04;
+
+      --hl-blue-bg: #BAE6FD;
+      --hl-blue-text: #0C4A6E;
+      --hl-blue-border: #0284C7;
+
+      --hl-pink-bg: #FBCFE8;
+      --hl-pink-text: #831843;
+      --hl-pink-border: #DB2777;
+
+      --clue-focus-bg: rgba(13, 148, 136, 0.22);
+      --clue-focus-ring: #0D9488;
+
+      --shadow-card: 0 8px 26px rgba(68, 48, 18, 0.08);
+      --shadow-soft: 0 2px 8px rgba(68, 48, 18, 0.07);
+      --tooltip-bg: #1F1A14;
+      --tooltip-text: #FFFDF7;
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode: Sleek Warm Obsidian / Slate */
+      --bg-page-top: #141518;
+      --bg-page-bottom: #1C1E24;
+      --bg-card: #23262E;
+      --bg-surface: #2C303A;
+      --bg-surface-hover: #363B47;
+      --bg-input: #1A1D24;
+
+      --text-primary: #F5F2EB;
+      --text-secondary: #D4CFC4;
+      --text-muted: #9A958B;
+
+      --border-main: #383D4A;
+      --border-strong: #505768;
+
+      --accent-primary: #F59E0B;
+      --accent-primary-hover: #FBBF24;
+      --accent-primary-soft: rgba(245, 158, 11, 0.16);
+      --accent-primary-ring: rgba(245, 158, 11, 0.34);
+
+      --accent-teal: #2DD4BF;
+      --accent-teal-hover: #5EEAD4;
+      --accent-teal-soft: rgba(45, 212, 191, 0.14);
+      --accent-teal-border: rgba(45, 212, 191, 0.38);
+
+      --card-back-bg: #162A29;
+      --card-back-border: #2DD4BF;
+
+      --hl-yellow-bg: rgba(250, 204, 21, 0.32);
+      --hl-yellow-text: #FEF9C3;
+      --hl-yellow-border: #FACC15;
+
+      --hl-blue-bg: rgba(56, 189, 248, 0.28);
+      --hl-blue-text: #E0F2FE;
+      --hl-blue-border: #38BDF8;
+
+      --hl-pink-bg: rgba(244, 114, 182, 0.28);
+      --hl-pink-text: #FCE7F3;
+      --hl-pink-border: #F472B6;
+
+      --clue-focus-bg: rgba(45, 212, 191, 0.24);
+      --clue-focus-ring: #2DD4BF;
+
+      --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.42);
+      --shadow-soft: 0 3px 10px rgba(0, 0, 0, 0.28);
+      --tooltip-bg: #F5F2EB;
+      --tooltip-text: #141518;
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(155deg, var(--bg-page-top) 0%, var(--bg-page-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex="0"]:focus-visible {
+      outline: 2.5px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0.9rem 1.15rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* ==========================================================================
+       3. VIEWPORT-SAFE HOVER TOOLTIPS
+       ========================================================================== */
+    [data-tip] {
+      position: relative;
+    }
+
+    [data-tip]::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background-color: var(--tooltip-bg);
+      color: var(--tooltip-text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.34rem 0.62rem;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      z-index: 160;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    [data-tip]:hover::after,
+    [data-tip]:focus-visible::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Header tooltips open downward so they never clip at top of viewport */
+    .top-header [data-tip]::after {
+      bottom: auto;
+      top: calc(100% + 8px);
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    .top-header [data-tip]:hover::after,
+    .top-header [data-tip]:focus-visible::after {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Right-edge tooltips align right to avoid right-side clipping */
+    .tip-right[data-tip]::after {
+      left: auto;
+      right: 0;
+      transform: translateX(0) translateY(4px);
+    }
+
+    .tip-right[data-tip]:hover::after,
+    .tip-right[data-tip]:focus-visible::after {
+      transform: translateX(0) translateY(0);
+    }
+
+    .top-header .tip-right[data-tip]::after {
+      transform: translateX(0) translateY(-4px);
+    }
+
+    .top-header .tip-right[data-tip]:hover::after,
+    .top-header .tip-right[data-tip]:focus-visible::after {
+      transform: translateX(0) translateY(0);
+    }
+
+    /* ==========================================================================
+       4. TOP HEADER BAR
+       ========================================================================== */
+    .top-header {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 18px;
+      padding: 0.7rem 1rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.72rem;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-primary-hover));
+      color: #FFFDF7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-soft);
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .brand-badge {
+      color: #141518;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    /* 4 Thematic Pack Tabs */
+    .pack-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: 12px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .pack-btn {
+      padding: 0.42rem 0.76rem;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pack-btn:hover {
+      background-color: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    .pack-btn.active {
+      background-color: var(--accent-primary);
+      color: #FFFDF7;
+      box-shadow: var(--shadow-soft);
+    }
+
+    [data-theme="dark"] .pack-btn.active {
+      color: #141518;
+    }
+
+    /* Student Turn Picker */
+    .student-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.24rem;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: 12px;
+      padding: 0.22rem 0.34rem;
+    }
+
+    .student-chip {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 0.4rem;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .student-chip:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .student-chip.active {
+      background-color: var(--accent-teal);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.32);
+    }
+
+    [data-theme="dark"] .student-chip.active {
+      color: #0E221F;
+    }
+
+    @keyframes studentPop {
+      0%   { transform: scale(0.86); }
+      55%  { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .student-chip.pop {
+      animation: studentPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-divider {
+      width: 1.5px;
+      height: 22px;
+      background-color: var(--border-main);
+      margin: 0 0.14rem;
+    }
+
+    /* Icon-Only Buttons */
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.compact {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border-color: transparent;
+      background-color: transparent;
+    }
+
+    .icon-btn.compact:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-main);
+    }
+
+    .icon-btn.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 3px var(--accent-primary-ring);
+    }
+
+    [data-theme="dark"] .icon-btn.active {
+      color: #141518;
+    }
+
+    .icon-btn.teal-active {
+      background-color: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .icon-btn.teal-active {
+      color: #0E221F;
+    }
+
+    .speed-btn {
+      height: 36px;
+      padding: 0 0.56rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .speed-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .speed-btn.active {
+      background-color: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .speed-btn.active {
+      color: #0E221F;
+    }
+
+    /* ==========================================================================
+       5. SUB-NAV (6 STORY PILLS + PREV/NEXT/RANDOM + PROGRESS)
+       ========================================================================== */
+    .sub-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .story-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .story-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.44rem 0.76rem;
+      border-radius: 12px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+    }
+
+    .story-pill:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .story-pill.active {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFDF7;
+    }
+
+    [data-theme="dark"] .story-pill.active {
+      color: #141518;
+    }
+
+    .story-num {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 0.25rem;
+      border-radius: 6px;
+      background-color: rgba(0, 0, 0, 0.08);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-pill.active .story-num {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    [data-theme="dark"] .story-pill.active .story-num {
+      background-color: rgba(0, 0, 0, 0.22);
+    }
+
+    .story-emoji-mini {
+      font-size: 0.96rem;
+      line-height: 1;
+    }
+
+    .done-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-teal);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px var(--bg-card);
+    }
+
+    .story-pill.active .done-dot {
+      background-color: #FFFFFF;
+      box-shadow: none;
+    }
+
+    [data-theme="dark"] .story-pill.active .done-dot {
+      background-color: #141518;
+    }
+
+    .nav-utilities {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .progress-pill {
+      padding: 0.42rem 0.76rem;
+      border-radius: 11px;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .progress-pill strong {
+      color: var(--accent-teal);
+    }
+
+    /* ==========================================================================
+       6. MAIN 2-COLUMN WORKSPACE
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 20px;
+      padding: 1.2rem 1.35rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .story-stage-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .story-emoji-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      line-height: 1;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .story-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .story-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .story-title {
+      font-size: 1.34rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .story-count-tag {
+      padding: 0.18rem 0.56rem;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-main);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    .grammar-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.38rem;
+      padding: 0.24rem 0.68rem;
+      border-radius: 999px;
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       7. ICON-ONLY TOOLBAR (MARKERS + AUDIO + SPOTLIGHT)
+       ========================================================================== */
+    .tools-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+    }
+
+    .marker-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .swatch-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2px solid var(--border-main);
+      background-color: var(--bg-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swatch-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .swatch-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(0, 0, 0, 0.16);
+    }
+
+    .swatch-dot.yellow { background-color: #FEF08A; border-color: #CA8A04; }
+    .swatch-dot.blue   { background-color: #7DD3FC; border-color: #0284C7; }
+    .swatch-dot.pink   { background-color: #F9A8D4; border-color: #DB2777; }
+
+    .swatch-btn.active {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-primary-ring);
+      background-color: var(--bg-input);
+    }
+
+    .spotlight-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-main);
+      border-radius: 10px;
+      padding: 0.18rem;
+    }
+
+    .spotlight-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 0.5rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .spotlight-btn:hover {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .spotlight-btn.active {
+      background-color: var(--accent-primary);
+      color: #FFFDF7;
+    }
+
+    [data-theme="dark"] .spotlight-btn.active {
+      color: #141518;
+    }
+
+    /* ==========================================================================
+       8. INTERACTIVE 3-SENTENCE STORY STAGE
+       ========================================================================== */
+    .passage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .sentence-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.82rem;
+      padding: 0.9rem 1rem;
+      border-radius: 15px;
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-main);
+      transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sentence-row.dimmed {
+      opacity: 0.22;
+      filter: blur(0.6px);
+      pointer-events: none;
+    }
+
+    .sentence-row.spotlighted {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-primary-soft);
+    }
+
+    .sentence-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--accent-primary);
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 0.28rem;
+    }
+
+    .sentence-text {
+      font-size: clamp(1.32rem, 2.1vw, 1.75rem);
+      line-height: 1.7;
+      font-weight: 500;
+      color: var(--text-primary);
+      letter-spacing: -0.008em;
+      user-select: none;
+    }
+
+    .word-token {
+      display: inline;
+      padding: 0.08em 0.16em;
+      margin: 0 -0.02em;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+    }
+
+    .word-token:hover {
+      background-color: var(--accent-primary-soft);
+    }
+
+    .word-token.hl-yellow {
+      background-color: var(--hl-yellow-bg);
+      color: var(--hl-yellow-text);
+      box-shadow: inset 0 -2px 0 var(--hl-yellow-border);
+    }
+
+    .word-token.hl-blue {
+      background-color: var(--hl-blue-bg);
+      color: var(--hl-blue-text);
+      box-shadow: inset 0 -2px 0 var(--hl-blue-border);
+    }
+
+    .word-token.hl-pink {
+      background-color: var(--hl-pink-bg);
+      color: var(--hl-pink-text);
+      box-shadow: inset 0 -2px 0 var(--hl-pink-border);
+    }
+
+    @keyframes cluePulse {
+      0%, 100% { box-shadow: 0 0 0 2px var(--clue-focus-ring); }
+      50%      { box-shadow: 0 0 0 4px var(--clue-focus-ring); }
+    }
+
+    .word-token.clue-focus {
+      background-color: var(--clue-focus-bg);
+      color: var(--text-primary);
+      font-weight: 700;
+      animation: cluePulse 1.5s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       9. INTERACTIVE 3D FLIP CARDS (RIGHT PANEL)
+       ========================================================================== */
+    .questions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .section-heading {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .q-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .flip-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .flip-card {
+      perspective: 1100px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .flip-card-inner {
+      display: grid;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 16px;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.72rem;
+      min-height: 132px;
+      border: 1.5px solid var(--border-main);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .flip-front {
+      background-color: var(--bg-input);
+    }
+
+    .flip-card:hover .flip-front {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+      background-color: var(--card-back-bg);
+      border-color: var(--card-back-border);
+    }
+
+    .flip-card.clue-active .flip-face {
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 3px var(--accent-teal-soft);
+    }
+
+    .face-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .face-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+    }
+
+    .q-badge {
+      padding: 0.2rem 0.54rem;
+      border-radius: 8px;
+      background-color: var(--text-primary);
+      color: var(--bg-card);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .flip-back .q-badge {
+      background-color: var(--accent-teal);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .flip-back .q-badge {
+      color: #0E221F;
+    }
+
+    .checked-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.22rem;
+      padding: 0.16rem 0.46rem;
+      border-radius: 999px;
+      background-color: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .q-text-front {
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.42;
+      color: var(--text-primary);
+    }
+
+    .q-text-masked {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background-color: var(--bg-surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .q-text-back {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .answer-text-back {
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.42;
+      color: var(--accent-teal-hover);
+    }
+
+    [data-theme="dark"] .answer-text-back {
+      color: var(--accent-teal);
+    }
+
+    .face-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       10. TEACHER SETTINGS MODAL (PASSCODE GATE: "rb")
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(16, 15, 12, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 200;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      padding: 1rem 1.25rem;
+      background-color: var(--bg-surface);
+      border-bottom: 1.5px solid var(--border-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .passcode-gate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 1.25rem 0.5rem;
+      gap: 0.9rem;
+    }
+
+    .passcode-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .passcode-form {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .passcode-input {
+      flex: 1;
+      height: 42px;
+      padding: 0 0.85rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .passcode-error {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #B91C1C;
+      min-height: 1.2em;
+    }
+
+    [data-theme="dark"] .passcode-error {
+      color: #F87171;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shakeX 0.34s ease;
+    }
+
+    .dataset-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.72rem 0.95rem;
+      border-radius: 12px;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .status-badge.default {
+      background-color: var(--accent-teal-soft);
+      color: var(--accent-teal);
+    }
+
+    .status-badge.custom {
+      background-color: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+
+    .settings-section {
+      background-color: var(--bg-input);
+      border: 1.5px solid var(--border-main);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .settings-section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .settings-section-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-main);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .modal-btn:hover {
+      background-color: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .modal-btn.primary {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .modal-btn.primary:hover {
+      background-color: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    [data-theme="dark"] .modal-btn.primary {
+      color: #141518;
+    }
+
+    .modal-btn.teal {
+      background-color: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #FFFFFF;
+    }
+
+    .modal-btn.teal:hover {
+      background-color: var(--accent-teal-hover);
+      border-color: var(--accent-teal-hover);
+    }
+
+    [data-theme="dark"] .modal-btn.teal {
+      color: #0E221F;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border-main);
+      border-radius: 10px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+      align-self: flex-start;
+    }
+
+    .mode-btn {
+      padding: 0.36rem 0.78rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.active {
+      background-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    [data-theme="dark"] .mode-btn.active {
+      color: #141518;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dropzone.drag-over {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-primary-soft);
+    }
+
+    .feedback-banner {
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+    }
+
+    .feedback-banner.success {
+      background-color: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      border: 1px solid var(--accent-teal);
+    }
+
+    .feedback-banner.error {
+      background-color: rgba(185, 28, 28, 0.12);
+      color: #B91C1C;
+      border: 1px solid #B91C1C;
+    }
+
+    [data-theme="dark"] .feedback-banner.error {
+      color: #FCA5A5;
+      border-color: #F87171;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 0.65rem 0.75rem 1.6rem;
+      }
+      .panel-card {
+        padding: 1rem;
+      }
+      .story-emoji-badge {
+        width: 46px;
+        height: 46px;
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         TOP HEADER BAR
+         ====================================================================== -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Story Snapshot — A1 EFL Reading</div>
+          <div class="brand-sub">24 Short Stories · 3 Sentences · Flip-Card Questions</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- 4 Thematic Pack Tabs -->
+        <div class="pack-tabs" role="tablist" aria-label="Story Packs">
+          <button type="button" class="pack-btn active" data-pack="1" role="tab" aria-selected="true">1. School</button>
+          <button type="button" class="pack-btn" data-pack="2" role="tab" aria-selected="false">2. Food</button>
+          <button type="button" class="pack-btn" data-pack="3" role="tab" aria-selected="false">3. Hobbies</button>
+          <button type="button" class="pack-btn" data-pack="4" role="tab" aria-selected="false">4. Weekends</button>
+        </div>
+
+        <!-- Student Turn Picker (S1-S6 + Next & Random) -->
+        <div class="student-bar" aria-label="Student Turn Picker">
+          <button type="button" class="student-chip active" data-student="0">S1</button>
+          <button type="button" class="student-chip" data-student="1">S2</button>
+          <button type="button" class="student-chip" data-student="2">S3</button>
+          <button type="button" class="student-chip" data-student="3">S4</button>
+          <button type="button" class="student-chip" data-student="4">S5</button>
+          <button type="button" class="student-chip" data-student="5">S6</button>
+          <span class="bar-divider" aria-hidden="true"></span>
+          <button type="button" class="icon-btn compact" id="nextStudentBtn" aria-label="Next Student" data-tip="Next Student">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn compact" id="randomStudentBtn" aria-label="Random Student" data-tip="Random Student">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Sound Effects Toggle -->
+        <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="Toggle sound effects" data-tip="Sound Effects: On"></button>
+
+        <!-- Theme Toggle -->
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" data-tip="Switch to Dark Mode"></button>
+
+        <!-- Teacher Settings Gear -->
+        <button type="button" class="icon-btn tip-right" id="settingsBtn" aria-label="Teacher Settings" data-tip="Teacher Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         SUB-NAV: 6 STORY PILLS + PREV/NEXT/RANDOM + PROGRESS COUNTER
+         ====================================================================== -->
+    <div class="sub-nav">
+      <div class="story-tabs" id="storyTabsContainer" role="tablist" aria-label="Stories in Pack"></div>
+
+      <div class="nav-utilities">
+        <button type="button" class="icon-btn" id="prevStoryBtn" aria-label="Previous Story" data-tip="Previous Story (←)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="nextStoryBtn" aria-label="Next Story" data-tip="Next Story (→)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="randomStoryBtn" aria-label="Random Story" data-tip="Random Story">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </button>
+        <div class="progress-pill" id="progressPill">Story 1 / 24 · <strong>0 Done</strong></div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MAIN 2-COLUMN WORKSPACE (STORY LEFT, 3D FLIP CARDS RIGHT)
+         ====================================================================== -->
+    <main class="workspace">
+      <!-- Left Panel: 3-Sentence Story Stage -->
+      <section class="panel-card" aria-label="Story Passage">
+        <div class="story-stage-header">
+          <div class="story-emoji-badge" id="storyEmoji" aria-hidden="true">🎒</div>
+          <div class="story-meta">
+            <div class="story-title-row">
+              <h1 class="story-title" id="storyTitle">Loading...</h1>
+              <span class="story-count-tag" id="storyNumberTag">Story 1 of 24</span>
+            </div>
+            <div class="grammar-pill" id="storyGrammar">A1 Focus</div>
+          </div>
+        </div>
+
+        <!-- Compact Icon-Only Toolbar: Markers + Read-Aloud Audio + Spotlight -->
+        <div class="tools-row">
+          <div class="marker-group" role="toolbar" aria-label="Story Tools">
+            <button type="button" class="swatch-btn active" data-tool="yellow" aria-label="Yellow Marker" data-tip="Yellow Marker">
+              <span class="swatch-dot yellow"></span>
+            </button>
+            <button type="button" class="swatch-btn" data-tool="blue" aria-label="Blue Marker" data-tip="Blue Marker">
+              <span class="swatch-dot blue"></span>
+            </button>
+            <button type="button" class="swatch-btn" data-tool="pink" aria-label="Pink Marker" data-tip="Pink Marker">
+              <span class="swatch-dot pink"></span>
+            </button>
+            <button type="button" class="icon-btn" data-tool="eraser" aria-label="Eraser" data-tip="Eraser">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L14 19"></path>
+                <path d="M6 11l7 7"></path>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="clearHighlightsBtn" aria-label="Clear Highlights" data-tip="Clear Highlights">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" id="teacherCluesBtn" aria-label="Teacher Key Words" data-tip="Teacher: Show Key Words">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6"></path>
+                <path d="M10 22h4"></path>
+                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path>
+              </svg>
+            </button>
+
+            <span class="bar-divider" aria-hidden="true"></span>
+
+            <!-- Read-Aloud Audio Controls -->
+            <button type="button" class="icon-btn" id="readAloudBtn" aria-label="Read Story Aloud" data-tip="Read Story Aloud"></button>
+            <button type="button" class="speed-btn" id="speedToggleBtn" aria-label="Toggle Slow A1 Speed" data-tip="Audio Speed: 1.0x">1.0x</button>
+          </div>
+
+          <!-- Sentence Spotlight -->
+          <div class="spotlight-group" id="spotlightContainer" role="group" aria-label="Sentence Spotlight"></div>
+        </div>
+
+        <!-- 3-Sentence Clickable Passage -->
+        <div class="passage-list" id="passageContainer"></div>
+      </section>
+
+      <!-- Right Panel: 3D Flip-Card Comprehension Questions -->
+      <section class="panel-card" aria-label="Comprehension Flip Cards">
+        <div class="questions-header">
+          <h2 class="section-heading">Flip-Card Questions</h2>
+          <div class="q-header-actions">
+            <button type="button" class="icon-btn" id="maskQuestionsBtn" aria-label="Cover or Peek Questions" data-tip="Cover Questions for First Read"></button>
+            <button type="button" class="icon-btn tip-right" id="resetCardsBtn" aria-label="Reset Flip Cards" data-tip="Reset All Flip Cards">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <polyline points="3 3 3 8 8 8"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flip-cards-list" id="questionsContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       TEACHER SETTINGS MODAL (PASSCODE PROTECTED: "rb")
+       ======================================================================== -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Teacher Settings</span>
+        </h2>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Step 1: Passcode Gate -->
+        <div class="passcode-gate" id="passcodeGate">
+          <div class="passcode-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="settings-section-title">Enter Teacher Passcode</div>
+            <p class="settings-section-desc" style="margin-top: 0.25rem;">Unlock to export, upload, or manage classroom story sets.</p>
+          </div>
+          <form class="passcode-form" id="passcodeForm">
+            <input type="password" class="passcode-input" id="passcodeInput" placeholder="Passcode" autocomplete="off" />
+            <button type="submit" class="modal-btn primary">Unlock</button>
+          </form>
+          <div class="passcode-error" id="passcodeError" role="alert"></div>
+        </div>
+
+        <!-- Step 2: Unlocked Teacher Settings Panel -->
+        <div id="settingsPanel" class="hidden" style="display: flex; flex-direction: column; gap: 1rem;">
+          <div class="dataset-status-bar">
+            <span id="datasetCountsText">24 Stories across 4 Packs</span>
+            <span class="status-badge default" id="datasetStatusBadge">Default Set</span>
+          </div>
+
+          <div class="feedback-banner" id="settingsFeedback" role="status"></div>
+
+          <!-- Progress Control -->
+          <div class="settings-section">
+            <div class="settings-section-title">Classroom Progress</div>
+            <p class="settings-section-desc">Clear all story completion dots so a new class starts fresh.</p>
+            <div class="btn-row">
+              <button type="button" class="modal-btn" id="resetProgressBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <polyline points="3 3 3 8 8 8"></polyline>
+                </svg>
+                <span>Reset Completion Progress</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Export Section -->
+          <div class="settings-section">
+            <div class="settings-section-title">Export Current Story Sets</div>
+            <p class="settings-section-desc">Download the active stories as an upload-ready JSON file or a formatted Markdown Teacher Guide &amp; Answer Key.</p>
+            <div class="btn-row">
+              <button type="button" class="modal-btn primary" id="downloadJsonBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download JSON</span>
+              </button>
+              <button type="button" class="modal-btn teal" id="downloadMdBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+                <span>Download Markdown Guide &amp; Key</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Upload Section -->
+          <div class="settings-section">
+            <div class="settings-section-title">Upload Custom Story Sets (.json)</div>
+            <p class="settings-section-desc">Merge new A1 stories into the current packs or replace them completely.</p>
+            <div class="mode-switch" role="group" aria-label="Upload mode">
+              <button type="button" class="mode-btn active" data-upload-mode="merge">Merge with current sets</button>
+              <button type="button" class="mode-btn" data-upload-mode="replace">Replace current sets</button>
+            </div>
+            <div class="dropzone" id="uploadDropzone">
+              Drop a <strong>.json</strong> story set file here, or click to browse
+            </div>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+            <div class="btn-row">
+              <button type="button" class="modal-btn primary" id="triggerUploadBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Upload JSON File</span>
+              </button>
+              <button type="button" class="modal-btn" id="restoreDefaultBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <polyline points="3 3 3 8 8 8"></polyline>
+                </svg>
+                <span>Restore Default 24-Story Set</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Prompt Section -->
+          <div class="settings-section">
+            <div class="settings-section-title">AI Story Set Generator Prompt</div>
+            <p class="settings-section-desc">Download or copy the prompt to generate fresh A1 3-sentence almost-teen stories with 3 flip-card comprehension questions and verbatim clues.</p>
+            <div class="btn-row">
+              <button type="button" class="modal-btn primary" id="downloadPromptBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download Prompt</span>
+              </button>
+              <button type="button" class="modal-btn" id="copyPromptBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copyPromptLabel">Copy Prompt</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. PACK METADATA & COMPLETE 24-STORY A1 EFL DATASET
+         ====================================================================== */
+      const PACK_NAMES = {
+        1: "Pack 1 — School & Friends",
+        2: "Pack 2 — Food & Hangouts",
+        3: "Pack 3 — Hobbies & Pets",
+        4: "Pack 4 — Weekends & Adventures"
+      };
+
+      const DEFAULT_STORIES = [
+        /* ==================== PACK 1: SCHOOL & FRIENDS (1–6) ==================== */
+        {
+          id: "s01-wrong-backpack",
+          pack: 1,
+          emoji: "🎒",
+          title: "The Wrong Backpack",
+          grammar: "Past Simple · School Objects",
+          sentences: [
+            "Minh wakes up late on Monday morning and grabs a black backpack by the door.",
+            "In math class, he opens the bag and finds a funny comic book and a huge orange instead of his math notebook.",
+            "Minh laughs softly because he took his little brother's backpack by mistake."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["wakes up late", "grabs a black backpack"] },
+            { color: "blue", s: 1, phrases: ["a funny comic book", "a huge orange", "math notebook"] },
+            { color: "pink", s: 2, phrases: ["his little brother's backpack by mistake"] }
+          ],
+          questions: [
+            {
+              q: "What color is the backpack Minh grabs?",
+              answer: "It is a black backpack.",
+              clues: [{ s: 0, phrases: ["grabs a black backpack"] }]
+            },
+            {
+              q: "What two things does Minh find inside the bag?",
+              answer: "He finds a funny comic book and a huge orange.",
+              clues: [{ s: 1, phrases: ["a funny comic book and a huge orange"] }]
+            },
+            {
+              q: "Why does Minh laugh in math class?",
+              answer: "Because he took his little brother's backpack by mistake.",
+              clues: [{ s: 2, phrases: ["he took his little brother's backpack by mistake"] }]
+            }
+          ]
+        },
+        {
+          id: "s02-rainy-recess",
+          pack: 1,
+          emoji: "✈️",
+          title: "Rainy Recess",
+          grammar: "Present Continuous · Weather & Activities",
+          sentences: [
+            "At break time, heavy rain starts to fall on the schoolyard, so the students cannot play badminton outside.",
+            "Linh and her friends stay inside Room 2B and fold bright paper airplanes from old notebook pages.",
+            "Everyone cheers when Linh's blue plane flies all the way to the teacher's desk."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["heavy rain", "cannot play badminton outside"] },
+            { color: "blue", s: 1, phrases: ["stay inside Room 2B", "fold bright paper airplanes"] },
+            { color: "pink", s: 2, phrases: ["flies all the way to the teacher's desk"] }
+          ],
+          questions: [
+            {
+              q: "Why can't the students play badminton outside?",
+              answer: "Because heavy rain starts to fall on the schoolyard.",
+              clues: [{ s: 0, phrases: ["heavy rain starts to fall on the schoolyard"] }]
+            },
+            {
+              q: "Where do Linh and her friends make paper airplanes?",
+              answer: "They make them inside Room 2B.",
+              clues: [{ s: 1, phrases: ["stay inside Room 2B"] }]
+            },
+            {
+              q: "Why does everyone cheer at the end?",
+              answer: "Because Linh's blue plane flies all the way to the teacher's desk.",
+              clues: [{ s: 2, phrases: ["Linh's blue plane flies all the way to the teacher's desk"] }]
+            }
+          ]
+        },
+        {
+          id: "s03-new-classmate",
+          pack: 1,
+          emoji: "⚽",
+          title: "The New Classmate",
+          grammar: "Present Simple · Places & Introductions",
+          sentences: [
+            "Leo moves from Da Nang to Ho Chi Minh City and joins Class 6A on Tuesday morning.",
+            "He feels a little shy at first, so he sits quietly and puts his football stickers on his desk.",
+            "Two boys walk over to look at his stickers, and soon Leo has new friends for lunch."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["from Da Nang to Ho Chi Minh City", "joins Class 6A"] },
+            { color: "blue", s: 1, phrases: ["feels a little shy", "football stickers"] },
+            { color: "pink", s: 2, phrases: ["has new friends for lunch"] }
+          ],
+          questions: [
+            {
+              q: "Which city does Leo move from?",
+              answer: "He moves from Da Nang.",
+              clues: [{ s: 0, phrases: ["moves from Da Nang"] }]
+            },
+            {
+              q: "What does Leo put on his desk?",
+              answer: "He puts his football stickers on his desk.",
+              clues: [{ s: 1, phrases: ["puts his football stickers on his desk"] }]
+            },
+            {
+              q: "How does Leo make new friends?",
+              answer: "Two boys walk over to look at his football stickers.",
+              clues: [{ s: 2, phrases: ["Two boys walk over to look at his stickers"] }]
+            }
+          ]
+        },
+        {
+          id: "s04-forgot-homework",
+          pack: 1,
+          emoji: "📓",
+          title: "Forgot My Homework",
+          grammar: "Days of the Week · Telling Time",
+          sentences: [
+            "At 7:45 AM, Khoa checks his bag at school and realizes his English workbook is still next to his pillow at home.",
+            "His heart beats fast as the English teacher walks into the classroom with a red pen.",
+            "Khoa smiles with relief when the teacher says the homework is due on Friday, not Thursday."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["At 7:45 AM", "English workbook", "next to his pillow"] },
+            { color: "blue", s: 1, phrases: ["His heart beats fast", "with a red pen"] },
+            { color: "pink", s: 2, phrases: ["due on Friday, not Thursday"] }
+          ],
+          questions: [
+            {
+              q: "Where is Khoa's English workbook?",
+              answer: "It is still next to his pillow at home.",
+              clues: [{ s: 0, phrases: ["still next to his pillow at home"] }]
+            },
+            {
+              q: "What time does Khoa check his bag?",
+              answer: "He checks his bag at 7:45 AM.",
+              clues: [{ s: 0, phrases: ["At 7:45 AM"] }]
+            },
+            {
+              q: "Why does Khoa smile with relief?",
+              answer: "Because the homework is due on Friday, not Thursday.",
+              clues: [{ s: 2, phrases: ["the homework is due on Friday, not Thursday"] }]
+            }
+          ]
+        },
+        {
+          id: "s05-art-class-surprise",
+          pack: 1,
+          emoji: "🐸",
+          title: "Art Class Surprise",
+          grammar: "Colors · Creative Problem-Solving",
+          sentences: [
+            "In art class, Mai paints a big yellow sun, but her brush slips and drops blue paint right onto the paper.",
+            "The blue and yellow mix together and make a bright green spot in the corner.",
+            "Mai adds two big eyes and a wide smile, turning her mistake into a friendly green frog."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["a big yellow sun", "drops blue paint"] },
+            { color: "blue", s: 1, phrases: ["make a bright green spot"] },
+            { color: "pink", s: 2, phrases: ["a friendly green frog"] }
+          ],
+          questions: [
+            {
+              q: "What is Mai painting at the start of art class?",
+              answer: "She is painting a big yellow sun.",
+              clues: [{ s: 0, phrases: ["paints a big yellow sun"] }]
+            },
+            {
+              q: "What color do the blue and yellow paint make together?",
+              answer: "They make a bright green spot.",
+              clues: [{ s: 1, phrases: ["make a bright green spot"] }]
+            },
+            {
+              q: "What does Mai turn the green spot into?",
+              answer: "She turns it into a friendly green frog.",
+              clues: [{ s: 2, phrases: ["turning her mistake into a friendly green frog"] }]
+            }
+          ]
+        },
+        {
+          id: "s06-best-seat-bus",
+          pack: 1,
+          emoji: "🚌",
+          title: "The Best Seat on the Bus",
+          grammar: "Present Simple · Routines & Preferences",
+          sentences: [
+            "Every afternoon, An and Vy hurry to the school gate so they can get on the bus first.",
+            "They always sit in the back row right next to the big window.",
+            "During the ride home, they share headphones to listen to music and wave at dogs on the street."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["Every afternoon", "get on the bus first"] },
+            { color: "blue", s: 1, phrases: ["in the back row", "next to the big window"] },
+            { color: "pink", s: 2, phrases: ["share headphones", "wave at dogs"] }
+          ],
+          questions: [
+            {
+              q: "Why do An and Vy hurry to the school gate?",
+              answer: "So they can get on the bus first.",
+              clues: [{ s: 0, phrases: ["so they can get on the bus first"] }]
+            },
+            {
+              q: "Where do they always sit on the bus?",
+              answer: "They sit in the back row next to the big window.",
+              clues: [{ s: 1, phrases: ["in the back row right next to the big window"] }]
+            },
+            {
+              q: "What two things do they do during the ride home?",
+              answer: "They listen to music and wave at dogs on the street.",
+              clues: [{ s: 2, phrases: ["listen to music and wave at dogs on the street"] }]
+            }
+          ]
+        },
+
+        /* ==================== PACK 2: FOOD & HANGOUTS (7–12) ==================== */
+        {
+          id: "s07-after-school-milk-tea",
+          pack: 2,
+          emoji: "🧋",
+          title: "After-School Milk Tea",
+          grammar: "Food & Drink · Ordering & Time",
+          sentences: [
+            "At 4:30 PM, Bao and Nam walk to the little milk tea shop on the corner near their school.",
+            "Bao orders a cold mango tea with no ice, and Nam gets a sweet brown sugar boba.",
+            "They sit on small red stools outside and talk about their favorite football players."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["At 4:30 PM", "milk tea shop on the corner"] },
+            { color: "blue", s: 1, phrases: ["mango tea with no ice", "brown sugar boba"] },
+            { color: "pink", s: 2, phrases: ["small red stools outside", "favorite football players"] }
+          ],
+          questions: [
+            {
+              q: "What time do Bao and Nam go to the milk tea shop?",
+              answer: "They go at 4:30 PM.",
+              clues: [{ s: 0, phrases: ["At 4:30 PM"] }]
+            },
+            {
+              q: "What drink does Bao order?",
+              answer: "He orders a cold mango tea with no ice.",
+              clues: [{ s: 1, phrases: ["a cold mango tea with no ice"] }]
+            },
+            {
+              q: "What do Bao and Nam talk about outside?",
+              answer: "They talk about their favorite football players.",
+              clues: [{ s: 2, phrases: ["talk about their favorite football players"] }]
+            }
+          ]
+        },
+        {
+          id: "s08-grandmas-secret-noodles",
+          pack: 2,
+          emoji: "🍜",
+          title: "Grandma's Secret Noodles",
+          grammar: "Frequency Adverbs · Family & Food",
+          sentences: [
+            "Every Sunday morning, Linh's grandma cooks a big pot of beef noodle soup with fresh green herbs.",
+            "The warm smell fills the whole house, so everyone wakes up early without an alarm clock.",
+            "Linh always asks for an extra bowl because her grandma's soup is the best meal of the week."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["Every Sunday morning", "beef noodle soup", "fresh green herbs"] },
+            { color: "blue", s: 1, phrases: ["wakes up early without an alarm clock"] },
+            { color: "pink", s: 2, phrases: ["asks for an extra bowl"] }
+          ],
+          questions: [
+            {
+              q: "When does Linh's grandma cook beef noodle soup?",
+              answer: "She cooks it every Sunday morning.",
+              clues: [{ s: 0, phrases: ["Every Sunday morning"] }]
+            },
+            {
+              q: "Why does everyone wake up early on Sunday?",
+              answer: "Because the warm smell of the soup fills the whole house.",
+              clues: [{ s: 1, phrases: ["The warm smell fills the whole house"] }]
+            },
+            {
+              q: "What does Linh always ask for?",
+              answer: "She always asks for an extra bowl.",
+              clues: [{ s: 2, phrases: ["always asks for an extra bowl"] }]
+            }
+          ]
+        },
+        {
+          id: "s09-spicy-snack-challenge",
+          pack: 2,
+          emoji: "🌶️",
+          title: "The Spicy Snack Challenge",
+          grammar: "Adjectives · Cause & Effect",
+          sentences: [
+            "Huy brings a bag of red chili rice crackers to the park after school.",
+            "Trang eats one crunchy cracker, and her face turns bright red right away.",
+            "She laughs, waves her hands, and drinks a whole bottle of cold water in ten seconds."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["red chili rice crackers", "to the park"] },
+            { color: "blue", s: 1, phrases: ["face turns bright red"] },
+            { color: "pink", s: 2, phrases: ["a whole bottle of cold water in ten seconds"] }
+          ],
+          questions: [
+            {
+              q: "What snack does Huy bring to the park?",
+              answer: "He brings a bag of red chili rice crackers.",
+              clues: [{ s: 0, phrases: ["a bag of red chili rice crackers"] }]
+            },
+            {
+              q: "What happens to Trang's face after she eats one cracker?",
+              answer: "Her face turns bright red right away.",
+              clues: [{ s: 1, phrases: ["her face turns bright red right away"] }]
+            },
+            {
+              q: "How fast does Trang drink her bottle of cold water?",
+              answer: "She drinks it in ten seconds.",
+              clues: [{ s: 2, phrases: ["drinks a whole bottle of cold water in ten seconds"] }]
+            }
+          ]
+        },
+        {
+          id: "s10-pizza-night-vote",
+          pack: 2,
+          emoji: "🍕",
+          title: "Pizza Night Vote",
+          grammar: "Want / Wants · Family Preferences",
+          sentences: [
+            "On Friday evening, Mia's family orders two hot pizzas for dinner.",
+            "Her dad wants mushrooms on his pizza, and her little brother wants only cheese.",
+            "Mia cannot choose a favorite, so she happily eats one slice of each pizza."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["On Friday evening", "two hot pizzas"] },
+            { color: "blue", s: 1, phrases: ["wants mushrooms", "wants only cheese"] },
+            { color: "pink", s: 2, phrases: ["eats one slice of each pizza"] }
+          ],
+          questions: [
+            {
+              q: "When does Mia's family order pizza?",
+              answer: "They order pizza on Friday evening.",
+              clues: [{ s: 0, phrases: ["On Friday evening"] }]
+            },
+            {
+              q: "What does Mia's little brother want on his pizza?",
+              answer: "He wants only cheese.",
+              clues: [{ s: 1, phrases: ["her little brother wants only cheese"] }]
+            },
+            {
+              q: "How many slices of pizza does Mia eat in total?",
+              answer: "She eats two slices — one slice of each pizza.",
+              clues: [{ s: 2, phrases: ["eats one slice of each pizza"] }]
+            }
+          ]
+        },
+        {
+          id: "s11-mango-smoothies",
+          pack: 2,
+          emoji: "🥭",
+          title: "Mango Smoothies at Home",
+          grammar: "Present Simple · Making Food",
+          sentences: [
+            "It is a very hot Saturday afternoon, so Vy and her older sister decide to make smoothies.",
+            "They blend two sweet yellow mangoes with cold milk and a cup of ice in the kitchen.",
+            "Then they carry two tall glasses out to the balcony and enjoy the cool breeze."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["hot Saturday afternoon", "her older sister"] },
+            { color: "blue", s: 1, phrases: ["two sweet yellow mangoes", "cold milk and a cup of ice"] },
+            { color: "pink", s: 2, phrases: ["out to the balcony", "cool breeze"] }
+          ],
+          questions: [
+            {
+              q: "Who makes smoothies with Vy?",
+              answer: "Her older sister makes smoothies with her.",
+              clues: [{ s: 0, phrases: ["Vy and her older sister"] }]
+            },
+            {
+              q: "What ingredients do they put in the blender?",
+              answer: "Two sweet yellow mangoes, cold milk, and a cup of ice.",
+              clues: [{ s: 1, phrases: ["two sweet yellow mangoes with cold milk and a cup of ice"] }]
+            },
+            {
+              q: "Where do they drink their smoothies?",
+              answer: "They drink them out on the balcony.",
+              clues: [{ s: 2, phrases: ["carry two tall glasses out to the balcony"] }]
+            }
+          ]
+        },
+        {
+          id: "s12-empty-lunchbox",
+          pack: 2,
+          emoji: "🥖",
+          title: "The Empty Lunchbox",
+          grammar: "Imperatives · Prepositions of Place",
+          sentences: [
+            "At lunchtime, Minh opens his blue lunchbox and sees only a shiny spoon and a yellow sticky note.",
+            "The note from his mom says, \"Surprise! Look in the front pocket of your bag!\"",
+            "Minh unzips the front pocket and finds a warm banh mi wrapped in brown paper."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["opens his blue lunchbox", "a shiny spoon and a yellow sticky note"] },
+            { color: "blue", s: 1, phrases: ["Look in the front pocket of your bag!"] },
+            { color: "pink", s: 2, phrases: ["finds a warm banh mi"] }
+          ],
+          questions: [
+            {
+              q: "What does Minh see inside his blue lunchbox?",
+              answer: "He sees only a shiny spoon and a yellow sticky note.",
+              clues: [{ s: 0, phrases: ["only a shiny spoon and a yellow sticky note"] }]
+            },
+            {
+              q: "Who wrote the yellow sticky note?",
+              answer: "His mom wrote the note.",
+              clues: [{ s: 1, phrases: ["The note from his mom"] }]
+            },
+            {
+              q: "What does Minh find in the front pocket of his bag?",
+              answer: "He finds a warm banh mi wrapped in brown paper.",
+              clues: [{ s: 2, phrases: ["finds a warm banh mi wrapped in brown paper"] }]
+            }
+          ]
+        },
+
+        /* ==================== PACK 3: HOBBIES & PETS (13–18) ==================== */
+        {
+          id: "s13-mochi-sleepy-cat",
+          pack: 3,
+          emoji: "🐱",
+          title: "Mochi the Sleepy Cat",
+          grammar: "Present Continuous · Pets & Home",
+          sentences: [
+            "Khoa has a fluffy white cat named Mochi who loves to sleep in warm places.",
+            "While Khoa is typing his school project, Mochi jumps onto the desk and lies right on the keyboard.",
+            "Khoa laughs when the screen suddenly fills with twenty letters of \"mmmmmm\"."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["fluffy white cat named Mochi", "warm places"] },
+            { color: "blue", s: 1, phrases: ["lies right on the keyboard"] },
+            { color: "pink", s: 2, phrases: ["twenty letters of"] }
+          ],
+          questions: [
+            {
+              q: "What color is Khoa's cat Mochi?",
+              answer: "Mochi is a fluffy white cat.",
+              clues: [{ s: 0, phrases: ["a fluffy white cat named Mochi"] }]
+            },
+            {
+              q: "Where does Mochi lie down while Khoa is typing?",
+              answer: "Mochi lies right on the keyboard.",
+              clues: [{ s: 1, phrases: ["lies right on the keyboard"] }]
+            },
+            {
+              q: "What appears on Khoa's computer screen?",
+              answer: "Twenty letters of \"mmmmmm\" appear on the screen.",
+              clues: [{ s: 2, phrases: ["fills with twenty letters of \"mmmmmm\""] }]
+            }
+          ]
+        },
+        {
+          id: "s14-last-minute-goal",
+          pack: 3,
+          emoji: "🥅",
+          title: "The Last-Minute Goal",
+          grammar: "Action Verbs · Sports & Teamwork",
+          sentences: [
+            "The score is 2 to 2 in the schoolyard football match, and there is only one minute left.",
+            "Nam runs fast down the left side and passes the ball across to Mai.",
+            "Mai kicks the ball hard into the corner of the net, and her whole team jumps for joy."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["score is 2 to 2", "only one minute left"] },
+            { color: "blue", s: 1, phrases: ["passes the ball across to Mai"] },
+            { color: "pink", s: 2, phrases: ["kicks the ball hard into the corner of the net"] }
+          ],
+          questions: [
+            {
+              q: "What is the score with one minute left?",
+              answer: "The score is 2 to 2.",
+              clues: [{ s: 0, phrases: ["The score is 2 to 2"] }]
+            },
+            {
+              q: "Who passes the ball to Mai?",
+              answer: "Nam passes the ball to Mai.",
+              clues: [{ s: 1, phrases: ["Nam runs fast down the left side and passes the ball across to Mai"] }]
+            },
+            {
+              q: "What happens after Mai kicks the ball into the net?",
+              answer: "Her whole team jumps for joy.",
+              clues: [{ s: 2, phrases: ["her whole team jumps for joy"] }]
+            }
+          ]
+        },
+        {
+          id: "s15-level-10-boss",
+          pack: 3,
+          emoji: "🤖",
+          title: "Level 10 Boss",
+          grammar: "Numbers & Ordinal Numbers · Gaming",
+          sentences: [
+            "On Saturday morning, Bao plays his favorite space game on his tablet for forty minutes.",
+            "He loses twice to the giant green robot boss, so he takes a short break to drink some water.",
+            "When he tries a third time, Bao dodges the lasers and finally wins Level 10."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["space game on his tablet", "forty minutes"] },
+            { color: "blue", s: 1, phrases: ["loses twice", "giant green robot boss", "takes a short break"] },
+            { color: "pink", s: 2, phrases: ["tries a third time", "finally wins Level 10"] }
+          ],
+          questions: [
+            {
+              q: "How long does Bao play his space game?",
+              answer: "He plays for forty minutes.",
+              clues: [{ s: 0, phrases: ["for forty minutes"] }]
+            },
+            {
+              q: "What does Bao do after he loses twice?",
+              answer: "He takes a short break to drink some water.",
+              clues: [{ s: 1, phrases: ["takes a short break to drink some water"] }]
+            },
+            {
+              q: "On which try does Bao win Level 10?",
+              answer: "He wins on his third try.",
+              clues: [{ s: 2, phrases: ["tries a third time", "finally wins Level 10"] }]
+            }
+          ]
+        },
+        {
+          id: "s16-guitar-bedroom",
+          pack: 3,
+          emoji: "🎸",
+          title: "Guitar in the Bedroom",
+          grammar: "Present Simple · Hobbies & Family",
+          sentences: [
+            "Every evening after dinner, An sits on his bed and practices three easy songs on his acoustic guitar.",
+            "Sometimes his fingers get tired, and he hits a funny wrong note.",
+            "His dad listens from the hallway and always claps loudly at the end of every song."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["Every evening after dinner", "practices three easy songs"] },
+            { color: "blue", s: 1, phrases: ["hits a funny wrong note"] },
+            { color: "pink", s: 2, phrases: ["always claps loudly"] }
+          ],
+          questions: [
+            {
+              q: "When does An practice his guitar?",
+              answer: "He practices every evening after dinner.",
+              clues: [{ s: 0, phrases: ["Every evening after dinner"] }]
+            },
+            {
+              q: "How many easy songs does An practice?",
+              answer: "He practices three easy songs.",
+              clues: [{ s: 0, phrases: ["three easy songs"] }]
+            },
+            {
+              q: "What does An's dad do at the end of every song?",
+              answer: "His dad always claps loudly.",
+              clues: [{ s: 2, phrases: ["always claps loudly at the end of every song"] }]
+            }
+          ]
+        },
+        {
+          id: "s17-lucky-clever-dog",
+          pack: 3,
+          emoji: "🐶",
+          title: "Lucky the Clever Dog",
+          grammar: "Present Simple · Daily Routines & Pets",
+          sentences: [
+            "Every afternoon at 5:00 PM, Trang's brown dog Lucky sits by the front gate and waits for her.",
+            "As soon as Lucky hears the bell on Trang's bike, he wags his tail and barks happily.",
+            "Trang hands him her empty plastic water bottle, and Lucky proudly carries it inside the house."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["at 5:00 PM", "brown dog Lucky", "waits for her"] },
+            { color: "blue", s: 1, phrases: ["hears the bell on Trang's bike", "wags his tail"] },
+            { color: "pink", s: 2, phrases: ["proudly carries it inside the house"] }
+          ],
+          questions: [
+            {
+              q: "Where does Lucky wait for Trang at 5:00 PM?",
+              answer: "He waits by the front gate.",
+              clues: [{ s: 0, phrases: ["sits by the front gate and waits for her"] }]
+            },
+            {
+              q: "What sound tells Lucky that Trang is home?",
+              answer: "The bell on Trang's bike.",
+              clues: [{ s: 1, phrases: ["hears the bell on Trang's bike"] }]
+            },
+            {
+              q: "What does Lucky carry inside the house?",
+              answer: "He carries Trang's empty plastic water bottle.",
+              clues: [{ s: 2, phrases: ["her empty plastic water bottle", "carries it inside the house"] }]
+            }
+          ]
+        },
+        {
+          id: "s18-comic-book-swap",
+          pack: 3,
+          emoji: "📚",
+          title: "Comic Book Swap",
+          grammar: "Have / Has · Numbers & Weekly Habits",
+          sentences: [
+            "Huy has twelve superhero comic books at home, and Leo has ten dinosaur comic books.",
+            "Every Wednesday after class, they meet at the wooden bench outside the school library.",
+            "They trade two books each week so both boys always have something exciting to read."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["twelve superhero comic books", "ten dinosaur comic books"] },
+            { color: "blue", s: 1, phrases: ["Every Wednesday after class", "wooden bench outside the school library"] },
+            { color: "pink", s: 2, phrases: ["trade two books each week"] }
+          ],
+          questions: [
+            {
+              q: "What kind of comic books does Leo have?",
+              answer: "He has ten dinosaur comic books.",
+              clues: [{ s: 0, phrases: ["Leo has ten dinosaur comic books"] }]
+            },
+            {
+              q: "Where do Huy and Leo meet every Wednesday?",
+              answer: "They meet at the wooden bench outside the school library.",
+              clues: [{ s: 1, phrases: ["at the wooden bench outside the school library"] }]
+            },
+            {
+              q: "How many books do they trade each week?",
+              answer: "They trade two books each week.",
+              clues: [{ s: 2, phrases: ["trade two books each week"] }]
+            }
+          ]
+        },
+
+        /* ==================== PACK 4: WEEKENDS & ADVENTURES (19–24) ==================== */
+        {
+          id: "s19-saturday-morning-market",
+          pack: 4,
+          emoji: "🍊",
+          title: "Saturday Morning Market",
+          grammar: "Shopping · Quantifiers & Food",
+          sentences: [
+            "At 7:30 AM on Saturday, Mai rides her bike to the busy morning market with her mom.",
+            "They buy six sweet oranges, a bunch of yellow bananas, and a cool green cap for Mai.",
+            "Mai puts the fruit in her bike basket and wears her new green cap all the way home."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["At 7:30 AM on Saturday", "rides her bike"] },
+            { color: "blue", s: 1, phrases: ["six sweet oranges", "yellow bananas", "a cool green cap"] },
+            { color: "pink", s: 2, phrases: ["wears her new green cap all the way home"] }
+          ],
+          questions: [
+            {
+              q: "How does Mai go to the morning market?",
+              answer: "She rides her bike with her mom.",
+              clues: [{ s: 0, phrases: ["rides her bike to the busy morning market with her mom"] }]
+            },
+            {
+              q: "How many oranges do they buy?",
+              answer: "They buy six sweet oranges.",
+              clues: [{ s: 1, phrases: ["six sweet oranges"] }]
+            },
+            {
+              q: "What does Mai wear on the way home?",
+              answer: "She wears her new green cap.",
+              clues: [{ s: 2, phrases: ["wears her new green cap all the way home"] }]
+            }
+          ]
+        },
+        {
+          id: "s20-no-electricity-night",
+          pack: 4,
+          emoji: "🕯️",
+          title: "No Electricity Night",
+          grammar: "Past/Present Narrative · Home & Weather",
+          sentences: [
+            "A loud summer storm knocks out the lights in Vy's apartment at 8:00 PM.",
+            "Her parents light two tall candles and put them safely on a plate in the living room.",
+            "The whole family sits on the floor in a circle and tells funny ghost stories until the power comes back."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["loud summer storm", "knocks out the lights", "at 8:00 PM"] },
+            { color: "blue", s: 1, phrases: ["light two tall candles", "in the living room"] },
+            { color: "pink", s: 2, phrases: ["tells funny ghost stories"] }
+          ],
+          questions: [
+            {
+              q: "What time do the lights go out in Vy's apartment?",
+              answer: "They go out at 8:00 PM.",
+              clues: [{ s: 0, phrases: ["at 8:00 PM"] }]
+            },
+            {
+              q: "How many candles do Vy's parents light?",
+              answer: "They light two tall candles.",
+              clues: [{ s: 1, phrases: ["light two tall candles"] }]
+            },
+            {
+              q: "What does the family do on the floor in the living room?",
+              answer: "They tell funny ghost stories until the power comes back.",
+              clues: [{ s: 2, phrases: ["tells funny ghost stories until the power comes back"] }]
+            }
+          ]
+        },
+        {
+          id: "s21-zoo-photo",
+          pack: 4,
+          emoji: "🦒",
+          title: "The Zoo Photo",
+          grammar: "Animals · Action Verbs",
+          sentences: [
+            "On a class trip to the zoo, Minh stands near a tall giraffe to take a selfie.",
+            "Just as Minh smiles at his phone, the giraffe leans over the wooden fence.",
+            "The hungry giraffe steals a little green leaf right off Minh's hat, making the whole class laugh."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["class trip to the zoo", "take a selfie"] },
+            { color: "blue", s: 1, phrases: ["giraffe leans over the wooden fence"] },
+            { color: "pink", s: 2, phrases: ["steals a little green leaf right off Minh's hat"] }
+          ],
+          questions: [
+            {
+              q: "Which animal does Minh stand near for his selfie?",
+              answer: "He stands near a tall giraffe.",
+              clues: [{ s: 0, phrases: ["stands near a tall giraffe"] }]
+            },
+            {
+              q: "What does the giraffe steal from Minh's hat?",
+              answer: "It steals a little green leaf.",
+              clues: [{ s: 2, phrases: ["steals a little green leaf right off Minh's hat"] }]
+            },
+            {
+              q: "How does Minh's class react?",
+              answer: "The whole class laughs.",
+              clues: [{ s: 2, phrases: ["making the whole class laugh"] }]
+            }
+          ]
+        },
+        {
+          id: "s22-sunday-park-picnic",
+          pack: 4,
+          emoji: "🪁",
+          title: "Sunday Park Picnic",
+          grammar: "Present Simple · Outdoor Activities",
+          sentences: [
+            "On sunny Sundays, Linh's family spreads a big red blanket under a shady tree in the park.",
+            "Her parents relax with cups of iced coffee while Linh and her brother run across the grass.",
+            "Together, they fly a colorful dragon kite high up into the blue sky."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["On sunny Sundays", "big red blanket", "under a shady tree"] },
+            { color: "blue", s: 1, phrases: ["cups of iced coffee", "run across the grass"] },
+            { color: "pink", s: 2, phrases: ["fly a colorful dragon kite"] }
+          ],
+          questions: [
+            {
+              q: "Where does Linh's family put their red blanket?",
+              answer: "Under a shady tree in the park.",
+              clues: [{ s: 0, phrases: ["under a shady tree in the park"] }]
+            },
+            {
+              q: "What do Linh's parents drink at the picnic?",
+              answer: "They drink cups of iced coffee.",
+              clues: [{ s: 1, phrases: ["cups of iced coffee"] }]
+            },
+            {
+              q: "What do Linh and her brother fly in the sky?",
+              answer: "They fly a colorful dragon kite.",
+              clues: [{ s: 2, phrases: ["fly a colorful dragon kite"] }]
+            }
+          ]
+        },
+        {
+          id: "s23-missing-sneaker",
+          pack: 4,
+          emoji: "👟",
+          title: "The Missing Sneaker",
+          grammar: "Prepositions of Place · Rooms & Objects",
+          sentences: [
+            "Nam is almost late for basketball practice because he can only find his left white sneaker.",
+            "He looks under his bed and behind the living room sofa, but the right shoe is not there.",
+            "Finally, Nam spots his little puppy sitting happily on the missing sneaker by the front door."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["late for basketball practice", "left white sneaker"] },
+            { color: "blue", s: 1, phrases: ["under his bed", "behind the living room sofa"] },
+            { color: "pink", s: 2, phrases: ["his little puppy sitting happily on the missing sneaker"] }
+          ],
+          questions: [
+            {
+              q: "Why is Nam almost late for basketball practice?",
+              answer: "Because he can only find his left white sneaker.",
+              clues: [{ s: 0, phrases: ["he can only find his left white sneaker"] }]
+            },
+            {
+              q: "What two places does Nam check first?",
+              answer: "He checks under his bed and behind the living room sofa.",
+              clues: [{ s: 1, phrases: ["under his bed and behind the living room sofa"] }]
+            },
+            {
+              q: "Where does Nam finally find his right sneaker?",
+              answer: "His little puppy is sitting on it by the front door.",
+              clues: [{ s: 2, phrases: ["his little puppy sitting happily on the missing sneaker by the front door"] }]
+            }
+          ]
+        },
+        {
+          id: "s24-movie-night-home",
+          pack: 4,
+          emoji: "🍿",
+          title: "Movie Night at Home",
+          grammar: "Present Simple · Weekend Plans",
+          sentences: [
+            "At 7:00 PM on Saturday, Khoa and his cousin turn off the big living room lights for movie night.",
+            "They make a huge bowl of warm salty popcorn and pour two glasses of orange juice.",
+            "Then they sit on the soft sofa and watch an exciting island adventure movie together."
+          ],
+          teacherClues: [
+            { color: "yellow", s: 0, phrases: ["At 7:00 PM on Saturday", "turn off the big living room lights"] },
+            { color: "blue", s: 1, phrases: ["warm salty popcorn", "two glasses of orange juice"] },
+            { color: "pink", s: 2, phrases: ["exciting island adventure movie"] }
+          ],
+          questions: [
+            {
+              q: "Who watches the movie with Khoa?",
+              answer: "His cousin watches the movie with him.",
+              clues: [{ s: 0, phrases: ["Khoa and his cousin"] }]
+            },
+            {
+              q: "What snack and drink do they prepare?",
+              answer: "Warm salty popcorn and two glasses of orange juice.",
+              clues: [{ s: 1, phrases: ["warm salty popcorn and pour two glasses of orange juice"] }]
+            },
+            {
+              q: "What kind of movie do they watch together?",
+              answer: "They watch an exciting island adventure movie.",
+              clues: [{ s: 2, phrases: ["an exciting island adventure movie"] }]
+            }
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         2. STATE MANAGEMENT & LOCAL STORAGE
+         ====================================================================== */
+      const STORAGE_KEYS = {
+        theme: "story-snapshot-theme",
+        sound: "story-snapshot-sound",
+        completed: "story-snapshot-completed",
+        customStories: "story-snapshot-custom-stories"
+      };
+
+      function cloneData(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      const state = {
+        theme: "light",
+        soundOn: true,
+        stories: cloneData(DEFAULT_STORIES),
+        isCustomDataset: false,
+        activePack: 1,
+        storyIndex: 0,            // global index 0..stories.length-1
+        activeTool: "yellow",     // 'yellow' | 'blue' | 'pink' | 'eraser'
+        activeStudent: 0,         // 0..5
+        spotlight: "all",         // 'all' | 0 | 1 | 2
+        manualHighlights: {},     // `${sIdx}-${wIdx}` -> color
+        teacherCluesOn: false,
+        activeClueQ: null,        // null | 0 | 1 | 2
+        flippedCards: [false, false, false],
+        everFlippedCards: [false, false, false],
+        maskQuestions: false,
+        completedIds: new Set(),
+        slowSpeed: false,         // false = 1.0x, true = 0.8x
+        isSpeaking: false,
+        modalOpen: false,
+        modalUnlocked: false,
+        uploadMode: "merge"       // 'merge' | 'replace'
+      };
+
+      function loadPersistedState() {
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+          if (savedTheme === "dark" || savedTheme === "light") state.theme = savedTheme;
+
+          const savedSound = localStorage.getItem(STORAGE_KEYS.sound);
+          if (savedSound === "false") state.soundOn = false;
+
+          const savedDone = localStorage.getItem(STORAGE_KEYS.completed);
+          if (savedDone) {
+            const arr = JSON.parse(savedDone);
+            if (Array.isArray(arr)) state.completedIds = new Set(arr);
+          }
+
+          const savedCustom = localStorage.getItem(STORAGE_KEYS.customStories);
+          if (savedCustom) {
+            const parsed = JSON.parse(savedCustom);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.stories = parsed;
+              state.isCustomDataset = true;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveCompletedIds() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.completed, JSON.stringify(Array.from(state.completedIds)));
+        } catch (_) {}
+      }
+
+      function saveCustomStories() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.customStories, JSON.stringify(state.stories));
+        } catch (_) {}
+      }
+
+      function getCurrentStory() {
+        if (state.storyIndex < 0 || state.storyIndex >= state.stories.length) {
+          state.storyIndex = 0;
+        }
+        return state.stories[state.storyIndex] || DEFAULT_STORIES[0];
+      }
+
+      function getPackStories(packNum) {
+        const list = [];
+        state.stories.forEach((story, globalIdx) => {
+          if (Number(story.pack) === Number(packNum)) {
+            list.push({ story, globalIdx });
+          }
+        });
+        return list;
+      }
+
+      function resetStorySession() {
+        stopSpeech();
+        const story = getCurrentStory();
+        state.activePack = Number(story.pack) || 1;
+        state.spotlight = "all";
+        state.manualHighlights = {};
+        state.teacherCluesOn = false;
+        state.activeClueQ = null;
+        state.flippedCards = story.questions.map(() => false);
+        state.everFlippedCards = story.questions.map(() => false);
+      }
+
+      /* ======================================================================
+         3. SUBTLE WEB AUDIO API SOUND EFFECTS (NO EXTERNAL AUDIO FILES)
+         ====================================================================== */
+      let audioCtx = null;
+
+      function getAudioContext() {
+        if (!state.soundOn) return null;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playFlipSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      function playChimeSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          gain.gain.setValueAtTime(0.001, now + i * 0.07);
+          gain.gain.linearRampToValueAtTime(0.07, now + i * 0.07 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.26);
+        });
+      }
+
+      function playTickSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      /* ======================================================================
+         4. SPEECH SYNTHESIS (READ-ALOUD AUDIO)
+         ====================================================================== */
+      function stopSpeech() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        state.isSpeaking = false;
+        renderAudioControls();
+      }
+
+      function toggleReadAloud() {
+        if (!("speechSynthesis" in window)) return;
+        if (state.isSpeaking) {
+          stopSpeech();
+          return;
+        }
+        const story = getCurrentStory();
+        const text =
+          state.spotlight !== "all" && story.sentences[state.spotlight]
+            ? story.sentences[state.spotlight]
+            : story.sentences.join(" ");
+
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = state.slowSpeed ? 0.8 : 1.0;
+        utter.onend = () => {
+          state.isSpeaking = false;
+          renderAudioControls();
+        };
+        utter.onerror = () => {
+          state.isSpeaking = false;
+          renderAudioControls();
+        };
+        state.isSpeaking = true;
+        renderAudioControls();
+        window.speechSynthesis.speak(utter);
+      }
+
+      /* ======================================================================
+         5. DOM REFERENCES & INLINE SVG ICONS
+         ====================================================================== */
+      const packBtns = document.querySelectorAll(".pack-btn");
+      const studentChips = document.querySelectorAll(".student-chip");
+      const nextStudentBtn = document.getElementById("nextStudentBtn");
+      const randomStudentBtn = document.getElementById("randomStudentBtn");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const storyTabsContainer = document.getElementById("storyTabsContainer");
+      const prevStoryBtn = document.getElementById("prevStoryBtn");
+      const nextStoryBtn = document.getElementById("nextStoryBtn");
+      const randomStoryBtn = document.getElementById("randomStoryBtn");
+      const progressPill = document.getElementById("progressPill");
+      const storyEmoji = document.getElementById("storyEmoji");
+      const storyTitle = document.getElementById("storyTitle");
+      const storyNumberTag = document.getElementById("storyNumberTag");
+      const storyGrammar = document.getElementById("storyGrammar");
+      const toolBtns = document.querySelectorAll("[data-tool]");
+      const clearHighlightsBtn = document.getElementById("clearHighlightsBtn");
+      const teacherCluesBtn = document.getElementById("teacherCluesBtn");
+      const readAloudBtn = document.getElementById("readAloudBtn");
+      const speedToggleBtn = document.getElementById("speedToggleBtn");
+      const spotlightContainer = document.getElementById("spotlightContainer");
+      const passageContainer = document.getElementById("passageContainer");
+      const maskQuestionsBtn = document.getElementById("maskQuestionsBtn");
+      const resetCardsBtn = document.getElementById("resetCardsBtn");
+      const questionsContainer = document.getElementById("questionsContainer");
+
+      // Settings Modal DOM
+      const settingsBtn = document.getElementById("settingsBtn");
+      const settingsModal = document.getElementById("settingsModal");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const passcodeGate = document.getElementById("passcodeGate");
+      const passcodeForm = document.getElementById("passcodeForm");
+      const passcodeInput = document.getElementById("passcodeInput");
+      const passcodeError = document.getElementById("passcodeError");
+      const settingsPanel = document.getElementById("settingsPanel");
+      const datasetCountsText = document.getElementById("datasetCountsText");
+      const datasetStatusBadge = document.getElementById("datasetStatusBadge");
+      const settingsFeedback = document.getElementById("settingsFeedback");
+      const resetProgressBtn = document.getElementById("resetProgressBtn");
+      const downloadJsonBtn = document.getElementById("downloadJsonBtn");
+      const downloadMdBtn = document.getElementById("downloadMdBtn");
+      const uploadModeBtns = document.querySelectorAll(".mode-btn[data-upload-mode]");
+      const uploadDropzone = document.getElementById("uploadDropzone");
+      const jsonFileInput = document.getElementById("jsonFileInput");
+      const triggerUploadBtn = document.getElementById("triggerUploadBtn");
+      const restoreDefaultBtn = document.getElementById("restoreDefaultBtn");
+      const downloadPromptBtn = document.getElementById("downloadPromptBtn");
+      const copyPromptBtn = document.getElementById("copyPromptBtn");
+      const copyPromptLabel = document.getElementById("copyPromptLabel");
+
+      const ICONS = {
+        moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>',
+        sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>',
+        soundOn: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>',
+        soundOff: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>',
+        play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>',
+        stop: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>',
+        search: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>',
+        eye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+        eyeOff: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>',
+        flip: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>',
+        check: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+      };
+
+      /* ======================================================================
+         6. THEME & SOUND TOGGLES
+         ====================================================================== */
+      function applyTheme(theme) {
+        state.theme = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        themeToggleBtn.innerHTML = state.theme === "dark" ? ICONS.sun : ICONS.moon;
+        themeToggleBtn.setAttribute(
+          "data-tip",
+          state.theme === "dark" ? "Switch to Warm Light" : "Switch to Dark Mode"
+        );
+        try {
+          localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+        } catch (_) {}
+      }
+
+      function renderSoundToggle() {
+        soundToggleBtn.innerHTML = state.soundOn ? ICONS.soundOn : ICONS.soundOff;
+        soundToggleBtn.classList.toggle("teal-active", state.soundOn);
+        soundToggleBtn.setAttribute("data-tip", state.soundOn ? "Sound Effects: On" : "Sound Effects: Off");
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        applyTheme(state.theme === "dark" ? "light" : "dark");
+      });
+
+      soundToggleBtn.addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        try {
+          localStorage.setItem(STORAGE_KEYS.sound, String(state.soundOn));
+        } catch (_) {}
+        renderSoundToggle();
+        if (state.soundOn) playTickSound();
+      });
+
+      /* ======================================================================
+         7. EXACT VERBATIM PHRASE-SPAN TOKENIZER & CLUE MATCHER
+         ====================================================================== */
+      function normalizeToken(token) {
+        return String(token)
+          .toLowerCase()
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, "");
+      }
+
+      function tokenizeSentence(sentence) {
+        return String(sentence).trim().split(/\s+/).filter(Boolean);
+      }
+
+      function findPhraseTokenIndices(sentenceTokens, phrase) {
+        const phraseTokens = tokenizeSentence(phrase).map(normalizeToken).filter(Boolean);
+        if (phraseTokens.length === 0) return [];
+        const normSentence = sentenceTokens.map(normalizeToken);
+        const matches = [];
+
+        for (let i = 0; i <= normSentence.length - phraseTokens.length; i++) {
+          let allMatch = true;
+          for (let j = 0; j < phraseTokens.length; j++) {
+            const sTok = normSentence[i + j];
+            const pTok = phraseTokens[j];
+            if (sTok !== pTok && !sTok.includes(pTok)) {
+              allMatch = false;
+              break;
+            }
+          }
+          if (allMatch) {
+            for (let j = 0; j < phraseTokens.length; j++) {
+              matches.push(i + j);
+            }
+          }
+        }
+        return matches;
+      }
+
+      function buildTeacherClueMap(story) {
+        const map = {};
+        if (!state.teacherCluesOn || !Array.isArray(story.teacherClues)) return map;
+        story.teacherClues.forEach((entry) => {
+          const sent = story.sentences[entry.s];
+          if (!sent) return;
+          const tokens = tokenizeSentence(sent);
+          const color = ["yellow", "blue", "pink"].includes(entry.color) ? entry.color : "yellow";
+          (entry.phrases || []).forEach((phrase) => {
+            findPhraseTokenIndices(tokens, phrase).forEach((wIdx) => {
+              map[`${entry.s}-${wIdx}`] = color;
+            });
+          });
+        });
+        return map;
+      }
+
+      function buildQuestionClueSet(story) {
+        const set = new Set();
+        if (state.activeClueQ === null) return set;
+        const qObj = story.questions[state.activeClueQ];
+        if (!qObj || !Array.isArray(qObj.clues)) return set;
+        qObj.clues.forEach((entry) => {
+          const sent = story.sentences[entry.s];
+          if (!sent) return;
+          const tokens = tokenizeSentence(sent);
+          (entry.phrases || []).forEach((phrase) => {
+            findPhraseTokenIndices(tokens, phrase).forEach((wIdx) => {
+              set.add(`${entry.s}-${wIdx}`);
+            });
+          });
+        });
+        return set;
+      }
+
+      /* ======================================================================
+         8. RENDERING FUNCTIONS
+         ====================================================================== */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderPacksAndStories() {
+        packBtns.forEach((btn) => {
+          const isActive = Number(btn.dataset.pack) === state.activePack;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", String(isActive));
+        });
+
+        const packItems = getPackStories(state.activePack);
+        storyTabsContainer.innerHTML = "";
+
+        packItems.forEach(({ story, globalIdx }) => {
+          const isActive = globalIdx === state.storyIndex;
+          const isDone = state.completedIds.has(story.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "story-pill" + (isActive ? " active" : "");
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(isActive));
+          btn.innerHTML =
+            `<span class="story-num">${globalIdx + 1}</span>` +
+            `<span class="story-emoji-mini" aria-hidden="true">${escapeHtml(story.emoji || "📖")}</span>` +
+            `<span>${escapeHtml(story.title)}</span>` +
+            (isDone ? '<span class="done-dot" title="Completed"></span>' : "");
+
+          btn.addEventListener("click", () => {
+            if (state.storyIndex !== globalIdx) {
+              state.storyIndex = globalIdx;
+              resetStorySession();
+              renderAll();
+            }
+          });
+          storyTabsContainer.appendChild(btn);
+        });
+
+        const total = state.stories.length;
+        const doneCount = state.stories.filter((s) => state.completedIds.has(s.id)).length;
+        progressPill.innerHTML = `Story ${state.storyIndex + 1} / ${total} · <strong>${doneCount} Done</strong>`;
+      }
+
+      function renderStudentPicker(animatePop) {
+        studentChips.forEach((chip) => {
+          const isCurrent = Number(chip.dataset.student) === state.activeStudent;
+          chip.classList.toggle("active", isCurrent);
+          chip.classList.remove("pop");
+          if (isCurrent && animatePop) {
+            void chip.offsetWidth;
+            chip.classList.add("pop");
+          }
+        });
+      }
+
+      function renderAudioControls() {
+        readAloudBtn.innerHTML = state.isSpeaking ? ICONS.stop : ICONS.play;
+        readAloudBtn.classList.toggle("teal-active", state.isSpeaking);
+        readAloudBtn.setAttribute("data-tip", state.isSpeaking ? "Stop Reading" : "Read Story Aloud");
+        speedToggleBtn.textContent = state.slowSpeed ? "0.8x" : "1.0x";
+        speedToggleBtn.classList.toggle("active", state.slowSpeed);
+        speedToggleBtn.setAttribute(
+          "data-tip",
+          state.slowSpeed ? "Slow A1 Speed (0.8x)" : "Normal Speed (1.0x)"
+        );
+      }
+
+      function renderToolbar() {
+        toolBtns.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tool === state.activeTool);
+        });
+        teacherCluesBtn.classList.toggle("active", state.teacherCluesOn);
+        renderAudioControls();
+
+        const story = getCurrentStory();
+        spotlightContainer.innerHTML = "";
+
+        const allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "spotlight-btn" + (state.spotlight === "all" ? " active" : "");
+        allBtn.textContent = "All";
+        allBtn.setAttribute("data-tip", "Show All Sentences");
+        allBtn.addEventListener("click", () => {
+          state.spotlight = "all";
+          renderToolbar();
+          renderPassage();
+        });
+        spotlightContainer.appendChild(allBtn);
+
+        story.sentences.forEach((_, idx) => {
+          const sBtn = document.createElement("button");
+          sBtn.type = "button";
+          sBtn.className = "spotlight-btn" + (state.spotlight === idx ? " active" : "");
+          sBtn.textContent = String(idx + 1);
+          sBtn.setAttribute("data-tip", `Spotlight Sentence ${idx + 1}`);
+          sBtn.addEventListener("click", () => {
+            state.spotlight = idx;
+            renderToolbar();
+            renderPassage();
+          });
+          spotlightContainer.appendChild(sBtn);
+        });
+      }
+
+      function renderPassage() {
+        const story = getCurrentStory();
+        storyEmoji.textContent = story.emoji || "📖";
+        storyTitle.textContent = story.title;
+        storyNumberTag.textContent = `Story ${state.storyIndex + 1} of ${state.stories.length}`;
+        storyGrammar.textContent = story.grammar || "A1 Reading";
+
+        const teacherMap = buildTeacherClueMap(story);
+        const questionClueSet = buildQuestionClueSet(story);
+
+        passageContainer.innerHTML = "";
+        story.sentences.forEach((sentence, sIdx) => {
+          const row = document.createElement("div");
+          const isDimmed = state.spotlight !== "all" && state.spotlight !== sIdx;
+          const isSpotlighted = state.spotlight === sIdx;
+          row.className = "sentence-row" + (isDimmed ? " dimmed" : "") + (isSpotlighted ? " spotlighted" : "");
+
+          const badge = document.createElement("span");
+          badge.className = "sentence-badge";
+          badge.textContent = String(sIdx + 1);
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "sentence-text";
+
+          const tokens = tokenizeSentence(sentence);
+          tokens.forEach((word, wIdx) => {
+            const key = `${sIdx}-${wIdx}`;
+            const span = document.createElement("span");
+            span.className = "word-token";
+            span.textContent = word;
+
+            const appliedColor = state.manualHighlights[key] || teacherMap[key];
+            if (appliedColor) span.classList.add(`hl-${appliedColor}`);
+            if (questionClueSet.has(key)) span.classList.add("clue-focus");
+
+            span.addEventListener("click", () => {
+              if (state.activeTool === "eraser") {
+                delete state.manualHighlights[key];
+              } else if (state.manualHighlights[key] === state.activeTool) {
+                delete state.manualHighlights[key];
+              } else {
+                state.manualHighlights[key] = state.activeTool;
+              }
+              renderPassage();
+            });
+
+            textWrap.appendChild(span);
+            if (wIdx < tokens.length - 1) {
+              textWrap.appendChild(document.createTextNode(" "));
+            }
+          });
+
+          row.appendChild(badge);
+          row.appendChild(textWrap);
+          passageContainer.appendChild(row);
+        });
+      }
+
+      function renderQuestionHeaderControls() {
+        maskQuestionsBtn.innerHTML = state.maskQuestions ? ICONS.eye : ICONS.eyeOff;
+        maskQuestionsBtn.classList.toggle("active", state.maskQuestions);
+        maskQuestionsBtn.setAttribute(
+          "data-tip",
+          state.maskQuestions ? "Peek Questions" : "Cover Questions for First Read"
+        );
+      }
+
+      function handleClueToggle(qIdx, qObj) {
+        if (state.activeClueQ === qIdx) {
+          state.activeClueQ = null;
+        } else {
+          state.activeClueQ = qIdx;
+          if (state.spotlight !== "all") {
+            const clueSentences = (qObj.clues || []).map((c) => c.s);
+            if (!clueSentences.includes(state.spotlight)) {
+              state.spotlight = "all";
+            }
+          }
+        }
+        renderToolbar();
+        renderPassage();
+        renderQuestions();
+      }
+
+      function handleCardFlip(qIdx) {
+        const story = getCurrentStory();
+        const nextFlipped = !state.flippedCards[qIdx];
+        state.flippedCards[qIdx] = nextFlipped;
+        playFlipSound();
+
+        if (nextFlipped) {
+          state.everFlippedCards[qIdx] = true;
+          const allChecked = state.everFlippedCards.every(Boolean);
+          if (allChecked && !state.completedIds.has(story.id)) {
+            state.completedIds.add(story.id);
+            saveCompletedIds();
+            setTimeout(playChimeSound, 160);
+            renderPacksAndStories();
+          }
+        }
+        renderQuestions();
+      }
+
+      function createClueButton(qIdx, qObj, isClueOn) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "icon-btn compact tip-right" + (isClueOn ? " teal-active" : "");
+        btn.innerHTML = ICONS.search;
+        btn.setAttribute("aria-label", "Show Clue in Story");
+        btn.setAttribute("data-tip", isClueOn ? "Hide Clue in Story" : "Show Clue in Story");
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          handleClueToggle(qIdx, qObj);
+        });
+        return btn;
+      }
+
+      function renderQuestions() {
+        renderQuestionHeaderControls();
+        const story = getCurrentStory();
+        while (state.flippedCards.length < story.questions.length) {
+          state.flippedCards.push(false);
+          state.everFlippedCards.push(false);
+        }
+
+        questionsContainer.innerHTML = "";
+        story.questions.forEach((qObj, qIdx) => {
+          const isFlipped = Boolean(state.flippedCards[qIdx]);
+          const isChecked = Boolean(state.everFlippedCards[qIdx]);
+          const isClueOn = state.activeClueQ === qIdx;
+
+          const card = document.createElement("div");
+          card.className = "flip-card" + (isFlipped ? " flipped" : "") + (isClueOn ? " clue-active" : "");
+          card.setAttribute("role", "button");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("aria-pressed", String(isFlipped));
+          card.setAttribute("aria-label", `Question ${qIdx + 1}: ${qObj.q}. Tap to flip.`);
+
+          card.addEventListener("click", () => handleCardFlip(qIdx));
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleCardFlip(qIdx);
+            }
+          });
+
+          const inner = document.createElement("div");
+          inner.className = "flip-card-inner";
+
+          /* --- FRONT FACE --- */
+          const front = document.createElement("div");
+          front.className = "flip-face flip-front";
+
+          const frontTop = document.createElement("div");
+          frontTop.className = "face-top";
+
+          const frontBadges = document.createElement("div");
+          frontBadges.className = "face-badges";
+          frontBadges.innerHTML =
+            `<span class="q-badge">Q${qIdx + 1}</span>` +
+            (isChecked ? `<span class="checked-pill">${ICONS.check} Checked</span>` : "");
+
+          frontTop.appendChild(frontBadges);
+          frontTop.appendChild(createClueButton(qIdx, qObj, isClueOn));
+
+          const frontBody = document.createElement("div");
+          if (state.maskQuestions) {
+            frontBody.className = "q-text-masked";
+            frontBody.innerHTML = `${ICONS.eyeOff}<span>Question hidden — read the story first</span>`;
+          } else {
+            frontBody.className = "q-text-front";
+            frontBody.textContent = qObj.q;
+          }
+
+          const frontFooter = document.createElement("div");
+          frontFooter.className = "face-footer";
+          frontFooter.innerHTML = `${ICONS.flip}<span>Tap to flip</span>`;
+
+          front.appendChild(frontTop);
+          front.appendChild(frontBody);
+          front.appendChild(frontFooter);
+
+          /* --- BACK FACE --- */
+          const back = document.createElement("div");
+          back.className = "flip-face flip-back";
+
+          const backTop = document.createElement("div");
+          backTop.className = "face-top";
+
+          const backBadges = document.createElement("div");
+          backBadges.className = "face-badges";
+          backBadges.innerHTML = `<span class="q-badge">Q${qIdx + 1} · Answer</span>`;
+
+          backTop.appendChild(backBadges);
+          backTop.appendChild(createClueButton(qIdx, qObj, isClueOn));
+
+          const backBody = document.createElement("div");
+          backBody.style.display = "flex";
+          backBody.style.flexDirection = "column";
+          backBody.style.gap = "0.35rem";
+          backBody.innerHTML =
+            `<div class="q-text-back">${escapeHtml(qObj.q)}</div>` +
+            `<div class="answer-text-back">${escapeHtml(qObj.answer)}</div>`;
+
+          const backFooter = document.createElement("div");
+          backFooter.className = "face-footer";
+          backFooter.innerHTML = `${ICONS.flip}<span>Tap to flip back</span>`;
+
+          back.appendChild(backTop);
+          back.appendChild(backBody);
+          back.appendChild(backFooter);
+
+          inner.appendChild(front);
+          inner.appendChild(back);
+          card.appendChild(inner);
+          questionsContainer.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderPacksAndStories();
+        renderStudentPicker(false);
+        renderToolbar();
+        renderPassage();
+        renderQuestions();
+      }
+
+      /* ======================================================================
+         9. CORE INTERACTION LISTENERS
+         ====================================================================== */
+      packBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetPack = Number(btn.dataset.pack);
+          if (state.activePack === targetPack) return;
+          const packItems = getPackStories(targetPack);
+          if (packItems.length > 0) {
+            state.activePack = targetPack;
+            state.storyIndex = packItems[0].globalIdx;
+            resetStorySession();
+            renderAll();
+          }
+        });
+      });
+
+      prevStoryBtn.addEventListener("click", () => {
+        state.storyIndex = (state.storyIndex - 1 + state.stories.length) % state.stories.length;
+        resetStorySession();
+        renderAll();
+      });
+
+      nextStoryBtn.addEventListener("click", () => {
+        state.storyIndex = (state.storyIndex + 1) % state.stories.length;
+        resetStorySession();
+        renderAll();
+      });
+
+      randomStoryBtn.addEventListener("click", () => {
+        if (state.stories.length <= 1) return;
+        let pick = state.storyIndex;
+        while (pick === state.storyIndex) {
+          pick = Math.floor(Math.random() * state.stories.length);
+        }
+        state.storyIndex = pick;
+        playTickSound();
+        resetStorySession();
+        renderAll();
+      });
+
+      studentChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.activeStudent = Number(chip.dataset.student);
+          playTickSound();
+          renderStudentPicker(true);
+        });
+      });
+
+      nextStudentBtn.addEventListener("click", () => {
+        state.activeStudent = (state.activeStudent + 1) % 6;
+        playTickSound();
+        renderStudentPicker(true);
+      });
+
+      randomStudentBtn.addEventListener("click", () => {
+        let pick = state.activeStudent;
+        while (pick === state.activeStudent) {
+          pick = Math.floor(Math.random() * 6);
+        }
+        state.activeStudent = pick;
+        playTickSound();
+        renderStudentPicker(true);
+      });
+
+      toolBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTool = btn.dataset.tool;
+          renderToolbar();
+        });
+      });
+
+      clearHighlightsBtn.addEventListener("click", () => {
+        state.manualHighlights = {};
+        state.teacherCluesOn = false;
+        state.activeClueQ = null;
+        renderToolbar();
+        renderPassage();
+        renderQuestions();
+      });
+
+      teacherCluesBtn.addEventListener("click", () => {
+        state.teacherCluesOn = !state.teacherCluesOn;
+        renderToolbar();
+        renderPassage();
+      });
+
+      readAloudBtn.addEventListener("click", toggleReadAloud);
+
+      speedToggleBtn.addEventListener("click", () => {
+        state.slowSpeed = !state.slowSpeed;
+        renderAudioControls();
+        if (state.isSpeaking) {
+          stopSpeech();
+          toggleReadAloud();
+        }
+      });
+
+      maskQuestionsBtn.addEventListener("click", () => {
+        state.maskQuestions = !state.maskQuestions;
+        renderQuestions();
+      });
+
+      resetCardsBtn.addEventListener("click", () => {
+        const story = getCurrentStory();
+        state.flippedCards = story.questions.map(() => false);
+        state.activeClueQ = null;
+        playTickSound();
+        renderPassage();
+        renderQuestions();
+      });
+
+      // Keyboard Shortcuts: 1-6 selects story in current pack, ArrowLeft/ArrowRight moves across all 24
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.modalOpen) {
+          closeSettingsModal();
+          return;
+        }
+        if (state.modalOpen) return;
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+
+        if (/^[1-6]$/.test(e.key)) {
+          const packItems = getPackStories(state.activePack);
+          const idx = Number(e.key) - 1;
+          if (idx < packItems.length && packItems[idx].globalIdx !== state.storyIndex) {
+            state.storyIndex = packItems[idx].globalIdx;
+            resetStorySession();
+            renderAll();
+          }
+        } else if (e.key === "ArrowRight") {
+          state.storyIndex = (state.storyIndex + 1) % state.stories.length;
+          resetStorySession();
+          renderAll();
+        } else if (e.key === "ArrowLeft") {
+          state.storyIndex = (state.storyIndex - 1 + state.stories.length) % state.stories.length;
+          resetStorySession();
+          renderAll();
+        }
+      });
+
+      /* ======================================================================
+         10. TEACHER SETTINGS MODAL (PASSCODE "rb", EXPORT, UPLOAD, AI PROMPT)
+         ====================================================================== */
+      function showSettingsFeedback(message, type) {
+        settingsFeedback.textContent = message;
+        settingsFeedback.className = `feedback-banner show ${type}`;
+      }
+
+      function clearSettingsFeedback() {
+        settingsFeedback.className = "feedback-banner";
+        settingsFeedback.textContent = "";
+      }
+
+      function updateDatasetStatusUI() {
+        const uniquePacks = new Set(state.stories.map((s) => s.pack)).size;
+        datasetCountsText.textContent = `${state.stories.length} Stories across ${uniquePacks} Packs`;
+        datasetStatusBadge.textContent = state.isCustomDataset ? "Custom / Modified Set" : "Default Set";
+        datasetStatusBadge.className = `status-badge ${state.isCustomDataset ? "custom" : "default"}`;
+      }
+
+      function openSettingsModal() {
+        state.modalOpen = true;
+        state.modalUnlocked = false;
+        passcodeGate.classList.remove("hidden");
+        settingsPanel.classList.add("hidden");
+        passcodeInput.value = "";
+        passcodeError.textContent = "";
+        clearSettingsFeedback();
+        settingsModal.classList.add("open");
+        setTimeout(() => passcodeInput.focus(), 60);
+      }
+
+      function closeSettingsModal() {
+        state.modalOpen = false;
+        state.modalUnlocked = false;
+        settingsModal.classList.remove("open");
+        passcodeInput.value = "";
+        passcodeError.textContent = "";
+      }
+
+      settingsBtn.addEventListener("click", openSettingsModal);
+      closeModalBtn.addEventListener("click", closeSettingsModal);
+      settingsModal.addEventListener("click", (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+
+      passcodeForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = passcodeInput.value.trim().toLowerCase();
+        if (code === "rb") {
+          state.modalUnlocked = true;
+          passcodeGate.classList.add("hidden");
+          settingsPanel.classList.remove("hidden");
+          updateDatasetStatusUI();
+        } else {
+          passcodeError.textContent = "Incorrect passcode. Please try again.";
+          passcodeInput.classList.remove("shake");
+          void passcodeInput.offsetWidth;
+          passcodeInput.classList.add("shake");
+          passcodeInput.select();
+        }
+      });
+
+      resetProgressBtn.addEventListener("click", () => {
+        state.completedIds.clear();
+        saveCompletedIds();
+        renderPacksAndStories();
+        showSettingsFeedback("Cleared all story completion progress.", "success");
+      });
+
+      function triggerFileDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // Export JSON
+      downloadJsonBtn.addEventListener("click", () => {
+        const payload = {
+          schemaVersion: 2,
+          app: "Story Snapshot — A1 EFL Reading",
+          exportedAt: new Date().toISOString(),
+          stories: state.stories
+        };
+        triggerFileDownload(
+          "story-snapshot-a1-sets.json",
+          JSON.stringify(payload, null, 2),
+          "application/json"
+        );
+        showSettingsFeedback("Downloaded story-snapshot-a1-sets.json.", "success");
+      });
+
+      // Export Markdown Teacher Guide & Answer Key
+      function buildMarkdownGuide() {
+        const lines = [
+          "# Story Snapshot — A1 EFL Reading · Teacher Guide & Answer Key",
+          "",
+          "## Classroom Facilitation Flow",
+          "1. **Cover Questions** (eye-off icon) before showing a new story so students read all 3 sentences first.",
+          "2. **Use Sentence Spotlight** (`All`, `1`, `2`, `3`) or **Read-Aloud Audio** (`1.0x` / `0.8x`) to support A1 reading confidence.",
+          "3. **Highlight key words together** (Yellow, Blue, Pink markers) or toggle the **Teacher Key Words** lightbulb.",
+          "4. **Assign student turns** (`S1`–`S6`) and tap each **3D Flip Card** to reveal the answer—use the magnifying glass icon to show the exact supporting words in the story.",
+          ""
+        ];
+
+        [1, 2, 3, 4].forEach((packNum) => {
+          const packItems = getPackStories(packNum);
+          if (packItems.length === 0) return;
+          lines.push("---", "", `## ${PACK_NAMES[packNum] || "Pack " + packNum} (${packItems.length} Stories)`, "");
+          packItems.forEach(({ story, globalIdx }) => {
+            lines.push(`### Story ${globalIdx + 1}: ${story.emoji || ""} ${story.title}`);
+            if (story.grammar) lines.push(`**A1 Focus:** ${story.grammar}`, "");
+            lines.push("**Story:**");
+            story.sentences.forEach((s, sIdx) => lines.push(`${sIdx + 1}. ${s}`));
+            lines.push("");
+            if (story.teacherClues && story.teacherClues.length) {
+              const keyWords = story.teacherClues
+                .map((tc) => `[S${tc.s + 1} · ${tc.color}] ${tc.phrases.join(" / ")}`)
+                .join("; ");
+              lines.push(`**Key Words:** ${keyWords}`, "");
+            }
+            lines.push("**Flip-Card Questions & Answers:**");
+            story.questions.forEach((qObj, qIdx) => {
+              lines.push(`- **Q${qIdx + 1}:** ${qObj.q}`);
+              lines.push(`  - **Answer:** ${qObj.answer}`);
+            });
+            lines.push("");
+          });
+        });
+
+        return lines.join("\n");
+      }
+
+      downloadMdBtn.addEventListener("click", () => {
+        triggerFileDownload(
+          "story-snapshot-a1-guide.md",
+          buildMarkdownGuide(),
+          "text/markdown;charset=utf-8"
+        );
+        showSettingsFeedback("Downloaded story-snapshot-a1-guide.md.", "success");
+      });
+
+      // Upload JSON (Merge / Replace)
+      uploadModeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.uploadMode = btn.dataset.uploadMode;
+          uploadModeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      function normalizeUploadedStory(raw, idx) {
+        if (!raw || typeof raw !== "object") return null;
+        if (typeof raw.title !== "string" || !raw.title.trim()) return null;
+        if (!Array.isArray(raw.sentences) || raw.sentences.length === 0) return null;
+        if (!Array.isArray(raw.questions) || raw.questions.length === 0) return null;
+
+        const cleanSentences = raw.sentences.map((s) => String(s).trim()).filter(Boolean);
+        const cleanQuestions = raw.questions
+          .filter((q) => q && typeof q.q === "string" && typeof q.answer === "string")
+          .map((q) => ({
+            q: q.q.trim(),
+            answer: q.answer.trim(),
+            clues: Array.isArray(q.clues)
+              ? q.clues.filter((c) => c && typeof c.s === "number" && Array.isArray(c.phrases))
+              : []
+          }));
+
+        if (cleanSentences.length === 0 || cleanQuestions.length === 0) return null;
+        const packNum = Number(raw.pack);
+        const validPack = [1, 2, 3, 4].includes(packNum) ? packNum : 1;
+
+        return {
+          id: typeof raw.id === "string" && raw.id.trim()
+            ? raw.id.trim()
+            : `custom-story-${Date.now()}-${idx}`,
+          pack: validPack,
+          emoji: typeof raw.emoji === "string" && raw.emoji.trim() ? raw.emoji.trim() : "📖",
+          title: raw.title.trim(),
+          grammar: typeof raw.grammar === "string" ? raw.grammar.trim() : "A1 Reading",
+          sentences: cleanSentences,
+          teacherClues: Array.isArray(raw.teacherClues)
+            ? raw.teacherClues.filter((tc) => tc && typeof tc.s === "number" && Array.isArray(tc.phrases))
+            : [],
+          questions: cleanQuestions
+        };
+      }
+
+      function processUploadedJsonText(text) {
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (_) {
+          showSettingsFeedback("Invalid JSON file. Please check the file syntax.", "error");
+          return;
+        }
+
+        const rawList = Array.isArray(parsed)
+          ? parsed
+          : parsed && Array.isArray(parsed.stories)
+          ? parsed.stories
+          : [];
+
+        const incoming = rawList
+          .map((item, idx) => normalizeUploadedStory(item, idx))
+          .filter(Boolean);
+
+        if (incoming.length === 0) {
+          showSettingsFeedback("No valid stories found. Each story needs title, sentences, and questions.", "error");
+          return;
+        }
+
+        if (state.uploadMode === "replace") {
+          state.stories = incoming;
+          state.isCustomDataset = true;
+          saveCustomStories();
+          state.storyIndex = 0;
+          resetStorySession();
+          renderAll();
+          updateDatasetStatusUI();
+          showSettingsFeedback(`Replaced library with ${incoming.length} stories.`, "success");
+        } else {
+          const existingIds = new Set(state.stories.map((s) => s.id));
+          incoming.forEach((story) => {
+            let uniqueId = story.id;
+            let counter = 2;
+            while (existingIds.has(uniqueId)) {
+              uniqueId = `${story.id}-${counter++}`;
+            }
+            story.id = uniqueId;
+            existingIds.add(uniqueId);
+            state.stories.push(story);
+          });
+          state.isCustomDataset = true;
+          saveCustomStories();
+          renderAll();
+          updateDatasetStatusUI();
+          showSettingsFeedback(`Merged ${incoming.length} new stories into your library.`, "success");
+        }
+      }
+
+      function handleFileSelection(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => processUploadedJsonText(String(ev.target.result || ""));
+        reader.onerror = () => showSettingsFeedback("Could not read the selected file.", "error");
+        reader.readAsText(file);
+      }
+
+      triggerUploadBtn.addEventListener("click", () => jsonFileInput.click());
+      uploadDropzone.addEventListener("click", () => jsonFileInput.click());
+      jsonFileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFileSelection(e.target.files[0]);
+          jsonFileInput.value = "";
+        }
+      });
+
+      uploadDropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.add("drag-over");
+      });
+      uploadDropzone.addEventListener("dragleave", () => {
+        uploadDropzone.classList.remove("drag-over");
+      });
+      uploadDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadDropzone.classList.remove("drag-over");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFileSelection(e.dataTransfer.files[0]);
+        }
+      });
+
+      restoreDefaultBtn.addEventListener("click", () => {
+        state.stories = cloneData(DEFAULT_STORIES);
+        state.isCustomDataset = false;
+        try {
+          localStorage.removeItem(STORAGE_KEYS.customStories);
+        } catch (_) {}
+        state.storyIndex = 0;
+        resetStorySession();
+        renderAll();
+        updateDatasetStatusUI();
+        showSettingsFeedback("Restored the built-in 24-story A1 default set.", "success");
+      });
+
+      // AI Story Set Generator Prompt
+      function buildAiGeneratorPrompt() {
+        const BT = String.fromCharCode(96);
+        const FENCE = BT + BT + BT;
+        const sampleSchema = {
+          schemaVersion: 2,
+          app: "Story Snapshot — A1 EFL Reading",
+          stories: [DEFAULT_STORIES[0]]
+        };
+
+        return [
+          "# AI Prompt: Generate Story Sets for Story Snapshot (A1 EFL Reading)",
+          "",
+          "You are an expert EFL curriculum designer. Generate fresh, engaging **3-sentence A1 mini-stories** with **3 flip-card comprehension questions** for the **Story Snapshot — A1 EFL Reading** classroom web app.",
+          "",
+          "## 1. Customization (Edit before sending)",
+          "- **Number of Stories:** [e.g., 6 stories for Pack 1, or 24 stories across Packs 1–4]",
+          "- **Learners:** A1 EFL almost-teens (ages 10–13) using relatable everyday topics (school, friends, snacks, pets, sports, gaming, weekends)",
+          "- **Optional Theme / Grammar Focus:** [Insert any theme or grammar points, or leave blank for a balanced A1 mix]",
+          "",
+          "## 2. Strict Pedagogical & Formatting Rules",
+          "1. Every story MUST have **exactly 3 clear A1 sentences** (" + BT + "sentences" + BT + " array of length 3) forming a fun, relatable short scenario (NOT a riddle or logic puzzle).",
+          "2. Assign each story a " + BT + "pack" + BT + " number (" + BT + "1" + BT + " = School, " + BT + "2" + BT + " = Food, " + BT + "3" + BT + " = Hobbies, " + BT + "4" + BT + " = Weekends) and one crisp " + BT + "emoji" + BT + ".",
+          "3. Every story MUST have **exactly 3 comprehension questions**:",
+          "   - Q1: Direct fact",
+          "   - Q2: Detail or action",
+          "   - Q3: Story result, feeling, or reason",
+          "4. **CRITICAL — Verbatim Clue Matching:** Every string inside " + BT + "clues[].phrases" + BT + " and " + BT + "teacherClues[].phrases" + BT + " MUST appear **verbatim** as a contiguous substring inside " + BT + "sentences[s]" + BT + " (where " + BT + "s" + BT + " is " + BT + "0" + BT + ", " + BT + "1" + BT + ", or " + BT + "2" + BT + ").",
+          "",
+          "## 3. Required Outputs",
+          "Produce **TWO** separate code blocks:",
+          "1. **Upload-Ready JSON** matching the exact schema below (save as " + BT + ".json" + BT + " and upload in Teacher Settings).",
+          "2. **Companion Markdown Teacher Guide & Answer Key** listing each story, grammar focus, numbered 3-sentence passage, key words, and Q&A.",
+          "",
+          "## 4. Exact JSON Schema & Example",
+          FENCE + "json",
+          JSON.stringify(sampleSchema, null, 2),
+          FENCE
+        ].join("\n");
+      }
+
+      downloadPromptBtn.addEventListener("click", () => {
+        triggerFileDownload(
+          "story-snapshot-a1-ai-prompt.md",
+          buildAiGeneratorPrompt(),
+          "text/markdown;charset=utf-8"
+        );
+        showSettingsFeedback("Downloaded story-snapshot-a1-ai-prompt.md.", "success");
+      });
+
+      copyPromptBtn.addEventListener("click", () => {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = buildAiGeneratorPrompt();
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand("copy");
+          copyPromptLabel.textContent = "Copied!";
+          showSettingsFeedback("AI Generator Prompt copied to clipboard.", "success");
+          setTimeout(() => {
+            copyPromptLabel.textContent = "Copy Prompt";
+          }, 1800);
+        } catch (_) {
+          showSettingsFeedback("Copy failed. Please use Download Prompt instead.", "error");
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      /* ======================================================================
+         11. INITIALIZE APP
+         ====================================================================== */
+      loadPersistedState();
+      applyTheme(state.theme);
+      renderSoundToggle();
+      resetStorySession();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
