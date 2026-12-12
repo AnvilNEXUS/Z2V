@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Define It! Pocket" />
+  <title>Define It in English! — Teacher Pocket Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEMES (PARCHMENT-GOLDENROD LIGHT / WARM OBSIDIAN DARK)
+       ========================================================================== */
+    :root {
+      --font-heading: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Light Mode: Parchment-Goldenrod */
+      --bg: #F9F4E6;
+      --surface: #FFFDF8;
+      --ink: #241E17;
+      --muted: #6B5E4E;
+      --accent: #B87B14;
+      --accent-ink: #FFFDF8;
+      --wash: #F5E6C4;
+      --pill: #F2E8D2;
+      --border: #E5D8BC;
+      --shadow: 0 6px 20px rgba(36, 30, 23, 0.06);
+
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --max-w: 520px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="dark"] {
+      /* Dark Mode: Warm Obsidian */
+      --bg: #161310;
+      --surface: #211D18;
+      --ink: #F5EFE2;
+      --muted: #A89C8B;
+      --accent: #E5AA3B;
+      --accent-ink: #161310;
+      --wash: #2E2516;
+      --pill: #2A241D;
+      --border: #362F26;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ==========================================================================
+       BASE RESET & iPHONE ERGONOMICS
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       STICKY COMPACT TOP HEADER
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(0.55rem + var(--safe-top)) 0.85rem 0.55rem;
+    }
+
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 0.7rem;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .top-btn:active {
+      transform: scale(0.96);
+    }
+
+    .top-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .trick-status-badge {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--wash);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ==========================================================================
+       MAIN STAGE
+       ========================================================================== */
+    .stage {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 1rem 0.9rem calc(6.2rem + var(--safe-bottom));
+      flex: 1;
+    }
+
+    .page-view {
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes goldenPulse {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+      70% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent); }
+      100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+    }
+
+    .pulse-highlight {
+      animation: goldenPulse 0.95s ease-out 2;
+      border-color: var(--accent) !important;
+      background: var(--wash) !important;
+    }
+
+    /* ==========================================================================
+       PAGE 0: POCKET INDEX
+       ========================================================================== */
+    .index-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem 1.2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+
+    .index-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      background: var(--wash);
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.55rem;
+    }
+
+    .index-hero h1 {
+      font-family: var(--font-heading);
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.12;
+      margin-bottom: 0.4rem;
+    }
+
+    .index-hero p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .index-stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--pill);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .reset-btn {
+      min-height: 40px;
+      padding: 0.35rem 0.8rem;
+      background: transparent;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .reset-btn.confirming {
+      background: #C53030;
+      border-color: #C53030;
+      color: #FFFDF8;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.65rem 2.6rem 0.65rem 2.6rem;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 0.45rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .cat-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 0.9rem;
+      box-shadow: var(--shadow);
+    }
+
+    .cat-header {
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .cat-name {
+      font-family: var(--font-heading);
+      font-size: 1.28rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .cat-q {
+      font-size: 0.84rem;
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .trick-row-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .trick-row {
+      width: 100%;
+      min-height: 52px;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      transition: all 0.14s ease;
+    }
+
+    .trick-row:active {
+      transform: scale(0.985);
+      background: var(--wash);
+      border-color: var(--accent);
+    }
+
+    .trick-row-left {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .trick-row-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--wash);
+      padding: 0.25rem 0.5rem;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .trick-row-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trick-row-progress {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--pill);
+      padding: 0.28rem 0.58rem;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .trick-row-progress.done {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* ==========================================================================
+       PAGES 1-30: TRICK PAGE
+       ========================================================================== */
+    .trick-header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.1rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 0.9rem;
+    }
+
+    .trick-cat-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .cat-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--wash);
+      color: var(--accent);
+      padding: 0.26rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .trick-title {
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+
+    .trick-title-num {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .frames-box {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem 0.95rem;
+    }
+
+    .frames-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .frame-line {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .frame-line + .frame-line {
+      margin-top: 0.3rem;
+    }
+
+    .frame-blank {
+      display: inline-block;
+      min-width: 2.4rem;
+      border-bottom: 2.5px solid var(--accent);
+      margin: 0 0.1rem;
+      transform: translateY(-2px);
+    }
+
+    .frame-slot {
+      display: inline-block;
+      background: var(--wash);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      border-radius: 6px;
+      padding: 0.02rem 0.38rem;
+      font-size: 0.88em;
+      font-weight: 800;
+    }
+
+    /* Quick Action Bar */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .action-btn {
+      min-height: 44px;
+      padding: 0.5rem 0.85rem;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: var(--shadow);
+      transition: all 0.14s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .counter-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--wash);
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    /* 12 TAP TO REVEAL Example Cards */
+    .example-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .tap-card {
+      width: 100%;
+      min-height: 82px;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.1s ease;
+      position: relative;
+    }
+
+    .tap-card:active {
+      transform: scale(0.985);
+    }
+
+    .tap-card.revealed {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--surface) 92%, var(--wash));
+    }
+
+    .tap-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      width: 100%;
+    }
+
+    .tap-card-word-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .tap-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--pill);
+      padding: 0.24rem 0.5rem;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .tap-card.revealed .tap-num {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .tap-word {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .tap-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      color: transparent;
+      transition: all 0.18s ease;
+    }
+
+    .tap-card.revealed .tap-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .tap-hidden-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .tap-hidden-word-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .tap-def-text {
+      font-size: 1.02rem;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--ink);
+      padding-left: 0.1rem;
+      animation: fadeSlide 0.16s ease-out;
+    }
+
+    /* ==========================================================================
+       STICKY THUMB-ZONE BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 0.55rem 0.85rem calc(0.55rem + var(--safe-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .bnav-btn {
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.14s ease;
+    }
+
+    .bnav-btn:active:not(:disabled) {
+      transform: scale(0.96);
+      background: var(--wash);
+      border-color: var(--accent);
+    }
+
+    .bnav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .bnav-jump {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      border-radius: 999px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    /* ==========================================================================
+       iOS-STYLE BOTTOM SHEET TRICK PICKER
+       ========================================================================== */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(16, 13, 10, 0.55);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: var(--max-w);
+      max-height: 82dvh;
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      margin: 0.65rem auto 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .sheet-header {
+      padding: 0.35rem 1.1rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-header h2 {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .sheet-search-box {
+      padding: 0.75rem 1.1rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-list {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0.75rem 1.1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .sheet-cat-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .sheet-item {
+      width: 100%;
+      min-height: 48px;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.8rem;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .sheet-item.current {
+      border-color: var(--accent);
+      background: var(--wash);
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Compact Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="top-btn" id="btnHome" aria-label="Go to Pocket Index">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Index</span>
+      </button>
+
+      <div class="trick-status-badge" id="topBadge">Index</div>
+
+      <div class="top-right-group">
+        <button class="top-btn" id="btnFlipMode" title="Switch between Hide Definition and Hide Word">
+          Hide Def
+        </button>
+        <button class="top-btn" id="btnTheme" aria-label="Toggle Light/Dark Theme">
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Stage -->
+  <main class="stage" id="stage" aria-live="polite"></main>
+
+  <!-- Sticky Thumb-Zone Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Trick navigation">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn" id="btnPrev">&larr; Prev</button>
+      <button class="bnav-btn bnav-jump" id="btnJump">Jump to Trick</button>
+      <button class="bnav-btn" id="btnNext">Next &rarr;</button>
+    </div>
+  </nav>
+
+  <!-- iOS-Style Bottom Sheet Trick Picker -->
+  <div class="sheet-backdrop" id="sheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="sheetTitle">Jump to Trick</h2>
+        <button class="top-btn" id="btnSheetClose" aria-label="Close picker">&times;</button>
+      </div>
+      <div class="sheet-search-box">
+        <input class="search-input" id="sheetSearch" type="search" placeholder="Search trick # or name..." autocomplete="off" />
+      </div>
+      <div class="sheet-list" id="sheetList"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CATEGORIES & ALL 30 TRICKS × 12 BRAND-NEW A1–A2 EXAMPLES (360 TOTAL)
+       ========================================================================== */
+    const CATEGORIES = [
+      { id: 1, name: "Category & Connection", question: "What group is it in?" },
+      { id: 2, name: "Function & Action", question: "What does it do?" },
+      { id: 3, name: "Place, Time & Situation", question: "Where and when?" },
+      { id: 4, name: "Look, Feel & Senses", question: "How do you sense it?" },
+      { id: 5, name: "Parts, Wholes & Contents", question: "How is it built?" },
+      { id: 6, name: "Stories, Context & Scales", question: "Abstract & creative clues" }
+    ];
+
+    const TRICKS = [
+      // ==================== CATEGORY 1: CATEGORY & CONNECTION ====================
+      {
+        num: 1, cat: 1, title: "The Category Trick",
+        frames: ["It's a kind of ___.", "It's a type of ___."],
+        examples: [
+          { word: "Carrot", text: "It's a kind of orange vegetable." },
+          { word: "Drum", text: "It's a type of musical instrument you hit." },
+          { word: "Eagle", text: "It's a kind of large wild bird." },
+          { word: "Soccer", text: "It's a type of team sport played with a ball." },
+          { word: "Rose", text: "It's a kind of red or pink flower." },
+          { word: "Train", text: "It's a type of public transport on tracks." },
+          { word: "Cheese", text: "It's a kind of food made from milk." },
+          { word: "Jacket", text: "It's a type of warm clothing for outside." },
+          { word: "Shark", text: "It's a kind of big fish with sharp teeth." },
+          { word: "Piano", text: "It's a type of musical instrument with black and white keys." },
+          { word: "Comic", text: "It's a kind of book with funny pictures and stories." },
+          { word: "Tea", text: "It's a type of hot drink made with leaves and water." }
+        ]
+      },
+      {
+        num: 2, cat: 1, title: 'The "Like X, But..." Trick',
+        frames: ["It's like a [X], but ___.", "It's similar to a [X], but ___."],
+        examples: [
+          { word: "Helicopter", text: "It's like an airplane, but it has spinning blades on top." },
+          { word: "Mitten", text: "It's similar to a glove, but all four fingers stay together." },
+          { word: "Lime", text: "It's like a lemon, but it is green and smaller." },
+          { word: "Motorcycle", text: "It's similar to a bicycle, but it has a fast engine." },
+          { word: "Alligator", text: "It's like a big lizard, but it lives in rivers and has huge teeth." },
+          { word: "Cupcake", text: "It's similar to a birthday cake, but it is small enough for one person." },
+          { word: "Stool", text: "It's like a chair, but it has no back to lean on." },
+          { word: "Tablet", text: "It's similar to a smartphone, but the screen is much bigger." },
+          { word: "Dolphin", text: "It's like a big fish, but it is very smart and jumps out of the sea." },
+          { word: "Backpack", text: "It's similar to a handbag, but you wear it on your shoulders." },
+          { word: "Shorts", text: "It's like pants, but they stop above your knees." },
+          { word: "Bus", text: "It's similar to a car, but it is huge and carries 40 people." }
+        ]
+      },
+      {
+        num: 3, cat: 1, title: "The Opposite Trick",
+        frames: ["It's the opposite of ___.", "It means not ___."],
+        examples: [
+          { word: "Dirty", text: "It's the opposite of clean." },
+          { word: "Dark", text: "It's the opposite of bright or light." },
+          { word: "Quiet", text: "It means not noisy or loud." },
+          { word: "Slow", text: "It's the opposite of fast." },
+          { word: "Wet", text: "It's the opposite of dry." },
+          { word: "Hard", text: "It means not soft." },
+          { word: "Boring", text: "It's the opposite of exciting or fun." },
+          { word: "Early", text: "It's the opposite of late." },
+          { word: "Safe", text: "It means not dangerous." },
+          { word: "Tall", text: "It's the opposite of short." },
+          { word: "Close", text: "It's the opposite of open." },
+          { word: "Remember", text: "It's the opposite of forget." }
+        ]
+      },
+      {
+        num: 4, cat: 1, title: "The Same-Meaning Trick",
+        frames: ["It's another word for ___.", "It means the same as ___."],
+        examples: [
+          { word: "Smart", text: "It's another word for clever or intelligent." },
+          { word: "Finish", text: "It means the same as end." },
+          { word: "Angry", text: "It's another word for mad." },
+          { word: "Present", text: "It means the same as gift." },
+          { word: "Scared", text: "It's another word for afraid." },
+          { word: "Rich", text: "It means the same as wealthy." },
+          { word: "Sick", text: "It's another word for ill." },
+          { word: "Shout", text: "It means the same as yell." },
+          { word: "Beautiful", text: "It's another word for pretty." },
+          { word: "Fix", text: "It means the same as repair." },
+          { word: "Couch", text: "It's another word for sofa." },
+          { word: "Select", text: "It means the same as choose." }
+        ]
+      },
+      {
+        num: 5, cat: 1, title: "The Example Trick",
+        frames: ["For example, [X], [Y], and [Z].", "Things like [X] and [Y]."],
+        examples: [
+          { word: "Vegetables", text: "Healthy plants you eat, for example, carrots, onions, and broccoli." },
+          { word: "Drinks", text: "Liquids you swallow, things like water, juice, and milk." },
+          { word: "Vehicles", text: "Machines that take you places, for example, cars, buses, and trains." },
+          { word: "Pets", text: "Friendly home animals, things like cats, dogs, and hamsters." },
+          { word: "Weather", text: "What the sky is doing, for example, rain, snow, and sunshine." },
+          { word: "Colors", text: "Things like red, blue, yellow, and green." },
+          { word: "School subjects", text: "Classes you study, for example, math, science, and history." },
+          { word: "Toys", text: "Fun items for kids, things like dolls, blocks, and puzzles." },
+          { word: "Insects", text: "Tiny six-legged bugs, for example, ants, bees, and butterflies." },
+          { word: "Instruments", text: "Tools for making music, things like pianos, drums, and flutes." },
+          { word: "Seasons", text: "Parts of the year, for example, spring, summer, autumn, and winter." },
+          { word: "Snacks", text: "Small foods between meals, things like chips, nuts, and cookies." }
+        ]
+      },
+
+      // ==================== CATEGORY 2: FUNCTION & ACTION ====================
+      {
+        num: 6, cat: 2, title: "The Tool / Use Trick",
+        frames: ["It's something you use to ___.", "You use it for [verb-ing]."],
+        examples: [
+          { word: "Hammer", text: "It's something you use to hit nails into wood." },
+          { word: "Comb", text: "You use it for making your hair neat and tidy." },
+          { word: "Knife", text: "It's something you use to cut bread or meat." },
+          { word: "Broom", text: "You use it for sweeping dust off the floor." },
+          { word: "Camera", text: "It's something you use to take photos." },
+          { word: "Towel", text: "You use it for drying your body after a shower." },
+          { word: "Fork", text: "It's something you use to pick up pasta or salad." },
+          { word: "Glue", text: "You use it for sticking two pieces of paper together." },
+          { word: "Pen", text: "It's something you use to write with ink." },
+          { word: "Soap", text: "You use it for washing dirt off your hands." },
+          { word: "Remote", text: "It's something you use to change the TV channel." },
+          { word: "Needle", text: "You use it for sewing a button onto a shirt." }
+        ]
+      },
+      {
+        num: 7, cat: 2, title: "The Problem-Solver Trick",
+        frames: ["You need it when ___.", "It helps you ___."],
+        examples: [
+          { word: "Bandage", text: "You need it when you cut your finger." },
+          { word: "Charger", text: "You need it when your phone battery is almost dead." },
+          { word: "Dictionary", text: "It helps you find the meaning of a new word." },
+          { word: "Seatbelt", text: "It helps you stay safe inside a moving car." },
+          { word: "Sunscreen", text: "You need it when you sit in the hot sun at the beach." },
+          { word: "Tissue", text: "You need it when you have a runny nose." },
+          { word: "Calculator", text: "It helps you solve hard math numbers quickly." },
+          { word: "Password", text: "You need it when you log into your email or phone." },
+          { word: "Helmet", text: "It helps you protect your head when you ride a bike." },
+          { word: "Heater", text: "You need it when your room is freezing cold." },
+          { word: "Bookmark", text: "It helps you remember which page you stopped reading." },
+          { word: "Lock", text: "It helps you keep your bike or door safe from thieves." }
+        ]
+      },
+      {
+        num: 8, cat: 2, title: "The Self-Action Trick",
+        frames: ["It's something that [verb] ___.", "An animal that [verb] ___."],
+        examples: [
+          { word: "Toaster", text: "It's something that heats bread until it is brown and crispy." },
+          { word: "Bee", text: "It's an animal that flies to flowers and makes sweet honey." },
+          { word: "Washing machine", text: "It's something that cleans dirty clothes with water and soap." },
+          { word: "Cow", text: "It's an animal that eats grass and gives us milk." },
+          { word: "Elevator", text: "It's something that carries people up and down tall buildings." },
+          { word: "Owl", text: "It's an animal that hunts at night and hoots in trees." },
+          { word: "Microwave", text: "It's something that warms up cold food in one minute." },
+          { word: "Parrot", text: "It's an animal that copies human words and talks." },
+          { word: "Printer", text: "It's something that puts computer text and photos onto paper." },
+          { word: "Squirrel", text: "It's an animal that climbs trees and hides nuts." },
+          { word: "Clock", text: "It's something that ticks and shows you the time." },
+          { word: "Spider", text: "It's an animal that spins a sticky web to catch bugs." }
+        ]
+      },
+      {
+        num: 9, cat: 2, title: "The Body & Manner Trick",
+        frames: ["It's when you [action] with your [body part].", "It's to [simple verb] + [how]."],
+        examples: [
+          { word: "Blink", text: "It's when you close and open your eyes very quickly." },
+          { word: "Tiptoe", text: "It's to walk very quietly on the tips of your toes." },
+          { word: "Nod", text: "It's when you move your head up and down to say yes." },
+          { word: "Scream", text: "It's to shout very loudly when you are scared." },
+          { word: "Wink", text: "It's when you close just one eye at someone." },
+          { word: "Stroll", text: "It's to walk slowly and happily in the park." },
+          { word: "Shrug", text: "It's when you lift your shoulders to say 'I don't know.'" },
+          { word: "Giggle", text: "It's to laugh softly in a silly way." },
+          { word: "Point", text: "It's when you show where something is with your finger." },
+          { word: "Chew", text: "It's when you crush food in your mouth with your teeth." },
+          { word: "Hug", text: "It's when you put your arms around someone you love." },
+          { word: "March", text: "It's to walk forward strongly like a soldier." }
+        ]
+      },
+      {
+        num: 10, cat: 2, title: "The Person / Job Trick",
+        frames: ["It's a person who ___.", "Someone who works in ___."],
+        examples: [
+          { word: "Doctor", text: "It's a person who helps sick people get better." },
+          { word: "Waiter", text: "Someone who works in a restaurant and brings your food." },
+          { word: "Farmer", text: "It's a person who grows vegetables and raises animals." },
+          { word: "Nurse", text: "Someone who works in a hospital and cares for patients." },
+          { word: "Mechanic", text: "It's a person who fixes broken cars and engines." },
+          { word: "Librarian", text: "Someone who works in a library and helps you find books." },
+          { word: "Baker", text: "It's a person who makes fresh bread and pastries." },
+          { word: "Cashier", text: "Someone who works in a shop and takes your money." },
+          { word: "Photographer", text: "It's a person who takes professional pictures with a camera." },
+          { word: "Barber", text: "It's a person who cuts hair and shaves beards." },
+          { word: "Vet", text: "It's a person who takes care of sick pets and animals." },
+          { word: "Police officer", text: "It's a person who keeps the city safe and stops crime." }
+        ]
+      },
+
+      // ==================== CATEGORY 3: PLACE, TIME & SITUATION ====================
+      {
+        num: 11, cat: 3, title: "The Location Trick",
+        frames: ["You can find it in / at / on ___.", "It lives in ___."],
+        examples: [
+          { word: "Polar bear", text: "It lives in the freezing Arctic ice and snow." },
+          { word: "Stove", text: "You can find it in the kitchen for cooking meals." },
+          { word: "Monkey", text: "It lives in tall trees in the warm jungle." },
+          { word: "Shell", text: "You can find it on the sandy beach near the water." },
+          { word: "Mirror", text: "You can find it on the wall above the bathroom sink." },
+          { word: "Star", text: "You can find it in the dark night sky." },
+          { word: "Cactus", text: "It lives in the hot, dry desert." },
+          { word: "Carpet", text: "You can find it on the floor of a living room." },
+          { word: "Crab", text: "It lives in the ocean and walks sideways on the beach." },
+          { word: "Whiteboard", text: "You can find it on the front wall of a classroom." },
+          { word: "Tractor", text: "You can find it on a big farm in the countryside." },
+          { word: "Anchor", text: "You can find it on a ship to stop it from moving." }
+        ]
+      },
+      {
+        num: 12, cat: 3, title: "The Place-Purpose Trick",
+        frames: ["It's a place where you can ___.", "You go there to ___."],
+        examples: [
+          { word: "Supermarket", text: "It's a place where you can buy food and drinks." },
+          { word: "Airport", text: "You go there to catch an airplane to another city." },
+          { word: "Restaurant", text: "It's a place where you can sit and order a cooked meal." },
+          { word: "Post office", text: "You go there to send letters and packages." },
+          { word: "Museum", text: "It's a place where you can see old art and history." },
+          { word: "Pharmacy", text: "You go there to buy medicine when you are sick." },
+          { word: "Hotel", text: "It's a place where you can pay to sleep when traveling." },
+          { word: "Zoo", text: "You go there to see wild animals like lions and elephants." },
+          { word: "Stadium", text: "It's a place where you can watch big sports games." },
+          { word: "Bank", text: "You go there to keep or take out your money." },
+          { word: "Park", text: "It's a place where you can walk, play, and sit on the grass." },
+          { word: "Cafe", text: "You go there to drink coffee and chat with friends." }
+        ]
+      },
+      {
+        num: 13, cat: 3, title: "The Time & Routine Trick",
+        frames: ["You eat / wear / do it in the morning / at night.", "It happens on [day/time]."],
+        examples: [
+          { word: "Lunch", text: "You eat it in the middle of the day around 12:00." },
+          { word: "Birthday", text: "It happens on the special day you were born every year." },
+          { word: "Sunrise", text: "It happens in the early morning when the sun comes up." },
+          { word: "Uniform", text: "You wear it in the morning when you go to school." },
+          { word: "Noon", text: "It happens at 12:00 in the middle of the day." },
+          { word: "Sunset", text: "It happens in the evening when the sun goes down." },
+          { word: "Brush teeth", text: "You do it in the morning and at night before bed." },
+          { word: "Monday", text: "It happens on the first work and school day of the week." },
+          { word: "New Year", text: "It happens on January 1st when a new year begins." },
+          { word: "Bedtime", text: "It happens at night when children go to sleep." },
+          { word: "Shower", text: "You do it in the morning to wash and wake up." },
+          { word: "Holiday", text: "It happens on special days when school and offices close." }
+        ]
+      },
+      {
+        num: 14, cat: 3, title: "The Weather & Season Trick",
+        frames: ["You wear / use / see it when it's [cold/hot/rainy]."],
+        examples: [
+          { word: "Raincoat", text: "You wear it over your clothes when it's rainy." },
+          { word: "Gloves", text: "You wear them on your hands when it's freezing cold." },
+          { word: "Swimsuit", text: "You wear it at the pool or beach when it's hot." },
+          { word: "Snowman", text: "You see it in the yard when it's snowy in winter." },
+          { word: "Beanie", text: "You wear this warm knit hat when it's cold." },
+          { word: "Air conditioner", text: "You use it inside your house when it's very hot." },
+          { word: "Puddle", text: "You see this small pool of water on the street when it's rainy." },
+          { word: "Sunhat", text: "You wear it on your head when it's very sunny." },
+          { word: "Lightning", text: "You see this bright flash in the sky when it's stormy." },
+          { word: "Fireplace", text: "You use it at home to stay warm when it's cold." },
+          { word: "Ice cream", text: "You eat this cold sweet treat when it's hot outside." },
+          { word: "Fog", text: "You see this thick gray cloud near the ground when it's chilly." }
+        ]
+      },
+      {
+        num: 15, cat: 3, title: "The Before & After Trick",
+        frames: ["It happens before / after ___.", "You feel this when ___."],
+        examples: [
+          { word: "Bored", text: "You feel this when you have nothing fun to do." },
+          { word: "Dessert", text: "It happens after you finish your main dinner." },
+          { word: "Excited", text: "You feel this right before a fun trip or party." },
+          { word: "Warm-up", text: "It happens before you start running or playing a sport." },
+          { word: "Full", text: "You feel this after you eat a big meal." },
+          { word: "Applause", text: "It happens after a great song or movie finishes." },
+          { word: "Surprised", text: "You feel this when something unexpected happens." },
+          { word: "Check-in", text: "It happens before you get on an airplane or enter a hotel." },
+          { word: "Relieved", text: "You feel this after a hard test is finally over." },
+          { word: "Homework", text: "It happens after school when you study at home." },
+          { word: "Lonely", text: "You feel this when you are all alone and miss friends." },
+          { word: "Cleanup", text: "It happens after a big party when you wash the dishes." }
+        ]
+      },
+
+      // ==================== CATEGORY 4: LOOK, FEEL & SENSES ====================
+      {
+        num: 16, cat: 4, title: "The Size & Shape Trick",
+        frames: ["It's [big / small / long / round / flat] ___."],
+        examples: [
+          { word: "Plate", text: "It's round and flat, and you put food on it." },
+          { word: "Pencil", text: "It's long and thin, and you write with it." },
+          { word: "Dice", text: "It's a small square cube with dots for board games." },
+          { word: "Elephant", text: "It's a huge, heavy gray animal with big ears." },
+          { word: "Pizza", text: "It's big, round, and flat with cheese on top." },
+          { word: "Button", text: "It's small, round, and flat on a shirt." },
+          { word: "Rope", text: "It's very long and thick for tying things." },
+          { word: "Box", text: "It's square or rectangular for holding items." },
+          { word: "Mouse", text: "It's a very small animal with a long thin tail." },
+          { word: "Ring", text: "It's tiny and round, and you wear it on a finger." },
+          { word: "Tower", text: "It's a very tall, narrow building." },
+          { word: "Credit card", text: "It's small, flat, and rectangular for paying." }
+        ]
+      },
+      {
+        num: 17, cat: 4, title: "The Color & Pattern Trick",
+        frames: ["It's usually [color] ___.", "It has [stripes / spots]."],
+        examples: [
+          { word: "Leopard", text: "It's a wild yellow cat that has dark black spots." },
+          { word: "Strawberry", text: "It's usually bright red with tiny yellow seeds." },
+          { word: "Cloud", text: "It's usually white in the sky, or gray before rain." },
+          { word: "Dalmatian", text: "It's a white dog that has many black spots." },
+          { word: "Carrot", text: "It's usually bright orange with green leaves on top." },
+          { word: "Clownfish", text: "It's a small orange fish that has white stripes." },
+          { word: "Sky", text: "It's usually blue on a sunny day." },
+          { word: "Watermelon", text: "It's green with dark stripes outside and red inside." },
+          { word: "Coal", text: "It's usually completely black and used for fire." },
+          { word: "Flamingo", text: "It's usually bright pink and stands on one leg." },
+          { word: "Bee", text: "It's a tiny flying bug that has yellow and black stripes." },
+          { word: "Milk", text: "It's usually pure white and comes from cows." }
+        ]
+      },
+      {
+        num: 18, cat: 4, title: "The Material Trick",
+        frames: ["It's made of [wood / glass / paper / metal / plastic]."],
+        examples: [
+          { word: "Notebook", text: "It's made of paper so you can write notes inside." },
+          { word: "Spoon", text: "It's made of metal for eating soup." },
+          { word: "Door", text: "It's usually made of strong wood." },
+          { word: "Jar", text: "It's made of clear glass for holding jam or honey." },
+          { word: "Straw", text: "It's a thin tube made of plastic or paper for drinking." },
+          { word: "Belt", text: "It's made of leather to hold up your pants." },
+          { word: "Nail", text: "It's a sharp little pin made of hard metal." },
+          { word: "Newspaper", text: "It's made of thin paper with daily news printed on it." },
+          { word: "Lego", text: "It's a colorful toy brick made of hard plastic." },
+          { word: "Bench", text: "It's a long park seat made of wood and metal." },
+          { word: "Wineglass", text: "It's a tall drinking cup made of thin glass." },
+          { word: "Jeans", text: "They are strong blue pants made of denim fabric." }
+        ]
+      },
+      {
+        num: 19, cat: 4, title: "The Touch & Temperature Trick",
+        frames: ["It feels [soft / hard / smooth / hot / cold / wet]."],
+        examples: [
+          { word: "Silk", text: "It feels very smooth, light, and shiny." },
+          { word: "Fire", text: "It feels burning hot, so you cannot touch it." },
+          { word: "Teddy bear", text: "It feels soft and cuddly for children to hug." },
+          { word: "Sandpaper", text: "It feels very rough and scratchy." },
+          { word: "Snowball", text: "It feels freezing cold and wet in your hands." },
+          { word: "Brick", text: "It feels very hard, heavy, and rough." },
+          { word: "Sponge", text: "It feels soft and squishy, especially when wet." },
+          { word: "Marble", text: "It feels hard, cool, and very smooth." },
+          { word: "Mud", text: "It feels wet, sticky, and messy after rain." },
+          { word: "Feather", text: "It feels super light and soft." },
+          { word: "Oven", text: "It feels very hot inside when baking bread." },
+          { word: "Honey", text: "It feels thick and very sticky on your fingers." }
+        ]
+      },
+      {
+        num: 20, cat: 4, title: "The Taste, Smell & Sound Trick",
+        frames: ["It tastes [sweet / sour / salty] ___.", "It sounds like ___."],
+        examples: [
+          { word: "Potato chips", text: "They taste salty and crunch loudly." },
+          { word: "Cat", text: "It sounds like 'meow' when it wants food." },
+          { word: "Chocolate", text: "It tastes sweet and rich." },
+          { word: "Vinegar", text: "It tastes very sour and has a strong smell." },
+          { word: "Popcorn", text: "It sounds like 'pop, pop' when you cook it." },
+          { word: "Chili pepper", text: "It tastes super spicy and makes your mouth hot." },
+          { word: "Perfume", text: "It smells sweet like flowers when you spray it." },
+          { word: "Duck", text: "It sounds like 'quack, quack' near a pond." },
+          { word: "Sea water", text: "It tastes very salty, so you cannot drink it." },
+          { word: "Siren", text: "It sounds like a loud wailing noise on a police car." },
+          { word: "Garlic", text: "It smells very strong when you cook it in a pan." },
+          { word: "Candy", text: "It tastes super sweet and comes in colorful wrappers." }
+        ]
+      },
+
+      // ==================== CATEGORY 5: PARTS, WHOLES & CONTENTS ====================
+      {
+        num: 21, cat: 5, title: 'The "It Has..." Trick',
+        frames: ["It has [number] [parts].", "It comes with ___."],
+        examples: [
+          { word: "Car", text: "It has four wheels, a steering wheel, and doors." },
+          { word: "Triangle", text: "It has three straight sides and three corners." },
+          { word: "Butterfly", text: "It has two colorful wings and six tiny legs." },
+          { word: "Book", text: "It has many pages and a cover." },
+          { word: "Hand", text: "It has five fingers and a palm." },
+          { word: "Calendar", text: "It has twelve months and 365 days." },
+          { word: "Starfish", text: "It has five arms and lives in the ocean." },
+          { word: "Shirt", text: "It has two sleeves and buttons down the front." },
+          { word: "Table", text: "It has four legs and a flat top." },
+          { word: "Tricycle", text: "It has three wheels for little kids to ride." },
+          { word: "Clover", text: "It has three or four small green leaves." },
+          { word: "Keyboard", text: "It has many letter keys for typing." }
+        ]
+      },
+      {
+        num: 22, cat: 5, title: 'The "Part of a Whole" Trick',
+        frames: ["It's a part of a ___.", "It's at the top / bottom / front of a ___."],
+        examples: [
+          { word: "Branch", text: "It's a wooden part of a tree where leaves grow." },
+          { word: "Collar", text: "It's the part at the top of a shirt around your neck." },
+          { word: "Heel", text: "It's the back part at the bottom of your foot or shoe." },
+          { word: "Screen", text: "It's the flat glass part at the front of a phone or TV." },
+          { word: "Wing", text: "It's the part of a bird or airplane that helps it fly." },
+          { word: "Handle", text: "It's the part of a door or mug that you hold." },
+          { word: "Root", text: "It's the part at the bottom of a plant under the ground." },
+          { word: "Petal", text: "It's a soft, colorful part of a flower." },
+          { word: "Sleeve", text: "It's the part of a jacket that covers your arm." },
+          { word: "Chimney", text: "It's the tall part at the top of a house for smoke." },
+          { word: "Page", text: "It's one thin paper part of a book." },
+          { word: "Lid", text: "It's the cover part at the top of a pot or jar." }
+        ]
+      },
+      {
+        num: 23, cat: 5, title: "The Container / Inside Trick",
+        frames: ["You put [X] inside it.", "It's full of ___."],
+        examples: [
+          { word: "Suitcase", text: "You put clothes and shoes inside it when you travel." },
+          { word: "Vase", text: "You put fresh flowers and water inside it." },
+          { word: "Trash can", text: "You put old paper and garbage inside it." },
+          { word: "Piggy bank", text: "You put coins and savings inside it." },
+          { word: "Aquarium", text: "It's a glass box full of water and pet fish." },
+          { word: "Lunchbox", text: "You put your sandwich and fruit inside it for school." },
+          { word: "Pencil case", text: "You put pens, pencils, and an eraser inside it." },
+          { word: "Oven", text: "You put raw cake or pizza inside it to bake." },
+          { word: "Basket", text: "You put picnic food or laundry inside it." },
+          { word: "Teapot", text: "It's full of hot tea for pouring into cups." },
+          { word: "Pocket", text: "It's a small cloth bag on your pants; you put keys inside it." },
+          { word: "Closet", text: "You put hanging coats and shirts inside it." }
+        ]
+      },
+      {
+        num: 24, cat: 5, title: 'The "No / Without" Trick',
+        frames: ["It has no ___.", "It's a [X] without ___."],
+        examples: [
+          { word: "Desert", text: "It's a huge sandy place with almost no rain or water." },
+          { word: "Free", text: "It means you can get it without paying any money." },
+          { word: "Worm", text: "It's a tiny pink ground animal that has no legs or eyes." },
+          { word: "Vegetarian", text: "It's a person who eats food without any meat." },
+          { word: "Stool", text: "It's a chair without a back." },
+          { word: "Single", text: "It's a person without a husband or wife." },
+          { word: "Glass", text: "It's a drinking cup without a handle." },
+          { word: "Stranger", text: "It's a person you have no friendship or history with." },
+          { word: "Wireless", text: "It's a tech device that works without any cables." },
+          { word: "Darkness", text: "It's a place with no light at all." },
+          { word: "Vest", text: "It's a jacket without any sleeves." },
+          { word: "Barefoot", text: "It means walking without any shoes or socks." }
+        ]
+      },
+      {
+        num: 25, cat: 5, title: "The Group & Number Trick",
+        frames: ["It's a group of ___.", "It means [number] of ___."],
+        examples: [
+          { word: "Family", text: "It's a group of parents and children living together." },
+          { word: "Band", text: "It's a group of musicians who play songs together." },
+          { word: "Century", text: "It means one hundred years." },
+          { word: "Class", text: "It's a group of students learning in the same room." },
+          { word: "Decade", text: "It means ten years." },
+          { word: "Forest", text: "It's a huge group of thousands of trees." },
+          { word: "Flock", text: "It's a group of birds flying together in the sky." },
+          { word: "Trio", text: "It means a group of three people or singers." },
+          { word: "Choir", text: "It's a group of people singing together." },
+          { word: "Couple", text: "It means two people who are together." },
+          { word: "Audience", text: "It's a group of people watching a show or movie." },
+          { word: "Herd", text: "It's a big group of cows or elephants moving together." }
+        ]
+      },
+
+      // ==================== CATEGORY 6: STORIES, CONTEXT & SCALES ====================
+      {
+        num: 26, cat: 6, title: "The Mini-Story Trick",
+        frames: ["If you [situation], you feel / are this.", "Imagine ___."],
+        examples: [
+          { word: "Shy", text: "If you hide behind your mom when meeting new people, you are this." },
+          { word: "Brave", text: "If you jump into a river to save a puppy, you are this." },
+          { word: "Jealous", text: "If your friend gets a cool new bike and you want it, you feel this." },
+          { word: "Lazy", text: "If you stay on the sofa all day and never do chores, you are this." },
+          { word: "Generous", text: "If you always share your lunch and toys with others, you are this." },
+          { word: "Embarrassed", text: "Imagine you trip and fall in front of the whole school—you feel this." },
+          { word: "Polite", text: "If you always say 'please' and 'thank you,' you are this." },
+          { word: "Confused", text: "Imagine you read a math problem five times and still don't get it." },
+          { word: "Honest", text: "If you find a wallet and return it to the owner, you are this." },
+          { word: "Curious", text: "If you always ask 'why?' and want to learn how things work, you are this." },
+          { word: "Homesick", text: "If you are away at summer camp and miss your family, you feel this." },
+          { word: "Clumsy", text: "If you often drop plates and spill your drink, you are this." }
+        ]
+      },
+      {
+        num: 27, cat: 6, title: "The Fill-in-the-Blank Trick",
+        frames: ["In a sentence: 'I need a [BLANK] to ___.'"],
+        examples: [
+          { word: "Stamp", text: "In a sentence: 'I need a [BLANK] to mail this letter.'" },
+          { word: "Recipe", text: "In a sentence: 'I need a [BLANK] to cook this soup correctly.'" },
+          { word: "Password", text: "In a sentence: 'I need a [BLANK] to unlock my computer.'" },
+          { word: "Ladder", text: "In a sentence: 'I need a [BLANK] to reach the top shelf.'" },
+          { word: "Receipt", text: "In a sentence: 'I need a [BLANK] to return these shoes to the store.'" },
+          { word: "Napkin", text: "In a sentence: 'I need a [BLANK] to wipe my mouth after eating.'" },
+          { word: "Charger", text: "In a sentence: 'I need a [BLANK] to give my phone more battery.'" },
+          { word: "License", text: "In a sentence: 'I need a [BLANK] to drive a car legally.'" },
+          { word: "Pillow", text: "In a sentence: 'I need a [BLANK] to rest my head at night.'" },
+          { word: "Towel", text: "In a sentence: 'I need a [BLANK] to dry my wet hands.'" },
+          { word: "Menu", text: "In a sentence: 'I need a [BLANK] to see what food the restaurant has.'" },
+          { word: "Broom", text: "In a sentence: 'I need a [BLANK] to sweep the kitchen floor.'" }
+        ]
+      },
+      {
+        num: 28, cat: 6, title: 'The "What It\'s NOT" Trick',
+        frames: ["It's not [X], it's ___.", "You're not [X], and you're not [Y]..."],
+        examples: [
+          { word: "Puppy", text: "It's not a big adult dog, it's a tiny baby dog." },
+          { word: "Pond", text: "It's not a huge ocean or lake, it's a small pool of water." },
+          { word: "Cottage", text: "It's not a giant castle, it's a small cozy house in the country." },
+          { word: "Stream", text: "It's not a wide river, it's a narrow line of moving water." },
+          { word: "Smile", text: "You're not laughing out loud, and you're not frowning—you're just curving your lips happily." },
+          { word: "Snack", text: "It's not a big full dinner, it's a small bite of food." },
+          { word: "Drizzle", text: "It's not a heavy storm, it's very light, soft rain." },
+          { word: "Teenager", text: "You're not a little child, and you're not an adult yet." },
+          { word: "Village", text: "It's not a huge busy city, it's a very small country town." },
+          { word: "Breeze", text: "It's not a scary strong wind, it's a gentle, cool wind." },
+          { word: "Chilly", text: "It's not freezing snow weather, it's just a little cold." },
+          { word: "Stool", text: "It's not a soft armchair, it's a simple seat with no back." }
+        ]
+      },
+      {
+        num: 29, cat: 6, title: "The Word-Family Trick",
+        frames: ["It comes from the word [X]..."],
+        examples: [
+          { word: "Runner", text: "It comes from the word 'run'—it's a person who runs races." },
+          { word: "Friendly", text: "It comes from the word 'friend'—it describes a nice, kind person." },
+          { word: "Helpful", text: "It comes from the word 'help'—it means someone who likes to help." },
+          { word: "Careful", text: "It comes from the word 'care'—it means paying close attention to stay safe." },
+          { word: "Baker", text: "It comes from the word 'bake'—it's a person who bakes bread." },
+          { word: "Rainy", text: "It comes from the word 'rain'—it describes a wet day." },
+          { word: "Sunny", text: "It comes from the word 'sun'—it describes a bright, warm day." },
+          { word: "Player", text: "It comes from the word 'play'—it's someone who plays a game." },
+          { word: "Unsafe", text: "It comes from the word 'safe,' with 'un-' meaning not safe." },
+          { word: "Reader", text: "It comes from the word 'read'—it's a person who loves books." },
+          { word: "Snowy", text: "It comes from the word 'snow'—it describes winter weather with snow." },
+          { word: "Swimmer", text: "It comes from the word 'swim'—it's a person who swims in a pool." }
+        ]
+      },
+      {
+        num: 30, cat: 6, title: "The Scale / Degree Trick",
+        frames: ["It's more than [X].", "It's between [X] and [Y]."],
+        examples: [
+          { word: "Furious", text: "It's more than angry—it's super, super angry." },
+          { word: "Medium", text: "It's between small and large." },
+          { word: "Starving", text: "It's more than hungry—it's extremely hungry." },
+          { word: "Exhausted", text: "It's more than tired—you have zero energy left." },
+          { word: "Gray", text: "It's between white and black." },
+          { word: "Terrified", text: "It's more than scared—it's very, very frightened." },
+          { word: "Teen", text: "It's between a child and an adult." },
+          { word: "Delicious", text: "It's more than tasty—it's amazingly good food." },
+          { word: "Spring", text: "It's between cold winter and hot summer." },
+          { word: "Filthy", text: "It's more than dirty—it's covered in mud." },
+          { word: "Afternoon", text: "It's between morning and evening." },
+          { word: "Brilliant", text: "It's more than smart—it's super clever." }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       APPLICATION STATE & PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEY = "defineIt_pocket_v1";
+
+    const state = {
+      page: 0, // 0 = Index, 1..30 = Tricks 1..30
+      theme: "light",
+      flipMode: "hideDef", // "hideDef" (default: show word, tap for def) | "hideWord" (show def, tap for word)
+      revealed: {}, // { "1-0": true, "1-1": true, ... }
+      indexQuery: "",
+      sheetOpen: false,
+      sheetQuery: "",
+      resetConfirm: false,
+      lastRandomId: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.theme === "dark" || saved.theme === "light") state.theme = saved.theme;
+        if (saved.flipMode === "hideDef" || saved.flipMode === "hideWord") state.flipMode = saved.flipMode;
+        if (saved.revealed && typeof saved.revealed === "object") state.revealed = saved.revealed;
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: state.theme,
+          flipMode: state.flipMode,
+          revealed: state.revealed
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    /* ==========================================================================
+       DOM REFERENCES
+       ========================================================================== */
+    const stage = document.getElementById("stage");
+    const btnHome = document.getElementById("btnHome");
+    const topBadge = document.getElementById("topBadge");
+    const btnFlipMode = document.getElementById("btnFlipMode");
+    const btnTheme = document.getElementById("btnTheme");
+    const themeIcon = document.getElementById("themeIcon");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnJump = document.getElementById("btnJump");
+    const btnNext = document.getElementById("btnNext");
+    const sheetBackdrop = document.getElementById("sheetBackdrop");
+    const btnSheetClose = document.getElementById("btnSheetClose");
+    const sheetSearch = document.getElementById("sheetSearch");
+    const sheetList = document.getElementById("sheetList");
+
+    /* ==========================================================================
+       HELPERS
+       ========================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      if (state.theme === "dark") {
+        themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      } else {
+        themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      }
+    }
+
+    function updateFlipButton() {
+      const isHideWord = state.flipMode === "hideWord";
+      btnFlipMode.textContent = isHideWord ? "Hide Word" : "Hide Def";
+      btnFlipMode.classList.toggle("active", isHideWord);
+    }
+
+    function formatFrame(str) {
+      return str
+        .replace(/___/g, '<span class="frame-blank" aria-label="blank"></span>')
+        .replace(/\[([^\]]+)\]/g, '<span class="frame-slot">$1</span>');
+    }
+
+    function countTrickRevealed(trickNum) {
+      let count = 0;
+      for (let i = 0; i < 12; i++) {
+        if (state.revealed[`${trickNum}-${i}`]) count++;
+      }
+      return count;
+    }
+
+    function countTotalRevealed() {
+      let total = 0;
+      for (let t = 1; t <= 30; t++) {
+        total += countTrickRevealed(t);
+      }
+      return total;
+    }
+
+    /* ==========================================================================
+       NAVIGATION & ROUTING
+       ========================================================================== */
+    function goToPage(pageNum) {
+      const next = Math.max(0, Math.min(30, Number(pageNum)));
+      state.page = next;
+      state.resetConfirm = false;
+      state.lastRandomId = null;
+      closeSheet();
+      render();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function updateChrome() {
+      if (state.page === 0) {
+        topBadge.textContent = "Index · 30 Tricks";
+        btnJump.textContent = "Jump to Trick";
+        btnPrev.disabled = true;
+        btnNext.disabled = false;
+      } else {
+        const padded = String(state.page).padStart(2, "0");
+        topBadge.textContent = `Trick ${padded} / 30`;
+        btnJump.textContent = `${padded} / 30 ▾`;
+        btnPrev.disabled = false;
+        btnNext.disabled = state.page === 30;
+      }
+      updateFlipButton();
+    }
+
+    function render() {
+      updateChrome();
+      if (state.page === 0) {
+        renderIndexPage();
+      } else {
+        renderTrickPage(TRICKS[state.page - 1]);
+      }
+    }
+
+    /* ==========================================================================
+       PAGE 0: POCKET INDEX
+       ========================================================================== */
+    function renderIndexPage() {
+      const totalUsed = countTotalRevealed();
+      const q = state.indexQuery.trim().toLowerCase();
+
+      const catSectionsHtml = CATEGORIES.map(cat => {
+        const items = TRICKS.filter(t => {
+          if (t.cat !== cat.id) return false;
+          if (!q) return true;
+          return (
+            String(t.num).includes(q) ||
+            t.title.toLowerCase().includes(q) ||
+            cat.name.toLowerCase().includes(q)
+          );
+        });
+
+        if (items.length === 0) return "";
+
+        return `
+          <section class="cat-section">
+            <div class="cat-header">
+              <div class="cat-eyebrow">Category ${cat.id}</div>
+              <h2 class="cat-name">${cat.name}</h2>
+              <div class="cat-q">"${cat.question}"</div>
+            </div>
+            <div class="trick-row-list">
+              ${items.map(t => {
+                const rev = countTrickRevealed(t.num);
+                return `
+                  <button class="trick-row" onclick="goToPage(${t.num})">
+                    <span class="trick-row-left">
+                      <span class="trick-row-num">${String(t.num).padStart(2, "0")}</span>
+                      <span class="trick-row-title">${t.title}</span>
+                    </span>
+                    <span class="trick-row-progress ${rev === 12 ? "done" : ""}">${rev}/12</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      stage.innerHTML = `
+        <div class="page-view">
+          <section class="index-hero">
+            <span class="index-eyebrow">Teacher Pocket Companion</span>
+            <h1>Define It in English!</h1>
+            <p>360 extra A1–A2 tap-to-reveal examples &middot; 12 per trick</p>
+            <div class="index-stats-row">
+              <span class="stat-pill">${totalUsed} / 360 revealed</span>
+              <button class="reset-btn ${state.resetConfirm ? "confirming" : ""}" id="btnResetProgress">
+                ${state.resetConfirm ? "Tap again to reset" : "Reset Progress"}
+              </button>
+            </div>
+          </section>
+
+          <div class="search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input class="search-input" id="indexSearch" type="search" placeholder="Filter tricks by #, name, or category..." value="${state.indexQuery.replace(/"/g, "&quot;")}" autocomplete="off" />
+            ${state.indexQuery ? `<button class="search-clear" id="btnClearIndexSearch" aria-label="Clear search">&times;</button>` : ""}
+          </div>
+
+          ${catSectionsHtml || `<div class="empty-state">No tricks match "${state.indexQuery}".</div>`}
+        </div>
+      `;
+
+      const searchEl = document.getElementById("indexSearch");
+      searchEl.addEventListener("input", e => {
+        state.indexQuery = e.target.value;
+        renderIndexPage();
+        const freshInput = document.getElementById("indexSearch");
+        if (freshInput) {
+          freshInput.focus();
+          freshInput.setSelectionRange(freshInput.value.length, freshInput.value.length);
+        }
+      });
+
+      const clearBtn = document.getElementById("btnClearIndexSearch");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          state.indexQuery = "";
+          renderIndexPage();
+        });
+      }
+
+      document.getElementById("btnResetProgress").addEventListener("click", () => {
+        if (!state.resetConfirm) {
+          state.resetConfirm = true;
+          renderIndexPage();
+          return;
+        }
+        state.revealed = {};
+        state.resetConfirm = false;
+        saveState();
+        renderIndexPage();
+      });
+    }
+
+    /* ==========================================================================
+       PAGES 1-30: DEDICATED TRICK PAGE (12 TAP TO REVEAL CARDS)
+       ========================================================================== */
+    function renderTrickPage(trick) {
+      const cat = CATEGORIES.find(c => c.id === trick.cat);
+      const revCount = countTrickRevealed(trick.num);
+      const allRevealed = revCount === 12;
+      const isHideWord = state.flipMode === "hideWord";
+
+      stage.innerHTML = `
+        <div class="page-view">
+          <section class="trick-header-card">
+            <div class="trick-cat-line">
+              <span class="cat-badge">Cat ${cat.id} &middot; ${cat.name}</span>
+            </div>
+            <h1 class="trick-title">
+              <span class="trick-title-num">${String(trick.num).padStart(2, "0")}.</span>
+              <span>${trick.title}</span>
+            </h1>
+            <div class="frames-box">
+              <span class="frames-label">Sentence Frames</span>
+              ${trick.frames.map(f => `<div class="frame-line">${formatFrame(f)}</div>`).join("")}
+            </div>
+          </section>
+
+          <div class="action-bar">
+            <div class="action-group">
+              <button class="action-btn" onclick="toggleAllTrick(${trick.num})">
+                ${allRevealed ? "Hide All" : "Reveal All"}
+              </button>
+              <button class="action-btn primary" onclick="pickRandomExample(${trick.num})">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+                Pick Random
+              </button>
+            </div>
+            <span class="counter-pill">${revCount} / 12 revealed</span>
+          </div>
+
+          <div class="example-stack">
+            ${trick.examples.map((ex, idx) => {
+              const key = `${trick.num}-${idx}`;
+              const isOpen = !!state.revealed[key];
+              const numLabel = String(idx + 1).padStart(2, "0");
+              const isPulsing = state.lastRandomId === key;
+
+              if (!isHideWord) {
+                // Default Mode: Show Word -> Tap to reveal Definition
+                return `
+                  <button
+                    id="card-${key}"
+                    class="tap-card ${isOpen ? "revealed" : ""} ${isPulsing ? "pulse-highlight" : ""}"
+                    onclick="toggleExample(${trick.num}, ${idx})"
+                    aria-expanded="${isOpen ? "true" : "false"}"
+                  >
+                    <div class="tap-card-top">
+                      <div class="tap-card-word-wrap">
+                        <span class="tap-num">${numLabel}</span>
+                        <span class="tap-word">${ex.word}</span>
+                      </div>
+                      <span class="tap-check" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      </span>
+                    </div>
+                    ${isOpen
+                      ? `<div class="tap-def-text">"${ex.text}"</div>`
+                      : `<div class="tap-hidden-pill">
+                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                           Tap to reveal example
+                         </div>`
+                    }
+                  </button>
+                `;
+              } else {
+                // Riddle / Hide Word Mode: Show Definition -> Tap to reveal Word
+                return `
+                  <button
+                    id="card-${key}"
+                    class="tap-card ${isOpen ? "revealed" : ""} ${isPulsing ? "pulse-highlight" : ""}"
+                    onclick="toggleExample(${trick.num}, ${idx})"
+                    aria-expanded="${isOpen ? "true" : "false"}"
+                  >
+                    <div class="tap-card-top">
+                      <div class="tap-card-word-wrap">
+                        <span class="tap-num">${numLabel}</span>
+                        ${isOpen
+                          ? `<span class="tap-word">${ex.word}</span>`
+                          : `<span class="tap-hidden-word-pill">Tap to reveal word</span>`
+                        }
+                      </div>
+                      <span class="tap-check" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      </span>
+                    </div>
+                    <div class="tap-def-text">"${ex.text}"</div>
+                  </button>
+                `;
+              }
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleExample = function(trickNum, idx) {
+      const key = `${trickNum}-${idx}`;
+      state.revealed[key] = !state.revealed[key];
+      state.lastRandomId = null;
+      saveState();
+      renderTrickPage(TRICKS[trickNum - 1]);
+    };
+
+    window.toggleAllTrick = function(trickNum) {
+      const allOpen = countTrickRevealed(trickNum) === 12;
+      for (let i = 0; i < 12; i++) {
+        state.revealed[`${trickNum}-${i}`] = !allOpen;
+      }
+      state.lastRandomId = null;
+      saveState();
+      renderTrickPage(TRICKS[trickNum - 1]);
+    };
+
+    window.pickRandomExample = function(trickNum) {
+      const unrevealed = [];
+      for (let i = 0; i < 12; i++) {
+        if (!state.revealed[`${trickNum}-${i}`]) unrevealed.push(i);
+      }
+      const pool = unrevealed.length > 0 ? unrevealed : Array.from({ length: 12 }, (_, i) => i);
+      const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
+      const key = `${trickNum}-${chosenIdx}`;
+      state.lastRandomId = key;
+      renderTrickPage(TRICKS[trickNum - 1]);
+
+      const cardEl = document.getElementById(`card-${key}`);
+      if (cardEl) {
+        cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+
+    /* ==========================================================================
+       BOTTOM SHEET TRICK PICKER
+       ========================================================================== */
+    function openSheet() {
+      state.sheetOpen = true;
+      state.sheetQuery = "";
+      sheetSearch.value = "";
+      sheetBackdrop.classList.add("open");
+      renderSheetList();
+    }
+
+    function closeSheet() {
+      state.sheetOpen = false;
+      sheetBackdrop.classList.remove("open");
+    }
+
+    function renderSheetList() {
+      const q = state.sheetQuery.trim().toLowerCase();
+      let html = `
+        <button class="sheet-item ${state.page === 0 ? "current" : ""}" onclick="goToPage(0)">
+          <span>Pocket Index (All 30 Tricks)</span>
+          <span class="trick-row-progress">${countTotalRevealed()}/360</span>
+        </button>
+      `;
+
+      let matchCount = 0;
+      CATEGORIES.forEach(cat => {
+        const items = TRICKS.filter(t => {
+          if (t.cat !== cat.id) return false;
+          if (!q) return true;
+          return (
+            String(t.num).includes(q) ||
+            t.title.toLowerCase().includes(q) ||
+            cat.name.toLowerCase().includes(q)
+          );
+        });
+        if (items.length === 0) return;
+        matchCount += items.length;
+        html += `
+          <div>
+            <div class="sheet-cat-title">Category ${cat.id} &middot; ${cat.name}</div>
+            ${items.map(t => {
+              const rev = countTrickRevealed(t.num);
+              return `
+                <button class="sheet-item ${state.page === t.num ? "current" : ""}" onclick="goToPage(${t.num})">
+                  <span>${String(t.num).padStart(2, "0")}. ${t.title}</span>
+                  <span class="trick-row-progress ${rev === 12 ? "done" : ""}">${rev}/12</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      });
+
+      if (q && matchCount === 0) {
+        html = `<div class="empty-state">No tricks found for "${state.sheetQuery}".</div>`;
+      }
+
+      sheetList.innerHTML = html;
+    }
+
+    /* ==========================================================================
+       TOUCH SWIPE NAVIGATION (LEFT / RIGHT) & GLOBAL EVENTS
+       ========================================================================== */
+    function bindSwipeGestures() {
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      stage.addEventListener("touchstart", e => {
+        if (state.sheetOpen || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      stage.addEventListener("touchend", e => {
+        if (!tracking || state.sheetOpen || e.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+
+        // Require clear horizontal swipe (> 65px) and ignore vertical scrolls
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+          if (dx < 0 && state.page < 30) {
+            goToPage(state.page + 1);
+          } else if (dx > 0 && state.page > 0) {
+            goToPage(state.page - 1);
+          }
+        }
+      }, { passive: true });
+    }
+
+    function bindEvents() {
+      btnHome.addEventListener("click", () => goToPage(0));
+      btnPrev.addEventListener("click", () => goToPage(state.page - 1));
+      btnNext.addEventListener("click", () => goToPage(state.page + 1));
+      btnJump.addEventListener("click", openSheet);
+
+      btnFlipMode.addEventListener("click", () => {
+        state.flipMode = state.flipMode === "hideDef" ? "hideWord" : "hideDef";
+        saveState();
+        render();
+      });
+
+      btnTheme.addEventListener("click", () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        applyTheme();
+        saveState();
+      });
+
+      btnSheetClose.addEventListener("click", closeSheet);
+      sheetBackdrop.addEventListener("click", e => {
+        if (e.target === sheetBackdrop) closeSheet();
+      });
+      sheetSearch.addEventListener("input", e => {
+        state.sheetQuery = e.target.value;
+        renderSheetList();
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && state.sheetOpen) closeSheet();
+      });
+
+      bindSwipeGestures();
+    }
+
+    /* ==========================================================================
+       INIT
+       ========================================================================== */
+    window.goToPage = goToPage;
+    loadState();
+    applyTheme();
+    bindEvents();
+    render();
+  </script>
+</body>
+</html>
