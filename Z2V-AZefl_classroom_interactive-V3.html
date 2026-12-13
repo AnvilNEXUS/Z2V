@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEFR A1–B1 Speaking &amp; Patterns Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS — STUDIO DARK (DEFAULT) & STUDIO LIGHT
+    ===================================================================== */
+    :root {
+      /* Studio Dark (Default) */
+      --bg-canvas: #0E1116;
+      --bg-vignette: radial-gradient(circle at 50% 0%, #151A23 0%, #0E1116 68%);
+      --surface-card: #161B24;
+      --surface-elevated: #1C222E;
+      --surface-subtle: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.07);
+      --chrome-bg: rgba(14, 17, 22, 0.82);
+
+      --border-hairline: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-main: #F3F5F8;
+      --text-muted: #939EB0;
+      --text-dim: #667084;
+
+      --accent-primary: #D4A359;
+      --accent-primary-hover: #E0B26B;
+      --accent-primary-ink: #121418;
+      --accent-secondary: #C88D4B;
+      --accent-soft: rgba(212, 163, 89, 0.14);
+
+      --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.36), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.65);
+      --focus-ring: 0 0 0 2px rgba(212, 163, 89, 0.55);
+
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-scale: 1;
+
+      /* Editorial Translucent Semantic Tones — Studio Dark */
+      --c-terracotta-bg: rgba(224, 108, 82, 0.14);  --c-terracotta-tx: #F7A592; --c-terracotta-bd: rgba(224, 108, 82, 0.45);
+      --c-teal-bg:       rgba(56, 178, 172, 0.14);  --c-teal-tx:       #7CE2DC; --c-teal-bd:       rgba(56, 178, 172, 0.45);
+      --c-sage-bg:       rgba(82, 183, 128, 0.14);  --c-sage-tx:       #8CE0B0; --c-sage-bd:       rgba(82, 183, 128, 0.45);
+      --c-indigo-bg:     rgba(116, 138, 240, 0.15); --c-indigo-tx:     #B0BFFA; --c-indigo-bd:     rgba(116, 138, 240, 0.48);
+      --c-ochre-bg:      rgba(218, 165, 74, 0.15);  --c-ochre-tx:      #F2CC82; --c-ochre-bd:      rgba(218, 165, 74, 0.48);
+      --c-plum-bg:       rgba(192, 114, 186, 0.15); --c-plum-tx:       #E7AEE2; --c-plum-bd:       rgba(192, 114, 186, 0.46);
+    }
+
+    body.light-mode {
+      --bg-canvas: #F5F6F8;
+      --bg-vignette: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #F5F6F8 72%);
+      --surface-card: #FFFFFF;
+      --surface-elevated: #F8F9FB;
+      --surface-subtle: rgba(20, 23, 29, 0.04);
+      --surface-hover: rgba(20, 23, 29, 0.07);
+      --chrome-bg: rgba(245, 246, 248, 0.86);
+
+      --border-hairline: #E1E4EA;
+      --border-strong: #C9CFD9;
+      --text-main: #14171D;
+      --text-muted: #5B6472;
+      --text-dim: #8892A2;
+
+      --accent-primary: #14171D;
+      --accent-primary-hover: #262C37;
+      --accent-primary-ink: #FFFFFF;
+      --accent-secondary: #9A6B2F;
+      --accent-soft: rgba(154, 107, 47, 0.10);
+
+      --shadow-card: 0 4px 20px rgba(20, 23, 29, 0.05), 0 1px 2px rgba(20, 23, 29, 0.04);
+      --shadow-modal: 0 24px 64px rgba(20, 23, 29, 0.18);
+      --focus-ring: 0 0 0 2px rgba(154, 107, 47, 0.45);
+
+      /* Editorial Translucent Semantic Tones — Studio Light */
+      --c-terracotta-bg: rgba(194, 78, 45, 0.09);   --c-terracotta-tx: #A4381A; --c-terracotta-bd: rgba(194, 78, 45, 0.36);
+      --c-teal-bg:       rgba(18, 124, 129, 0.09);  --c-teal-tx:       #0E5E63; --c-teal-bd:       rgba(18, 124, 129, 0.36);
+      --c-sage-bg:       rgba(38, 126, 74, 0.09);   --c-sage-tx:       #1D633A; --c-sage-bd:       rgba(38, 126, 74, 0.36);
+      --c-indigo-bg:     rgba(66, 84, 178, 0.09);   --c-indigo-tx:     #2F3F94; --c-indigo-bd:     rgba(66, 84, 178, 0.36);
+      --c-ochre-bg:      rgba(168, 108, 14, 0.10);  --c-ochre-tx:      #7E4E06; --c-ochre-bd:      rgba(168, 108, 14, 0.38);
+      --c-plum-bg:       rgba(134, 58, 128, 0.09);  --c-plum-tx:       #6B2766; --c-plum-bd:       rgba(134, 58, 128, 0.36);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-canvas);
+      background-image: var(--bg-vignette);
+      background-attachment: fixed;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 0.25s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* CRITICAL FIX 1: Ensure buttons inherit typography cleanly */
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    .icon {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       2. TOP BAR (EDITORIAL STUDIO CHROME)
+    ===================================================================== */
+    .topbar {
+      width: 100%;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--chrome-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background-color 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover { color: var(--text-main); }
+
+    .seg-btn.active {
+      background: var(--surface-card);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    .level-btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 7px 12px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .level-btn.active {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+    }
+
+    .progress-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .progress-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+      background: var(--surface-elevated);
+    }
+
+    /* =====================================================================
+       3. MAIN STAGE
+    ===================================================================== */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ---- ACTIVITY 1: SWAP PHRASES ---- */
+    .swap-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-meta-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+
+    .topic-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .topic-cefr {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .swap-card {
+      width: 100%;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: clamp(32px, 5.5vw, 60px) clamp(24px, 4.5vw, 52px);
+      box-shadow: var(--shadow-card);
+      text-align: left;
+    }
+
+    .swap-sentence {
+      font-family: var(--font-display);
+      font-size: calc(clamp(1.75rem, 3.6vw, 3.25rem) * var(--font-scale));
+      font-weight: 700;
+      line-height: 1.58;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    /* CRITICAL FIX 2 & 3: Inline baseline-locked pill with bottom hairline track */
+    .swap-pill {
+      display: inline-flex;
+      align-items: baseline;
+      position: relative;
+      vertical-align: baseline;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: 1.25;
+      letter-spacing: inherit;
+      padding: 0.08em 0.34em 0.22em;
+      margin: 0 0.06em;
+      border-radius: 0.22em;
+      border: 1.5px solid transparent;
+      white-space: normal;
+      text-align: left;
+      user-select: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, filter 0.16s ease;
+    }
+
+    .swap-pill.tight-right {
+      margin-right: 0;
+    }
+
+    .swap-pill:hover {
+      filter: brightness(1.08);
+    }
+
+    .swap-pill-text {
+      display: inline;
+    }
+
+    /* Sleek horizontal segmented hairline progress track inside bottom edge */
+    .pill-track {
+      position: absolute;
+      left: 0.32em;
+      right: 0.32em;
+      bottom: 0.09em;
+      height: 3px;
+      display: flex;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .pill-seg {
+      flex: 1;
+      height: 100%;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.25;
+      transition: opacity 0.18s ease;
+    }
+
+    .pill-seg.active {
+      opacity: 1;
+    }
+
+    /* Subtle 180ms vertical fade-slide micro-animation (no cartoon bounce) */
+    @keyframes swapSlideIn {
+      0%   { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .anim-swap-text {
+      display: inline-block;
+      animation: swapSlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swap-hint {
+      margin-top: 14px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    /* Collapsible "Compare Options" Variations Tray */
+    .variations-tray {
+      width: 100%;
+      margin-top: 16px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: swapSlideIn 0.18s ease-out;
+    }
+
+    .variations-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .variation-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .variation-slot-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      min-width: 54px;
+    }
+
+    .variation-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .variation-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .variation-chip.active {
+      border-color: currentColor;
+    }
+
+    /* Editorial Semantic Tone Classes (preserved names for JSON compatibility) */
+    .tone-terracotta { background: var(--c-terracotta-bg); color: var(--c-terracotta-tx); border-color: var(--c-terracotta-bd); }
+    .tone-teal       { background: var(--c-teal-bg);       color: var(--c-teal-tx);       border-color: var(--c-teal-bd); }
+    .tone-sage       { background: var(--c-sage-bg);       color: var(--c-sage-tx);       border-color: var(--c-sage-bd); }
+    .tone-indigo     { background: var(--c-indigo-bg);     color: var(--c-indigo-tx);     border-color: var(--c-indigo-bd); }
+    .tone-ochre      { background: var(--c-ochre-bg);      color: var(--c-ochre-tx);      border-color: var(--c-ochre-bd); }
+    .tone-plum       { background: var(--c-plum-bg);       color: var(--c-plum-tx);       border-color: var(--c-plum-bd); }
+
+    /* ---- ACTIVITY 2: SENTENCE PATTERNS ---- */
+    .pattern-stage {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .pattern-formula-box {
+      width: 100%;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .pattern-title-row {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pattern-blocks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+
+    .pattern-plus {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      user-select: none;
+    }
+
+    .pattern-block {
+      font-family: var(--font-display);
+      font-size: calc(clamp(1.05rem, 1.9vw, 1.55rem) * var(--font-scale));
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .pattern-block:hover, .pattern-block.highlighted {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .pattern-block.pinned {
+      box-shadow: 0 0 0 2px currentColor;
+    }
+
+    .examples-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .example-card {
+      width: 100%;
+      min-height: 82px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 16px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+      text-align: left;
+    }
+
+    .example-card.hidden-state {
+      cursor: pointer;
+    }
+
+    .example-card.hidden-state:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    .example-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Monospace numbered badge replacing elementary emojis */
+    .example-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .example-prompt-text {
+      font-family: var(--font-display);
+      font-size: calc(clamp(1.05rem, 1.8vw, 1.45rem) * var(--font-scale));
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .tap-badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .example-sentence {
+      font-family: var(--font-display);
+      font-size: calc(clamp(1.25rem, 2.3vw, 2.05rem) * var(--font-scale));
+      font-weight: 700;
+      line-height: 1.42;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+    }
+
+    .chunk-span {
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      transition: opacity 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .chunk-span.dimmed { opacity: 0.28; }
+    .chunk-span.focused {
+      box-shadow: 0 0 0 1.5px currentColor;
+    }
+
+    .example-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mini-action-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mini-action-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .anim-reveal { animation: swapSlideIn 0.2s ease-out; }
+
+    /* =====================================================================
+       4. BOTTOM CONTROL BAR
+    ===================================================================== */
+    .bottombar {
+      width: 100%;
+      padding: 14px 24px 18px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--chrome-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .bottom-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bottom-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-elevated);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border-color: var(--accent-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    .ctrl-btn.active-toggle {
+      border-color: var(--accent-secondary);
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid currentColor;
+      opacity: 0.55;
+      letter-spacing: 0.02em;
+    }
+
+    /* =====================================================================
+       5. MODALS (QUICK JUMP, PASSWORD, COACH SETTINGS)
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(8, 10, 14, 0.68);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .modal-box.wide {
+      max-width: 780px;
+      max-height: 88vh;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-tabs {
+      padding: 10px 22px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text-main); }
+
+    .tab-btn.active {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: var(--accent-secondary);
+    }
+
+    .text-area {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      resize: vertical;
+    }
+
+    .set-item {
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .set-item.active-set {
+      border-color: var(--accent-secondary);
+      background: var(--accent-soft);
+    }
+
+    .setting-row {
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .jump-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .jump-grid.patterns-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .jump-cell {
+      padding: 9px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.84rem;
+      text-align: center;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .jump-cell:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .jump-cell.current {
+      background: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border-color: var(--accent-primary);
+    }
+
+    .error-msg {
+      color: #E06C52;
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 20px;
+      margin: 6px 0 12px;
+    }
+
+    .success-msg {
+      color: #52B780;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .anim-shake { animation: shakeX 0.3s ease-in-out; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-modal);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 768px) {
+      .kbd-hint { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 14px; }
+      .stage { padding: 16px 14px; }
+      .bottombar { padding: 12px 14px 16px; }
+      .ctrl-btn { padding: 9px 13px; font-size: 0.84rem; }
+      .jump-grid { grid-template-columns: repeat(4, 1fr); }
+      .jump-grid.patterns-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       TOP BAR
+  =================================================================== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="seg-group" role="tablist" aria-label="Activity Mode">
+        <button id="btnModeSwap" type="button" class="seg-btn active" onclick="setMode('swap')">Swap Phrases</button>
+        <button id="btnModePattern" type="button" class="seg-btn" onclick="setMode('pattern')">Sentence Patterns</button>
+      </div>
+
+      <div class="seg-group" role="tablist" aria-label="CEFR Level">
+        <button id="btnLvlA1" type="button" class="seg-btn level-btn active" onclick="setLevel('A1')">A1</button>
+        <button id="btnLvlA2" type="button" class="seg-btn level-btn" onclick="setLevel('A2')">A2</button>
+        <button id="btnLvlB1" type="button" class="seg-btn level-btn" onclick="setLevel('B1')">B1</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="progressBtn" type="button" class="progress-btn" onclick="openJumpModal()" title="Jump to item">
+        <span id="progressText">01 / 24</span>
+        <svg class="icon" style="width:14px;height:14px;opacity:0.65;" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+
+      <button id="themeToggleBtn" type="button" class="icon-btn" onclick="toggleTheme()" title="Switch Theme" aria-label="Switch Theme"></button>
+
+      <button type="button" class="icon-btn" onclick="openCoachAccess()" title="Coach Settings" aria-label="Coach Settings">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       MAIN STAGE
+  =================================================================== -->
+  <main class="stage">
+
+    <!-- ACTIVITY 1: SWAP PHRASES -->
+    <section id="viewSwap" class="swap-stage">
+      <div class="stage-meta-row">
+        <div class="topic-tag">
+          <span id="swapCefrBadge" class="topic-cefr">A1</span>
+          <span id="swapTopicText">Greetings</span>
+        </div>
+      </div>
+
+      <div class="swap-card">
+        <div id="swapSentence" class="swap-sentence"></div>
+      </div>
+
+      <div id="variationsTray" class="variations-tray hidden"></div>
+
+      <div class="swap-hint">
+        <span>Click any highlighted phrase to cycle alternate expressions</span>
+        <span>Press <kbd style="font-family:var(--font-mono);font-size:0.76rem;">SPACE</kbd> to shuffle · <kbd style="font-family:var(--font-mono);font-size:0.76rem;">V</kbd> to compare options</span>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 2: SENTENCE PATTERNS -->
+    <section id="viewPattern" class="pattern-stage hidden">
+      <div class="pattern-formula-box">
+        <div id="patternTitleRow" class="pattern-title-row"></div>
+        <div id="patternBlocks" class="pattern-blocks"></div>
+      </div>
+      <div id="examplesStack" class="examples-stack"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================
+       BOTTOM CONTROL BAR
+  =================================================================== -->
+  <footer class="bottombar">
+    <div class="bottom-inner">
+      <button type="button" class="ctrl-btn" onclick="prevItem()">
+        <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        <span id="prevLabel">Prev</span>
+        <span class="kbd-hint">←</span>
+      </button>
+
+      <!-- Swap Controls -->
+      <div id="swapControls" class="bottom-center">
+        <button type="button" class="ctrl-btn primary" onclick="shuffleSwap()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+          <span>Shuffle</span>
+          <span class="kbd-hint">SPACE</span>
+        </button>
+
+        <button id="btnVariations" type="button" class="ctrl-btn" onclick="toggleVariations()">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+          <span>Variations</span>
+          <span class="kbd-hint">V</span>
+        </button>
+
+        <button id="btnListenSwap" type="button" class="ctrl-btn" onclick="speakCurrent()">
+          <svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span>Listen</span>
+          <span class="kbd-hint">S</span>
+        </button>
+      </div>
+
+      <!-- Pattern Controls -->
+      <div id="patternControls" class="bottom-center hidden">
+        <button type="button" class="ctrl-btn primary" onclick="revealNextExample()">
+          <span>Reveal Next</span>
+          <span class="kbd-hint">SPACE</span>
+        </button>
+        <button id="btnToggleRevealAll" type="button" class="ctrl-btn" onclick="toggleRevealAll()">Reveal All</button>
+      </div>
+
+      <button type="button" class="ctrl-btn" onclick="nextItem()">
+        <span class="kbd-hint">→</span>
+        <span id="nextLabel">Next</span>
+        <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================
+       MODAL: QUICK JUMP (1-24 or Pattern 1-8)
+  =================================================================== -->
+  <div id="jumpModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeJumpModal()">
+    <div class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <h3 id="jumpModalTitle" class="modal-title">Jump to Sentence</h3>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="closeJumpModal()" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="jumpGrid" class="jump-grid"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: PASSWORD GATE ("rb")
+  =================================================================== -->
+  <div id="passwordModal" class="modal-backdrop hidden" onclick="if(event.target===this) closePasswordModal()">
+    <div id="passwordCard" class="modal-box">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 class="modal-title">
+          <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Coach Settings
+        </h3>
+        <button type="button" class="icon-btn" style="width:32px;height:32px;" onclick="closePasswordModal()" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p style="margin:0 0 14px;font-size:0.88rem;color:var(--text-muted);line-height:1.5;">
+        Enter coach passcode to manage Question Sets, Gemini prompts, and classroom display settings.
+      </p>
+      <input id="passwordInput" type="password" class="text-input" placeholder="Enter passcode" autocomplete="off" />
+      <div id="passwordError" class="error-msg"></div>
+      <button type="button" class="ctrl-btn primary" style="width:100%;justify-content:center;" onclick="submitPassword()">Unlock Settings</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: COACH SETTINGS DRAWER
+  =================================================================== -->
+  <div id="coachModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCoachModal()">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          Coach Settings
+        </h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="ctrl-btn" style="padding:7px 12px;font-size:0.82rem;" onclick="lockCoach()">
+            <svg class="icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Lock Settings
+          </button>
+          <button type="button" class="icon-btn" style="width:34px;height:34px;" onclick="closeCoachModal()" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-tabs">
+        <button id="tabBtnSets" type="button" class="tab-btn active" onclick="switchCoachTab('sets')">1. Question Sets</button>
+        <button id="tabBtnUpload" type="button" class="tab-btn" onclick="switchCoachTab('upload')">2. Upload / Add Set</button>
+        <button id="tabBtnGemini" type="button" class="tab-btn" onclick="switchCoachTab('gemini')">3. Gemini Prompt</button>
+        <button id="tabBtnDisplay" type="button" class="tab-btn" onclick="switchCoachTab('display')">4. Classroom Display</button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- TAB 1: QUESTION SETS -->
+        <div id="tabSets">
+          <p style="margin:0 0 14px;font-size:0.86rem;color:var(--text-muted);">
+            Switch between the built-in CEFR Core set and your saved custom Question Sets.
+          </p>
+          <div id="setsList"></div>
+        </div>
+
+        <!-- TAB 2: UPLOAD / ADD QUESTION SET -->
+        <div id="tabUpload" class="hidden">
+          <div style="margin-bottom:14px;">
+            <label class="field-label" for="customSetName">Set Name (optional — overrides JSON title)</label>
+            <input id="customSetName" type="text" class="text-input" placeholder="e.g., Unit 4: Travel &amp; Holidays" />
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label class="field-label">Upload .json File</label>
+            <label style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:20px;border:1.5px dashed var(--border-strong);border-radius:12px;background:var(--surface-elevated);cursor:pointer;">
+              <svg class="icon" style="width:22px;height:22px;color:var(--text-muted);" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span style="font-size:0.85rem;font-weight:600;color:var(--text-muted);">Click to choose a .json Question Set file</span>
+              <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" onchange="handleJsonFileUpload(event)" />
+            </label>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label class="field-label" for="pasteJsonArea">Or Paste JSON Directly</label>
+            <textarea id="pasteJsonArea" rows="7" class="text-area" placeholder='{ "id": "custom-1", "title": "My Custom Set", "levels": { "A1": { "swap": [...], "patterns": [...] }, "A2": {...}, "B1": {...} } }'></textarea>
+          </div>
+
+          <div id="uploadFeedback" style="min-height:22px;margin-bottom:12px;"></div>
+
+          <button type="button" class="ctrl-btn primary" onclick="validateAndSaveCustomSet()">Validate &amp; Save Set</button>
+        </div>
+
+        <!-- TAB 3: GEMINI PROMPT -->
+        <div id="tabGemini" class="hidden">
+          <p style="margin:0 0 14px;font-size:0.88rem;color:var(--text-muted);line-height:1.55;">
+            Download or copy this self-contained prompt and paste it into Gemini to generate a complete <strong>A1, A2, and B1</strong> Question Set (24 Swap Phrases + 8 Patterns × 3 sentences per level) for any lesson topic.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+            <button type="button" class="ctrl-btn primary" onclick="downloadGeminiPrompt()">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Download Gemini Prompt (.txt)
+            </button>
+            <button type="button" class="ctrl-btn" onclick="copyGeminiPrompt()">
+              <svg class="icon" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              Copy to Clipboard
+            </button>
+          </div>
+          <details style="border:1px solid var(--border-hairline);border-radius:12px;padding:12px 16px;background:var(--surface-elevated);">
+            <summary style="font-weight:600;font-size:0.86rem;cursor:pointer;">Preview Prompt Text</summary>
+            <pre id="geminiPromptPreview" style="margin:12px 0 0;font-family:var(--font-mono);font-size:0.75rem;white-space:pre-wrap;color:var(--text-muted);overflow-x:auto;"></pre>
+          </details>
+        </div>
+
+        <!-- TAB 4: CLASSROOM DISPLAY CONTROLS -->
+        <div id="tabDisplay" class="hidden">
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;">Font Scale</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Adjust main stage sentence size for your projector</div>
+            </div>
+            <div class="seg-group">
+              <button id="scaleNormal" type="button" class="seg-btn" onclick="setFontScale('1')">Normal</button>
+              <button id="scaleLarge" type="button" class="seg-btn" onclick="setFontScale('1.15')">Large</button>
+              <button id="scaleXL" type="button" class="seg-btn" onclick="setFontScale('1.3')">XL</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;">Audio Read-Aloud</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Show Listen buttons and enable speech synthesis</div>
+            </div>
+            <div class="seg-group">
+              <button id="audioOnBtn" type="button" class="seg-btn" onclick="setAudioEnabled(true)">On</button>
+              <button id="audioOffBtn" type="button" class="seg-btn" onclick="setAudioEnabled(false)">Off</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;">Speech Speed</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Auto: A1 0.82x · A2 0.90x · B1 0.98x</div>
+            </div>
+            <div class="seg-group">
+              <button id="speedAuto" type="button" class="seg-btn" onclick="setSpeechSpeed('auto')">Auto</button>
+              <button id="speedSlow" type="button" class="seg-btn" onclick="setSpeechSpeed('0.8')">0.8x</button>
+              <button id="speedNormal" type="button" class="seg-btn" onclick="setSpeechSpeed('1.0')">1.0x</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;">Theme Variant</div>
+              <div style="font-size:0.8rem;color:var(--text-muted);">Studio Dark for dim projectors · Studio Light for bright rooms</div>
+            </div>
+            <div class="seg-group">
+              <button id="themeDark" type="button" class="seg-btn" onclick="setDarkMode(true)">Studio Dark</button>
+              <button id="themeLight" type="button" class="seg-btn" onclick="setDarkMode(false)">Studio Light</button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="button" class="ctrl-btn" onclick="lockCoach()">
+              <svg class="icon" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Lock Coach Settings
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ===================================================================
+       JAVASCRIPT: COMPLETE CEFR A1 / A2 / B1 CONTENT + STUDIO ENGINE
+  =================================================================== -->
+  <script>
+    /* -------------------------------------------------------------------
+       1. INLINE SVG ICON HELPERS
+    ------------------------------------------------------------------- */
+    const ICONS = {
+      sun: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+      moon: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+      volume: '<svg class="icon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+      reset: '<svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+      download: '<svg class="icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>'
+    };
+
+    /* -------------------------------------------------------------------
+       2. DATA BUILDERS & COMPLETE BUILT-IN CEFR A1 / A2 / B1 SET
+          Preserves 100% of all 72 Swap Sentences + 24 Patterns (72 Examples)
+    ------------------------------------------------------------------- */
+    const s = (topic, segments) => ({ topic, segments });
+    const p = (options, color) => ({ options, color });
+    const pat = (title, blocks, examples) => ({
+      title,
+      blocks: blocks.map(([label, color]) => ({ label, color })),
+      examples: examples.map(([emoji, prompt, parts]) => ({
+        emoji,
+        prompt,
+        parts: parts.map(([text, color]) => ({ text, color }))
+      }))
+    });
+
+    const DEFAULT_SET = {
+      id: 'default-cefr-core',
+      title: 'Default CEFR Core: A1 · A2 · B1 (24 each)',
+      builtIn: true,
+      levels: {
+        /* ===================== A1 ===================== */
+        A1: {
+          swap: [
+            s('Greetings', [p(['Hi', 'Hello', 'Good morning'], 'terracotta'), ', ', p(['my name is', "I'm", 'you can call me'], 'teal'), ' Sam.']),
+            s('Introductions', [p(['Nice to meet you', 'Pleased to meet you', 'Good to meet you'], 'indigo'), '! Where ', p(['are you from', 'do you come from', 'do you live'], 'sage'), '?']),
+            s('Origin', ['I ', p(['am from', 'come from', 'live in'], 'teal'), ' ', p(['a small town', 'a big city', 'the countryside'], 'ochre'), '.']),
+            s('Daily Routine', ['I ', p(['wake up', 'get up', 'start my day'], 'terracotta'), ' at ', p(['seven o’clock', '7:00 a.m.', 'seven in the morning'], 'indigo'), '.']),
+            s('Telling Time', [p(['What time is it', 'Do you have the time', 'Can you tell me the time'], 'plum'), ' ', p(['right now', 'now', 'please'], 'ochre'), '?']),
+            s('Likes & Dislikes', ['I ', p(['really like', 'love', 'enjoy'], 'sage'), ' ', p(['listening to music', 'playing music', 'hearing good songs'], 'teal'), '.']),
+            s('Food & Ordering', [p(["I'd like", 'Can I have', 'I want'], 'terracotta'), ' ', p(['a cup of tea', 'a hot tea', 'some tea'], 'ochre'), ', please.']),
+            s('Family', ['I have ', p(['a big family', 'a large family', 'many people in my family'], 'indigo'), ' and ', p(['two sisters', 'an older sister and a younger sister', 'two siblings'], 'plum'), '.']),
+            s('Weather', ['It is ', p(['very sunny', 'bright and warm', 'a lovely sunny day'], 'ochre'), ' ', p(['today', 'outside', 'right now'], 'teal'), '.']),
+            s('Shopping & Prices', [p(['How much is', 'What is the price of', 'How much does it cost for'], 'terracotta'), ' ', p(['this shirt', 'this blue shirt', 'that one'], 'indigo'), '?']),
+            s('Abilities', ['My brother ', p(['can', 'is able to', 'knows how to'], 'sage'), ' ', p(['swim very well', 'swim fast', 'swim easily'], 'teal'), '.']),
+            s('Feelings', ['Today I ', p(['feel very happy', 'am really glad', 'am in a good mood'], 'ochre'), ' because it is ', p(['Friday', 'the weekend soon', 'my birthday'], 'plum'), '.']),
+            s('Transport', ['I ', p(['go to work', 'travel to work', 'get to work'], 'teal'), ' ', p(['by bus', 'on the bus', 'by public bus'], 'terracotta'), '.']),
+            s('Home & Rooms', ['Our apartment ', p(['has', 'is equipped with', 'comes with'], 'indigo'), ' ', p(['a bright kitchen', 'a nice kitchen', 'a sunny kitchen'], 'sage'), '.']),
+            s('Clothes', ['She is ', p(['wearing', 'dressed in', 'has on'], 'plum'), ' ', p(['a warm coat', 'a thick jacket', 'a winter coat'], 'terracotta'), '.']),
+            s('Weekend Plans', ['On Sunday, I ', p(['want to', 'plan to', 'am going to'], 'teal'), ' ', p(['visit my grandparents', 'see my family', 'go to my grandma’s house'], 'ochre'), '.']),
+            s('Classroom Requests', [p(['Can you repeat that', 'Could you say that again', 'Please say that again'], 'indigo'), ', ', p(['slowly', 'one more time', 'please'], 'sage'), '?']),
+            s('Hobbies', ['In my free time, I ', p(['like to read', 'enjoy reading', 'love reading'], 'plum'), ' ', p(['short stories', 'good books', 'comic books'], 'terracotta'), '.']),
+            s('Frequency', ['We ', p(['always', 'every day', 'usually'], 'ochre'), ' ', p(['eat dinner', 'have dinner', 'have our evening meal'], 'teal'), ' together.']),
+            s('Health & Tiredness', ['I ', p(['am very tired', 'feel exhausted', 'need some rest'], 'terracotta'), ' so I am going ', p(['to bed early', 'to sleep now', 'to rest'], 'indigo'), '.']),
+            s('Directions', [p(['Excuse me', 'Pardon me', 'Sorry to bother you'], 'sage'), ', where is ', p(['the train station', 'the nearest station', 'the bus stop'], 'plum'), '?']),
+            s('Age & Birthdays', ['My ', p(['birthday is', 'special day is', 'party is'], 'ochre'), ' ', p(['in October', 'next month', 'on the tenth'], 'terracotta'), '.']),
+            s('Pets', ['We have ', p(['a friendly dog', 'a cute puppy', 'a sweet little dog'], 'teal'), ' ', p(['at home', 'in our house', 'who lives with us'], 'sage'), '.']),
+            s('Saying Goodbye', [p(['See you later', 'Goodbye', 'Bye for now'], 'indigo'), '! ', p(['Have a nice day', 'Take care', 'See you tomorrow'], 'ochre'), '!'])
+          ],
+          patterns: [
+            pat('Describing People & Jobs', [['Subject', 'terracotta'], ['am / is / are', 'teal'], ['Adjective / Job', 'ochre']], [
+              ['👩‍🏫', 'My sister + teacher', [['My sister', 'terracotta'], ['is', 'teal'], ['a friendly teacher.', 'ochre']]],
+              ['😊', 'I + happy today', [['I', 'terracotta'], ['am', 'teal'], ['very happy today.', 'ochre']]],
+              ['👨‍🍳', 'They + great cooks', [['They', 'terracotta'], ['are', 'teal'], ['great cooks.', 'ochre']]]
+            ]),
+            pat('Expressing Likes & Loves', [['Subject', 'indigo'], ['like / love', 'terracotta'], ['Noun / Verb-ing', 'sage']], [
+              ['🍕', 'I + love + pizza', [['I', 'indigo'], ['love', 'terracotta'], ['hot pizza.', 'sage']]],
+              ['🎵', 'She + likes + singing', [['She', 'indigo'], ['likes', 'terracotta'], ['singing pop songs.', 'sage']]],
+              ['⚽', 'We + like + football', [['We', 'indigo'], ['like', 'terracotta'], ['playing football.', 'sage']]]
+            ]),
+            pat('Expressing Ability', [['Subject', 'teal'], ["can / can't", 'plum'], ['Base Verb', 'terracotta'], ['Object / Detail', 'ochre']], [
+              ['🎸', 'He + can + play guitar', [['He', 'teal'], ['can', 'plum'], ['play', 'terracotta'], ['the guitar.', 'ochre']]],
+              ['🏊', 'I + can’t + swim fast', [['I', 'teal'], ["can't", 'plum'], ['swim', 'terracotta'], ['very fast.', 'ochre']]],
+              ['🗣️', 'They + can + speak English', [['They', 'teal'], ['can', 'plum'], ['speak', 'terracotta'], ['two languages.', 'ochre']]]
+            ]),
+            pat('Describing Places', [['There is / There are', 'indigo'], ['Noun', 'ochre'], ['Place', 'sage']], [
+              ['☕', 'a cozy café + near here', [['There is', 'indigo'], ['a cozy café', 'ochre'], ['near my school.', 'sage']]],
+              ['🌳', 'many trees + in the park', [['There are', 'indigo'], ['many tall trees', 'ochre'], ['in the park.', 'sage']]],
+              ['📚', 'three books + on the desk', [['There are', 'indigo'], ['three books', 'ochre'], ['on the desk.', 'sage']]]
+            ]),
+            pat('Daily Habits & Frequency', [['Subject', 'terracotta'], ['always / usually / never', 'plum'], ['Verb', 'teal'], ['Time', 'ochre']], [
+              ['☕', 'I + always + drink coffee', [['I', 'terracotta'], ['always', 'plum'], ['drink coffee', 'teal'], ['in the morning.', 'ochre']]],
+              ['🚌', 'He + usually + takes the bus', [['He', 'terracotta'], ['usually', 'plum'], ['takes the bus', 'teal'], ['at eight.', 'ochre']]],
+              ['🌙', 'We + never + watch TV', [['We', 'terracotta'], ['never', 'plum'], ['watch TV', 'teal'], ['late at night.', 'ochre']]]
+            ]),
+            pat('Polite Ordering & Wishes', [["I'd like", 'teal'], ['Noun / to + Verb', 'terracotta'], ['Polite Ending', 'sage']], [
+              ['🥤', 'an orange juice + please', [["I'd like", 'teal'], ['an orange juice,', 'terracotta'], ['please.', 'sage']]],
+              ['🪑', 'to sit + near the window', [["I'd like", 'teal'], ['to sit by the window,', 'terracotta'], ['thank you.', 'sage']]],
+              ['🍰', 'a slice of cake + please', [["I'd like", 'teal'], ['a slice of chocolate cake,', 'terracotta'], ['please.', 'sage']]]
+            ]),
+            pat('Asking Simple Questions', [['Do / Does', 'plum'], ['Subject', 'indigo'], ['Base Verb', 'terracotta'], ['Object?', 'ochre']], [
+              ['🐶', 'you + like + dogs?', [['Do', 'plum'], ['you', 'indigo'], ['like', 'terracotta'], ['dogs?', 'ochre']]],
+              ['🎹', 'she + play + the piano?', [['Does', 'plum'], ['she', 'indigo'], ['play', 'terracotta'], ['the piano?', 'ochre']]],
+              ['🏡', 'they + live + near here?', [['Do', 'plum'], ['they', 'indigo'], ['live', 'terracotta'], ['near here?', 'ochre']]]
+            ]),
+            pat('Actions Happening Now', [['Subject', 'sage'], ['am / is / are', 'teal'], ['Verb-ing', 'terracotta'], ['Right Now', 'indigo']], [
+              ['📖', 'I + am + reading', [['I', 'sage'], ['am', 'teal'], ['reading a book', 'terracotta'], ['right now.', 'indigo']]],
+              ['🍳', 'Mom + is + cooking', [['Mom', 'sage'], ['is', 'teal'], ['cooking dinner', 'terracotta'], ['at the moment.', 'indigo']]],
+              ['🌧️', 'It + is + raining', [['It', 'sage'], ['is', 'teal'], ['raining heavily', 'terracotta'], ['outside now.', 'indigo']]]
+            ])
+          ]
+        },
+
+        /* ===================== A2 ===================== */
+        A2: {
+          swap: [
+            s('Past Weekend', [p(['Last weekend', 'On Saturday', 'A few days ago'], 'indigo'), ', we ', p(['went to the beach', 'visited the coast', 'spent the day by the sea'], 'teal'), '.']),
+            s('Suggestions', [p(["Why don't we", 'How about we', 'Shall we'], 'terracotta'), ' ', p(['grab a coffee', 'get a cup of coffee', 'stop by a café'], 'ochre'), ' ', p(['after class', 'once class finishes', "when we're done"], 'sage'), '?']),
+            s('Giving Advice', ['You ', p(['should', 'ought to', 'really need to'], 'plum'), ' ', p(['get some rest', 'take a short break', 'relax for a bit'], 'teal'), ' before the exam.']),
+            s('Comparing Places', ['This neighborhood is ', p(['much quieter', 'a lot more peaceful', 'far less noisy'], 'sage'), ' than ', p(['the city center', 'downtown', 'the main street'], 'terracotta'), '.']),
+            s('Travel & Holidays', ['We ', p(['booked a hotel', 'reserved a room', 'found a place to stay'], 'indigo'), ' ', p(['near the airport', 'close to the terminal', 'five minutes from the airport'], 'ochre'), '.']),
+            s('Study Habits', ['I ', p(['usually review', 'often go over', 'always check'], 'teal'), ' my notes ', p(['before going to sleep', 'at bedtime', 'every evening'], 'plum'), '.']),
+            s('Polite Requests', [p(['Could you please', 'Would you mind', 'Can you possibly'], 'terracotta'), ' ', p(['help me carry this', 'give me a hand with this', 'hold this for a second'], 'indigo'), '?']),
+            s('Apologizing', [p(["I'm really sorry", 'Please forgive me', 'I apologize'], 'plum'), ' for ', p(['being late', 'arriving so late', 'keeping you waiting'], 'terracotta'), '.']),
+            s('Agreeing', [p(['I totally agree', "You're completely right", 'That makes sense'], 'sage'), ' — it is ', p(['a great idea', 'a smart plan', 'the best choice'], 'ochre'), '.']),
+            s('Preferences', ['I ', p(['prefer', 'would rather have', 'like'], 'teal'), ' ', p(['staying at home', 'a quiet night in', 'relaxing indoors'], 'indigo'), ' on rainy nights.']),
+            s('Minor Problems', ['My phone ', p(['ran out of battery', 'died', 'lost all its power'], 'terracotta'), ' ', p(['on the way home', 'during the bus ride', 'halfway home'], 'ochre'), '.']),
+            s('Future Plans', ['Next summer, I ', p(['am going to', 'plan to', 'hope to'], 'indigo'), ' ', p(['learn how to drive', 'take driving lessons', 'get my driver’s license'], 'sage'), '.']),
+            s('Health & Remedies', ['If you have ', p(['a sore throat', 'a bad cold', 'a cough'], 'plum'), ', try ', p(['drinking warm honey tea', 'having some hot tea', 'resting your voice'], 'teal'), '.']),
+            s('Asking Favors', [p(['Could you do me a favor', 'Can I ask a quick favor', 'Do you have a moment to help'], 'terracotta'), ' and ', p(['lock the door', 'turn off the lights', 'close the window'], 'ochre'), '?']),
+            s('Shopping & Returns', ['I would like to ', p(['return this jacket', 'exchange this jacket', 'get a refund for this'], 'indigo'), ' because it ', p(["doesn't fit", 'is too small', 'is the wrong size'], 'plum'), '.']),
+            s('Free Time', ['On weekends, I ', p(['hang out with', 'spend time with', 'meet up with'], 'sage'), ' ', p(['my close friends', 'my old classmates', 'my teammates'], 'teal'), '.']),
+            s('Describing People', ['My new coworker is ', p(['very easygoing', 'super friendly', 'really helpful'], 'ochre'), ' and ', p(['easy to talk to', 'fun to work with', 'always polite'], 'indigo'), '.']),
+            s('Weather & Seasons', ['The weather ', p(['gets really chilly', 'becomes quite cold', 'turns freezing'], 'teal'), ' ', p(['in late November', 'during the winter', 'after sunset'], 'terracotta'), '.']),
+            s('Tech Habits', ['I ', p(['spend too much time', 'waste a lot of hours', 'stay way too long'], 'plum'), ' ', p(['checking my phone', 'scrolling online', 'looking at screens'], 'ochre'), '.']),
+            s('Cooking & Food', ['This soup ', p(['tastes delicious', 'is full of flavor', 'smells amazing'], 'sage'), ' — did you ', p(['make it yourself', 'cook it from scratch', 'use fresh herbs'], 'terracotta'), '?']),
+            s('Getting Around', ['It ', p(['takes about twenty minutes', 'is a twenty-minute ride', 'usually takes twenty minutes'], 'indigo'), ' ', p(['to get downtown', 'to reach the station', 'to arrive at work'], 'teal'), '.']),
+            s('Thanking Someone', [p(['Thank you so much', 'I really appreciate it', 'Thanks a million'], 'ochre'), ' for ', p(['helping me out', 'your kind help', 'being there for me'], 'sage'), '.']),
+            s('Movie Opinions', ['That movie was ', p(['really exciting', 'so entertaining', 'worth watching'], 'terracotta'), ', especially ', p(['the ending', 'the final scene', 'the main actor'], 'plum'), '.']),
+            s('Past Experiences', ['Have you ', p(['ever tried', 'ever tasted', 'ever eaten'], 'teal'), ' ', p(['street food in Asia', 'spicy noodles', 'homemade dumplings'], 'ochre'), '?'])
+          ],
+          patterns: [
+            pat('Talking About the Past', [['Subject', 'indigo'], ['Past Simple Verb', 'terracotta'], ['Object', 'ochre'], ['Past Time', 'sage']], [
+              ['🎬', 'We + watched + a comedy', [['We', 'indigo'], ['watched', 'terracotta'], ['a funny movie', 'ochre'], ['last night.', 'sage']]],
+              ['✈️', 'She + visited + Japan', [['She', 'indigo'], ['visited', 'terracotta'], ['Tokyo', 'ochre'], ['two years ago.', 'sage']]],
+              ['🎂', 'I + baked + a cake', [['I', 'indigo'], ['baked', 'terracotta'], ['a birthday cake', 'ochre'], ['yesterday afternoon.', 'sage']]]
+            ]),
+            pat('Future Plans & Intentions', [['Subject', 'teal'], ['am/is/are going to', 'plum'], ['Base Verb', 'terracotta'], ['Future Time', 'ochre']], [
+              ['🏋️', 'I + am going to + join a gym', [['I', 'teal'], ['am going to', 'plum'], ['join a gym', 'terracotta'], ['next month.', 'ochre']]],
+              ['🧳', 'They + are going to + travel', [['They', 'teal'], ['are going to', 'plum'], ['travel to Spain', 'terracotta'], ['this summer.', 'ochre']]],
+              ['📞', 'He + is going to + call you', [['He', 'teal'], ['is going to', 'plum'], ['call you back', 'terracotta'], ['tonight.', 'ochre']]]
+            ]),
+            pat('Giving Practical Advice', [['Subject', 'sage'], ["should / shouldn't", 'terracotta'], ['Base Verb', 'indigo'], ['Context', 'ochre']], [
+              ['💧', 'You + should + drink water', [['You', 'sage'], ['should', 'terracotta'], ['drink more water', 'indigo'], ['in hot weather.', 'ochre']]],
+              ['⏰', 'We + shouldn’t + stay up late', [['We', 'sage'], ["shouldn't", 'terracotta'], ['stay up late', 'indigo'], ['before a big day.', 'ochre']]],
+              ['🧥', 'He + should + bring a jacket', [['He', 'sage'], ['should', 'terracotta'], ['bring a warm jacket', 'indigo'], ['for the trip.', 'ochre']]]
+            ]),
+            pat('Comparing Two Things', [['Thing A', 'terracotta'], ['is / are', 'teal'], ['Comparative Adj', 'plum'], ['than Thing B', 'ochre']], [
+              ['🚆', 'Trains + are + faster', [['Trains', 'terracotta'], ['are', 'teal'], ['faster and smoother', 'plum'], ['than buses.', 'ochre']]],
+              ['📱', 'This phone + is + cheaper', [['This phone', 'terracotta'], ['is', 'teal'], ['much cheaper', 'plum'], ['than the new model.', 'ochre']]],
+              ['☀️', 'Summer + is + warmer', [['Summer', 'terracotta'], ['is', 'teal'], ['warmer', 'plum'], ['than spring.', 'ochre']]]
+            ]),
+            pat('Asking About Life Experiences', [['Have / Has', 'plum'], ['Subject', 'indigo'], ['ever + Past Participle', 'terracotta'], ['Experience?', 'sage']], [
+              ['🍣', 'you + ever eaten + sushi?', [['Have', 'plum'], ['you', 'indigo'], ['ever eaten', 'terracotta'], ['fresh sushi?', 'sage']]],
+              ['🏔️', 'she + ever climbed + a mountain?', [['Has', 'plum'], ['she', 'indigo'], ['ever climbed', 'terracotta'], ['a high mountain?', 'sage']]],
+              ['🎤', 'they + ever been + to a concert?', [['Have', 'plum'], ['they', 'indigo'], ['ever been', 'terracotta'], ['to a live concert?', 'sage']]]
+            ]),
+            pat('Interrupted Past Actions', [['Subject', 'teal'], ['was/were + Verb-ing', 'indigo'], ['when', 'ochre'], ['Past Simple', 'terracotta']], [
+              ['📱', 'I + was cooking + phone rang', [['I', 'teal'], ['was cooking dinner', 'indigo'], ['when', 'ochre'], ['my phone rang.', 'terracotta']]],
+              ['🌧️', 'We + were walking + started to rain', [['We', 'teal'], ['were walking home', 'indigo'], ['when', 'ochre'], ['it started to rain.', 'terracotta']]],
+              ['💡', 'She + was studying + lights went out', [['She', 'teal'], ['was studying', 'indigo'], ['when', 'ochre'], ['the lights went out.', 'terracotta']]]
+            ]),
+            pat('Real Future Conditions (1st Cond.)', [['If', 'plum'], ['Present Simple,', 'teal'], ['Subject + will', 'terracotta'], ['Base Verb', 'sage']], [
+              ['☔', 'it rains + we will stay home', [['If', 'plum'], ['it rains tomorrow,', 'teal'], ['we will', 'terracotta'], ['stay indoors.', 'sage']]],
+              ['📚', 'you study hard + you will pass', [['If', 'plum'], ['you study hard,', 'teal'], ['you will', 'terracotta'], ['pass the test.', 'sage']]],
+              ['🚌', 'we hurry + we will catch the bus', [['If', 'plum'], ['we hurry up,', 'teal'], ['we will', 'terracotta'], ['catch the early bus.', 'sage']]]
+            ]),
+            pat('Making Friendly Suggestions', [["Why don't we / Let's", 'terracotta'], ['Base Verb', 'teal'], ['Activity', 'indigo'], ['Time?', 'ochre']], [
+              ['🍜', "Why don't we + try + new place", [["Why don't we", 'terracotta'], ['try', 'teal'], ['that new noodle shop', 'indigo'], ['for lunch?', 'ochre']]],
+              ['🚴', "Let's + go + cycling", [["Let's", 'terracotta'], ['go', 'teal'], ['cycling in the park', 'indigo'], ['this Saturday.', 'ochre']]],
+              ['🎥', "Why don't we + watch + a film", [["Why don't we", 'terracotta'], ['watch', 'teal'], ['a documentary', 'indigo'], ['tonight?', 'ochre']]]
+            ])
+          ]
+        },
+
+        /* ===================== B1 ===================== */
+        B1: {
+          swap: [
+            s('Nuanced Opinions', [p(['In my view', 'From my perspective', 'As I see it'], 'indigo'), ', ', p(['working remotely', 'working from home', 'telecommuting'], 'teal'), ' ', p(['significantly affects', 'has a huge impact on', 'makes a big difference to'], 'terracotta'), ' work-life balance.']),
+            s('Contrasting Ideas', [p(['Even though', 'Although', 'Despite the fact that'], 'plum'), ' the project was ', p(['challenging', 'demanding', 'quite tough'], 'ochre'), ', we finished on schedule.']),
+            s('Cause & Effect', ['Due to ', p(['heavy traffic', 'road construction', 'severe congestion'], 'terracotta'), ', the meeting ', p(['was delayed', 'got pushed back', 'started late'], 'indigo'), ' by half an hour.']),
+            s('Hypotheticals', [p(['If I had the chance', 'Given the opportunity', 'If it were up to me'], 'teal'), ', I would ', p(['move abroad', 'live in another country', 'relocate overseas'], 'sage'), ' for a year.']),
+            s('Recommendations', ['I ', p(['strongly recommend', 'would definitely suggest', 'highly advise'], 'ochre'), ' ', p(['booking in advance', 'making a reservation early', 'securing tickets ahead of time'], 'terracotta'), '.']),
+            s('Workplace Communication', [p(['Just to clarify', 'To make sure we are on the same page', 'To be completely clear'], 'indigo'), ', the final deadline ', p(['has been moved to', 'is now set for', 'falls on'], 'plum'), ' Friday.']),
+            s('Compromising', [p(['How about we meet halfway', 'Can we find a middle ground', 'Let’s reach a compromise'], 'sage'), ' and ', p(['split the cost', 'share the expenses', 'divide the bill'], 'teal'), '?']),
+            s('Expressing Regret', ['I ', p(['really wish I had', 'regret not having', 'should have'], 'plum'), ' ', p(['started earlier', 'begun sooner', 'prepared ahead of time'], 'terracotta'), ' for the presentation.']),
+            s('Reporting Information', [p(['According to the report', 'Based on recent data', 'As the study shows'], 'teal'), ', ', p(['public transport use', 'commuting by train', 'daily ridership'], 'indigo'), ' has risen steadily.']),
+            s('Describing Trends', ['Over the past decade, ', p(['online shopping', 'e-commerce', 'buying goods online'], 'ochre'), ' has ', p(['grown dramatically', 'increased sharply', 'become far more popular'], 'sage'), '.']),
+            s('Problem-Solving', ['We need to ', p(['figure out', 'come up with', 'find'], 'terracotta'), ' ', p(['a practical solution', 'a workable fix', 'a better approach'], 'indigo'), ' before Monday.']),
+            s('Adding Emphasis', [p(['What matters most', 'The key thing', 'The most important point'], 'plum'), ' is that everyone ', p(['feels heard', 'has a voice', 'can share their ideas'], 'teal'), '.']),
+            s('Hedging & Softening', ['It ', p(['seems to me that', 'tends to be the case that', 'could be argued that'], 'indigo'), ' this plan is ', p(['a bit too ambitious', 'slightly unrealistic', 'somewhat risky'], 'ochre'), '.']),
+            s('Narrative Transitions', [p(['All of a sudden', 'Out of nowhere', 'Without any warning'], 'terracotta'), ', the power ', p(['went out', 'shut off completely', 'cut out'], 'plum'), ' across the street.']),
+            s('Ambitions & Goals', ['My ', p(['long-term goal', 'main ambition', 'ultimate aim'], 'sage'), ' is to ', p(['run my own business', 'launch a startup', 'become self-employed'], 'teal'), '.']),
+            s('Surprise & Skepticism', [p(['To be honest', 'Honestly', 'Frankly'], 'ochre'), ', I find it ', p(['hard to believe', 'quite surprising', 'a little doubtful'], 'terracotta'), ' that it finished so fast.']),
+            s('Diplomatic Requests', [p(['Would you happen to know', 'Do you by any chance know', 'Could you possibly tell me'], 'indigo'), ' when ', p(['the results come out', 'the scores will be posted', 'we get feedback'], 'sage'), '?']),
+            s('Past Habits', ['When I was younger, I ', p(['used to spend', 'would often spend', 'regularly spent'], 'teal'), ' hours ', p(['sketching cartoons', 'drawing in my notebook', 'making comic strips'], 'ochre'), '.']),
+            s('Pros & Cons', [p(['On the one hand', 'To its credit', 'One clear advantage is that'], 'sage'), ', the apartment is affordable; ', p(['on the other hand', 'however', 'that said'], 'plum'), ', it is far from work.']),
+            s('Summarizing', [p(['To sum up', 'In short', 'All in all'], 'indigo'), ', the workshop ', p(['exceeded our expectations', 'turned out really well', 'was a great success'], 'terracotta'), '.']),
+            s('Certainty & Doubt', ['She ', p(['must have forgotten', 'probably forgot', 'might have missed'], 'plum'), ' the message because her phone ', p(['has been off', 'was on silent', 'had no signal'], 'teal'), '.']),
+            s('Tactful Disagreement', [p(['I see your point', 'I understand where you’re coming from', 'That’s a fair point'], 'sage'), ', ', p(['yet I still think', 'but I’m not sure', 'however I feel'], 'terracotta'), ' we need more time.']),
+            s('Memorable Experiences', ['Visiting the mountains was ', p(['an unforgettable experience', 'a once-in-a-lifetime trip', 'the highlight of my year'], 'ochre'), ' that I ', p(['will always treasure', 'will never forget', 'still think about'], 'indigo'), '.']),
+            s('Constructive Feedback', ['Your draft is ', p(['well structured', 'clearly organized', 'easy to follow'], 'teal'), ', though you could ', p(['tighten the conclusion', 'make the ending stronger', 'shorten the final paragraph'], 'plum'), '.'])
+          ],
+          patterns: [
+            pat('Concession & Contrast', [['Although / Even though', 'plum'], ['Clause A,', 'teal'], ['Contrasting Clause B', 'terracotta']], [
+              ['🌧️', 'it rained + we enjoyed the hike', [['Although', 'plum'], ['it rained all morning,', 'teal'], ['we still enjoyed the hike.', 'terracotta']]],
+              ['😴', 'she was tired + she finished', [['Even though', 'plum'], ['she was exhausted,', 'teal'], ['she finished the report on time.', 'terracotta']]],
+              ['💸', 'the café is pricey + always full', [['Although', 'plum'], ['that café is quite pricey,', 'teal'], ['it is always packed.', 'terracotta']]]
+            ]),
+            pat('Past Habits vs. Present', [['Subject', 'indigo'], ['used to', 'ochre'], ['Base Verb,', 'teal'], ['but now + Present', 'sage']], [
+              ['☕', 'I + drink 4 coffees + now tea', [['I', 'indigo'], ['used to', 'ochre'], ['drink four coffees a day,', 'teal'], ['but now I prefer green tea.', 'sage']]],
+              ['🏘️', 'We + live in a village + now city', [['We', 'indigo'], ['used to', 'ochre'], ['live in a quiet village,', 'teal'], ['but now we live downtown.', 'sage']]],
+              ['🎸', 'He + play in a band + now teaches', [['He', 'indigo'], ['used to', 'ochre'], ['play in a rock band,', 'teal'], ['but now he teaches music.', 'sage']]]
+            ]),
+            pat('Imaginary Situations (2nd Cond.)', [['If', 'plum'], ['Past Simple,', 'indigo'], ['Subject + would', 'terracotta'], ['Base Verb', 'sage']], [
+              ['🌍', 'I spoke 5 languages + travel the world', [['If', 'plum'], ['I spoke five languages,', 'indigo'], ['I would', 'terracotta'], ['work as a travel guide.', 'sage']]],
+              ['⏳', 'we had more time + visit the museum', [['If', 'plum'], ['we had more time,', 'indigo'], ['we would', 'terracotta'], ['explore the art museum.', 'sage']]],
+              ['🏡', 'she lived closer + see her often', [['If', 'plum'], ['she lived closer,', 'indigo'], ['we would', 'terracotta'], ['meet for dinner every week.', 'sage']]]
+            ]),
+            pat('Ongoing Duration (Present Perfect Cont.)', [['Subject', 'teal'], ['have/has been + Verb-ing', 'terracotta'], ['for / since', 'plum'], ['Duration / Start', 'ochre']], [
+              ['📚', 'I + studying English + for 3 years', [['I', 'teal'], ['have been studying English', 'terracotta'], ['for', 'plum'], ['three years.', 'ochre']]],
+              ['🏢', 'She + working here + since 2022', [['She', 'teal'], ['has been working here', 'terracotta'], ['since', 'plum'], ['2022.', 'ochre']]],
+              ['🌧️', 'It + raining + since early morning', [['It', 'teal'], ['has been raining', 'terracotta'], ['since', 'plum'], ['early this morning.', 'ochre']]]
+            ]),
+            pat('Defining Relative Clauses', [['Noun', 'indigo'], ['who / which / that + Clause', 'sage'], ['Main Predicate', 'terracotta']], [
+              ['👩‍⚕️', 'The doctor + who treated me + was kind', [['The doctor', 'indigo'], ['who treated me', 'sage'], ['was incredibly patient.', 'terracotta']]],
+              ['📖', 'The book + that you lent me + is great', [['The book', 'indigo'], ['that you lent me', 'sage'], ['is impossible to put down.', 'terracotta']]],
+              ['🏙️', 'The town + which sits by the lake + is peaceful', [['The town', 'indigo'], ['which sits by the lake', 'sage'], ['attracts many artists.', 'terracotta']]]
+            ]),
+            pat('Passive Voice Focus', [['Object', 'ochre'], ['is / was + Past Participle', 'plum'], ['Context / Agent', 'teal']], [
+              ['🌉', 'This bridge + was built + in 1937', [['This bridge', 'ochre'], ['was built', 'plum'], ['by local engineers in 1937.', 'teal']]],
+              ['☕', 'Fresh coffee + is roasted + every morning', [['Fresh coffee', 'ochre'], ['is roasted', 'plum'], ['here every single morning.', 'teal']]],
+              ['📦', 'The package + was delivered + before noon', [['The package', 'ochre'], ['was delivered', 'plum'], ['to the front desk before noon.', 'teal']]]
+            ]),
+            pat('Modals of Deduction', [['Subject', 'indigo'], ["must / might / can't", 'terracotta'], ['be + Adj / Verb-ing', 'teal'], ['Reason', 'ochre']], [
+              ['💡', 'They + must + be home + lights on', [['They', 'indigo'], ['must', 'terracotta'], ['be at home', 'teal'], ['because the lights are on.', 'ochre']]],
+              ['🚗', 'He + might + be stuck + in traffic', [['He', 'indigo'], ['might', 'terracotta'], ['be stuck', 'teal'], ['in evening traffic.', 'ochre']]],
+              ['🔑', 'That + can’t + be right + wrong key', [['That', 'indigo'], ["can't", 'terracotta'], ['be the right key', 'teal'], ['because it doesn’t turn.', 'ochre']]]
+            ]),
+            pat('Prepositional Contrast', [['Despite / In spite of', 'plum'], ['Noun / Verb-ing,', 'ochre'], ['Main Clause', 'sage']], [
+              ['❄️', 'the freezing weather + crowd stayed', [['Despite', 'plum'], ['the freezing weather,', 'ochre'], ['the crowd stayed until the end.', 'sage']]],
+              ['⏰', 'leaving early + missed the train', [['In spite of', 'plum'], ['leaving twenty minutes early,', 'ochre'], ['we still missed the train.', 'sage']]],
+              ['🎯', 'a few setbacks + team succeeded', [['Despite', 'plum'], ['a few early setbacks,', 'ochre'], ['the team delivered a strong result.', 'sage']]]
+            ])
+          ]
+        }
+      }
+    };
+
+    /* -------------------------------------------------------------------
+       3. SELF-CONTAINED GEMINI PROMPT TEMPLATE
+    ------------------------------------------------------------------- */
+    const GEMINI_PROMPT = `You are an expert EFL curriculum designer specializing in CEFR levels A1, A2, and B1.
+Generate a complete JSON Question Set for an interactive classroom teaching web app on the theme/unit: [INSERT LESSON TOPIC OR THEME HERE]
+
+REQUIREMENTS:
+1. Cover ALL THREE levels: "A1", "A2", and "B1".
+2. For EACH level, provide:
+   - "swap": EXACTLY 24 distinct sentences. Each sentence has a "topic" string and a "segments" array mixing static strings with 1 to 3 clickable phrase objects: { "options": ["expr 1", "expr 2", "expr 3"], "color": "terracotta" }. Every slot must contain 3 to 4 genuine alternate expressions of the exact same concept appropriate to that CEFR level.
+   - "patterns": EXACTLY 8 distinct grammar patterns, each with EXACTLY 3 revealable example sentences (= 24 sentences per level). Each pattern has "title", "blocks" (array of { "label", "color" }), and "examples" (array of { "emoji", "prompt", "parts": [{ "text", "color" }] }). The colors of "parts" MUST match the colors of "blocks".
+3. Allowed colors ONLY: "terracotta", "teal", "sage", "indigo", "ochre", "plum".
+4. Return ONLY valid raw JSON (no markdown code fences, no commentary).
+
+EXACT JSON SCHEMA:
+{
+  "id": "custom-[topic-slug]",
+  "title": "Unit Title: [INSERT TOPIC] (A1–B1)",
+  "levels": {
+    "A1": {
+      "swap": [
+        {
+          "topic": "Greetings",
+          "segments": [
+            { "options": ["Hi", "Hello", "Good morning"], "color": "terracotta" },
+            ", ",
+            { "options": ["my name is", "I'm", "you can call me"], "color": "teal" },
+            " Sam."
+          ]
+        }
+      ],
+      "patterns": [
+        {
+          "title": "Expressing Ability",
+          "blocks": [
+            { "label": "Subject", "color": "teal" },
+            { "label": "can / can't", "color": "plum" },
+            { "label": "Base Verb", "color": "terracotta" },
+            { "label": "Detail", "color": "ochre" }
+          ],
+          "examples": [
+            {
+              "emoji": "🎸",
+              "prompt": "He + can + play guitar",
+              "parts": [
+                { "text": "He", "color": "teal" },
+                { "text": "can", "color": "plum" },
+                { "text": "play", "color": "terracotta" },
+                { "text": "the guitar.", "color": "ochre" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "A2": { "swap": [], "patterns": [] },
+    "B1": { "swap": [], "patterns": [] }
+  }
+}`;
+
+    /* -------------------------------------------------------------------
+       4. APPLICATION STATE & PERSISTENCE
+    ------------------------------------------------------------------- */
+    const STORAGE_SETS = 'cefr_efl_custom_sets_v2';
+    const STORAGE_PREFS = 'cefr_efl_prefs_v2';
+
+    let customSets = [];
+    let activeSetId = DEFAULT_SET.id;
+    let currentMode = 'swap'; // 'swap' | 'pattern'
+    let currentLevel = 'A1';  // 'A1' | 'A2' | 'B1'
+    let swapIdx = 0;
+    let patternIdx = 0;
+
+    let swapChoices = {};
+    let showVariations = false; // Default collapsed for clean projector focus
+    let revealedSet = new Set();
+
+    // Separated hover-preview and click-pinned highlight states for Activity 2
+    let pinnedHighlightColor = null;
+    let hoverHighlightColor = null;
+
+    let isCoachUnlocked = false;
+    let currentCoachTab = 'sets';
+
+    let prefs = {
+      fontScale: '1',
+      audioEnabled: true,
+      speechSpeed: 'auto',
+      darkMode: true // Studio Dark default
+    };
+
+    function init() {
+      loadStorage();
+      applyPrefs();
+      document.getElementById('geminiPromptPreview').textContent = GEMINI_PROMPT;
+      renderAll();
+      bindKeyboard();
+    }
+
+    function loadStorage() {
+      try {
+        const sRaw = localStorage.getItem(STORAGE_SETS);
+        if (sRaw) {
+          const parsed = JSON.parse(sRaw);
+          if (Array.isArray(parsed)) customSets = parsed;
+        }
+        const pRaw = localStorage.getItem(STORAGE_PREFS);
+        if (pRaw) {
+          const parsedPrefs = JSON.parse(pRaw);
+          prefs = { ...prefs, ...parsedPrefs };
+          if (typeof parsedPrefs.darkMode !== 'boolean') prefs.darkMode = true;
+        }
+      } catch (e) {
+        console.warn('Storage load error:', e);
+      }
+    }
+
+    function saveCustomSets() {
+      try { localStorage.setItem(STORAGE_SETS, JSON.stringify(customSets)); } catch (e) {}
+    }
+
+    function savePrefs() {
+      try { localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs)); } catch (e) {}
+    }
+
+    function getAllSets() { return [DEFAULT_SET, ...customSets]; }
+    function getActiveSet() { return getAllSets().find(x => x.id === activeSetId) || DEFAULT_SET; }
+    function getLevelData() {
+      const set = getActiveSet();
+      return (set.levels && set.levels[currentLevel]) || DEFAULT_SET.levels[currentLevel];
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    /* -------------------------------------------------------------------
+       5. MODE & LEVEL SWITCHING
+    ------------------------------------------------------------------- */
+    function setMode(mode) {
+      currentMode = mode;
+      pinnedHighlightColor = null;
+      hoverHighlightColor = null;
+      renderAll();
+    }
+
+    function setLevel(lvl) {
+      currentLevel = lvl;
+      swapIdx = 0;
+      patternIdx = 0;
+      revealedSet.clear();
+      pinnedHighlightColor = null;
+      hoverHighlightColor = null;
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById('btnModeSwap').classList.toggle('active', currentMode === 'swap');
+      document.getElementById('btnModePattern').classList.toggle('active', currentMode === 'pattern');
+      ['A1', 'A2', 'B1'].forEach(l => {
+        document.getElementById('btnLvl' + l).classList.toggle('active', currentLevel === l);
+      });
+
+      const isSwap = currentMode === 'swap';
+      document.getElementById('viewSwap').classList.toggle('hidden', !isSwap);
+      document.getElementById('viewPattern').classList.toggle('hidden', isSwap);
+      document.getElementById('swapControls').classList.toggle('hidden', !isSwap);
+      document.getElementById('patternControls').classList.toggle('hidden', isSwap);
+      document.getElementById('prevLabel').textContent = isSwap ? 'Prev' : 'Prev Pattern';
+      document.getElementById('nextLabel').textContent = isSwap ? 'Next' : 'Next Pattern';
+
+      if (isSwap) renderSwap();
+      else renderPattern();
+    }
+
+    /* -------------------------------------------------------------------
+       6. ACTIVITY 1: SWAP PHRASES (IN-PLACE UPDATES + VARIATIONS TRAY)
+    ------------------------------------------------------------------- */
+    function renderSwap() {
+      const list = getLevelData().swap || [];
+      if (!list.length) return;
+      if (swapIdx >= list.length) swapIdx = 0;
+
+      const item = list[swapIdx];
+      document.getElementById('progressText').textContent = `${pad2(swapIdx + 1)} / ${pad2(list.length)}`;
+      document.getElementById('swapCefrBadge').textContent = currentLevel;
+      document.getElementById('swapTopicText').textContent = item.topic;
+
+      const container = document.getElementById('swapSentence');
+      container.innerHTML = '';
+
+      item.segments.forEach((seg, segIdx) => {
+        if (typeof seg === 'string') {
+          container.appendChild(document.createTextNode(seg));
+        } else if (seg && Array.isArray(seg.options)) {
+          const key = `${activeSetId}-${currentLevel}-${swapIdx}-${segIdx}`;
+          if (swapChoices[key] === undefined) swapChoices[key] = 0;
+          const optIdx = swapChoices[key] % seg.options.length;
+
+          // Detect smart punctuation on next static segment
+          const nextSeg = item.segments[segIdx + 1];
+          const tightRight = typeof nextSeg === 'string' && /^[,.\?!;:]/.test(nextSeg);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `swap-pill tone-${seg.color || 'terracotta'}${tightRight ? ' tight-right' : ''}`;
+          btn.dataset.segIdx = segIdx;
+          btn.setAttribute('aria-label', `Swap phrase: ${seg.options[optIdx]}`);
+          btn.onclick = () => cyclePill(segIdx, seg.options.length);
+
+          const txt = document.createElement('span');
+          txt.className = 'swap-pill-text';
+          txt.textContent = seg.options[optIdx];
+          btn.appendChild(txt);
+
+          const track = document.createElement('span');
+          track.className = 'pill-track';
+          track.setAttribute('aria-hidden', 'true');
+          seg.options.forEach((_, dIdx) => {
+            const bar = document.createElement('span');
+            bar.className = 'pill-seg' + (dIdx === optIdx ? ' active' : '');
+            track.appendChild(bar);
+          });
+          btn.appendChild(track);
+
+          container.appendChild(btn);
+        }
+      });
+
+      renderVariationsTray();
+    }
+
+    // In-place DOM update: preserves keyboard focus & prevents sentence layout jump
+    function updatePillInPlace(segIdx, newOptIdx) {
+      const item = (getLevelData().swap || [])[swapIdx];
+      if (!item) return;
+      const seg = item.segments[segIdx];
+      if (!seg || !Array.isArray(seg.options)) return;
+
+      const key = `${activeSetId}-${currentLevel}-${swapIdx}-${segIdx}`;
+      swapChoices[key] = newOptIdx % seg.options.length;
+      const optIdx = swapChoices[key];
+
+      const pill = document.querySelector(`.swap-pill[data-seg-idx="${segIdx}"]`);
+      if (pill) {
+        pill.setAttribute('aria-label', `Swap phrase: ${seg.options[optIdx]}`);
+        const txt = pill.querySelector('.swap-pill-text');
+        if (txt) {
+          txt.textContent = seg.options[optIdx];
+          txt.classList.remove('anim-swap-text');
+          void txt.offsetWidth;
+          txt.classList.add('anim-swap-text');
+        }
+        const bars = pill.querySelectorAll('.pill-seg');
+        bars.forEach((bar, idx) => bar.classList.toggle('active', idx === optIdx));
+      }
+
+      if (showVariations) renderVariationsTray();
+    }
+
+    function cyclePill(segIdx, total) {
+      const key = `${activeSetId}-${currentLevel}-${swapIdx}-${segIdx}`;
+      const nextIdx = ((swapChoices[key] || 0) + 1) % total;
+      updatePillInPlace(segIdx, nextIdx);
+    }
+
+    function shuffleSwap() {
+      const item = (getLevelData().swap || [])[swapIdx];
+      if (!item) return;
+      item.segments.forEach((seg, segIdx) => {
+        if (typeof seg !== 'string' && Array.isArray(seg.options) && seg.options.length > 1) {
+          const key = `${activeSetId}-${currentLevel}-${swapIdx}-${segIdx}`;
+          const cur = swapChoices[key] || 0;
+          let nxt = Math.floor(Math.random() * seg.options.length);
+          if (nxt === cur) nxt = (cur + 1) % seg.options.length;
+          updatePillInPlace(segIdx, nxt);
+        }
+      });
+    }
+
+    function toggleVariations() {
+      showVariations = !showVariations;
+      document.getElementById('btnVariations').classList.toggle('active-toggle', showVariations);
+      renderVariationsTray();
+    }
+
+    function renderVariationsTray() {
+      const tray = document.getElementById('variationsTray');
+      document.getElementById('btnVariations').classList.toggle('active-toggle', showVariations);
+      if (!showVariations) {
+        tray.classList.add('hidden');
+        return;
+      }
+
+      const item = (getLevelData().swap || [])[swapIdx];
+      if (!item) return;
+
+      tray.innerHTML = '';
+      tray.classList.remove('hidden');
+
+      const header = document.createElement('div');
+      header.className = 'variations-header';
+      header.innerHTML = '<span>Compare Options</span><span style="font-weight:500;text-transform:none;letter-spacing:0;">Click any variation to apply</span>';
+      tray.appendChild(header);
+
+      let slotNum = 0;
+      item.segments.forEach((seg, segIdx) => {
+        if (typeof seg !== 'string' && Array.isArray(seg.options)) {
+          slotNum++;
+          const key = `${activeSetId}-${currentLevel}-${swapIdx}-${segIdx}`;
+          const activeOpt = (swapChoices[key] || 0) % seg.options.length;
+
+          const row = document.createElement('div');
+          row.className = 'variation-row';
+
+          const lbl = document.createElement('span');
+          lbl.className = 'variation-slot-label';
+          lbl.textContent = `SLOT ${pad2(slotNum)}`;
+          row.appendChild(lbl);
+
+          seg.options.forEach((opt, optIdx) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'variation-chip' + (optIdx === activeOpt ? ` active tone-${seg.color || 'terracotta'}` : '');
+            chip.textContent = opt;
+            chip.onclick = () => updatePillInPlace(segIdx, optIdx);
+            row.appendChild(chip);
+          });
+
+          tray.appendChild(row);
+        }
+      });
+    }
+
+    function getCurrentSwapText() {
+      const item = (getLevelData().swap || [])[swapIdx];
+      if (!item) return '';
+      return item.segments.map((seg, segIdx) => {
+        if (typeof seg === 'string') return seg;
+        const key = `${activeSetId}-${currentLevel}-${swapIdx}-${segIdx}`;
+        const optIdx = (swapChoices[key] || 0) % seg.options.length;
+        return seg.options[optIdx];
+      }).join('');
+    }
+
+    /* -------------------------------------------------------------------
+       7. ACTIVITY 2: SENTENCE PATTERNS (SEPARATED HOVER & PINNED HIGHLIGHT)
+    ------------------------------------------------------------------- */
+    function getEffectiveHighlight() {
+      return hoverHighlightColor || pinnedHighlightColor;
+    }
+
+    function applyChunkHighlights() {
+      const eff = getEffectiveHighlight();
+      document.querySelectorAll('.chunk-span').forEach(el => {
+        el.classList.remove('focused', 'dimmed');
+        if (eff) {
+          if (el.classList.contains('tone-' + eff)) el.classList.add('focused');
+          else el.classList.add('dimmed');
+        }
+      });
+    }
+
+    function renderPattern() {
+      const list = getLevelData().patterns || [];
+      if (!list.length) return;
+      if (patternIdx >= list.length) patternIdx = 0;
+
+      const totalSentences = list.reduce((acc, item) => acc + (item.examples ? item.examples.length : 0), 0);
+      const item = list[patternIdx];
+
+      document.getElementById('progressText').textContent = `P${pad2(patternIdx + 1)} / ${pad2(list.length)} · ${totalSentences}`;
+      document.getElementById('patternTitleRow').innerHTML =
+        `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="topic-cefr">${currentLevel}</span>
+          <span style="color:var(--text-main);font-weight:700;">${escapeHtml(item.title)}</span>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:0.76rem;color:var(--text-dim);">PATTERN ${pad2(patternIdx + 1)} OF ${pad2(list.length)}</span>`;
+
+      const blocksWrap = document.getElementById('patternBlocks');
+      blocksWrap.innerHTML = '';
+      item.blocks.forEach((blk, idx) => {
+        if (idx > 0) {
+          const plus = document.createElement('span');
+          plus.className = 'pattern-plus';
+          plus.textContent = '+';
+          blocksWrap.appendChild(plus);
+        }
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `pattern-block tone-${blk.color}` + (pinnedHighlightColor === blk.color ? ' pinned' : '');
+        b.textContent = blk.label;
+        b.onmouseenter = () => {
+          hoverHighlightColor = blk.color;
+          applyChunkHighlights();
+        };
+        b.onmouseleave = () => {
+          hoverHighlightColor = null;
+          applyChunkHighlights();
+        };
+        b.onclick = () => {
+          pinnedHighlightColor = pinnedHighlightColor === blk.color ? null : blk.color;
+          renderPattern();
+        };
+        blocksWrap.appendChild(b);
+      });
+
+      const stack = document.getElementById('examplesStack');
+      stack.innerHTML = '';
+
+      item.examples.forEach((ex, idx) => {
+        const isRevealed = revealedSet.has(idx);
+        const card = document.createElement('div');
+        card.className = 'example-card' + (isRevealed ? ' anim-reveal' : ' hidden-state');
+
+        if (!isRevealed) {
+          card.onclick = () => {
+            revealedSet.add(idx);
+            renderPattern();
+          };
+          card.innerHTML = `
+            <div class="example-left">
+              <span class="example-num">${pad2(idx + 1)}</span>
+              <span class="example-prompt-text">${escapeHtml(ex.prompt || 'Try building a sentence...')}</span>
+            </div>
+            <span class="tap-badge">Click to reveal</span>
+          `;
+        } else {
+          const left = document.createElement('div');
+          left.className = 'example-left';
+
+          const num = document.createElement('span');
+          num.className = 'example-num';
+          num.textContent = pad2(idx + 1);
+          left.appendChild(num);
+
+          const sent = document.createElement('div');
+          sent.className = 'example-sentence';
+          const eff = getEffectiveHighlight();
+          ex.parts.forEach(part => {
+            const sp = document.createElement('span');
+            sp.className = `chunk-span tone-${part.color}`;
+            if (eff) {
+              sp.classList.add(eff === part.color ? 'focused' : 'dimmed');
+            }
+            sp.textContent = part.text;
+            sent.appendChild(sp);
+          });
+          left.appendChild(sent);
+          card.appendChild(left);
+
+          const actions = document.createElement('div');
+          actions.className = 'example-actions';
+
+          if (prefs.audioEnabled) {
+            const speakBtn = document.createElement('button');
+            speakBtn.type = 'button';
+            speakBtn.className = 'mini-action-btn';
+            speakBtn.title = 'Listen';
+            speakBtn.setAttribute('aria-label', 'Listen');
+            speakBtn.innerHTML = ICONS.volume;
+            speakBtn.onclick = (e) => {
+              e.stopPropagation();
+              speakText(ex.parts.map(pt => pt.text).join(' '));
+            };
+            actions.appendChild(speakBtn);
+          }
+
+          const hideBtn = document.createElement('button');
+          hideBtn.type = 'button';
+          hideBtn.className = 'mini-action-btn';
+          hideBtn.title = 'Hide sentence';
+          hideBtn.setAttribute('aria-label', 'Hide sentence');
+          hideBtn.innerHTML = ICONS.reset;
+          hideBtn.onclick = (e) => {
+            e.stopPropagation();
+            revealedSet.delete(idx);
+            renderPattern();
+          };
+          actions.appendChild(hideBtn);
+
+          card.appendChild(actions);
+        }
+
+        stack.appendChild(card);
+      });
+
+      const allRevealed = item.examples.length > 0 && revealedSet.size >= item.examples.length;
+      document.getElementById('btnToggleRevealAll').textContent = allRevealed ? 'Hide All' : 'Reveal All';
+    }
+
+    function revealNextExample() {
+      const item = (getLevelData().patterns || [])[patternIdx];
+      if (!item) return;
+      for (let i = 0; i < item.examples.length; i++) {
+        if (!revealedSet.has(i)) {
+          revealedSet.add(i);
+          renderPattern();
+          return;
+        }
+      }
+    }
+
+    function toggleRevealAll() {
+      const item = (getLevelData().patterns || [])[patternIdx];
+      if (!item) return;
+      if (revealedSet.size >= item.examples.length) {
+        revealedSet.clear();
+      } else {
+        item.examples.forEach((_, i) => revealedSet.add(i));
+      }
+      renderPattern();
+    }
+
+    /* -------------------------------------------------------------------
+       8. NAVIGATION, QUICK JUMP & KEYBOARD SHORTCUTS
+    ------------------------------------------------------------------- */
+    function nextItem() {
+      if (currentMode === 'swap') {
+        const len = (getLevelData().swap || []).length;
+        if (len) swapIdx = (swapIdx + 1) % len;
+        renderSwap();
+      } else {
+        const len = (getLevelData().patterns || []).length;
+        if (len) patternIdx = (patternIdx + 1) % len;
+        revealedSet.clear();
+        pinnedHighlightColor = null;
+        hoverHighlightColor = null;
+        renderPattern();
+      }
+    }
+
+    function prevItem() {
+      if (currentMode === 'swap') {
+        const len = (getLevelData().swap || []).length;
+        if (len) swapIdx = (swapIdx - 1 + len) % len;
+        renderSwap();
+      } else {
+        const len = (getLevelData().patterns || []).length;
+        if (len) patternIdx = (patternIdx - 1 + len) % len;
+        revealedSet.clear();
+        pinnedHighlightColor = null;
+        hoverHighlightColor = null;
+        renderPattern();
+      }
+    }
+
+    function openJumpModal() {
+      const modal = document.getElementById('jumpModal');
+      const grid = document.getElementById('jumpGrid');
+      const title = document.getElementById('jumpModalTitle');
+      grid.innerHTML = '';
+
+      if (currentMode === 'swap') {
+        const list = getLevelData().swap || [];
+        title.textContent = `Jump to ${currentLevel} Sentence (1–${list.length})`;
+        grid.className = 'jump-grid';
+        list.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'jump-cell' + (idx === swapIdx ? ' current' : '');
+          btn.textContent = pad2(idx + 1);
+          btn.title = item.topic;
+          btn.onclick = () => {
+            swapIdx = idx;
+            closeJumpModal();
+            renderSwap();
+          };
+          grid.appendChild(btn);
+        });
+      } else {
+        const list = getLevelData().patterns || [];
+        title.textContent = `Jump to ${currentLevel} Pattern (1–${list.length})`;
+        grid.className = 'jump-grid patterns-grid';
+        list.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'jump-cell' + (idx === patternIdx ? ' current' : '');
+          btn.style.textAlign = 'left';
+          btn.style.padding = '10px 12px';
+          btn.style.fontFamily = 'var(--font-ui)';
+          btn.textContent = `${pad2(idx + 1)}. ${item.title}`;
+          btn.onclick = () => {
+            patternIdx = idx;
+            revealedSet.clear();
+            pinnedHighlightColor = null;
+            hoverHighlightColor = null;
+            closeJumpModal();
+            renderPattern();
+          };
+          grid.appendChild(btn);
+        });
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeJumpModal() {
+      document.getElementById('jumpModal').classList.add('hidden');
+    }
+
+    function bindKeyboard() {
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') {
+          if (e.key === 'Enter' && document.activeElement.id === 'passwordInput') submitPassword();
+          return;
+        }
+        const anyModalOpen =
+          !document.getElementById('passwordModal').classList.contains('hidden') ||
+          !document.getElementById('coachModal').classList.contains('hidden') ||
+          !document.getElementById('jumpModal').classList.contains('hidden');
+        if (anyModalOpen) {
+          if (e.key === 'Escape') {
+            closePasswordModal();
+            closeCoachModal();
+            closeJumpModal();
+          }
+          return;
+        }
+
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextItem();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevItem();
+        } else if (e.code === 'Space') {
+          // Prevent Space from double-firing when a button is focused
+          if (tag === 'BUTTON') {
+            e.preventDefault();
+            document.activeElement.blur();
+          } else {
+            e.preventDefault();
+          }
+          if (currentMode === 'swap') shuffleSwap();
+          else revealNextExample();
+        } else if (e.key === 'v' || e.key === 'V') {
+          if (currentMode === 'swap') {
+            e.preventDefault();
+            toggleVariations();
+          }
+        } else if (e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          speakCurrent();
+        }
+      });
+    }
+
+    /* -------------------------------------------------------------------
+       9. AUDIO READ-ALOUD (WEB SPEECH API)
+    ------------------------------------------------------------------- */
+    function getSpeechRate() {
+      if (prefs.speechSpeed === '0.8') return 0.8;
+      if (prefs.speechSpeed === '1.0') return 1.0;
+      return currentLevel === 'A1' ? 0.82 : currentLevel === 'A2' ? 0.90 : 0.98;
+    }
+
+    function speakCurrent() {
+      if (!prefs.audioEnabled) return;
+      if (currentMode === 'swap') {
+        speakText(getCurrentSwapText());
+      } else {
+        const item = (getLevelData().patterns || [])[patternIdx];
+        if (!item) return;
+        const revealedArr = Array.from(revealedSet);
+        if (revealedArr.length) {
+          const lastEx = item.examples[revealedArr[revealedArr.length - 1]];
+          if (lastEx) speakText(lastEx.parts.map(pt => pt.text).join(' '));
+        } else {
+          speakText(item.blocks.map(b => b.label).join(' '));
+        }
+      }
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = getSpeechRate();
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    /* -------------------------------------------------------------------
+       10. COACH SETTINGS & PASSWORD GATE ("rb")
+    ------------------------------------------------------------------- */
+    function openCoachAccess() {
+      if (isCoachUnlocked) {
+        openCoachModal();
+      } else {
+        document.getElementById('passwordError').textContent = '';
+        const inp = document.getElementById('passwordInput');
+        inp.value = '';
+        document.getElementById('passwordModal').classList.remove('hidden');
+        setTimeout(() => inp.focus(), 40);
+      }
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').classList.add('hidden');
+    }
+
+    function submitPassword() {
+      const inp = document.getElementById('passwordInput');
+      const card = document.getElementById('passwordCard');
+      if (inp.value.trim().toLowerCase() === 'rb') {
+        isCoachUnlocked = true;
+        closePasswordModal();
+        openCoachModal();
+      } else {
+        document.getElementById('passwordError').textContent = 'Incorrect passcode. Please try again.';
+        card.classList.remove('anim-shake');
+        void card.offsetWidth;
+        card.classList.add('anim-shake');
+        inp.select();
+      }
+    }
+
+    function lockCoach() {
+      isCoachUnlocked = false;
+      closeCoachModal();
+      showToast('Coach Settings locked');
+    }
+
+    function openCoachModal() {
+      document.getElementById('coachModal').classList.remove('hidden');
+      switchCoachTab(currentCoachTab);
+      renderSetsList();
+      updateDisplayControlsUI();
+    }
+
+    function closeCoachModal() {
+      document.getElementById('coachModal').classList.add('hidden');
+    }
+
+    function switchCoachTab(tab) {
+      currentCoachTab = tab;
+      ['sets', 'upload', 'gemini', 'display'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('tab' + cap).classList.toggle('hidden', t !== tab);
+        document.getElementById('tabBtn' + cap).classList.toggle('active', t === tab);
+      });
+    }
+
+    /* -------------------------------------------------------------------
+       11. QUESTION SETS MANAGEMENT & UPLOAD
+    ------------------------------------------------------------------- */
+    function renderSetsList() {
+      const list = document.getElementById('setsList');
+      list.innerHTML = '';
+
+      getAllSets().forEach(set => {
+        const isActive = set.id === activeSetId;
+        const row = document.createElement('div');
+        row.className = 'set-item' + (isActive ? ' active-set' : '');
+
+        const a1Count = (set.levels.A1?.swap || []).length;
+        const a2Count = (set.levels.A2?.swap || []).length;
+        const b1Count = (set.levels.B1?.swap || []).length;
+
+        const left = document.createElement('div');
+        left.innerHTML = `
+          <div style="font-weight:700;font-size:0.9rem;">${escapeHtml(set.title)}</div>
+          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted);margin-top:3px;">
+            ${set.builtIn ? 'BUILT-IN' : 'CUSTOM'} · A1 (${a1Count}) · A2 (${a2Count}) · B1 (${b1Count})
+          </div>
+        `;
+
+        const right = document.createElement('div');
+        right.style.display = 'flex';
+        right.style.gap = '8px';
+        right.style.alignItems = 'center';
+
+        if (isActive) {
+          const badge = document.createElement('span');
+          badge.style.cssText = 'padding:5px 11px;border-radius:8px;background:var(--accent-primary);color:var(--accent-primary-ink);font-size:0.78rem;font-weight:700;';
+          badge.textContent = 'Active';
+          right.appendChild(badge);
+        } else {
+          const useBtn = document.createElement('button');
+          useBtn.type = 'button';
+          useBtn.className = 'ctrl-btn';
+          useBtn.style.cssText = 'padding:6px 12px;font-size:0.8rem;';
+          useBtn.textContent = 'Use Set';
+          useBtn.onclick = () => activateSet(set.id);
+          right.appendChild(useBtn);
+        }
+
+        const expBtn = document.createElement('button');
+        expBtn.type = 'button';
+        expBtn.className = 'ctrl-btn';
+        expBtn.style.cssText = 'padding:6px 10px;font-size:0.8rem;';
+        expBtn.innerHTML = `${ICONS.download} JSON`;
+        expBtn.onclick = () => exportSet(set);
+        right.appendChild(expBtn);
+
+        if (!set.builtIn) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'ctrl-btn';
+          delBtn.style.cssText = 'padding:6px 10px;font-size:0.8rem;color:#E06C52;';
+          delBtn.textContent = 'Delete';
+          delBtn.onclick = () => deleteSet(set.id);
+          right.appendChild(delBtn);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    function activateSet(id) {
+      activeSetId = id;
+      swapIdx = 0;
+      patternIdx = 0;
+      revealedSet.clear();
+      pinnedHighlightColor = null;
+      hoverHighlightColor = null;
+      renderSetsList();
+      renderAll();
+      showToast('Active Question Set updated');
+    }
+
+    function deleteSet(id) {
+      customSets = customSets.filter(x => x.id !== id);
+      saveCustomSets();
+      if (activeSetId === id) activateSet(DEFAULT_SET.id);
+      else renderSetsList();
+      showToast('Custom set deleted');
+    }
+
+    function exportSet(set) {
+      const clean = { id: set.id, title: set.title, levels: set.levels };
+      const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${set.id || 'question-set'}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported Question Set (.json)');
+    }
+
+    function handleJsonFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('pasteJsonArea').value = e.target.result;
+        showToast('File loaded — click Validate & Save Set');
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function validateAndSaveCustomSet() {
+      const raw = document.getElementById('pasteJsonArea').value.trim();
+      const nameOverride = document.getElementById('customSetName').value.trim();
+      const fb = document.getElementById('uploadFeedback');
+
+      if (!raw) {
+        fb.className = 'error-msg';
+        fb.textContent = 'Please upload a .json file or paste JSON first.';
+        return;
+      }
+
+      try {
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+        const data = JSON.parse(cleaned);
+
+        if (!data || typeof data !== 'object' || !data.levels) {
+          throw new Error('JSON must contain a "levels" object with A1, A2, and B1.');
+        }
+
+        for (const lvl of ['A1', 'A2', 'B1']) {
+          const ld = data.levels[lvl];
+          if (!ld || !Array.isArray(ld.swap) || !ld.swap.length || !Array.isArray(ld.patterns) || !ld.patterns.length) {
+            throw new Error(`Level "${lvl}" must include non-empty "swap" and "patterns" arrays.`);
+          }
+        }
+
+        const newSet = {
+          id: data.id && data.id !== DEFAULT_SET.id ? String(data.id) : 'custom-' + Date.now(),
+          title: nameOverride || data.title || 'Custom Question Set',
+          builtIn: false,
+          levels: data.levels
+        };
+
+        const idx = customSets.findIndex(x => x.id === newSet.id);
+        if (idx >= 0) customSets[idx] = newSet;
+        else customSets.push(newSet);
+
+        saveCustomSets();
+        activateSet(newSet.id);
+        document.getElementById('pasteJsonArea').value = '';
+        document.getElementById('customSetName').value = '';
+        fb.className = 'success-msg';
+        fb.textContent = `Saved "${newSet.title}" and activated it.`;
+        showToast('Question Set saved & activated');
+      } catch (err) {
+        fb.className = 'error-msg';
+        fb.textContent = 'Validation error: ' + err.message;
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       12. GEMINI PROMPT DOWNLOAD & COPY
+    ------------------------------------------------------------------- */
+    function downloadGeminiPrompt() {
+      const blob = new Blob([GEMINI_PROMPT], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gemini-cefr-question-set-prompt.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded gemini-cefr-question-set-prompt.txt');
+    }
+
+    function copyGeminiPrompt() {
+      const ta = document.createElement('textarea');
+      ta.value = GEMINI_PROMPT;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Gemini prompt copied to clipboard');
+      } catch (e) {
+        showToast('Could not copy prompt');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* -------------------------------------------------------------------
+       13. CLASSROOM DISPLAY PREFERENCES & THEME TOGGLE
+    ------------------------------------------------------------------- */
+    function applyPrefs() {
+      document.documentElement.style.setProperty('--font-scale', prefs.fontScale);
+      document.body.classList.toggle('light-mode', !prefs.darkMode);
+      document.getElementById('btnListenSwap').classList.toggle('hidden', !prefs.audioEnabled);
+
+      const themeBtn = document.getElementById('themeToggleBtn');
+      themeBtn.innerHTML = prefs.darkMode ? ICONS.sun : ICONS.moon;
+      themeBtn.title = prefs.darkMode ? 'Switch to Studio Light' : 'Switch to Studio Dark';
+
+      updateDisplayControlsUI();
+    }
+
+    function updateDisplayControlsUI() {
+      document.getElementById('scaleNormal').classList.toggle('active', prefs.fontScale === '1');
+      document.getElementById('scaleLarge').classList.toggle('active', prefs.fontScale === '1.15');
+      document.getElementById('scaleXL').classList.toggle('active', prefs.fontScale === '1.3');
+
+      document.getElementById('audioOnBtn').classList.toggle('active', prefs.audioEnabled);
+      document.getElementById('audioOffBtn').classList.toggle('active', !prefs.audioEnabled);
+
+      document.getElementById('speedAuto').classList.toggle('active', prefs.speechSpeed === 'auto');
+      document.getElementById('speedSlow').classList.toggle('active', prefs.speechSpeed === '0.8');
+      document.getElementById('speedNormal').classList.toggle('active', prefs.speechSpeed === '1.0');
+
+      document.getElementById('themeDark').classList.toggle('active', prefs.darkMode);
+      document.getElementById('themeLight').classList.toggle('active', !prefs.darkMode);
+    }
+
+    function toggleTheme() { setDarkMode(!prefs.darkMode); }
+    function setFontScale(val) { prefs.fontScale = val; savePrefs(); applyPrefs(); }
+    function setAudioEnabled(val) { prefs.audioEnabled = val; savePrefs(); applyPrefs(); renderAll(); }
+    function setSpeechSpeed(val) { prefs.speechSpeed = val; savePrefs(); applyPrefs(); }
+    function setDarkMode(val) { prefs.darkMode = val; savePrefs(); applyPrefs(); }
+
+    /* -------------------------------------------------------------------
+       14. UTILITIES
+    ------------------------------------------------------------------- */
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
