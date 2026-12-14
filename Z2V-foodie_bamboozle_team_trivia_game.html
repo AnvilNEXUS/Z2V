@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foodie Bamboozle! — Team Trivia Game</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Playful Game-Show Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       CUSTOM GAME-SHOW STYLING & ANIMATIONS
+       ========================================= */
+    :root {
+      --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
+      --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #FFF3B0 0%, #FFD6E0 35%, #C8F4FF 70%, #D4FCE4 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #1E293B;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Floating Background Food Emojis */
+    .floating-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .float-emoji {
+      position: absolute;
+      font-size: 2.5rem;
+      opacity: 0.22;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.08));
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(110vh) rotate(0deg) scale(0.9);
+      }
+      50% {
+        transform: translateY(50vh) rotate(180deg) scale(1.1);
+      }
+      100% {
+        transform: translateY(-15vh) rotate(360deg) scale(0.9);
+      }
+    }
+
+    /* Chunky 3D Arcade Buttons */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      position: relative;
+      top: 0;
+    }
+    .btn-3d:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.25) !important;
+    }
+
+    /* 3D Flipping Board Tiles */
+    .tile-container {
+      perspective: 1000px;
+      aspect-ratio: 4 / 3;
+    }
+
+    .tile-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .tile-container:not(.is-flipped):hover .tile-inner {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .tile-container.is-flipped .tile-inner {
+      transform: rotateY(180deg);
+      cursor: default;
+    }
+
+    .tile-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-front {
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18), 0 10px 18px rgba(0, 0, 0, 0.12);
+      border: 3px solid rgba(255, 255, 255, 0.65);
+      overflow: hidden;
+    }
+
+    .tile-front::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -60%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+      transform: skewX(-25deg);
+      transition: left 0.55s ease;
+    }
+
+    .tile-container:not(.is-flipped):hover .tile-front::after {
+      left: 130%;
+    }
+
+    .tile-back {
+      transform: rotateY(180deg);
+      background: rgba(255, 255, 255, 0.72);
+      border: 3px dashed rgba(148, 163, 184, 0.65);
+      color: #64748B;
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.06);
+    }
+
+    /* Active Team Card Pulse */
+    .active-team-card {
+      animation: activeGlow 2s ease-in-out infinite;
+      transform: scale(1.03);
+    }
+
+    @keyframes activeGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 4px #FACC15, 0 10px 25px rgba(250, 204, 21, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 7px #F59E0B, 0 14px 32px rgba(245, 158, 11, 0.65);
+      }
+    }
+
+    /* Screen Shake for BAAM Power-up */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-10px, -6px) rotate(-1.5deg); }
+      30% { transform: translate(10px, 6px) rotate(1.5deg); }
+      45% { transform: translate(-8px, 5px) rotate(-1deg); }
+      60% { transform: translate(8px, -5px) rotate(1deg); }
+      75% { transform: translate(-4px, 3px) rotate(-0.5deg); }
+    }
+
+    .shake-screen {
+      animation: screenShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Modal Pop-In */
+    @keyframes modalPop {
+      0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-modal-pop {
+      animation: modalPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Answer Reveal Sparkle */
+    @keyframes answerReveal {
+      0% { opacity: 0; transform: scale(0.85) rotateX(-25deg); }
+      100% { opacity: 1; transform: scale(1) rotateX(0deg); }
+    }
+    .animate-answer-reveal {
+      animation: answerReveal 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Floating Score Popup */
+    @keyframes floatScore {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+      30% { opacity: 1; transform: translate(-50%, -28px) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -75px) scale(1); }
+    }
+    .score-popup {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.75rem;
+      pointer-events: none;
+      z-index: 60;
+      text-shadow: 0 3px 0 rgba(0,0,0,0.25);
+      animation: floatScore 1.15s ease-out forwards;
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Bouncing Turn Badge */
+    @keyframes badgeBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-badge-bounce {
+      animation: badgeBounce 1.1s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="relative">
+  <!-- Floating Food Background -->
+  <div id="floating-bg" class="floating-bg" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main App Container -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- ==========================================
+         1. SETUP / LOBBY SCREEN
+         ========================================== -->
+    <section id="lobby-screen" class="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+      <div class="w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-[2rem] shadow-2xl border-4 border-white p-5 sm:p-8">
+        <!-- Title Header -->
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 via-pink-500 to-purple-500 text-white font-display font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full shadow-md mb-3 tracking-wide uppercase">
+            <span>🎉</span> Classroom &amp; Party Team Trivia <span>🎉</span>
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-display font-bold tracking-tight bg-gradient-to-r from-rose-500 via-orange-500 to-violet-600 bg-clip-text text-transparent drop-shadow-sm">
+            Foodie Bamboozle!
+          </h1>
+          <p class="text-slate-600 font-bold mt-2 text-sm sm:text-base">
+            Flip tiles, answer tasty trivia, dodge BAAMs, and steal your way to victory!
+          </p>
+        </div>
+
+        <!-- Step 1: Number of Teams & Team Customization -->
+        <div class="bg-amber-50/90 border-2 border-amber-200 rounded-3xl p-4 sm:p-5 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-amber-900 flex items-center gap-2">
+              <span>👥</span> 1. Choose Teams
+            </h2>
+            <div class="flex items-center gap-2">
+              <button type="button" data-team-count="2" class="team-count-btn btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base border-2 transition-all">2 Teams</button>
+              <button type="button" data-team-count="3" class="team-count-btn btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base border-2 transition-all">3 Teams</button>
+              <button type="button" data-team-count="4" class="team-count-btn btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base border-2 transition-all">4 Teams</button>
+            </div>
+          </div>
+
+          <!-- Dynamic Team Inputs Grid -->
+          <div id="team-setup-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Step 2: Topic Mode & Power-Ups -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          <!-- Topic Selector -->
+          <div class="lg:col-span-2 bg-sky-50/90 border-2 border-sky-200 rounded-3xl p-4 sm:p-5">
+            <h2 class="font-display text-xl font-bold text-sky-900 flex items-center gap-2 mb-3">
+              <span>🍽️</span> 2. Pick Topic Mode
+            </h2>
+            <div id="topic-mode-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Power-Ups & Options -->
+          <div class="bg-purple-50/90 border-2 border-purple-200 rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+            <div>
+              <h2 class="font-display text-xl font-bold text-purple-900 flex items-center gap-2 mb-3">
+                <span>⚡</span> 3. Spice It Up
+              </h2>
+              <label class="flex items-start gap-3 bg-white p-3.5 rounded-2xl border-2 border-purple-200 cursor-pointer hover:border-purple-400 transition">
+                <input id="powerups-toggle" type="checkbox" checked class="mt-1 w-5 h-5 accent-purple-600 rounded cursor-pointer" />
+                <div>
+                  <div class="font-display font-bold text-purple-900 text-base">Classic Power-Ups</div>
+                  <p class="text-xs text-slate-600 font-semibold leading-snug mt-0.5">
+                    Includes BAAM (-15), Bonus Gift (+25), Steal 20, Swap Scores, Double Trouble &amp; Share!
+                  </p>
+                </div>
+              </label>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-purple-200/80 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-purple-800 uppercase tracking-wider">Sound Effects</span>
+              <button id="lobby-sound-btn" type="button" class="btn-3d bg-white border-2 border-purple-300 text-purple-800 font-display font-bold text-sm px-3.5 py-1.5 rounded-xl shadow-[0_3px_0_#d8b4fe]">
+                🔊 Sound ON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Start Game CTA -->
+        <div class="text-center">
+          <button id="start-game-btn" type="button"
+            class="btn-3d w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500 text-white font-display font-bold text-2xl sm:text-3xl tracking-wide shadow-[0_7px_0_#0f766e] hover:brightness-105">
+            🚀 LET'S PLAY!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         2. LIVE GAME BOARD SCREEN
+         ========================================== -->
+    <section id="game-screen" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto p-3 sm:p-5">
+      <!-- Top Control Bar -->
+      <header class="flex flex-wrap items-center justify-between gap-2.5 bg-white/85 backdrop-blur-md rounded-2xl px-4 py-2.5 shadow-md border-2 border-white mb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl sm:text-3xl">🍕</span>
+          <div>
+            <h1 class="font-display font-bold text-lg sm:text-2xl leading-none bg-gradient-to-r from-rose-500 to-violet-600 bg-clip-text text-transparent">
+              Foodie Bamboozle!
+            </h1>
+            <div id="board-progress-text" class="text-xs font-extrabold text-slate-500 mt-0.5">
+              25 tiles remaining
+            </div>
+          </div>
+        </div>
+
+        <!-- Topic Legend Pills (Desktop/Tablet) -->
+        <div id="topic-legend" class="hidden xl:flex items-center gap-1.5 flex-wrap">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Action Controls -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="game-sound-btn" type="button" title="Toggle Sound"
+            class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-amber-300 shadow-[0_3px_0_#fcd34d]">
+            🔊 ON
+          </button>
+          <button id="skip-turn-btn" type="button"
+            class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-sky-300 shadow-[0_3px_0_#7dd3fc]">
+            ⏭️ Skip Turn
+          </button>
+          <button id="finish-early-btn" type="button"
+            class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-900 font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-purple-300 shadow-[0_3px_0_#d8b4fe]">
+            🏆 Finish
+          </button>
+          <button id="back-lobby-btn" type="button"
+            class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-900 font-display font-bold text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-rose-300 shadow-[0_3px_0_#fda4af]">
+            🏠 Lobby
+          </button>
+        </div>
+      </header>
+
+      <!-- Scoreboard Bar -->
+      <div id="scoreboard-bar" class="grid gap-3 mb-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Flipping Squares Grid -->
+      <main class="flex-1 flex items-center justify-center">
+        <div id="game-board" class="w-full grid gap-3 sm:gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </main>
+    </section>
+
+    <!-- ==========================================
+         3. VICTORY PODIUM SCREEN
+         ========================================== -->
+    <section id="victory-screen" class="hidden flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-[2.5rem] shadow-2xl border-4 border-amber-300 p-6 sm:p-10 text-center animate-modal-pop">
+        <div class="text-5xl sm:text-6xl mb-2">🏆🎉🏆</div>
+        <h2 class="font-display font-bold text-4xl sm:text-5xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 bg-clip-text text-transparent mb-2">
+          We Have a Winner!
+        </h2>
+        <p id="victory-subtitle" class="text-slate-600 font-extrabold text-base sm:text-lg mb-8">
+          What a deliciously awesome game!
+        </p>
+
+        <!-- Podium Container -->
+        <div id="podium-container" class="flex items-end justify-center gap-3 sm:gap-5 mb-8 min-h-[220px]">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- 4th Place (if applicable) -->
+        <div id="fourth-place-container" class="mb-6"></div>
+
+        <!-- Replay Actions -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button id="play-again-btn" type="button"
+            class="btn-3d px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-display font-bold text-xl shadow-[0_6px_0_#0f766e]">
+            🔄 Play Again (New Shuffle)
+          </button>
+          <button id="victory-lobby-btn" type="button"
+            class="btn-3d px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-display font-bold text-xl shadow-[0_6px_0_#c2410c]">
+            🏠 Back to Setup
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==========================================
+       4. QUESTION / POWER-UP MODAL
+       ========================================== -->
+  <div id="game-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div id="modal-card" class="w-full max-w-2xl bg-white rounded-[2rem] shadow-2xl border-4 border-white overflow-hidden animate-modal-pop">
+      <!-- Modal Header Banner -->
+      <div id="modal-header" class="px-6 py-4 flex items-center justify-between text-white">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-topic-badge" class="bg-white/25 backdrop-blur-sm px-3.5 py-1 rounded-full font-display font-bold text-sm sm:text-base tracking-wide">
+            Topic
+          </span>
+          <span id="modal-turn-indicator" class="text-xs sm:text-sm font-extrabold bg-black/20 px-3 py-1 rounded-full">
+            Team's Turn
+          </span>
+        </div>
+        <span id="modal-points-badge" class="bg-amber-300 text-amber-950 font-display font-bold text-base sm:text-lg px-4 py-1 rounded-full shadow-sm">
+          +15 PTS
+        </span>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-body" class="p-6 sm:p-8 text-center">
+        <!-- Populated dynamically for Question or Power-Up -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       5. CUSTOM CONFIRMATION MODAL (NO alert/confirm)
+       ========================================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-4 border-amber-200 p-6 text-center animate-modal-pop">
+      <div class="text-4xl mb-2">🤔</div>
+      <h3 id="confirm-title" class="font-display font-bold text-2xl text-slate-800 mb-2">Are you sure?</h3>
+      <p id="confirm-message" class="text-slate-600 font-bold text-sm mb-6">This will end the current game.</p>
+      <div class="flex items-center justify-center gap-3">
+        <button id="confirm-cancel-btn" type="button"
+          class="btn-3d px-5 py-2.5 rounded-xl bg-slate-200 text-slate-800 font-display font-bold shadow-[0_4px_0_#94a3b8]">
+          Cancel
+        </button>
+        <button id="confirm-ok-btn" type="button"
+          class="btn-3d px-5 py-2.5 rounded-xl bg-rose-500 text-white font-display font-bold shadow-[0_4px_0_#be123c]">
+          Yes, Do It!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       GAME ENGINE & AUDIO SCRIPT
+       ========================================== -->
+  <script>
+    /*****************************************************************
+     * 1. SYNTHESIZED WEB AUDIO API SOUND ENGINE (Zero External Files)
+     *****************************************************************/
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        return ctx;
+      }
+
+      function playTone(freq, type, startTime, duration, volume = 0.2, freqEnd = null) {
+        const audio = getCtx();
+        if (!audio || !enabled) return;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        if (freqEnd !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), startTime + duration);
+        }
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.linearRampToValueAtTime(volume, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.click();
+          return enabled;
+        },
+        click() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          playTone(520, 'sine', a.currentTime, 0.07, 0.16, 760);
+        },
+        flip() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          const now = a.currentTime;
+          playTone(240, 'triangle', now, 0.14, 0.18, 620);
+          playTone(680, 'sine', now + 0.08, 0.09, 0.12, 880);
+        },
+        reveal() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          const now = a.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+            playTone(n, 'sine', now + i * 0.06, 0.22, 0.16);
+          });
+        },
+        correct() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          const now = a.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          notes.forEach((n, i) => {
+            playTone(n, 'triangle', now + i * 0.075, 0.28, 0.2);
+          });
+        },
+        wrong() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          const now = a.currentTime;
+          playTone(310, 'sawtooth', now, 0.22, 0.14, 240);
+          playTone(235, 'sawtooth', now + 0.2, 0.35, 0.14, 145);
+        },
+        jackpot() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          const now = a.currentTime;
+          const notes = [587.33, 739.99, 880, 1174.66, 880, 1174.66];
+          notes.forEach((n, i) => {
+            playTone(n, 'square', now + i * 0.08, 0.18, 0.1);
+          });
+        },
+        baam() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          const now = a.currentTime;
+          // Explosion boom
+          playTone(150, 'sawtooth', now, 0.45, 0.25, 35);
+          playTone(100, 'square', now, 0.35, 0.2, 28);
+          // Sad trombone wah-wah-waaah
+          playTone(293.66, 'sawtooth', now + 0.35, 0.22, 0.12, 277.18);
+          playTone(261.63, 'sawtooth', now + 0.58, 0.22, 0.12, 246.94);
+          playTone(233.08, 'sawtooth', now + 0.82, 0.45, 0.12, 196.0);
+        },
+        tick() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          playTone(880, 'sine', a.currentTime, 0.04, 0.07);
+        },
+        victory() {
+          const a = getCtx();
+          if (!a || !enabled) return;
+          const now = a.currentTime;
+          const melody = [
+            { f: 523.25, t: 0, d: 0.15 },
+            { f: 659.25, t: 0.15, d: 0.15 },
+            { f: 783.99, t: 0.30, d: 0.15 },
+            { f: 1046.5, t: 0.45, d: 0.35 },
+            { f: 783.99, t: 0.80, d: 0.15 },
+            { f: 1046.5, t: 0.95, d: 0.55 }
+          ];
+          melody.forEach(m => playTone(m.f, 'triangle', now + m.t, m.d, 0.22));
+        }
+      };
+    })();
+
+    /*****************************************************************
+     * 2. LIGHTWEIGHT CANVAS CONFETTI ENGINE
+     *****************************************************************/
+    const Confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animating = false;
+      let continuous = false;
+      const colors = ['#FF5E7E', '#FF9F1C', '#FACC15', '#00C896', '#00BBF9', '#9B5DE5', '#FF6B6B'];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function spawn(count = 75, originY = 0.45) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: canvas.height * originY + (Math.random() - 0.5) * 120,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 12 - 4,
+            size: Math.random() * 9 + 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 14,
+            gravity: 0.32,
+            opacity: 1
+          });
+        }
+        if (!animating) {
+          animating = true;
+          requestAnimationFrame(loop);
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (continuous && particles.length < 90) {
+          spawn(6, 0.05);
+        }
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.rot += p.vRot;
+          if (p.y > canvas.height + 20) p.opacity = 0;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        particles = particles.filter(p => p.opacity > 0);
+        if (particles.length > 0 || continuous) {
+          requestAnimationFrame(loop);
+        } else {
+          animating = false;
+        }
+      }
+
+      return {
+        burst(count = 85) { spawn(count, 0.4); },
+        startContinuous() {
+          continuous = true;
+          spawn(80, 0.15);
+        },
+        stopContinuous() {
+          continuous = false;
+        }
+      };
+    })();
+
+    /*****************************************************************
+     * 3. TOPICS, AVATARS, POWER-UPS & 60-QUESTION BANK
+     *****************************************************************/
+    const AVATARS = ['🍕', '🌮', '🍣', '🍩', '🍔', '🍜', '🥑', '🍦'];
+
+    const TEAM_COLORS = [
+      { bg: 'from-rose-400 to-pink-500', border: 'border-rose-400', text: 'text-rose-700', light: 'bg-rose-50' },
+      { bg: 'from-sky-400 to-blue-500', border: 'border-sky-400', text: 'text-sky-700', light: 'bg-sky-50' },
+      { bg: 'from-emerald-400 to-teal-500', border: 'border-emerald-400', text: 'text-emerald-700', light: 'bg-emerald-50' },
+      { bg: 'from-violet-400 to-purple-500', border: 'border-violet-400', text: 'text-violet-700', light: 'bg-violet-50' }
+    ];
+
+    const TOPICS = {
+      food: {
+        id: 'food',
+        name: 'Food',
+        emoji: '🥦',
+        gradient: 'from-rose-400 to-pink-500',
+        badgeBg: 'bg-rose-500',
+        headerBg: 'bg-gradient-to-r from-rose-500 to-pink-500'
+      },
+      eating: {
+        id: 'eating',
+        name: 'Eating',
+        emoji: '🍴',
+        gradient: 'from-amber-400 to-orange-500',
+        badgeBg: 'bg-orange-500',
+        headerBg: 'bg-gradient-to-r from-amber-500 to-orange-500'
+      },
+      snacks: {
+        id: 'snacks',
+        name: 'Snacks',
+        emoji: '🍿',
+        gradient: 'from-violet-400 to-purple-600',
+        badgeBg: 'bg-purple-500',
+        headerBg: 'bg-gradient-to-r from-violet-500 to-purple-600'
+      },
+      places: {
+        id: 'places',
+        name: 'Places to Eat',
+        emoji: '🏪',
+        gradient: 'from-sky-400 to-cyan-500',
+        badgeBg: 'bg-sky-500',
+        headerBg: 'bg-gradient-to-r from-sky-500 to-cyan-500'
+      },
+      countries: {
+        id: 'countries',
+        name: 'Food from Countries',
+        emoji: '🌍',
+        gradient: 'from-emerald-400 to-teal-500',
+        badgeBg: 'bg-emerald-500',
+        headerBg: 'bg-gradient-to-r from-emerald-500 to-teal-500'
+      }
+    };
+
+    // 60 Fun, Engaging Trivia Questions (12 per topic)
+    const QUESTION_BANK = [
+      // --- FOOD (12) ---
+      { topic: 'food', pts: 10, emoji: '🍅', q: 'Is a tomato scientifically a fruit or a vegetable?', a: 'A fruit! (It grows from a flower and has seeds inside.)' },
+      { topic: 'food', pts: 10, emoji: '🐝', q: 'Which sweet natural food never spoils, even after thousands of years?', a: 'Honey!' },
+      { topic: 'food', pts: 15, emoji: '🥑', q: 'What is the main green ingredient used to make guacamole?', a: 'Avocado!' },
+      { topic: 'food', pts: 15, emoji: '🧀', q: 'What is the main ingredient used to make cheese and butter?', a: 'Milk!' },
+      { topic: 'food', pts: 10, emoji: '🥕', q: 'Which crunchy orange vegetable is famous for helping your eyesight?', a: 'Carrots!' },
+      { topic: 'food', pts: 20, emoji: '🍓', q: 'Which popular red berry has its seeds on the OUTSIDE?', a: 'Strawberry!' },
+      { topic: 'food', pts: 15, emoji: '🍞', q: 'What tiny living ingredient makes bread dough rise and become fluffy?', a: 'Yeast!' },
+      { topic: 'food', pts: 20, emoji: '🍫', q: 'Chocolate is made from the roasted beans of which tropical tree?', a: 'The cacao (cocoa) tree!' },
+      { topic: 'food', pts: 15, emoji: '🥚', q: 'What do we call the yellow center part of an egg?', a: 'The yolk!' },
+      { topic: 'food', pts: 25, emoji: '🧅', q: 'Which kitchen vegetable releases a gas that makes people cry when chopped?', a: 'Onion!' },
+      { topic: 'food', pts: 10, emoji: '🍌', q: 'Which yellow curved fruit is packed with potassium and comes in bunches?', a: 'Banana!' },
+      { topic: 'food', pts: 20, emoji: '🍄', q: 'Are mushrooms plants, animals, or fungi?', a: 'Fungi!' },
+
+      // --- EATING (12) ---
+      { topic: 'eating', pts: 10, emoji: '🥢', q: 'What pair of thin sticks is traditionally used for eating in East Asia?', a: 'Chopsticks!' },
+      { topic: 'eating', pts: 10, emoji: '🍳', q: 'What do we call the meal that is a mix of breakfast and lunch?', a: 'Brunch!' },
+      { topic: 'eating', pts: 15, emoji: '👅', q: 'Name at least 3 of the 5 basic tastes your tongue can sense.', a: 'Sweet, sour, salty, bitter, and umami!' },
+      { topic: 'eating', pts: 15, emoji: '🥗', q: 'What do we call someone who does not eat meat or fish?', a: 'A vegetarian!' },
+      { topic: 'eating', pts: 10, emoji: '🍽️', q: 'Which meal is usually eaten in the morning to "break your fast"?', a: 'Breakfast!' },
+      { topic: 'eating', pts: 20, emoji: '🍰', q: 'What is the sweet course usually eaten at the very end of a meal?', a: 'Dessert!' },
+      { topic: 'eating', pts: 15, emoji: '🥣', q: 'What is a small dish served BEFORE the main meal to wake up your appetite?', a: 'An appetizer (or starter)!' },
+      { topic: 'eating', pts: 15, emoji: '💧', q: 'Why is it important to chew your food well before swallowing?', a: 'It breaks food down for easier digestion and prevents choking!' },
+      { topic: 'eating', pts: 20, emoji: '🌶️', q: 'What drink works BEST to cool down your mouth after eating spicy food: water or milk?', a: 'Milk! (It dissolves the spicy capsaicin oil.)' },
+      { topic: 'eating', pts: 10, emoji: '🧻', q: 'What cloth or paper square do you place on your lap to keep clean while eating?', a: 'A napkin!' },
+      { topic: 'eating', pts: 25, emoji: '🧑‍🍳', q: 'What does it mean to eat "al fresco"?', a: 'Eating outdoors in the fresh air!' },
+      { topic: 'eating', pts: 15, emoji: '🍕', q: 'What do we call uneaten food from a meal that you save to eat later?', a: 'Leftovers!' },
+
+      // --- SNACKS (12) ---
+      { topic: 'snacks', pts: 10, emoji: '🍿', q: 'Which fluffy movie-theater snack pops when heated?', a: 'Popcorn!' },
+      { topic: 'snacks', pts: 10, emoji: '🥨', q: 'Which baked salty snack is twisted into a famous knot shape?', a: 'A pretzel!' },
+      { topic: 'snacks', pts: 15, emoji: '🍪', q: 'Which famous dark chocolate sandwich cookie has a sweet white cream center?', a: 'Oreo!' },
+      { topic: 'snacks', pts: 15, emoji: '🥔', q: 'In the UK, what do people call thin crispy potato chips?', a: 'Crisps!' },
+      { topic: 'snacks', pts: 10, emoji: '🍦', q: 'Which frozen treat is served on a stick or in a crispy waffle cone?', a: 'Ice cream!' },
+      { topic: 'snacks', pts: 20, emoji: '🔥', q: 'What campfire snack is made with graham crackers, chocolate, and roasted marshmallows?', a: "S'mores!" },
+      { topic: 'snacks', pts: 15, emoji: '🥜', q: 'What crunchy snack mix combines nuts, dried fruit, and sometimes chocolate?', a: 'Trail mix!' },
+      { topic: 'snacks', pts: 15, emoji: '🌮', q: 'What triangular crispy corn chips are often topped with melted cheese and salsa?', a: 'Nachos (tortilla chips)!' },
+      { topic: 'snacks', pts: 20, emoji: '🍡', q: 'What sweet, chewy Japanese rice-cake snack is often filled with red bean or ice cream?', a: 'Mochi!' },
+      { topic: 'snacks', pts: 10, emoji: '🍩', q: 'Which sweet fried dough ring is often covered in glaze and colorful sprinkles?', a: 'A donut (doughnut)!' },
+      { topic: 'snacks', pts: 25, emoji: '🍭', q: 'What spun-sugar carnival snack looks just like a fluffy pink or blue cloud?', a: 'Cotton candy (candy floss)!' },
+      { topic: 'snacks', pts: 15, emoji: '🍎', q: 'What is a classic healthy snack made by dipping apple slices into a creamy nut spread?', a: 'Apples and peanut butter!' },
+
+      // --- PLACES TO EAT (12) ---
+      { topic: 'places', pts: 10, emoji: '🥐', q: 'What shop smells amazing and sells fresh bread, croissants, and cakes?', a: 'A bakery!' },
+      { topic: 'places', pts: 10, emoji: '☕', q: 'Where do people go to relax, sip espresso or lattes, and eat pastries?', a: 'A café (coffee shop)!' },
+      { topic: 'places', pts: 15, emoji: '🚚', q: 'What is a mobile kitchen on wheels that parks at festivals and streets to sell food?', a: 'A food truck!' },
+      { topic: 'places', pts: 15, emoji: '🍽️', q: 'What type of restaurant lets you serve yourself as much as you want from long food tables?', a: 'A buffet!' },
+      { topic: 'places', pts: 10, emoji: '🏫', q: 'What do we call the dining hall where students eat lunch at school?', a: 'A cafeteria (or canteen)!' },
+      { topic: 'places', pts: 20, emoji: '🚗', q: 'What restaurant lane lets you order and pick up food without ever leaving your car?', a: 'A drive-thru!' },
+      { topic: 'places', pts: 15, emoji: '🛍️', q: 'What area inside a shopping mall has many different fast-food counters and shared tables?', a: 'A food court!' },
+      { topic: 'places', pts: 20, emoji: '🌃', q: 'What lively outdoor evening place in Asia is famous for rows of sizzling street-food stalls?', a: 'A night market!' },
+      { topic: 'places', pts: 15, emoji: '🧺', q: 'What do we call eating a packed meal on a blanket in a park?', a: 'A picnic!' },
+      { topic: 'places', pts: 25, emoji: '⭐', q: 'What prestigious stars are awarded to the very best fine-dining restaurants in the world?', a: 'Michelin Stars!' },
+      { topic: 'places', pts: 10, emoji: '🍔', q: 'What kind of restaurant serves classic American pancakes, milkshakes, and burgers in cozy booths?', a: 'A diner!' },
+      { topic: 'places', pts: 15, emoji: '🍕', q: 'What is the Italian name for a restaurant that specializes in baking pizza?', a: 'A pizzeria!' },
+
+      // --- FOOD FROM COUNTRIES (12) ---
+      { topic: 'countries', pts: 10, emoji: '🍕', q: 'Which European country is the birthplace of pizza and pasta?', a: 'Italy!' },
+      { topic: 'countries', pts: 10, emoji: '🍣', q: 'Sushi and ramen are world-famous dishes from which country?', a: 'Japan!' },
+      { topic: 'countries', pts: 15, emoji: '🌮', q: 'Tacos, burritos, and quesadillas come from which country?', a: 'Mexico!' },
+      { topic: 'countries', pts: 15, emoji: '🥐', q: 'Croissants, baguettes, and macarons are famous treats from which country?', a: 'France!' },
+      { topic: 'countries', pts: 15, emoji: '🍜', q: 'Phở (aromatic noodle soup) and Bánh Mì are iconic foods from which country?', a: 'Vietnam!' },
+      { topic: 'countries', pts: 20, emoji: '🥘', q: 'Paella, a colorful saffron rice dish, is a national favorite of which country?', a: 'Spain!' },
+      { topic: 'countries', pts: 15, emoji: '🥬', q: 'Kimchi and Bibimbap are beloved traditional dishes from which country?', a: 'South Korea (Korea)!' },
+      { topic: 'countries', pts: 20, emoji: '🍛', q: 'Pad Thai and Green Curry are famous dishes from which Southeast Asian country?', a: 'Thailand!' },
+      { topic: 'countries', pts: 15, emoji: '🫓', q: 'Naan bread, samosas, and butter chicken come from which country?', a: 'India!' },
+      { topic: 'countries', pts: 20, emoji: '🍟', q: 'Poutine (fries topped with cheese curds and gravy) is a classic dish from which country?', a: 'Canada!' },
+      { topic: 'countries', pts: 25, emoji: '🥟', q: 'Dim sum and Peking duck are famous culinary traditions from which country?', a: 'China!' },
+      { topic: 'countries', pts: 15, emoji: '🧇', q: 'Which European country is famous for crispy waffles and rich chocolate?', a: 'Belgium!' }
+    ];
+
+    const POWERUPS = [
+      {
+        type: 'BAAM',
+        title: 'BAAM! 💥',
+        subtitle: 'Oh no! You hit a spicy bomb!',
+        desc: 'Lose 15 points!',
+        emoji: '💣',
+        headerBg: 'bg-gradient-to-r from-red-600 to-rose-600',
+        badge: '-15 PTS'
+      },
+      {
+        type: 'GIFT',
+        title: 'BONUS GIFT! 🎁',
+        subtitle: 'Lucky you! Free yummy points!',
+        desc: 'Instant +25 FREE points!',
+        emoji: '🎁',
+        headerBg: 'bg-gradient-to-r from-emerald-500 to-teal-500',
+        badge: '+25 PTS'
+      },
+      {
+        type: 'STEAL',
+        title: 'STEAL 20 POINTS! 🦝',
+        subtitle: 'Sneaky snack thief!',
+        desc: 'Pick a rival team to steal up to 20 points from!',
+        emoji: '🦝',
+        headerBg: 'bg-gradient-to-r from-purple-600 to-indigo-600',
+        badge: 'STEAL 20'
+      },
+      {
+        type: 'SWAP',
+        title: 'SWAP SCORES! 🔀',
+        subtitle: 'Total kitchen chaos!',
+        desc: 'Pick another team to swap your entire score with!',
+        emoji: '🔀',
+        headerBg: 'bg-gradient-to-r from-amber-500 to-orange-500',
+        badge: 'SWAP!'
+      },
+      {
+        type: 'DOUBLE',
+        title: 'SUPER BONUS! 🌟',
+        subtitle: 'Double Trouble Jackpot!',
+        desc: 'You scored a massive +30 bonus points!',
+        emoji: '🌟',
+        headerBg: 'bg-gradient-to-r from-pink-500 to-fuchsia-600',
+        badge: '+30 PTS'
+      },
+      {
+        type: 'SHARE',
+        title: 'SHARE THE LOVE! 💖',
+        subtitle: 'Sharing snacks is caring!',
+        desc: 'Choose another team to gift +10 friendly points!',
+        emoji: '💖',
+        headerBg: 'bg-gradient-to-r from-cyan-500 to-blue-500',
+        badge: 'GIFT +10'
+      }
+    ];
+
+    /*****************************************************************
+     * 4. GAME STATE
+     *****************************************************************/
+    const state = {
+      teamCount: 2,
+      teams: [
+        { id: 0, name: 'Pizza Pirates', avatar: '🍕', score: 0 },
+        { id: 1, name: 'Taco Tigers', avatar: '🌮', score: 0 },
+        { id: 2, name: 'Sushi Stars', avatar: '🍣', score: 0 },
+        { id: 3, name: 'Donut Dragons', avatar: '🍩', score: 0 }
+      ],
+      selectedMode: 'mix', // 'mix' or topic key ('food', 'eating', 'snacks', 'places', 'countries')
+      includePowerups: true,
+      currentTurn: 0,
+      tiles: [],
+      activeTileIndex: null,
+      timerInterval: null,
+      timerSeconds: 15,
+      timerRunning: false
+    };
+
+    /*****************************************************************
+     * 5. HELPER UTILITIES
+     *****************************************************************/
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function spawnFloatingBackground() {
+      const container = document.getElementById('floating-bg');
+      const emojis = ['🍕', '🍔', '🌮', '🍣', '🍩', '🍿', '🍓', '🥑', '🍜', '🥐', '🍦', '🍪', '🍉', '🥨'];
+      container.innerHTML = '';
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'float-emoji';
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${Math.random() * 96}%`;
+        el.style.animationDuration = `${16 + Math.random() * 18}s`;
+        el.style.animationDelay = `${-Math.random() * 25}s`;
+        el.style.fontSize = `${1.8 + Math.random() * 1.8}rem`;
+        container.appendChild(el);
+      }
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      okBtn.onclick = () => {
+        SoundFX.click();
+        cleanup();
+        onConfirm();
+      };
+      cancelBtn.onclick = () => {
+        SoundFX.click();
+        cleanup();
+      };
+    }
+
+    function updateSoundButtons() {
+      const on = SoundFX.isEnabled();
+      document.getElementById('lobby-sound-btn').textContent = on ? '🔊 Sound ON' : '🔇 Sound OFF';
+      document.getElementById('game-sound-btn').textContent = on ? '🔊 ON' : '🔇 OFF';
+    }
+
+    /*****************************************************************
+     * 6. LOBBY / SETUP SCREEN RENDERING
+     *****************************************************************/
+    function renderLobby() {
+      // Team count buttons
+      document.querySelectorAll('.team-count-btn').forEach(btn => {
+        const count = Number(btn.dataset.teamCount);
+        const active = count === state.teamCount;
+        btn.className = `team-count-btn btn-3d px-4 py-2 rounded-xl font-display font-bold text-sm sm:text-base border-2 transition-all ${
+          active
+            ? 'bg-amber-400 text-amber-950 border-amber-500 shadow-[0_4px_0_#d97706]'
+            : 'bg-white text-slate-600 border-amber-200 shadow-[0_3px_0_#fde68a]'
+        }`;
+      });
+
+      // Team cards
+      const grid = document.getElementById('team-setup-grid');
+      grid.innerHTML = '';
+      for (let i = 0; i < state.teamCount; i++) {
+        const team = state.teams[i];
+        const color = TEAM_COLORS[i];
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-3.5 border-2 ${color.border} shadow-sm flex flex-col gap-2.5`;
+        card.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${color.bg} flex items-center justify-center text-2xl shadow-inner shrink-0">
+              ${team.avatar}
+            </div>
+            <input type="text" maxlength="18" value="${team.name}" data-team-idx="${i}"
+              class="team-name-input w-full font-display font-bold text-slate-800 bg-slate-50 border-2 border-slate-200 focus:border-amber-400 focus:outline-none rounded-xl px-3 py-1.5 text-base"
+              placeholder="Team ${i + 1} Name" />
+          </div>
+          <div class="flex items-center justify-between gap-1 bg-slate-50 rounded-xl p-1.5">
+            ${AVATARS.map(av => `
+              <button type="button" data-team-idx="${i}" data-avatar="${av}"
+                class="avatar-pick-btn w-8 h-8 rounded-lg flex items-center justify-center text-lg transition-transform hover:scale-110 ${
+                  team.avatar === av ? 'bg-amber-300 ring-2 ring-amber-500 scale-110' : 'hover:bg-slate-200'
+                }">
+                ${av}
+              </button>
+            `).join('')}
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      // Bind name inputs & avatar pickers
+      document.querySelectorAll('.team-name-input').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const idx = Number(e.target.dataset.teamIdx);
+          state.teams[idx].name = e.target.value;
+        });
+      });
+
+      document.querySelectorAll('.avatar-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          const idx = Number(btn.dataset.teamIdx);
+          state.teams[idx].avatar = btn.dataset.avatar;
+          renderLobby();
+        });
+      });
+
+      // Topic Mode Selector
+      const modes = [
+        { id: 'mix', label: 'All 5 Topics Mix', sub: '25 Tiles (5×5)', emoji: '🌈', color: 'from-rose-400 via-amber-400 to-emerald-400' },
+        ...Object.values(TOPICS).map(t => ({
+          id: t.id, label: t.name, sub: '12 Tiles (4×3)', emoji: t.emoji, color: t.gradient
+        }))
+      ];
+
+      const modeGrid = document.getElementById('topic-mode-grid');
+      modeGrid.innerHTML = modes.map(m => {
+        const selected = state.selectedMode === m.id;
+        return `
+          <button type="button" data-mode="${m.id}"
+            class="mode-pick-btn btn-3d text-left p-3 rounded-2xl border-2 flex items-center gap-3 transition-all ${
+              selected
+                ? `bg-gradient-to-r ${m.color} text-white border-white shadow-[0_4px_0_rgba(0,0,0,0.2)] scale-[1.02]`
+                : 'bg-white text-slate-700 border-sky-200 hover:border-sky-400 shadow-[0_3px_0_#bae6fd]'
+            }">
+            <span class="text-2xl shrink-0">${m.emoji}</span>
+            <div class="leading-tight">
+              <div class="font-display font-bold text-sm sm:text-base">${m.label}</div>
+              <div class="text-xs font-extrabold ${selected ? 'text-white/90' : 'text-slate-400'}">${m.sub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.mode-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          state.selectedMode = btn.dataset.mode;
+          renderLobby();
+        });
+      });
+    }
+
+    /*****************************************************************
+     * 7. BOARD GENERATION & GAME START
+     *****************************************************************/
+    function startGame() {
+      SoundFX.click();
+      Confetti.stopContinuous();
+
+      // Ensure non-empty team names & reset scores
+      for (let i = 0; i < state.teamCount; i++) {
+        if (!state.teams[i].name.trim()) {
+          state.teams[i].name = `Team ${i + 1}`;
+        }
+        state.teams[i].score = 0;
+      }
+      state.currentTurn = 0;
+      state.includePowerups = document.getElementById('powerups-toggle').checked;
+
+      // Build tile deck
+      const totalTiles = state.selectedMode === 'mix' ? 25 : 12;
+      let pool = [];
+
+      if (state.selectedMode === 'mix') {
+        // Pick balanced questions across all 5 topics
+        Object.keys(TOPICS).forEach(topicKey => {
+          const topicQs = shuffle(QUESTION_BANK.filter(q => q.topic === topicKey));
+          pool.push(...topicQs.slice(0, 5));
+        });
+        pool = shuffle(pool);
+      } else {
+        pool = shuffle(QUESTION_BANK.filter(q => q.topic === state.selectedMode));
+      }
+
+      // Inject Power-Ups if enabled
+      let numPowerups = 0;
+      if (state.includePowerups) {
+        numPowerups = state.selectedMode === 'mix' ? 6 : 3;
+      }
+
+      const selectedQuestions = pool.slice(0, totalTiles - numPowerups).map(q => ({
+        kind: 'question',
+        data: q,
+        played: false,
+        resultBadge: ''
+      }));
+
+      const selectedPowerups = shuffle(POWERUPS).slice(0, numPowerups).map(p => ({
+        kind: 'powerup',
+        data: p,
+        played: false,
+        resultBadge: ''
+      }));
+
+      state.tiles = shuffle([...selectedQuestions, ...selectedPowerups]);
+
+      // Switch screens
+      document.getElementById('lobby-screen').classList.add('hidden');
+      document.getElementById('victory-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+
+      renderTopicLegend();
+      renderScoreboard();
+      renderBoard();
+    }
+
+    function renderTopicLegend() {
+      const legend = document.getElementById('topic-legend');
+      const list = state.selectedMode === 'mix' ? Object.values(TOPICS) : [TOPICS[state.selectedMode]];
+      legend.innerHTML = list.map(t => `
+        <span class="${t.badgeBg} text-white text-xs font-display font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
+          <span>${t.emoji}</span> ${t.name}
+        </span>
+      `).join('');
+    }
+
+    /*****************************************************************
+     * 8. SCOREBOARD & FLOATING SCORE POPUPS
+     *****************************************************************/
+    function renderScoreboard() {
+      const bar = document.getElementById('scoreboard-bar');
+      const cols = state.teamCount === 2 ? 'grid-cols-2' : state.teamCount === 3 ? 'grid-cols-3' : 'grid-cols-2 lg:grid-cols-4';
+      bar.className = `grid ${cols} gap-2.5 sm:gap-3 mb-4`;
+
+      const activeTeams = state.teams.slice(0, state.teamCount);
+      const maxScore = Math.max(...activeTeams.map(t => t.score));
+
+      bar.innerHTML = activeTeams.map((team, idx) => {
+        const color = TEAM_COLORS[idx];
+        const isTurn = idx === state.currentTurn;
+        const isLeader = maxScore > 0 && team.score === maxScore;
+
+        return `
+          <div id="team-card-${idx}" class="relative bg-white/95 rounded-2xl p-3 sm:p-3.5 border-2 ${color.border} shadow-md transition-all ${isTurn ? 'active-team-card z-10' : 'opacity-95'}">
+            ${isTurn ? `
+              <div class="animate-badge-bounce absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-amber-950 font-display font-bold text-[10px] sm:text-xs px-2.5 py-0.5 rounded-full shadow border border-amber-500 whitespace-nowrap">
+                ⭐ YOUR TURN!
+              </div>
+            ` : ''}
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br ${color.bg} flex items-center justify-center text-2xl sm:text-3xl shadow-inner shrink-0 relative">
+                  ${team.avatar}
+                  ${isLeader ? '<span class="absolute -top-2.5 -right-2 text-base sm:text-lg drop-shadow" title="Current Leader">👑</span>' : ''}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-display font-bold text-slate-800 text-sm sm:text-base truncate">${team.name}</div>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <button type="button" onclick="adjustScore(${idx}, -5)" title="Subtract 5 pts"
+                      class="w-6 h-5 rounded bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-extrabold text-xs flex items-center justify-center transition">-5</button>
+                    <button type="button" onclick="adjustScore(${idx}, 5)" title="Add 5 pts"
+                      class="w-6 h-5 rounded bg-slate-100 hover:bg-emerald-100 text-slate-600 hover:text-emerald-600 font-extrabold text-xs flex items-center justify-center transition">+5</button>
+                  </div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div id="team-score-${idx}" class="font-display font-bold text-2xl sm:text-3xl ${color.text} leading-none">${team.score}</div>
+                <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">PTS</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showScorePopup(teamIdx, text, isPositive = true) {
+      const card = document.getElementById(`team-card-${teamIdx}`);
+      if (!card) return;
+      const pop = document.createElement('div');
+      pop.className = `score-popup ${isPositive ? 'text-emerald-500' : 'text-rose-500'}`;
+      pop.textContent = text;
+      card.appendChild(pop);
+      setTimeout(() => pop.remove(), 1200);
+    }
+
+    window.adjustScore = function(teamIdx, delta) {
+      SoundFX.click();
+      state.teams[teamIdx].score = Math.max(0, state.teams[teamIdx].score + delta);
+      renderScoreboard();
+      showScorePopup(teamIdx, delta > 0 ? `+${delta}` : `${delta}`, delta > 0);
+    };
+
+    /*****************************************************************
+     * 9. FLIPPING SQUARES GAME BOARD
+     *****************************************************************/
+    const TILE_GRADIENTS = [
+      'from-rose-400 to-pink-500',
+      'from-amber-400 to-orange-500',
+      'from-emerald-400 to-teal-500',
+      'from-sky-400 to-blue-500',
+      'from-violet-400 to-purple-500',
+      'from-fuchsia-400 to-pink-500',
+      'from-cyan-400 to-teal-500',
+      'from-lime-400 to-emerald-500'
+    ];
+
+    function renderBoard() {
+      const board = document.getElementById('game-board');
+      const isMix = state.selectedMode === 'mix';
+      board.className = isMix
+        ? 'w-full grid grid-cols-3 sm:grid-cols-5 gap-2.5 sm:gap-3.5'
+        : 'w-full max-w-4xl grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4';
+
+      const remaining = state.tiles.filter(t => !t.played).length;
+      document.getElementById('board-progress-text').textContent =
+        remaining === 0 ? 'All tiles flipped!' : `${remaining} tile${remaining === 1 ? '' : 's'} remaining`;
+
+      board.innerHTML = state.tiles.map((tile, idx) => {
+        const grad = tile.kind === 'question'
+          ? TOPICS[tile.data.topic].gradient
+          : TILE_GRADIENTS[idx % TILE_GRADIENTS.length];
+
+        const backIcon = tile.kind === 'question' ? TOPICS[tile.data.topic].emoji : tile.data.emoji;
+        const backLabel = tile.resultBadge || (tile.kind === 'question' ? `${tile.data.pts} pts` : tile.data.badge);
+
+        return `
+          <div id="tile-${idx}" class="tile-container ${tile.played ? 'is-flipped' : ''}" onclick="handleTileClick(${idx})">
+            <div class="tile-inner">
+              <!-- Front Face -->
+              <div class="tile-face tile-front bg-gradient-to-br ${grad} text-white">
+                <span class="font-display font-bold text-3xl sm:text-5xl drop-shadow-[0_3px_0_rgba(0,0,0,0.2)]">${idx + 1}</span>
+                ${isMix && tile.kind === 'question' ? `
+                  <span class="mt-1 text-[10px] sm:text-xs font-extrabold bg-black/15 px-2 py-0.5 rounded-full">
+                    ${TOPICS[tile.data.topic].emoji} ${TOPICS[tile.data.topic].name.split(' ')[0]}
+                  </span>
+                ` : `
+                  <span class="mt-1 text-[10px] sm:text-xs font-extrabold bg-black/15 px-2 py-0.5 rounded-full">
+                    ✨ Mystery
+                  </span>
+                `}
+              </div>
+              <!-- Back Face (After Played) -->
+              <div class="tile-face tile-back p-2 text-center">
+                <div class="text-2xl sm:text-3xl opacity-70">${backIcon}</div>
+                <div class="font-display font-bold text-xs sm:text-sm text-slate-500 mt-0.5">${backLabel}</div>
+                <div class="text-[10px] font-extrabold text-emerald-600 mt-0.5">✓ DONE</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleTileClick = function(idx) {
+      const tile = state.tiles[idx];
+      if (!tile || tile.played) return;
+
+      SoundFX.flip();
+      state.activeTileIndex = idx;
+
+      // Visually flip the tile first, then open modal smoothly
+      const el = document.getElementById(`tile-${idx}`);
+      if (el) el.classList.add('is-flipped');
+
+      setTimeout(() => {
+        if (tile.kind === 'question') {
+          openQuestionModal(tile.data);
+        } else {
+          openPowerupModal(tile.data);
+        }
+      }, 360);
+    };
+
+    /*****************************************************************
+     * 10. QUESTION MODAL & TIMER
+     *****************************************************************/
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.timerRunning = false;
+    }
+
+    function openQuestionModal(q) {
+      stopTimer();
+      state.timerSeconds = 15;
+      const topic = TOPICS[q.topic];
+      const activeTeam = state.teams[state.currentTurn];
+
+      const modal = document.getElementById('game-modal');
+      document.getElementById('modal-header').className = `px-6 py-4 flex items-center justify-between text-white ${topic.headerBg}`;
+      document.getElementById('modal-topic-badge').textContent = `${topic.emoji} ${topic.name}`;
+      document.getElementById('modal-turn-indicator').textContent = `${activeTeam.avatar} ${activeTeam.name}'s Turn`;
+      document.getElementById('modal-points-badge').textContent = `+${q.pts} PTS`;
+
+      const body = document.getElementById('modal-body');
+      body.innerHTML = `
+        <!-- Optional Countdown Timer Bar -->
+        <div class="flex items-center justify-between gap-3 mb-4 bg-slate-100 rounded-2xl px-3.5 py-2">
+          <div class="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div id="timer-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-1000" style="width: 100%"></div>
+          </div>
+          <span id="timer-text" class="font-display font-bold text-slate-700 text-sm w-10 text-right">15s</span>
+          <button id="timer-toggle-btn" type="button" onclick="toggleQuestionTimer()"
+            class="btn-3d bg-white border border-slate-300 text-slate-700 font-display font-bold text-xs px-2.5 py-1 rounded-lg shadow-[0_2px_0_#cbd5e1]">
+            ⏱️ Start
+          </button>
+        </div>
+
+        <div class="text-6xl sm:text-7xl mb-3">${q.emoji}</div>
+        <h3 class="font-display font-bold text-2xl sm:text-3xl text-slate-800 leading-snug mb-6">
+          ${q.q}
+        </h3>
+
+        <!-- Answer Area (Initially Hidden) -->
+        <div id="answer-reveal-area" class="hidden mb-6">
+          <div class="bg-emerald-50 border-3 border-emerald-300 rounded-2xl p-4 sm:p-5 animate-answer-reveal">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 mb-1">✨ Correct Answer ✨</div>
+            <div class="font-display font-bold text-xl sm:text-2xl text-emerald-900">${q.a}</div>
+          </div>
+        </div>
+
+        <!-- Step 1 Button: Reveal Answer -->
+        <div id="reveal-btn-wrap">
+          <button type="button" onclick="revealAnswer()"
+            class="btn-3d w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-display font-bold text-xl shadow-[0_6px_0_#c2410c]">
+            👀 Reveal Answer
+          </button>
+        </div>
+
+        <!-- Step 2 Buttons: Host Judge Correct / Wrong -->
+        <div id="judge-btns-wrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-2">
+          <button type="button" onclick="judgeAnswer(true)"
+            class="btn-3d py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 to-green-500 text-white font-display font-bold text-xl shadow-[0_6px_0_#15803d]">
+            ✅ Correct! (+${q.pts} pts)
+          </button>
+          <button type="button" onclick="judgeAnswer(false)"
+            class="btn-3d py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-400 to-red-500 text-white font-display font-bold text-xl shadow-[0_6px_0_#b91c1c]">
+            ❌ Oops! Wrong (0 pts)
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    window.toggleQuestionTimer = function() {
+      SoundFX.click();
+      const btn = document.getElementById('timer-toggle-btn');
+      if (state.timerRunning) {
+        stopTimer();
+        if (btn) btn.textContent = '⏱️ Resume';
+        return;
+      }
+      if (state.timerSeconds <= 0) state.timerSeconds = 15;
+      state.timerRunning = true;
+      if (btn) btn.textContent = '⏸️ Pause';
+
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds--;
+        const bar = document.getElementById('timer-bar');
+        const txt = document.getElementById('timer-text');
+        if (bar) {
+          bar.style.width = `${(state.timerSeconds / 15) * 100}%`;
+          if (state.timerSeconds <= 5) {
+            bar.className = 'h-full bg-gradient-to-r from-rose-500 to-red-500 transition-all duration-1000';
+          }
+        }
+        if (txt) txt.textContent = `${state.timerSeconds}s`;
+
+        if (state.timerSeconds > 0) {
+          SoundFX.tick();
+        } else {
+          stopTimer();
+          SoundFX.wrong();
+          if (btn) btn.textContent = '⏰ Time Up!';
+        }
+      }, 1000);
+    };
+
+    window.revealAnswer = function() {
+      stopTimer();
+      SoundFX.reveal();
+      document.getElementById('answer-reveal-area').classList.remove('hidden');
+      document.getElementById('reveal-btn-wrap').classList.add('hidden');
+      document.getElementById('judge-btns-wrap').classList.remove('hidden');
+    };
+
+    window.judgeAnswer = function(isCorrect) {
+      const tile = state.tiles[state.activeTileIndex];
+      const pts = tile.data.pts;
+      const teamIdx = state.currentTurn;
+
+      tile.played = true;
+      tile.resultBadge = isCorrect ? `+${pts} pts` : '0 pts';
+
+      closeModal();
+
+      if (isCorrect) {
+        state.teams[teamIdx].score += pts;
+        SoundFX.correct();
+        Confetti.burst(75);
+        renderScoreboard();
+        showScorePopup(teamIdx, `+${pts}`, true);
+      } else {
+        SoundFX.wrong();
+        renderScoreboard();
+        showScorePopup(teamIdx, 'Oops!', false);
+      }
+
+      advanceTurnAndCheckEnd();
+    };
+
+    /*****************************************************************
+     * 11. POWER-UP MODAL & EFFECTS
+     *****************************************************************/
+    function openPowerupModal(p) {
+      stopTimer();
+      const activeTeam = state.teams[state.currentTurn];
+      const modal = document.getElementById('game-modal');
+
+      document.getElementById('modal-header').className = `px-6 py-4 flex items-center justify-between text-white ${p.headerBg}`;
+      document.getElementById('modal-topic-badge').textContent = '⚡ POWER-UP!';
+      document.getElementById('modal-turn-indicator').textContent = `${activeTeam.avatar} ${activeTeam.name}`;
+      document.getElementById('modal-points-badge').textContent = p.badge;
+
+      // Play immediate dramatic sound & effect
+      if (p.type === 'BAAM') {
+        SoundFX.baam();
+        document.body.classList.add('shake-screen');
+        setTimeout(() => document.body.classList.remove('shake-screen'), 600);
+      } else {
+        SoundFX.jackpot();
+        if (p.type === 'GIFT' || p.type === 'DOUBLE') Confetti.burst(90);
+      }
+
+      const body = document.getElementById('modal-body');
+
+      // Interactive target-selection power-ups (STEAL, SWAP, SHARE)
+      if (p.type === 'STEAL' || p.type === 'SWAP' || p.type === 'SHARE') {
+        const otherTeams = state.teams
+          .slice(0, state.teamCount)
+          .filter((_, idx) => idx !== state.currentTurn);
+
+        body.innerHTML = `
+          <div class="text-7xl mb-3">${p.emoji}</div>
+          <h3 class="font-display font-bold text-3xl sm:text-4xl text-slate-800 mb-1">${p.title}</h3>
+          <p class="text-slate-500 font-bold mb-5">${p.desc}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${otherTeams.map(t => `
+              <button type="button" onclick="resolveTargetPowerup('${p.type}', ${t.id})"
+                class="btn-3d p-4 rounded-2xl bg-slate-50 hover:bg-amber-50 border-2 border-slate-200 hover:border-amber-400 flex items-center justify-between shadow-[0_4px_0_#cbd5e1]">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-3xl">${t.avatar}</span>
+                  <span class="font-display font-bold text-slate-800 text-lg">${t.name}</span>
+                </div>
+                <span class="font-display font-bold text-amber-600 text-lg">${t.score} pts</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        // Instant power-ups (BAAM, GIFT, DOUBLE)
+        body.innerHTML = `
+          <div class="text-7xl sm:text-8xl mb-3">${p.emoji}</div>
+          <h3 class="font-display font-bold text-3xl sm:text-4xl text-slate-800 mb-2">${p.title}</h3>
+          <p class="text-slate-600 font-extrabold text-lg mb-6">${p.desc}</p>
+          <button type="button" onclick="resolveInstantPowerup('${p.type}')"
+            class="btn-3d px-8 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 text-white font-display font-bold text-xl shadow-[0_6px_0_#3730a3]">
+            Awesome! Continue →
+          </button>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    window.resolveInstantPowerup = function(type) {
+      SoundFX.click();
+      const tile = state.tiles[state.activeTileIndex];
+      const idx = state.currentTurn;
+      tile.played = true;
+
+      if (type === 'BAAM') {
+        state.teams[idx].score = Math.max(0, state.teams[idx].score - 15);
+        tile.resultBadge = '💥 -15';
+        closeModal();
+        renderScoreboard();
+        showScorePopup(idx, '-15 💥', false);
+      } else if (type === 'GIFT') {
+        state.teams[idx].score += 25;
+        tile.resultBadge = '🎁 +25';
+        closeModal();
+        renderScoreboard();
+        showScorePopup(idx, '+25 🎁', true);
+      } else if (type === 'DOUBLE') {
+        state.teams[idx].score += 30;
+        tile.resultBadge = '🌟 +30';
+        closeModal();
+        renderScoreboard();
+        showScorePopup(idx, '+30 🌟', true);
+      }
+
+      advanceTurnAndCheckEnd();
+    };
+
+    window.resolveTargetPowerup = function(type, targetIdx) {
+      const tile = state.tiles[state.activeTileIndex];
+      const curIdx = state.currentTurn;
+      tile.played = true;
+
+      if (type === 'STEAL') {
+        const stolen = Math.min(20, state.teams[targetIdx].score);
+        state.teams[targetIdx].score -= stolen;
+        state.teams[curIdx].score += stolen;
+        tile.resultBadge = '🦝 Stolen!';
+        SoundFX.correct();
+        Confetti.burst(60);
+        closeModal();
+        renderScoreboard();
+        showScorePopup(curIdx, `+${stolen} 🦝`, true);
+        showScorePopup(targetIdx, `-${stolen}`, false);
+      } else if (type === 'SWAP') {
+        const temp = state.teams[curIdx].score;
+        state.teams[curIdx].score = state.teams[targetIdx].score;
+        state.teams[targetIdx].score = temp;
+        tile.resultBadge = '🔀 Swapped!';
+        SoundFX.jackpot();
+        Confetti.burst(60);
+        closeModal();
+        renderScoreboard();
+        showScorePopup(curIdx, 'SWAPPED! 🔀', true);
+        showScorePopup(targetIdx, 'SWAPPED! 🔀', true);
+      } else if (type === 'SHARE') {
+        state.teams[targetIdx].score += 10;
+        tile.resultBadge = '💖 +10 Gift';
+        SoundFX.correct();
+        Confetti.burst(55);
+        closeModal();
+        renderScoreboard();
+        showScorePopup(targetIdx, '+10 💖', true);
+      }
+
+      advanceTurnAndCheckEnd();
+    };
+
+    function closeModal() {
+      stopTimer();
+      document.getElementById('game-modal').classList.add('hidden');
+    }
+
+    function advanceTurnAndCheckEnd() {
+      state.currentTurn = (state.currentTurn + 1) % state.teamCount;
+      renderBoard();
+      renderScoreboard();
+
+      const remaining = state.tiles.filter(t => !t.played).length;
+      if (remaining === 0) {
+        setTimeout(showVictoryScreen, 850);
+      }
+    }
+
+    /*****************************************************************
+     * 12. VICTORY PODIUM SCREEN
+     *****************************************************************/
+    function showVictoryScreen() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('victory-screen').classList.remove('hidden');
+
+      SoundFX.victory();
+      Confetti.startContinuous();
+
+      const ranked = [...state.teams.slice(0, state.teamCount)].sort((a, b) => b.score - a.score);
+      const topScore = ranked[0].score;
+      const winners = ranked.filter(t => t.score === topScore);
+
+      document.getElementById('victory-subtitle').textContent =
+        winners.length > 1
+          ? `It's a tie between ${winners.map(w => w.name).join(' & ')} with ${topScore} points!`
+          : `${winners[0].avatar} ${winners[0].name} wins the Foodie Crown with ${topScore} points!`;
+
+      // Podium visual order: 2nd (left), 1st (center), 3rd (right)
+      const podiumOrder = [];
+      if (ranked[1]) podiumOrder.push({ team: ranked[1], rank: 2, height: 'h-32', bg: 'from-slate-300 to-slate-400', medal: '🥈' });
+      if (ranked[0]) podiumOrder.push({ team: ranked[0], rank: 1, height: 'h-44', bg: 'from-amber-300 to-yellow-500', medal: '🥇' });
+      if (ranked[2]) podiumOrder.push({ team: ranked[2], rank: 3, height: 'h-24', bg: 'from-orange-300 to-amber-600', medal: '🥉' });
+
+      const podium = document.getElementById('podium-container');
+      podium.innerHTML = podiumOrder.map(p => `
+        <div class="flex flex-col items-center w-28 sm:w-36">
+          <div class="text-4xl sm:text-5xl mb-1">${p.team.avatar}</div>
+          <div class="font-display font-bold text-slate-800 text-sm sm:text-base truncate w-full text-center">${p.team.name}</div>
+          <div class="font-display font-bold text-rose-600 text-lg sm:text-xl mb-2">${p.team.score} pts</div>
+          <div class="w-full ${p.height} rounded-t-2xl bg-gradient-to-b ${p.bg} shadow-inner border-t-4 border-white/70 flex flex-col items-center justify-start pt-3">
+            <span class="text-3xl sm:text-4xl">${p.medal}</span>
+            <span class="font-display font-bold text-white text-xl drop-shadow">#${p.rank}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const fourth = document.getElementById('fourth-place-container');
+      if (ranked[3]) {
+        fourth.innerHTML = `
+          <div class="inline-flex items-center gap-3 bg-slate-100 border-2 border-slate-200 px-5 py-2 rounded-2xl font-display font-bold text-slate-600">
+            <span>4th Place:</span>
+            <span class="text-2xl">${ranked[3].avatar}</span>
+            <span>${ranked[3].name}</span>
+            <span class="text-slate-800">(${ranked[3].score} pts)</span>
+          </div>
+        `;
+      } else {
+        fourth.innerHTML = '';
+      }
+    }
+
+    /*****************************************************************
+     * 13. EVENT LISTENERS & INITIALIZATION
+     *****************************************************************/
+    document.querySelectorAll('.team-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundFX.click();
+        state.teamCount = Number(btn.dataset.teamCount);
+        renderLobby();
+      });
+    });
+
+    document.getElementById('lobby-sound-btn').addEventListener('click', () => {
+      SoundFX.toggle();
+      updateSoundButtons();
+    });
+
+    document.getElementById('game-sound-btn').addEventListener('click', () => {
+      SoundFX.toggle();
+      updateSoundButtons();
+    });
+
+    document.getElementById('start-game-btn').addEventListener('click', startGame);
+
+    document.getElementById('skip-turn-btn').addEventListener('click', () => {
+      SoundFX.click();
+      state.currentTurn = (state.currentTurn + 1) % state.teamCount;
+      renderScoreboard();
+    });
+
+    document.getElementById('finish-early-btn').addEventListener('click', () => {
+      SoundFX.click();
+      showConfirm('Finish Game Early?', 'Ready to crown the winner with the current scores?', showVictoryScreen);
+    });
+
+    document.getElementById('back-lobby-btn').addEventListener('click', () => {
+      SoundFX.click();
+      showConfirm('Return to Lobby?', 'Current game progress and scores will be reset.', () => {
+        Confetti.stopContinuous();
+        document.getElementById('game-screen').classList.add('hidden');
+        document.getElementById('lobby-screen').classList.remove('hidden');
+        renderLobby();
+      });
+    });
+
+    document.getElementById('play-again-btn').addEventListener('click', startGame);
+
+    document.getElementById('victory-lobby-btn').addEventListener('click', () => {
+      SoundFX.click();
+      Confetti.stopContinuous();
+      document.getElementById('victory-screen').classList.add('hidden');
+      document.getElementById('lobby-screen').classList.remove('hidden');
+      renderLobby();
+    });
+
+    // Boot App
+    window.onload = function () {
+      spawnFloatingBackground();
+      updateSoundButtons();
+      renderLobby();
+    };
+  </script>
+</body>
+</html>
