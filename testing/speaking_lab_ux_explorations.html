@@ -1,0 +1,2707 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speaking Lab UX Explorations — Teen EFL Prototype Showcase</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME SYSTEM
+       ========================================================================== */
+    :root {
+      /* Light Mode: Warm Parchment & Charcoal Ink */
+      --bg-canvas: #FBF8F1;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EDE0;
+      --bg-elevated: #FFFFFF;
+      --bg-glass: rgba(255, 255, 255, 0.82);
+
+      --text-primary: #1E242B;
+      --text-secondary: #53606E;
+      --text-muted: #7F8C99;
+
+      --border-subtle: rgba(30, 36, 43, 0.09);
+      --border-strong: rgba(30, 36, 43, 0.16);
+
+      --accent-amber: #D98A16;
+      --accent-amber-soft: rgba(217, 138, 22, 0.12);
+      --accent-amber-hover: #BF760D;
+
+      --accent-teal: #0F766E;
+      --accent-teal-soft: rgba(15, 118, 110, 0.11);
+      --accent-teal-hover: #0B5D57;
+
+      --accent-danger: #C84B31;
+      --accent-danger-soft: rgba(200, 75, 49, 0.12);
+
+      --shadow-sm: 0 2px 8px rgba(30, 36, 43, 0.05);
+      --shadow-md: 0 10px 30px rgba(30, 36, 43, 0.07);
+      --shadow-lg: 0 20px 48px rgba(30, 36, 43, 0.12);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --transition-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-med: 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode: Rich Slate & Luminous Amber/Teal */
+      --bg-canvas: #0F141A;
+      --bg-surface: #18202A;
+      --bg-subtle: #202A37;
+      --bg-elevated: #222D3B;
+      --bg-glass: rgba(24, 32, 42, 0.84);
+
+      --text-primary: #F3EFE6;
+      --text-secondary: #A9B4C2;
+      --text-muted: #768496;
+
+      --border-subtle: rgba(243, 239, 230, 0.09);
+      --border-strong: rgba(243, 239, 230, 0.18);
+
+      --accent-amber: #F2A93B;
+      --accent-amber-soft: rgba(242, 169, 59, 0.16);
+      --accent-amber-hover: #FFB94F;
+
+      --accent-teal: #2DD4BF;
+      --accent-teal-soft: rgba(45, 212, 191, 0.15);
+      --accent-teal-hover: #5EEAD4;
+
+      --accent-danger: #F06D54;
+      --accent-danger-soft: rgba(240, 109, 84, 0.16);
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition-med), color var(--transition-med);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-teal);
+      outline-offset: 2px;
+    }
+
+    /* Vietnamese Gloss Visibility Control */
+    .vi-gloss {
+      display: none;
+      font-size: 0.82em;
+      color: var(--accent-teal);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    body.show-vi .vi-gloss {
+      display: block;
+    }
+
+    body.show-vi .vi-gloss-inline {
+      display: inline;
+    }
+
+    .vi-gloss-inline {
+      display: none;
+      color: var(--accent-teal);
+      font-size: 0.85em;
+      margin-left: 6px;
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       3. GLOBAL STUDIO SHELL (TOP BAR & RATIONALE STRIP)
+       ========================================================================== */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .studio-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent-amber), var(--accent-teal));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .variation-tabs {
+      display: flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      gap: 2px;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+    .variation-tabs::-webkit-scrollbar { display: none; }
+
+    .var-tab {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .var-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .var-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .studio-utils {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid transparent;
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .util-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .util-btn.active {
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      border-color: rgba(15, 118, 110, 0.25);
+    }
+
+    /* UX Rationale Strip */
+    .rationale-strip {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      transition: all var(--transition-med);
+    }
+
+    .rationale-strip.hidden {
+      display: none;
+    }
+
+    .rationale-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rationale-badge {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      flex-shrink: 0;
+    }
+
+    .rationale-close {
+      padding: 4px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+    }
+    .rationale-close:hover {
+      background: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       4. VIEWPORT STAGE & MOBILE PREVIEW FRAME
+       ========================================================================== */
+    .stage-wrapper {
+      min-height: calc(100vh - 96px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 48px;
+      transition: padding var(--transition-med);
+    }
+
+    .viewport-frame {
+      width: 100%;
+      max-width: 820px;
+      min-height: 620px;
+      position: relative;
+      transition: all var(--transition-med);
+    }
+
+    /* Mobile 390px Preview Mode */
+    body.mobile-preview .stage-wrapper {
+      padding: 24px 12px 48px;
+    }
+
+    body.mobile-preview .viewport-frame {
+      width: 390px;
+      max-width: 100%;
+      height: 760px;
+      min-height: 760px;
+      background: var(--bg-canvas);
+      border-radius: 42px;
+      border: 10px solid #1E242B;
+      box-shadow: var(--shadow-lg), 0 0 0 1px var(--border-strong);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 14px 20px;
+      position: relative;
+    }
+
+    [data-theme="dark"] body.mobile-preview .viewport-frame {
+      border-color: #2B3645;
+    }
+
+    .variation-view {
+      display: none;
+      width: 100%;
+      height: 100%;
+      animation: fadeUp 240ms ease-out;
+    }
+
+    .variation-view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       5. SHARED UI COMPONENTS (BADGES, EQUALIZER, SELF-CHECK, TOAST)
+       ========================================================================== */
+    .topic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+    }
+
+    .mic-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mic-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+    }
+    .mic-mode-badge.simulated .mic-dot {
+      background: var(--accent-amber);
+    }
+
+    /* Animated Equalizer Bars */
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      width: 16px;
+    }
+
+    .eq-bars span {
+      display: block;
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: height 120ms ease;
+    }
+
+    .eq-bars.playing span:nth-child(1) { animation: eqBounce 0.65s infinite ease-in-out; }
+    .eq-bars.playing span:nth-child(2) { animation: eqBounce 0.55s infinite ease-in-out 0.15s; }
+    .eq-bars.playing span:nth-child(3) { animation: eqBounce 0.7s infinite ease-in-out 0.3s; }
+    .eq-bars.playing span:nth-child(4) { animation: eqBounce 0.6s infinite ease-in-out 0.1s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    /* Self-Check Chips */
+    .check-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all var(--transition-fast);
+    }
+
+    .check-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .check-chip.checked {
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      border-color: var(--accent-teal);
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: var(--accent-teal);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.25);
+      transition: all var(--transition-fast);
+    }
+    .btn-primary:hover {
+      background: var(--accent-teal-hover);
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .btn-primary {
+      color: #0B1418;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      transition: all var(--transition-fast);
+    }
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .toast-container.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-card {
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      padding: 12px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       6. VARIATION 1: FOCUS STEPPER (GUIDED 3-STEP CARD)
+       ========================================================================== */
+    .v1-shell {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+    }
+
+    .v1-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 5px;
+      border-radius: var(--radius-pill);
+    }
+
+    .v1-step-pill {
+      padding: 8px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all var(--transition-fast);
+    }
+
+    .v1-step-pill.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .v1-step-pill.done {
+      color: var(--accent-teal);
+    }
+
+    .v1-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .v1-card.active {
+      display: flex;
+      animation: fadeUp 220ms ease-out;
+    }
+
+    .v1-prompt-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.28;
+    }
+
+    .v1-cues {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .v1-cue-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .v1-cue-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .v1-inline-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .v1-model-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: all var(--transition-fast);
+    }
+    .v1-model-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    .v1-drawer-toggle {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+    }
+    .v1-drawer-toggle:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .v1-phrase-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      border: 1px dashed var(--border-strong);
+    }
+    .v1-phrase-drawer.open {
+      display: flex;
+      animation: fadeUp 180ms ease-out;
+    }
+
+    .phrase-item {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Step 2: Ambient Progress Ring Record Button */
+    .v1-speak-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 20px;
+      padding: 12px 0;
+    }
+
+    .ring-wrapper {
+      position: relative;
+      width: 168px;
+      height: 168px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--bg-subtle);
+      stroke-width: 7;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent-amber);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 471.24;
+      stroke-dashoffset: 471.24;
+      transition: stroke-dashoffset 120ms linear, stroke 300ms ease;
+    }
+
+    .v1-rec-btn {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      box-shadow: 0 10px 28px rgba(217, 138, 22, 0.34);
+      transition: all var(--transition-fast);
+      z-index: 2;
+    }
+
+    .v1-rec-btn:hover {
+      transform: scale(1.03);
+    }
+
+    .v1-rec-btn.recording {
+      background: var(--accent-danger);
+      box-shadow: 0 10px 28px rgba(200, 75, 49, 0.35);
+      animation: softPulse 1.6s infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .v1-timer {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Slide-over Bottom Sheet for Step 2 */
+    .v1-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 20, 26, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-med);
+      z-index: 10;
+    }
+
+    .v1-sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .v1-bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 20px 22px;
+      transform: translateY(105%);
+      transition: transform var(--transition-med);
+      z-index: 11;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    .v1-bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    /* Step 3: Playback Card */
+    .playback-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .play-circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform var(--transition-fast);
+    }
+    .play-circle-btn:hover { transform: scale(1.05); }
+    [data-theme="dark"] .play-circle-btn { color: #0B1418; }
+
+    .wave-track {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wave-bars-static {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 28px;
+    }
+
+    .wave-bars-static span {
+      flex: 1;
+      border-radius: 3px;
+      background: var(--border-strong);
+      transition: background-color 140ms ease;
+    }
+
+    .wave-bars-static span.filled {
+      background: var(--accent-teal);
+    }
+
+    .v1-actions-row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       7. VARIATION 2: VOICE NOTE CHAT (MESSENGER-NATIVE FLOW)
+       ========================================================================== */
+    .v2-chat-shell {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      height: 640px;
+      overflow: hidden;
+    }
+
+    body.mobile-preview .v2-chat-shell {
+      height: 100%;
+      border-radius: var(--radius-md);
+    }
+
+    .v2-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+    }
+
+    .v2-coach-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .v2-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .v2-thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--bg-canvas);
+    }
+
+    .chat-bubble {
+      max-width: 86%;
+      padding: 13px 15px;
+      border-radius: 18px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-bubble.coach {
+      align-self: flex-start;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-bottom-left-radius: 5px;
+    }
+
+    .chat-bubble.student {
+      align-self: flex-end;
+      background: var(--accent-teal);
+      color: #FFFFFF;
+      border-bottom-right-radius: 5px;
+    }
+    [data-theme="dark"] .chat-bubble.student {
+      color: #0B1418;
+    }
+
+    .v2-mini-audio {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      width: fit-content;
+    }
+
+    .v2-voice-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+    }
+
+    .v2-vn-play {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      color: inherit;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .v2-vn-bars {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 22px;
+    }
+
+    .v2-vn-bars span {
+      flex: 1;
+      background: currentColor;
+      opacity: 0.35;
+      border-radius: 2px;
+    }
+    .v2-vn-bars span.filled {
+      opacity: 1;
+    }
+
+    .v2-vn-delete {
+      padding: 5px;
+      border-radius: 50%;
+      opacity: 0.8;
+      color: inherit;
+    }
+    .v2-vn-delete:hover {
+      opacity: 1;
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    /* Floating Phrase Sparks Strip */
+    .v2-sparks-area {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 12px 4px;
+    }
+
+    .v2-sparks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .v2-sparks-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .v2-sparks-strip::-webkit-scrollbar { display: none; }
+    .v2-sparks-strip.collapsed { display: none; }
+
+    .spark-chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: left;
+      transition: all var(--transition-fast);
+    }
+
+    .spark-chip.pinned {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .v2-pinned-reminder {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      margin: 0 12px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .v2-pinned-reminder.show {
+      display: flex;
+    }
+
+    /* Bottom Composer Bar */
+    .v2-composer {
+      padding: 10px 14px 14px;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .v2-rec-pill {
+      flex: 1;
+      height: 48px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-amber);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+      transition: all var(--transition-fast);
+      box-shadow: 0 6px 16px rgba(217, 138, 22, 0.25);
+    }
+
+    .v2-rec-pill.recording {
+      background: var(--accent-danger);
+      justify-content: space-between;
+    }
+
+    .v2-live-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+    }
+
+    .v2-live-bars span {
+      width: 3px;
+      height: 6px;
+      border-radius: 2px;
+      background: #fff;
+      transition: height 90ms ease;
+    }
+
+    /* ==========================================================================
+       8. VARIATION 3: CUE DECK & TELEPROMPTER (KINETIC CARD STACK)
+       ========================================================================== */
+    .v3-shell {
+      max-width: 600px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+    }
+
+    .v3-deck-perspective {
+      perspective: 1200px;
+      width: 100%;
+      height: 310px;
+      cursor: pointer;
+    }
+
+    .v3-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .v3-card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .v3-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 26px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .v3-card-back {
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    .v3-big-prompt {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.22;
+    }
+
+    body.mobile-preview .v3-big-prompt {
+      font-size: 1.4rem;
+    }
+
+    .v3-flip-hint {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Single-Line Prompter Ribbon */
+    .v3-prompter {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .v3-arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .v3-arrow-btn:hover {
+      color: var(--text-primary);
+      background: var(--border-subtle);
+    }
+
+    .v3-prompter-text {
+      flex: 1;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* Docked Sleek Transport Bar */
+    .v3-transport {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .v3-side-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .v3-side-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .v3-side-btn.ready {
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+    }
+
+    .v3-rec-center {
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-amber);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(217, 138, 22, 0.3);
+      transition: all var(--transition-fast);
+    }
+    .v3-rec-center.recording {
+      background: var(--accent-danger);
+    }
+
+    /* Quick-Check Popover for V3 */
+    .v3-popover {
+      display: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeUp 180ms ease-out;
+    }
+    .v3-popover.open {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       9. VARIATION 4: ZEN VOICE PAD (ULTRA-MINIMALIST AMBIENT STUDIO)
+       ========================================================================== */
+    .v4-zen-shell {
+      width: 100%;
+      min-height: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 24px 16px 12px;
+      position: relative;
+    }
+
+    body.mobile-preview .v4-zen-shell {
+      min-height: 690px;
+    }
+
+    .v4-headline {
+      max-width: 480px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    /* Ambient Breathing Orb */
+    .v4-orb-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      margin: 24px 0;
+    }
+
+    .v4-orb-btn {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 35% 30%, var(--accent-amber), var(--accent-teal));
+      color: #fff;
+      box-shadow: 0 18px 48px rgba(15, 118, 110, 0.25);
+      transition: transform 240ms ease, box-shadow 240ms ease;
+    }
+
+    .v4-orb-btn::before,
+    .v4-orb-btn::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-teal);
+      opacity: 0.22;
+      animation: zenBreathe 4.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .v4-orb-btn::after {
+      inset: -28px;
+      border-color: var(--accent-amber);
+      opacity: 0.14;
+      animation-delay: 1.2s;
+    }
+
+    .v4-orb-btn.recording {
+      background: radial-gradient(circle at 35% 30%, #F06D54, var(--accent-amber));
+      box-shadow: 0 0 0 12px var(--accent-danger-soft), 0 18px 48px rgba(200, 75, 49, 0.35);
+    }
+
+    .v4-orb-btn.recording::before {
+      border-color: var(--accent-danger);
+      animation: zenRipple 1.3s infinite ease-out;
+    }
+
+    @keyframes zenBreathe {
+      0%, 100% { transform: scale(0.96); opacity: 0.18; }
+      50% { transform: scale(1.06); opacity: 0.34; }
+    }
+
+    @keyframes zenRipple {
+      0% { transform: scale(0.95); opacity: 0.55; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    .v4-timer {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .v4-hint-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: -12px;
+    }
+
+    /* Floating Glassmorphic Pill Dock */
+    .v4-dock {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .v4-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: all var(--transition-fast);
+    }
+
+    .v4-pill:hover, .v4-pill.active {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+      transform: translateY(-2px);
+    }
+
+    /* Zen Floating Popover */
+    .v4-popover-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+    }
+    .v4-popover-backdrop.open {
+      display: block;
+    }
+
+    .v4-popover-card {
+      position: absolute;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, 92%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      text-align: left;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .v4-popover-card.open {
+      display: flex;
+      animation: fadeUp 180ms ease-out;
+    }
+
+    /* Responsive Tweaks */
+    @media (max-width: 700px) {
+      .studio-header {
+        padding: 10px 12px;
+      }
+      .v1-card {
+        padding: 22px 18px;
+      }
+      .v3-deck-perspective {
+        height: 330px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       GLOBAL STUDIO SHELL: TOP BAR
+       ======================================================================== -->
+  <header class="studio-header">
+    <div class="studio-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="22"/>
+        </svg>
+      </div>
+      <span>Speaking Lab UX Explorations</span>
+    </div>
+
+    <nav class="variation-tabs" role="tablist" aria-label="UX Variations">
+      <button class="var-tab active" role="tab" aria-selected="true" data-var="v1">1. Focus Stepper</button>
+      <button class="var-tab" role="tab" aria-selected="false" data-var="v2">2. Voice Note Chat</button>
+      <button class="var-tab" role="tab" aria-selected="false" data-var="v3">3. Cue Deck &amp; Prompter</button>
+      <button class="var-tab" role="tab" aria-selected="false" data-var="v4">4. Zen Voice Pad</button>
+    </nav>
+
+    <div class="studio-utils">
+      <button id="btnMobileToggle" class="util-btn" title="Switch between Full width and 390px Mobile frame">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <span id="mobileToggleLabel">Full</span>
+      </button>
+      <button id="btnViToggle" class="util-btn" title="Toggle Vietnamese glosses inside hints">
+        <span>VI Hints</span>
+      </button>
+      <button id="btnThemeToggle" class="util-btn" title="Switch Light / Dark theme" aria-label="Toggle theme">
+        <svg id="themeIconSun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="themeIconMoon" style="display:none" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- SLIM DISMISSIBLE UX RATIONALE STRIP -->
+  <div id="rationaleStrip" class="rationale-strip">
+    <div class="rationale-content">
+      <span class="rationale-badge">UX Principle</span>
+      <span id="rationaleText">Progressive disclosure: splits prep, speaking, and reflection into 3 single-focus cards so teens never feel overwhelmed.</span>
+    </div>
+    <button id="btnCloseRationale" class="rationale-close" aria-label="Dismiss rationale">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       MAIN VIEWPORT STAGE
+       ======================================================================== -->
+  <main class="stage-wrapper">
+    <div class="viewport-frame">
+
+      <!-- ====================================================================
+           VARIATION 1: FOCUS STEPPER (GUIDED 3-STEP CARD)
+           ==================================================================== -->
+      <section id="view-v1" class="variation-view active">
+        <div class="v1-shell">
+          <!-- 3-Step Pill Indicator -->
+          <div class="v1-stepper" role="tablist">
+            <button class="v1-step-pill active" data-v1-step="1">1. Warm Up</button>
+            <button class="v1-step-pill" data-v1-step="2">2. Speak</button>
+            <button class="v1-step-pill" data-v1-step="3">3. Check &amp; Send</button>
+          </div>
+
+          <!-- STEP 1: WARM UP -->
+          <div id="v1-step-1" class="v1-card active">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="topic-pill">B1 Everyday Life · 45–60 sec</span>
+            </div>
+
+            <h1 class="v1-prompt-title">Describe your favorite place to hang out with friends after school.</h1>
+
+            <div class="v1-cues">
+              <div class="v1-cue-pill"><span class="v1-cue-num">1</span><span>Where is it and what does it look like?</span></div>
+              <div class="v1-cue-pill"><span class="v1-cue-num">2</span><span>What do you usually do or order there?</span></div>
+              <div class="v1-cue-pill"><span class="v1-cue-num">3</span><span>Why do you like it more than other places?</span></div>
+            </div>
+
+            <div class="v1-inline-tools">
+              <button class="v1-model-btn js-model-btn">
+                <span class="eq-bars js-model-eq"><span></span><span></span><span></span><span></span></span>
+                <span class="js-model-label">Listen to Example</span>
+              </button>
+              <button id="v1DrawerToggle" class="v1-drawer-toggle">
+                <span>Need a phrase spark?</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+            </div>
+
+            <div id="v1PhraseDrawer" class="v1-phrase-drawer">
+              <div class="phrase-item">"My go-to spot is..." <div class="vi-gloss">Chỗ quen của mình là...</div></div>
+              <div class="phrase-item">"What makes it special is..." <div class="vi-gloss">Điểm đặc biệt của chỗ này là...</div></div>
+              <div class="phrase-item">"Whenever we have free time, we..." <div class="vi-gloss">Mỗi khi rảnh, tụi mình hay...</div></div>
+              <div class="phrase-item">"The vibe is super chill because..." <div class="vi-gloss">Không khí rất thoải mái vì...</div></div>
+            </div>
+
+            <button id="v1GoSpeak" class="btn-primary" style="width:100%;">
+              <span>I'm Ready to Speak</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+
+          <!-- STEP 2: SPEAK -->
+          <div id="v1-step-2" class="v1-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">YOUR PROMPT</span>
+              <span class="mic-mode-badge js-mic-badge"><span class="mic-dot"></span><span class="js-mic-badge-text">Live Mic</span></span>
+            </div>
+
+            <h2 style="font-size:1.15rem; font-weight:700; line-height:1.35;">Describe your favorite place to hang out with friends after school.</h2>
+
+            <div class="v1-speak-stage">
+              <div class="ring-wrapper">
+                <svg class="ring-svg" width="168" height="168" viewBox="0 0 168 168">
+                  <circle class="ring-bg" cx="84" cy="84" r="75" />
+                  <circle id="v1RingProgress" class="ring-progress" cx="84" cy="84" r="75" />
+                </svg>
+                <button id="v1RecBtn" class="v1-rec-btn">
+                  <svg id="v1MicIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                  <span id="v1RecLabel">Tap to Speak</span>
+                </button>
+              </div>
+              <div class="v1-timer"><span id="v1TimerText">0:00</span> <span style="font-size:0.78rem; color:var(--text-muted); font-weight:500;">/ 0:45 goal</span></div>
+            </div>
+
+            <div style="display:flex; justify-content:center;">
+              <button id="v1OpenSheet" class="btn-secondary" style="font-size:0.82rem; padding:8px 16px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Peek at Phrases</span>
+              </button>
+            </div>
+
+            <!-- Slide-over Bottom Sheet -->
+            <div id="v1SheetBackdrop" class="v1-sheet-backdrop"></div>
+            <div id="v1BottomSheet" class="v1-bottom-sheet">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <strong style="font-size:0.9rem;">Phrase Sparks</strong>
+                <button id="v1CloseSheet" style="font-size:0.8rem; color:var(--accent-teal); font-weight:700;">Done</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="phrase-item">"My go-to spot is..." <div class="vi-gloss">Chỗ quen của mình là...</div></div>
+                <div class="phrase-item">"What makes it special is..." <div class="vi-gloss">Điểm đặc biệt của chỗ này là...</div></div>
+                <div class="phrase-item">"Whenever we have free time, we..." <div class="vi-gloss">Mỗi khi rảnh, tụi mình hay...</div></div>
+                <div class="phrase-item">"The vibe is super chill because..." <div class="vi-gloss">Không khí rất thoải mái vì...</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: CHECK & SEND -->
+          <div id="v1-step-3" class="v1-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h2 style="font-size:1.2rem; font-weight:800;">Nice take! Give it a quick check.</h2>
+              <span class="mic-mode-badge js-mic-badge"><span class="mic-dot"></span><span class="js-mic-badge-text">Live Mic</span></span>
+            </div>
+
+            <div class="playback-card">
+              <button id="v1PlayBtn" class="play-circle-btn" aria-label="Play recording">
+                <svg class="js-play-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <div class="wave-track">
+                <div id="v1WaveBars" class="wave-bars-static"></div>
+                <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-muted); font-family:var(--font-mono);">
+                  <span id="v1PlayElapsed">0:00</span>
+                  <span id="v1PlayDuration">0:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); margin-bottom:10px;">Quick Self-Check (tap what you nailed):</div>
+              <div class="check-chips js-check-group">
+                <button class="check-chip" data-tag="cues">✓ Answered all 3 cues</button>
+                <button class="check-chip" data-tag="phrases">✓ Used 2+ target phrases</button>
+                <button class="check-chip" data-tag="smooth">✓ Spoke smoothly</button>
+              </div>
+            </div>
+
+            <div class="v1-actions-row">
+              <button id="v1Rerecord" class="btn-secondary">Re-record</button>
+              <button id="v1Submit" class="btn-primary">Submit Take</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VARIATION 2: VOICE NOTE CHAT (MESSENGER-NATIVE FLOW)
+           ==================================================================== -->
+      <section id="view-v2" class="variation-view">
+        <div class="v2-chat-shell">
+          <div class="v2-header">
+            <div class="v2-coach-info">
+              <div class="v2-avatar">ML</div>
+              <div>
+                <div style="font-weight:700; font-size:0.92rem;">Ms. Lin · Speaking Coach</div>
+                <div style="font-size:0.74rem; color:var(--accent-teal); font-weight:600;">B1 Everyday Life · 45–60 sec</div>
+              </div>
+            </div>
+            <span class="mic-mode-badge js-mic-badge"><span class="mic-dot"></span><span class="js-mic-badge-text">Live Mic</span></span>
+          </div>
+
+          <div id="v2Thread" class="v2-thread">
+            <!-- Coach Message 1 -->
+            <div class="chat-bubble coach">
+              <div style="font-weight:700; margin-bottom:6px;">Hey! Ready for today's voice note? 🎙️</div>
+              <p style="margin-bottom:8px;"><strong>Describe your favorite place to hang out with friends after school.</strong></p>
+              <ul style="padding-left:18px; color:var(--text-secondary); font-size:0.84rem; display:flex; flex-direction:column; gap:3px;">
+                <li>Where is it and what does it look like?</li>
+                <li>What do you usually do or order there?</li>
+                <li>Why do you like it more than other places?</li>
+              </ul>
+              <button class="v2-mini-audio js-model-btn">
+                <span class="eq-bars js-model-eq"><span></span><span></span><span></span><span></span></span>
+                <span class="js-model-label">Hear a 20s example</span>
+              </button>
+            </div>
+            <!-- Student voice notes & coach follow-up get appended here -->
+          </div>
+
+          <!-- Collapsible Phrase Sparks Strip -->
+          <div class="v2-sparks-area">
+            <div class="v2-sparks-header">
+              <span style="font-size:0.72rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">Phrase Sparks (tap to pin)</span>
+              <button id="v2ToggleSparks" style="font-size:0.74rem; font-weight:600; color:var(--accent-teal);">Hide</button>
+            </div>
+            <div id="v2SparksStrip" class="v2-sparks-strip">
+              <button class="spark-chip" data-phrase="My go-to spot is...">My go-to spot is...<span class="vi-gloss-inline">(Chỗ quen của mình là...)</span></button>
+              <button class="spark-chip" data-phrase="What makes it special is...">What makes it special is...<span class="vi-gloss-inline">(Điểm đặc biệt...)</span></button>
+              <button class="spark-chip" data-phrase="Whenever we have free time, we...">Whenever we have free time, we...<span class="vi-gloss-inline">(Mỗi khi rảnh...)</span></button>
+              <button class="spark-chip" data-phrase="The vibe is super chill because...">The vibe is super chill because...<span class="vi-gloss-inline">(Không khí rất thoải mái...)</span></button>
+            </div>
+          </div>
+
+          <!-- Pinned Reminder Pill -->
+          <div id="v2PinnedReminder" class="v2-pinned-reminder">
+            <span>📌 <span id="v2PinnedText"></span></span>
+            <button id="v2Unpin" aria-label="Unpin phrase" style="font-weight:800; padding:0 4px;">×</button>
+          </div>
+
+          <!-- Bottom Composer Bar -->
+          <div class="v2-composer">
+            <button id="v2RecBtn" class="v2-rec-pill">
+              <span id="v2RecIdleContent" style="display:inline-flex; align-items:center; gap:8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span>Tap to Record Voice Note</span>
+              </span>
+              <span id="v2RecActiveContent" style="display:none; width:100%; align-items:center; justify-content:space-between;">
+                <span style="font-family:var(--font-mono); font-size:0.86rem;" id="v2TimerText">0:00</span>
+                <span class="v2-live-bars" id="v2LiveBars">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </span>
+                <span style="font-size:0.82rem; background:rgba(255,255,255,0.22); padding:4px 10px; border-radius:99px;">Stop &amp; Send</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VARIATION 3: CUE DECK & TELEPROMPTER (KINETIC CARD STACK)
+           ==================================================================== -->
+      <section id="view-v3" class="variation-view">
+        <div class="v3-shell">
+          <!-- Interactive 3D-Flip Cue Card -->
+          <div class="v3-deck-perspective" id="v3CardDeck" role="button" tabindex="0" aria-label="Flip cue card">
+            <div class="v3-card-inner" id="v3CardInner">
+              <!-- Front Face -->
+              <div class="v3-card-face">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="topic-pill">B1 Everyday Life · 45–60 sec</span>
+                  <span class="mic-mode-badge js-mic-badge"><span class="mic-dot"></span><span class="js-mic-badge-text">Live Mic</span></span>
+                </div>
+                <h1 class="v3-big-prompt">Describe your favorite place to hang out with friends after school.</h1>
+                <div class="v3-flip-hint">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>Tap card for ideas &amp; cues</span>
+                </div>
+              </div>
+
+              <!-- Back Face -->
+              <div class="v3-card-face v3-card-back">
+                <div>
+                  <div style="font-size:0.74rem; font-weight:800; color:var(--accent-teal); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px;">Guiding Cues</div>
+                  <ol style="padding-left:18px; display:flex; flex-direction:column; gap:6px; font-size:0.9rem; font-weight:600; margin-bottom:14px;">
+                    <li>Where is it and what does it look like?</li>
+                    <li>What do you usually do or order there?</li>
+                    <li>Why do you like it more than other places?</li>
+                  </ol>
+                  <div style="font-size:0.74rem; font-weight:800; color:var(--accent-amber); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Starter Phrases</div>
+                  <div style="display:flex; flex-direction:column; gap:4px; font-size:0.84rem; color:var(--text-secondary);">
+                    <div>"My go-to spot is..." <span class="vi-gloss-inline">(Chỗ quen của mình là...)</span></div>
+                    <div>"What makes it special is..." <span class="vi-gloss-inline">(Điểm đặc biệt...)</span></div>
+                    <div>"Whenever we have free time, we..." <span class="vi-gloss-inline">(Mỗi khi rảnh...)</span></div>
+                    <div>"The vibe is super chill because..." <span class="vi-gloss-inline">(Không khí rất thoải mái...)</span></div>
+                  </div>
+                </div>
+                <div class="v3-flip-hint" style="margin-top:10px;">
+                  <span>Tap to flip back to prompt ↻</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single-Line Prompter Ribbon -->
+          <div class="v3-prompter">
+            <button id="v3PrevPhrase" class="v3-arrow-btn" aria-label="Previous phrase">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div id="v3PrompterText" class="v3-prompter-text" title="Tap to cycle phrase">
+              <div id="v3PhraseMain">"My go-to spot is..."</div>
+              <div id="v3PhraseVi" class="vi-gloss">Chỗ quen của mình là...</div>
+            </div>
+            <button id="v3NextPhrase" class="v3-arrow-btn" aria-label="Next phrase">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <!-- Quick-Check Popover (Opens when take is recorded) -->
+          <div id="v3Popover" class="v3-popover">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.95rem;">Review &amp; Submit Take</strong>
+              <button id="v3ClosePopover" style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Close</button>
+            </div>
+            <div class="playback-card" style="padding:12px;">
+              <button id="v3PlayBtn" class="play-circle-btn" aria-label="Play take">
+                <svg class="js-play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <div class="wave-track">
+                <div id="v3WaveBars" class="wave-bars-static"></div>
+                <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); font-family:var(--font-mono);">
+                  <span id="v3PlayElapsed">0:00</span>
+                  <span id="v3PlayDuration">0:00</span>
+                </div>
+              </div>
+            </div>
+            <div class="check-chips js-check-group">
+              <button class="check-chip" data-tag="cues">✓ Answered all 3 cues</button>
+              <button class="check-chip" data-tag="phrases">✓ Used 2+ target phrases</button>
+              <button class="check-chip" data-tag="smooth">✓ Spoke smoothly</button>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:flex-end;">
+              <button id="v3Rerecord" class="btn-secondary" style="padding:9px 15px; font-size:0.82rem;">Try Again</button>
+              <button id="v3Submit" class="btn-primary" style="padding:9px 18px; font-size:0.84rem;">Send to Teacher</button>
+            </div>
+          </div>
+
+          <!-- Docked Bottom Transport Bar -->
+          <div class="v3-transport">
+            <button class="v3-side-btn js-model-btn">
+              <span class="eq-bars js-model-eq"><span></span><span></span><span></span><span></span></span>
+              <span class="js-model-label">Model</span>
+            </button>
+
+            <button id="v3RecBtn" class="v3-rec-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+              <span id="v3RecLabel">Record</span>
+              <span id="v3TimerText" style="font-family:var(--font-mono); font-size:0.82rem; opacity:0.9;"></span>
+            </button>
+
+            <button id="v3CheckTrigger" class="v3-side-btn" disabled>
+              <span>✓ Check</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           VARIATION 4: ZEN VOICE PAD (ULTRA-MINIMALIST AMBIENT STUDIO)
+           ==================================================================== -->
+      <section id="view-v4" class="variation-view">
+        <div class="v4-zen-shell">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <span class="mic-mode-badge js-mic-badge"><span class="mic-dot"></span><span class="js-mic-badge-text">Live Mic</span></span>
+            <h1 class="v4-headline">Describe your favorite place to hang out with friends after school.</h1>
+          </div>
+
+          <!-- Center Ambient Breathing Orb -->
+          <div class="v4-orb-stage">
+            <button id="v4OrbBtn" class="v4-orb-btn" aria-label="Record or play voice">
+              <svg id="v4OrbIcon" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+              </svg>
+            </button>
+            <div class="v4-timer" id="v4TimerText">0:00 / 0:45</div>
+            <div class="v4-hint-label" id="v4HintLabel">Tap the orb to begin speaking</div>
+          </div>
+
+          <!-- Floating Popover Backdrop -->
+          <div id="v4Backdrop" class="v4-popover-backdrop"></div>
+
+          <!-- Popover 1: Ideas & Phrases -->
+          <div id="v4PopIdeas" class="v4-popover-card">
+            <strong style="font-size:0.92rem;">💡 Ideas &amp; Phrases</strong>
+            <ul style="padding-left:18px; font-size:0.84rem; color:var(--text-secondary); display:flex; flex-direction:column; gap:4px;">
+              <li>Where is it and what does it look like?</li>
+              <li>What do you usually do or order there?</li>
+              <li>Why do you like it more than other places?</li>
+            </ul>
+            <div style="border-top:1px solid var(--border-subtle); padding-top:10px; display:flex; flex-direction:column; gap:6px;">
+              <div class="phrase-item">"My go-to spot is..." <div class="vi-gloss">Chỗ quen của mình là...</div></div>
+              <div class="phrase-item">"What makes it special is..." <div class="vi-gloss">Điểm đặc biệt của chỗ này là...</div></div>
+              <div class="phrase-item">"Whenever we have free time, we..." <div class="vi-gloss">Mỗi khi rảnh, tụi mình hay...</div></div>
+              <div class="phrase-item">"The vibe is super chill because..." <div class="vi-gloss">Không khí rất thoải mái vì...</div></div>
+            </div>
+          </div>
+
+          <!-- Popover 2: Model Audio -->
+          <div id="v4PopModel" class="v4-popover-card">
+            <strong style="font-size:0.92rem;">🎧 20-Second Model Answer</strong>
+            <p style="font-size:0.82rem; color:var(--text-secondary);">Listen to a natural B1 teen example before you record.</p>
+            <button class="btn-secondary js-model-btn" style="width:100%;">
+              <span class="eq-bars js-model-eq"><span></span><span></span><span></span><span></span></span>
+              <span class="js-model-label">Play Model Audio</span>
+            </button>
+          </div>
+
+          <!-- Popover 3: Check & Send -->
+          <div id="v4PopCheck" class="v4-popover-card">
+            <strong style="font-size:0.92rem;">✓ Check &amp; Send</strong>
+            <div id="v4NoTakeMsg" style="font-size:0.84rem; color:var(--text-muted);">Record a take using the orb first, then review and send it here.</div>
+            <div id="v4HasTakeArea" style="display:none; flex-direction:column; gap:12px;">
+              <div class="playback-card" style="padding:10px 12px;">
+                <button id="v4PlayBtn" class="play-circle-btn" style="width:36px; height:36px;" aria-label="Play take">
+                  <svg class="js-play-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </button>
+                <div class="wave-track">
+                  <div id="v4WaveBars" class="wave-bars-static" style="height:22px;"></div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); font-family:var(--font-mono);">
+                    <span id="v4PlayElapsed">0:00</span>
+                    <span id="v4PlayDuration">0:00</span>
+                  </div>
+                </div>
+              </div>
+              <div class="check-chips js-check-group">
+                <button class="check-chip" data-tag="cues">✓ Answered all 3 cues</button>
+                <button class="check-chip" data-tag="phrases">✓ Used 2+ target phrases</button>
+                <button class="check-chip" data-tag="smooth">✓ Spoke smoothly</button>
+              </div>
+              <div style="display:flex; gap:8px; justify-content:space-between;">
+                <button id="v4Rerecord" class="btn-secondary" style="padding:8px 14px; font-size:0.8rem;">Try Again</button>
+                <button id="v4Submit" class="btn-primary" style="padding:8px 16px; font-size:0.82rem;">Send to Teacher</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quiet Floating Glassmorphic Pill Dock -->
+          <div class="v4-dock">
+            <button class="v4-pill" data-v4-pop="v4PopIdeas">💡 Ideas &amp; Phrases</button>
+            <button class="v4-pill" data-v4-pop="v4PopModel">🎧 Model</button>
+            <button class="v4-pill" data-v4-pop="v4PopCheck">✓ Check &amp; Send</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- GLOBAL TOAST -->
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite">
+    <div class="toast-card">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <span id="toastMessage">Sent to teacher!</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION SCRIPT
+       ======================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. SHARED DATA & RATIONALES
+         ---------------------------------------------------------------------- */
+      const RATIONALES = {
+        v1: 'Progressive disclosure: splits prep, speaking, and reflection into 3 single-focus cards so teens never feel overwhelmed.',
+        v2: 'Messenger-native familiarity: mirrors Zalo/WhatsApp voice notes to lower speaking anxiety and make recording feel natural.',
+        v3: 'Kinetic focus: uses a 3D-flip cue card + single-line prompter ribbon so learners glance at one phrase at a time while speaking.',
+        v4: 'Radical minimalism: clears the entire screen down to one ambient breathing orb, tucking tools into quiet floating popovers.'
+      };
+
+      const PHRASES = [
+        { en: '"My go-to spot is..."', vi: 'Chỗ quen của mình là...' },
+        { en: '"What makes it special is..."', vi: 'Điểm đặc biệt của chỗ này là...' },
+        { en: '"Whenever we have free time, we..."', vi: 'Mỗi khi rảnh, tụi mình hay...' },
+        { en: '"The vibe is super chill because..."', vi: 'Không khí rất thoải mái vì...' }
+      ];
+
+      const MODEL_SCRIPT =
+        "My go-to spot after school is a cozy little milk tea shop right around the corner from our school gate. " +
+        "It has warm fairy lights, wooden tables, and lots of plants by the window. " +
+        "Whenever we have free time, we order brown sugar boba, share a plate of fries, and catch up on our day or finish homework together. " +
+        "What makes it special is that the vibe is super chill because the staff never rush us, and the playlist is always awesome.";
+
+      const GOAL_SECONDS = 45;
+
+      /* ----------------------------------------------------------------------
+         2. UTILITY HELPERS
+         ---------------------------------------------------------------------- */
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${r < 10 ? '0' : ''}${r}`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        const textEl = document.getElementById('toastMessage');
+        textEl.textContent = msg;
+        container.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => container.classList.remove('show'), 3200);
+      }
+
+      function populateStaticWaveform(containerId, barCount = 24) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        const heights = [32, 58, 44, 78, 92, 65, 40, 84, 72, 50, 96, 60, 48, 88, 70, 38, 82, 64, 52, 90, 68, 42, 74, 46];
+        for (let i = 0; i < barCount; i++) {
+          const span = document.createElement('span');
+          span.style.height = `${heights[i % heights.length]}%`;
+          el.appendChild(span);
+        }
+      }
+
+      function updateStaticWaveformProgress(containerId, ratio) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const bars = el.querySelectorAll('span');
+        const filledCount = Math.round(bars.length * Math.min(1, Math.max(0, ratio)));
+        bars.forEach((b, idx) => b.classList.toggle('filled', idx < filledCount));
+      }
+
+      /* ----------------------------------------------------------------------
+         3. MODEL AUDIO CONTROLLER (Web Speech API + Graceful Fallback)
+         ---------------------------------------------------------------------- */
+      const ModelAudio = {
+        isPlaying: false,
+        fallbackTimer: null,
+
+        toggle() {
+          if (this.isPlaying) {
+            this.stop();
+          } else {
+            this.play();
+          }
+        },
+
+        play() {
+          this.stop();
+          this.isPlaying = true;
+          this.syncUI();
+
+          if ('speechSynthesis' in window) {
+            try {
+              window.speechSynthesis.cancel();
+              const utter = new SpeechSynthesisUtterance(MODEL_SCRIPT);
+              utter.lang = 'en-US';
+              utter.rate = 0.98;
+              utter.pitch = 1.04;
+              utter.onend = () => this.stop();
+              utter.onerror = () => this.stop();
+              window.speechSynthesis.speak(utter);
+              return;
+            } catch (_) {
+              // Fall through to simulated timer
+            }
+          }
+          // Fallback if speechSynthesis is unavailable
+          this.fallbackTimer = setTimeout(() => this.stop(), 18000);
+        },
+
+        stop() {
+          this.isPlaying = false;
+          clearTimeout(this.fallbackTimer);
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+          }
+          this.syncUI();
+        },
+
+        syncUI() {
+          document.querySelectorAll('.js-model-eq').forEach(el => {
+            el.classList.toggle('playing', this.isPlaying);
+          });
+          document.querySelectorAll('.js-model-label').forEach(el => {
+            if (el.closest('#view-v3')) {
+              el.textContent = this.isPlaying ? 'Stop' : 'Model';
+            } else if (el.closest('#view-v2')) {
+              el.textContent = this.isPlaying ? 'Stop example' : 'Hear a 20s example';
+            } else {
+              el.textContent = this.isPlaying ? 'Stop Example' : 'Listen to Example';
+            }
+          });
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         4. SHARED INTERACTIVE RECORDING ENGINE (Live Mic + Simulated Fallback)
+         ---------------------------------------------------------------------- */
+      const RecorderEngine = {
+        mode: 'live', // 'live' or 'simulated'
+        isRecording: false,
+        isPlaying: false,
+        elapsed: 0,
+        duration: 0,
+        audioUrl: null,
+        audioEl: null,
+        mediaRecorder: null,
+        mediaStream: null,
+        chunks: [],
+        recInterval: null,
+        playInterval: null,
+        playElapsed: 0,
+        listeners: new Set(),
+
+        onUpdate(fn) {
+          this.listeners.add(fn);
+        },
+
+        emit(eventType) {
+          this.listeners.forEach(fn => fn(eventType, this));
+        },
+
+        setModeBadge(mode) {
+          this.mode = mode;
+          document.querySelectorAll('.js-mic-badge').forEach(badge => {
+            badge.classList.toggle('simulated', mode === 'simulated');
+            const txt = badge.querySelector('.js-mic-badge-text');
+            if (txt) txt.textContent = mode === 'simulated' ? 'Simulated Audio' : 'Live Mic';
+          });
+        },
+
+        async startRecording() {
+          ModelAudio.stop();
+          this.stopPlayback();
+          this.elapsed = 0;
+          this.duration = 0;
+          this.chunks = [];
+          if (this.audioUrl) {
+            URL.revokeObjectURL(this.audioUrl);
+            this.audioUrl = null;
+          }
+
+          let liveSuccess = false;
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
+            try {
+              this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              this.mediaRecorder = new MediaRecorder(this.mediaStream);
+              this.mediaRecorder.ondataavailable = e => {
+                if (e.data && e.data.size > 0) this.chunks.push(e.data);
+              };
+              this.mediaRecorder.onstop = () => {
+                if (this.chunks.length > 0) {
+                  const blob = new Blob(this.chunks, { type: 'audio/webm' });
+                  this.audioUrl = URL.createObjectURL(blob);
+                }
+                if (this.mediaStream) {
+                  this.mediaStream.getTracks().forEach(t => t.stop());
+                  this.mediaStream = null;
+                }
+              };
+              this.mediaRecorder.start();
+              liveSuccess = true;
+              this.setModeBadge('live');
+            } catch (_) {
+              liveSuccess = false;
+            }
+          }
+
+          if (!liveSuccess) {
+            this.setModeBadge('simulated');
+          }
+
+          this.isRecording = true;
+          const startTime = Date.now();
+          this.emit('rec-start');
+
+          clearInterval(this.recInterval);
+          this.recInterval = setInterval(() => {
+            this.elapsed = (Date.now() - startTime) / 1000;
+            this.emit('rec-tick');
+            if (this.elapsed >= 90) {
+              this.stopRecording();
+            }
+          }, 100);
+        },
+
+        stopRecording() {
+          if (!this.isRecording) return;
+          this.isRecording = false;
+          clearInterval(this.recInterval);
+          this.duration = Math.max(1, Math.round(this.elapsed));
+
+          if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+            try { this.mediaRecorder.stop(); } catch (_) {}
+          }
+
+          this.emit('rec-stop');
+        },
+
+        togglePlayback() {
+          if (this.isPlaying) {
+            this.stopPlayback();
+          } else {
+            this.startPlayback();
+          }
+        },
+
+        startPlayback() {
+          if (this.duration <= 0) return;
+          ModelAudio.stop();
+          this.stopPlayback();
+          this.isPlaying = true;
+          this.playElapsed = 0;
+          this.emit('play-start');
+
+          if (this.audioUrl) {
+            this.audioEl = new Audio(this.audioUrl);
+            this.audioEl.play().catch(() => {});
+            this.audioEl.onended = () => this.stopPlayback();
+          }
+
+          const startTs = Date.now();
+          this.playInterval = setInterval(() => {
+            this.playElapsed = (Date.now() - startTs) / 1000;
+            if (this.playElapsed >= this.duration) {
+              this.playElapsed = this.duration;
+              this.emit('play-tick');
+              this.stopPlayback();
+            } else {
+              this.emit('play-tick');
+            }
+          }, 80);
+        },
+
+        stopPlayback() {
+          if (!this.isPlaying && !this.audioEl) return;
+          this.isPlaying = false;
+          clearInterval(this.playInterval);
+          if (this.audioEl) {
+            this.audioEl.pause();
+            this.audioEl = null;
+          }
+          this.playElapsed = 0;
+          this.emit('play-stop');
+        },
+
+        reset() {
+          this.stopRecording();
+          this.stopPlayback();
+          this.elapsed = 0;
+          this.duration = 0;
+          if (this.audioUrl) {
+            URL.revokeObjectURL(this.audioUrl);
+            this.audioUrl = null;
+          }
+          this.emit('reset');
+        }
+      };
+
+      /* ----------------------------------------------------------------------
+         5. GLOBAL SHELL CONTROLS (TABS, MOBILE FRAME, VI HINTS, THEME)
+         ---------------------------------------------------------------------- */
+      const tabs = document.querySelectorAll('.var-tab');
+      const views = document.querySelectorAll('.variation-view');
+      const rationaleText = document.getElementById('rationaleText');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.var;
+          RecorderEngine.stopRecording();
+          RecorderEngine.stopPlayback();
+          ModelAudio.stop();
+
+          tabs.forEach(t => {
+            t.classList.toggle('active', t === tab);
+            t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+          });
+          views.forEach(v => v.classList.toggle('active', v.id === `view-${target}`));
+          rationaleText.textContent = RATIONALES[target];
+        });
+      });
+
+      // Mobile / Full Toggle
+      const btnMobileToggle = document.getElementById('btnMobileToggle');
+      const mobileToggleLabel = document.getElementById('mobileToggleLabel');
+      btnMobileToggle.addEventListener('click', () => {
+        const isMobile = document.body.classList.toggle('mobile-preview');
+        btnMobileToggle.classList.toggle('active', isMobile);
+        mobileToggleLabel.textContent = isMobile ? 'Mobile 390px' : 'Full';
+      });
+
+      // VI Hints Toggle
+      const btnViToggle = document.getElementById('btnViToggle');
+      btnViToggle.addEventListener('click', () => {
+        const isOn = document.body.classList.toggle('show-vi');
+        btnViToggle.classList.toggle('active', isOn);
+      });
+
+      // Light / Dark Theme Toggle
+      const btnThemeToggle = document.getElementById('btnThemeToggle');
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+      btnThemeToggle.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        sunIcon.style.display = next === 'light' ? 'block' : 'none';
+        moonIcon.style.display = next === 'dark' ? 'block' : 'none';
+      });
+
+      // Dismiss Rationale Strip
+      document.getElementById('btnCloseRationale').addEventListener('click', () => {
+        document.getElementById('rationaleStrip').classList.add('hidden');
+      });
+
+      // Bind all Model Audio buttons
+      document.querySelectorAll('.js-model-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          ModelAudio.toggle();
+        });
+      });
+
+      // Bind all Self-Check Chips (synchronized across variations)
+      document.addEventListener('click', (e) => {
+        const chip = e.target.closest('.check-chip');
+        if (!chip) return;
+        const tag = chip.dataset.tag;
+        const nextState = !chip.classList.contains('checked');
+        document.querySelectorAll(`.check-chip[data-tag="${tag}"]`).forEach(c => {
+          c.classList.toggle('checked', nextState);
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         6. VARIATION 1: FOCUS STEPPER LOGIC
+         ---------------------------------------------------------------------- */
+      const v1Pills = document.querySelectorAll('.v1-step-pill');
+      const v1Cards = [
+        document.getElementById('v1-step-1'),
+        document.getElementById('v1-step-2'),
+        document.getElementById('v1-step-3')
+      ];
+
+      function setV1Step(stepNum) {
+        v1Pills.forEach((pill, idx) => {
+          const n = idx + 1;
+          pill.classList.toggle('active', n === stepNum);
+          pill.classList.toggle('done', n < stepNum);
+        });
+        v1Cards.forEach((card, idx) => {
+          card.classList.toggle('active', idx + 1 === stepNum);
+        });
+      }
+
+      v1Pills.forEach(pill => {
+        pill.addEventListener('click', () => setV1Step(Number(pill.dataset.v1Step)));
+      });
+
+      document.getElementById('v1DrawerToggle').addEventListener('click', () => {
+        document.getElementById('v1PhraseDrawer').classList.toggle('open');
+      });
+
+      document.getElementById('v1GoSpeak').addEventListener('click', () => setV1Step(2));
+
+      // Step 2 Bottom Sheet
+      const v1Sheet = document.getElementById('v1BottomSheet');
+      const v1Backdrop = document.getElementById('v1SheetBackdrop');
+      function toggleV1Sheet(open) {
+        v1Sheet.classList.toggle('open', open);
+        v1Backdrop.classList.toggle('open', open);
+      }
+      document.getElementById('v1OpenSheet').addEventListener('click', () => toggleV1Sheet(true));
+      document.getElementById('v1CloseSheet').addEventListener('click', () => toggleV1Sheet(false));
+      v1Backdrop.addEventListener('click', () => toggleV1Sheet(false));
+
+      // Step 2 Record Button
+      const v1RecBtn = document.getElementById('v1RecBtn');
+      const v1RecLabel = document.getElementById('v1RecLabel');
+      const v1Ring = document.getElementById('v1RingProgress');
+      const v1TimerText = document.getElementById('v1TimerText');
+      const RING_CIRCUMFERENCE = 471.24;
+
+      v1RecBtn.addEventListener('click', () => {
+        if (RecorderEngine.isRecording) {
+          RecorderEngine.stopRecording();
+          setV1Step(3);
+        } else {
+          RecorderEngine.startRecording();
+        }
+      });
+
+      populateStaticWaveform('v1WaveBars', 24);
+      document.getElementById('v1PlayBtn').addEventListener('click', () => RecorderEngine.togglePlayback());
+      document.getElementById('v1Rerecord').addEventListener('click', () => {
+        RecorderEngine.reset();
+        setV1Step(2);
+      });
+      document.getElementById('v1Submit').addEventListener('click', () => {
+        showToast('Take submitted to your teacher! Great work.');
+      });
+
+      /* ----------------------------------------------------------------------
+         7. VARIATION 2: VOICE NOTE CHAT LOGIC
+         ---------------------------------------------------------------------- */
+      const v2Thread = document.getElementById('v2Thread');
+      const v2SparksStrip = document.getElementById('v2SparksStrip');
+      const v2ToggleSparks = document.getElementById('v2ToggleSparks');
+      const v2PinnedReminder = document.getElementById('v2PinnedReminder');
+      const v2PinnedText = document.getElementById('v2PinnedText');
+      const v2RecBtn = document.getElementById('v2RecBtn');
+      const v2RecIdle = document.getElementById('v2RecIdleContent');
+      const v2RecActive = document.getElementById('v2RecActiveContent');
+      const v2TimerText = document.getElementById('v2TimerText');
+      const v2LiveBars = document.getElementById('v2LiveBars');
+
+      v2ToggleSparks.addEventListener('click', () => {
+        const collapsed = v2SparksStrip.classList.toggle('collapsed');
+        v2ToggleSparks.textContent = collapsed ? 'Show' : 'Hide';
+      });
+
+      document.querySelectorAll('#v2SparksStrip .spark-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const alreadyPinned = chip.classList.contains('pinned');
+          document.querySelectorAll('#v2SparksStrip .spark-chip').forEach(c => c.classList.remove('pinned'));
+          if (alreadyPinned) {
+            v2PinnedReminder.classList.remove('show');
+          } else {
+            chip.classList.add('pinned');
+            v2PinnedText.textContent = chip.dataset.phrase;
+            v2PinnedReminder.classList.add('show');
+          }
+        });
+      });
+
+      document.getElementById('v2Unpin').addEventListener('click', () => {
+        document.querySelectorAll('#v2SparksStrip .spark-chip').forEach(c => c.classList.remove('pinned'));
+        v2PinnedReminder.classList.remove('show');
+      });
+
+      v2RecBtn.addEventListener('click', () => {
+        if (RecorderEngine.isRecording) {
+          RecorderEngine.stopRecording();
+          insertV2VoiceNote(RecorderEngine.duration);
+        } else {
+          RecorderEngine.startRecording();
+        }
+      });
+
+      function insertV2VoiceNote(durationSec) {
+        // Remove previous student take & follow-up if re-recording
+        v2Thread.querySelectorAll('.js-v2-dynamic').forEach(el => el.remove());
+
+        const studentBubble = document.createElement('div');
+        studentBubble.className = 'chat-bubble student js-v2-dynamic';
+        studentBubble.innerHTML = `
+          <div class="v2-voice-note">
+            <button class="v2-vn-play" id="v2PlayBtn" aria-label="Play voice note">
+              <svg class="js-play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <div class="v2-vn-bars" id="v2WaveBars"></div>
+            <span style="font-family:var(--font-mono); font-size:0.76rem; font-weight:700;" id="v2VnDur">${formatTime(durationSec)}</span>
+            <button class="v2-vn-delete" id="v2DeleteTake" title="Delete &amp; Redo" aria-label="Delete and redo">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+            </button>
+          </div>
+        `;
+
+        const coachFollowup = document.createElement('div');
+        coachFollowup.className = 'chat-bubble coach js-v2-dynamic';
+        coachFollowup.innerHTML = `
+          <div style="font-weight:700; margin-bottom:8px;">Awesome! Before turning it in, tap what you covered:</div>
+          <div class="check-chips js-check-group" style="margin-bottom:12px;">
+            <button class="check-chip" data-tag="cues">✓ Answered all 3 cues</button>
+            <button class="check-chip" data-tag="phrases">✓ Used 2+ target phrases</button>
+            <button class="check-chip" data-tag="smooth">✓ Spoke smoothly</button>
+          </div>
+          <button class="btn-primary" id="v2TurnInBtn" style="padding:9px 18px; font-size:0.84rem; width:100%;">Turn In Best Take</button>
+        `;
+
+        v2Thread.appendChild(studentBubble);
+        v2Thread.appendChild(coachFollowup);
+        populateStaticWaveform('v2WaveBars', 18);
+        v2Thread.scrollTop = v2Thread.scrollHeight;
+
+        document.getElementById('v2PlayBtn').addEventListener('click', () => RecorderEngine.togglePlayback());
+        document.getElementById('v2DeleteTake').addEventListener('click', () => {
+          RecorderEngine.reset();
+          v2Thread.querySelectorAll('.js-v2-dynamic').forEach(el => el.remove());
+          showToast('Voice note cleared. Ready to record again.');
+        });
+        document.getElementById('v2TurnInBtn').addEventListener('click', () => {
+          showToast('Best take turned in to Ms. Lin!');
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         8. VARIATION 3: CUE DECK & TELEPROMPTER LOGIC
+         ---------------------------------------------------------------------- */
+      const v3CardDeck = document.getElementById('v3CardDeck');
+      const v3CardInner = document.getElementById('v3CardInner');
+      v3CardDeck.addEventListener('click', () => v3CardInner.classList.toggle('flipped'));
+      v3CardDeck.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          v3CardInner.classList.toggle('flipped');
+        }
+      });
+
+      let v3PhraseIdx = 0;
+      const v3PhraseMain = document.getElementById('v3PhraseMain');
+      const v3PhraseVi = document.getElementById('v3PhraseVi');
+      function renderV3Phrase() {
+        const p = PHRASES[v3PhraseIdx];
+        v3PhraseMain.textContent = p.en;
+        v3PhraseVi.textContent = p.vi;
+      }
+      document.getElementById('v3PrevPhrase').addEventListener('click', () => {
+        v3PhraseIdx = (v3PhraseIdx - 1 + PHRASES.length) % PHRASES.length;
+        renderV3Phrase();
+      });
+      document.getElementById('v3NextPhrase').addEventListener('click', () => {
+        v3PhraseIdx = (v3PhraseIdx + 1) % PHRASES.length;
+        renderV3Phrase();
+      });
+      document.getElementById('v3PrompterText').addEventListener('click', () => {
+        v3PhraseIdx = (v3PhraseIdx + 1) % PHRASES.length;
+        renderV3Phrase();
+      });
+
+      const v3RecBtn = document.getElementById('v3RecBtn');
+      const v3RecLabel = document.getElementById('v3RecLabel');
+      const v3TimerText = document.getElementById('v3TimerText');
+      const v3CheckTrigger = document.getElementById('v3CheckTrigger');
+      const v3Popover = document.getElementById('v3Popover');
+
+      populateStaticWaveform('v3WaveBars', 22);
+
+      v3RecBtn.addEventListener('click', () => {
+        if (RecorderEngine.isRecording) {
+          RecorderEngine.stopRecording();
+          v3CheckTrigger.disabled = false;
+          v3CheckTrigger.classList.add('ready');
+          v3Popover.classList.add('open');
+        } else {
+          v3Popover.classList.remove('open');
+          RecorderEngine.startRecording();
+        }
+      });
+
+      v3CheckTrigger.addEventListener('click', () => v3Popover.classList.toggle('open'));
+      document.getElementById('v3ClosePopover').addEventListener('click', () => v3Popover.classList.remove('open'));
+      document.getElementById('v3PlayBtn').addEventListener('click', () => RecorderEngine.togglePlayback());
+      document.getElementById('v3Rerecord').addEventListener('click', () => {
+        RecorderEngine.reset();
+        v3Popover.classList.remove('open');
+        v3CheckTrigger.disabled = true;
+        v3CheckTrigger.classList.remove('ready');
+      });
+      document.getElementById('v3Submit').addEventListener('click', () => {
+        v3Popover.classList.remove('open');
+        showToast('Take sent to teacher! Nicely done.');
+      });
+
+      /* ----------------------------------------------------------------------
+         9. VARIATION 4: ZEN VOICE PAD LOGIC
+         ---------------------------------------------------------------------- */
+      const v4OrbBtn = document.getElementById('v4OrbBtn');
+      const v4TimerText = document.getElementById('v4TimerText');
+      const v4HintLabel = document.getElementById('v4HintLabel');
+      const v4Backdrop = document.getElementById('v4Backdrop');
+      const v4Popovers = document.querySelectorAll('.v4-popover-card');
+      const v4Pills = document.querySelectorAll('.v4-pill');
+
+      populateStaticWaveform('v4WaveBars', 20);
+
+      function closeAllV4Popovers() {
+        v4Popovers.forEach(p => p.classList.remove('open'));
+        v4Pills.forEach(b => b.classList.remove('active'));
+        v4Backdrop.classList.remove('open');
+      }
+
+      v4Pills.forEach(pill => {
+        pill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = pill.dataset.v4Pop;
+          const targetPop = document.getElementById(targetId);
+          const isOpen = targetPop.classList.contains('open');
+          closeAllV4Popovers();
+          if (!isOpen) {
+            targetPop.classList.add('open');
+            pill.classList.add('active');
+            v4Backdrop.classList.add('open');
+          }
+        });
+      });
+
+      v4Backdrop.addEventListener('click', closeAllV4Popovers);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllV4Popovers();
+      });
+
+      v4OrbBtn.addEventListener('click', () => {
+        closeAllV4Popovers();
+        if (RecorderEngine.isRecording) {
+          RecorderEngine.stopRecording();
+        } else {
+          RecorderEngine.startRecording();
+        }
+      });
+
+      document.getElementById('v4PlayBtn').addEventListener('click', () => RecorderEngine.togglePlayback());
+      document.getElementById('v4Rerecord').addEventListener('click', () => {
+        RecorderEngine.reset();
+        closeAllV4Popovers();
+      });
+      document.getElementById('v4Submit').addEventListener('click', () => {
+        closeAllV4Popovers();
+        showToast('Zen take sent to teacher!');
+      });
+
+      /* ----------------------------------------------------------------------
+         10. SYNC RECORDER ENGINE EVENTS ACROSS ALL 4 VARIATIONS
+         ---------------------------------------------------------------------- */
+      const PLAY_SVG = '<polygon points="6 4 20 12 6 20 6 4"/>';
+      const PAUSE_SVG = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+
+      RecorderEngine.onUpdate((event, eng) => {
+        // Update live recording visuals
+        if (event === 'rec-start') {
+          v1RecBtn.classList.add('recording');
+          v1RecLabel.textContent = 'Stop';
+          v2RecBtn.classList.add('recording');
+          v2RecIdle.style.display = 'none';
+          v2RecActive.style.display = 'flex';
+          v3RecBtn.classList.add('recording');
+          v3RecLabel.textContent = 'Stop';
+          v4OrbBtn.classList.add('recording');
+          v4HintLabel.textContent = 'Listening... tap orb to finish';
+        }
+
+        if (event === 'rec-tick') {
+          const tStr = formatTime(eng.elapsed);
+          v1TimerText.textContent = tStr;
+          v2TimerText.textContent = tStr;
+          v3TimerText.textContent = tStr;
+          v4TimerText.textContent = `${tStr} / 0:45`;
+
+          // V1 ambient progress ring
+          const progress = Math.min(1, eng.elapsed / GOAL_SECONDS);
+          v1Ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+          v1Ring.style.stroke = progress >= 1 ? 'var(--accent-teal)' : 'var(--accent-amber)';
+
+          // V2 live bars animation
+          if (v2LiveBars) {
+            v2LiveBars.querySelectorAll('span').forEach(bar => {
+              bar.style.height = `${6 + Math.floor(Math.random() * 14)}px`;
+            });
+          }
+        }
+
+        if (event === 'rec-stop') {
+          v1RecBtn.classList.remove('recording');
+          v1RecLabel.textContent = 'Tap to Speak';
+          v2RecBtn.classList.remove('recording');
+          v2RecIdle.style.display = 'inline-flex';
+          v2RecActive.style.display = 'none';
+          v3RecBtn.classList.remove('recording');
+          v3RecLabel.textContent = 'Record';
+          v3TimerText.textContent = '';
+          v4OrbBtn.classList.remove('recording');
+          v4HintLabel.textContent = `Take saved (${formatTime(eng.duration)}) · Open Check & Send`;
+
+          // Update duration labels
+          const durStr = formatTime(eng.duration);
+          document.getElementById('v1PlayDuration').textContent = durStr;
+          document.getElementById('v3PlayDuration').textContent = durStr;
+          document.getElementById('v4PlayDuration').textContent = durStr;
+
+          // Enable V4 Check & Send area
+          document.getElementById('v4NoTakeMsg').style.display = 'none';
+          document.getElementById('v4HasTakeArea').style.display = 'flex';
+        }
+
+        if (event === 'play-start') {
+          document.querySelectorAll('.js-play-icon').forEach(svg => svg.innerHTML = PAUSE_SVG);
+        }
+
+        if (event === 'play-tick') {
+          const ratio = eng.duration > 0 ? eng.playElapsed / eng.duration : 0;
+          const eStr = formatTime(eng.playElapsed);
+          document.getElementById('v1PlayElapsed').textContent = eStr;
+          document.getElementById('v3PlayElapsed').textContent = eStr;
+          document.getElementById('v4PlayElapsed').textContent = eStr;
+          updateStaticWaveformProgress('v1WaveBars', ratio);
+          updateStaticWaveformProgress('v2WaveBars', ratio);
+          updateStaticWaveformProgress('v3WaveBars', ratio);
+          updateStaticWaveformProgress('v4WaveBars', ratio);
+        }
+
+        if (event === 'play-stop') {
+          document.querySelectorAll('.js-play-icon').forEach(svg => svg.innerHTML = PLAY_SVG);
+          document.getElementById('v1PlayElapsed').textContent = '0:00';
+          document.getElementById('v3PlayElapsed').textContent = '0:00';
+          document.getElementById('v4PlayElapsed').textContent = '0:00';
+          updateStaticWaveformProgress('v1WaveBars', 0);
+          updateStaticWaveformProgress('v2WaveBars', 0);
+          updateStaticWaveformProgress('v3WaveBars', 0);
+          updateStaticWaveformProgress('v4WaveBars', 0);
+        }
+
+        if (event === 'reset') {
+          v1Ring.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          v1TimerText.textContent = '0:00';
+          v4TimerText.textContent = '0:00 / 0:45';
+          v4HintLabel.textContent = 'Tap the orb to begin speaking';
+          document.getElementById('v4NoTakeMsg').style.display = 'block';
+          document.getElementById('v4HasTakeArea').style.display = 'none';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
