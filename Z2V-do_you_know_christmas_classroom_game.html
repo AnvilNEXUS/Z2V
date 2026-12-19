@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Do You Know Christmas? — EFL Classroom Game</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            pine: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              600: '#15803d',
+              700: '#166534',
+            },
+            cranberry: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              600: '#be123c',
+              700: '#9f1239',
+            },
+            gold: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Root font-size scaling controlled by A- / A+ buttons */
+    :root {
+      --font-scale: 1;
+      --bg-page: #F8F9FA;
+      --bg-card: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #4B5563;
+      --border-subtle: #E5E7EB;
+    }
+
+    html.dark {
+      --bg-page: #0F172A;
+      --bg-card: #1E293B;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-subtle: #334155;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    /* Projector-sized classroom typography */
+    .q-text {
+      font-size: clamp(1.9rem, 3.4vw, 3.2rem);
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .opt-text {
+      font-size: clamp(1.35rem, 2.2vw, 2.1rem);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .fact-text {
+      font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+      line-height: 1.4;
+    }
+
+    /* Subtle tactile button states */
+    .answer-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .answer-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
+    .answer-btn:not(:disabled):active {
+      transform: scale(0.99);
+    }
+
+    /* Mystery Grid Tile */
+    .grid-tile {
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.15s ease;
+    }
+    .grid-tile:not(:disabled):hover {
+      transform: translateY(-3px);
+    }
+
+    /* Gentle pop animation for modals & feedback */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.18s ease-out forwards;
+    }
+
+    /* Custom clean scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col antialiased selection:bg-pine-600 selection:text-white">
+
+  <!-- ==================== TOP CONTROL BAR ==================== -->
+  <header class="sticky top-0 z-40 surface-card border-b border-x-0 border-t-0 px-4 sm:px-6 py-3 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Home / Brand -->
+      <div class="flex items-center gap-3">
+        <button id="btn-home" onclick="goHome()" class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700/70 transition-colors focus:outline-none focus:ring-2 focus:ring-pine-600" title="Back to Home / Mode Switcher">
+          <span class="text-2xl" aria-hidden="true">🎄</span>
+          <div class="text-left leading-tight">
+            <div class="font-extrabold text-base sm:text-lg tracking-tight">Do You Know Christmas?</div>
+            <div class="text-xs font-medium text-gray-500 dark:text-slate-400 hidden sm:block">A1–A2 EFL Classroom Suite</div>
+          </div>
+        </button>
+        <span id="active-mode-pill" class="hidden px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-pine-100 text-pine-700 dark:bg-pine-700/30 dark:text-green-300"></span>
+      </div>
+
+      <!-- Right: Classroom Utility Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Font Size Adjuster -->
+        <div class="flex items-center rounded-xl border border-gray-200 dark:border-slate-700 overflow-hidden bg-gray-50 dark:bg-slate-800/80">
+          <button onclick="adjustFont(-0.08)" class="px-2.5 py-2 text-sm font-bold hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors" title="Decrease Font Size" aria-label="Decrease Font Size">A-</button>
+          <button onclick="resetFont()" id="font-scale-label" class="px-2 py-2 text-xs font-semibold text-gray-500 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors" title="Reset Font Size">100%</button>
+          <button onclick="adjustFont(0.08)" class="px-2.5 py-2 text-sm font-bold hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors" title="Increase Font Size" aria-label="Increase Font Size">A+</button>
+        </div>
+
+        <!-- Vocabulary Modal -->
+        <button onclick="openVocabModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/80 hover:bg-gray-200 dark:hover:bg-slate-700 text-sm font-semibold transition-colors" title="Pre-Teach Vocabulary (10 Words)">
+          <span aria-hidden="true">📖</span>
+          <span class="hidden md:inline">Vocab</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" onclick="toggleSound()" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/80 hover:bg-gray-200 dark:hover:bg-slate-700 text-sm font-semibold transition-colors" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+          🔊
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button id="btn-fullscreen" onclick="toggleFullscreen()" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/80 hover:bg-gray-200 dark:hover:bg-slate-700 text-sm font-semibold transition-colors" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          ⛶
+        </button>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button id="btn-theme" onclick="toggleTheme()" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/80 hover:bg-gray-200 dark:hover:bg-slate-700 text-sm font-semibold transition-colors" title="Toggle Dark / Light Mode" aria-label="Toggle Dark or Light Mode">
+          🌙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN APP CONTAINER ==================== -->
+  <main id="app-root" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- ==================== VOCABULARY MODAL ==================== -->
+  <div id="vocab-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" onclick="if(event.target === this) closeVocabModal()">
+    <div class="surface-card rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl animate-pop overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-5 border-b border-gray-200 dark:border-slate-700">
+        <div>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2">📖 Pre-Teach Christmas Vocabulary</h2>
+          <p class="text-sm text-gray-500 dark:text-slate-400 mt-0.5">10 key A1–A2 words with English meanings & Vietnamese support</p>
+        </div>
+        <button onclick="closeVocabModal()" class="p-2.5 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 text-xl font-bold leading-none" aria-label="Close">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="vocab-list">
+        <!-- Populated by JS -->
+      </div>
+      <div class="px-6 py-4 border-t border-gray-200 dark:border-slate-700 flex justify-end">
+        <button onclick="closeVocabModal()" class="px-6 py-2.5 rounded-xl bg-pine-600 hover:bg-pine-700 text-white font-bold transition-colors">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MYSTERY GRID QUESTION / POWERUP MODAL ==================== -->
+  <div id="grid-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-6">
+    <div id="grid-modal-content" class="surface-card rounded-3xl max-w-5xl w-full max-h-[94vh] overflow-y-auto p-6 sm:p-10 shadow-2xl animate-pop">
+      <!-- Populated dynamically by Mystery Grid -->
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-msg" class="px-5 py-3 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-slate-900 font-bold shadow-xl text-sm sm:text-base"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. COMPLETE 83-QUESTION BANK (EXACTLY AS PROVIDED, ZERO TRUNCATION)
+       ========================================================================= */
+    const QUESTIONS = [
+      { id: 1, level: "A1", topic: "Basics", q: "On what date do most people celebrate Christmas Day?", options: ["December 24", "December 25", "December 31"], answer: 1, fact: "Christmas Day is celebrated on December 25 every year." },
+      { id: 2, level: "A1", topic: "Basics", q: "What do we call the evening of December 24?", options: ["Christmas Eve", "Christmas Morning", "Boxing Day"], answer: 0, fact: "In Vietnam, many people go out to churches, cafes, and malls on Christmas Eve night!" },
+      { id: 3, level: "A1", topic: "Basics", q: "What is a common short way to write \"Christmas\"?", options: ["C-mas", "Xmas", "T-mas"], answer: 1, fact: "The letter \"X\" comes from the Greek letter Chi, the first letter of \"Christ.\"" },
+      { id: 4, level: "A2", topic: "Basics", q: "What is the holiday on December 26 called in the UK, Canada, and Australia?", options: ["Gift Day", "Snow Day", "Boxing Day"], answer: 2, fact: "Long ago, people gave gift boxes to workers and poor families on this day. Today it is famous for shopping sales." },
+      { id: 5, level: "A1", topic: "Basics", q: "What is the most common English greeting at Christmas?", options: ["Nice Christmas!", "Merry Christmas!", "Good Christmas!"], answer: 1, fact: "In the UK, people also say \"Happy Christmas!\"" },
+      { id: 6, level: "A1", topic: "Basics", q: "What season is Christmas in for the USA, the UK, and Japan?", options: ["Autumn", "Winter", "Spring"], answer: 1, fact: "December is in winter in the Northern Hemisphere." },
+      { id: 7, level: "A1", topic: "Basics", q: "What are the two most traditional Christmas colors?", options: ["Red and green", "Blue and yellow", "Orange and black"], answer: 0, fact: "Gold, silver, and white are also popular, while orange and black are for Halloween." },
+      { id: 8, level: "A2", topic: "Basics", q: "In Vietnam, people often call Christmas \"Noel.\" Which language does this word come from?", options: ["English", "Spanish", "French"], answer: 2, fact: "\"Noël\" is the French word for Christmas." },
+      { id: 9, level: "A1", topic: "Santa", q: "According to Christmas stories, where does Santa Claus live?", options: ["The South Pole", "The North Pole", "Antarctica"], answer: 1, fact: "His toy workshop is said to be in the snowy North Pole." },
+      { id: 10, level: "A1", topic: "Santa", q: "What is the name of Santa's famous reindeer with a bright red nose?", options: ["Dasher", "Comet", "Rudolph"], answer: 2, fact: "Rudolph's glowing red nose helps guide Santa's sleigh through fog and snow." },
+      { id: 11, level: "A1", topic: "Santa", q: "How does Santa Claus traditionally get inside a house?", options: ["Through the front door", "Down the chimney", "Through the window"], answer: 1, fact: "Fun question: How does Santa get into Vietnamese houses or apartments without a chimney?" },
+      { id: 12, level: "A1", topic: "Santa", q: "Who helps Santa make toys in his workshop?", options: ["Elves", "Snowmen", "Penguins"], answer: 0, fact: "Grammar tip: One elf, two elves (irregular plural)." },
+      { id: 13, level: "A1", topic: "Santa", q: "What famous sound does Santa Claus make when he laughs?", options: ["\"Ha, ha, ha!\"", "\"Ho, ho, ho!\"", "\"He, he, he!\""], answer: 1, fact: "\"Ho, ho, ho! Merry Christmas!\" is Santa's iconic laugh." },
+      { id: 14, level: "A2", topic: "Santa", q: "What does Santa check twice before Christmas?", options: ["His calendar", "His naughty and nice list", "His map"], answer: 1, fact: "\"Naughty\" means badly behaved; \"nice\" means kind and well-behaved." },
+      { id: 15, level: "A2", topic: "Santa", q: "In the UK, what is another very common name for Santa Claus?", options: ["Father Christmas", "Grandpa Winter", "Uncle Snow"], answer: 0, fact: "Both \"Santa\" and \"Father Christmas\" are widely used in Britain." },
+      { id: 16, level: "A1", topic: "Santa", q: "In the USA, what do children often leave out for Santa on Christmas Eve?", options: ["Pizza and soda", "Milk and cookies", "Soup and bread"], answer: 1, fact: "In the UK and Australia, children often leave mince pies and milk." },
+      { id: 17, level: "A1", topic: "Symbols", q: "What do people usually put at the very top of a Christmas tree?", options: ["A shoe or a hat", "A star or an angel", "A carrot or a bell"], answer: 1, fact: "The star represents the Star of Bethlehem." },
+      { id: 18, level: "A2", topic: "Symbols", q: "What round green decoration do people hang on their front door?", options: ["A wreath", "A stocking", "A ribbon"], answer: 0, fact: "Pronunciation tip: The \"w\" in wreath is silent (/riːθ/)." },
+      { id: 19, level: "A1", topic: "Symbols", q: "Where do people traditionally hang Christmas stockings?", options: ["By the fireplace", "In the kitchen", "On the car"], answer: 0, fact: "Small gifts, candy, and fruit go inside the stockings." },
+      { id: 20, level: "A1", topic: "Symbols", q: "What vegetable is traditionally used for a snowman's nose?", options: ["A potato", "A carrot", "A cucumber"], answer: 1, fact: "People also use buttons or coal for the eyes and a scarf for the neck." },
+      { id: 21, level: "A2", topic: "Symbols", q: "What do we call the shiny round decorations hung on a Christmas tree?", options: ["Ornaments", "Stickers", "Buttons"], answer: 0, fact: "In British English, round glass ones are also called baubles." },
+      { id: 22, level: "A2", topic: "Symbols", q: "How many points (sides) does a real snowflake always have?", options: ["4", "6", "8"], answer: 1, fact: "Because of how water freezes, snowflakes always form 6-sided crystal shapes." },
+      { id: 23, level: "A2", topic: "Symbols", q: "In the UK, what is usually inside a Christmas cracker when two people pull it open?", options: ["A paper crown, a joke, and a small toy", "Soup and noodles", "Real coins"], answer: 0, fact: "It makes a loud POP! sound when pulled, and everyone wears the paper crown at dinner." },
+      { id: 24, level: "A2", topic: "Symbols", q: "In old Christmas stories, what do \"naughty\" children get in their stockings instead of toys?", options: ["A lump of coal", "An onion", "A leaf"], answer: 0, fact: "Today, stores even sell black candy that looks like coal as a joke gift!" },
+      { id: 25, level: "A1", topic: "Food", q: "What sweet cookie is shaped like a little person?", options: ["Chocolate chip cookie", "Gingerbread man", "Butter biscuit"], answer: 1, fact: "It is flavored with ginger, cinnamon, and honey or brown sugar." },
+      { id: 26, level: "A1", topic: "Food", q: "What big bird is the most popular meat for Christmas dinner in the UK and the USA?", options: ["Duck", "Turkey", "Ostrich"], answer: 1, fact: "Roast turkey is usually served with potatoes, vegetables, and gravy." },
+      { id: 27, level: "A1", topic: "Food", q: "What English letter does a candy cane look like?", options: ["The letter \"J\"", "The letter \"O\"", "The letter \"S\""], answer: 0, fact: "Upside down, it looks like a cane or a shepherd's walking stick." },
+      { id: 28, level: "A2", topic: "Food", q: "What is the classic flavor of a red-and-white candy cane?", options: ["Strawberry", "Peppermint", "Banana"], answer: 1, fact: "Today you can find fruit flavors too, but peppermint is the original." },
+      { id: 29, level: "A1", topic: "Food", q: "What warm, sweet drink made with cocoa and milk is popular at Christmas?", options: ["Iced tea", "Hot chocolate", "Lemonade"], answer: 1, fact: "People often top it with marshmallows or whipped cream." },
+      { id: 30, level: "A2", topic: "Food", q: "What famous French Christmas cake looks like a tree log?", options: ["Yule log (Bûche de Noël)", "Apple pie", "Cheesecake"], answer: 0, fact: "Very popular in Vietnam as \"bánh khúc cây\" every December!" },
+      { id: 31, level: "A1", topic: "Food", q: "What do families and kids often build using gingerbread cookies and candy?", options: ["A gingerbread car", "A gingerbread house", "A gingerbread boat"], answer: 1, fact: "White icing is used like \"glue\" to stick the walls and candy together." },
+      { id: 32, level: "A1", topic: "Food", q: "What snack do children often leave out for Santa's reindeer?", options: ["Carrots", "Burgers", "Ice cream"], answer: 0, fact: "Reindeer need energy for flying around the world all night!" },
+      { id: 33, level: "A1", topic: "Pop Culture", q: "Which famous 1990 Christmas movie is about a boy named Kevin who is left behind when his family goes on vacation?", options: ["Home Alone", "Toy Story", "Frozen"], answer: 0, fact: "Kevin protects his house from two clumsy burglars using funny traps." },
+      { id: 34, level: "A2", topic: "Pop Culture", q: "Who sings the famous Christmas hit \"All I Want for Christmas Is You\"?", options: ["Taylor Swift", "Mariah Carey", "Ariana Grande"], answer: 1, fact: "Released in 1994, it climbs back to #1 on music charts almost every December!" },
+      { id: 35, level: "A2", topic: "Pop Culture", q: "Which British pop group sang the classic Christmas song \"Last Christmas\"?", options: ["BTS", "Wham!", "The Beatles"], answer: 1, fact: "Many students know this song from cafes, malls, and covers every winter." },
+      { id: 36, level: "A1", topic: "Pop Culture", q: "What color is the Grinch?", options: ["Blue", "Green", "Purple"], answer: 1, fact: "He is a grumpy green creature who tries to steal Christmas from Whoville." },
+      { id: 37, level: "A1", topic: "Pop Culture", q: "Finish this famous song lyric: \"We wish you a Merry Christmas, and a Happy _____!\"", options: ["Birthday", "Weekend", "New Year"], answer: 2, fact: "Christmas is just one week before New Year's Day (January 1)." },
+      { id: 38, level: "A2", topic: "Pop Culture", q: "Which famous soft drink brand helped make Santa's modern red-and-white suit iconic in its 1930s ads?", options: ["Pepsi", "Coca-Cola", "Sprite"], answer: 1, fact: "Santa wore red before that too, but Coca-Cola's friendly ads made the look famous worldwide." },
+      { id: 39, level: "A2", topic: "Pop Culture", q: "In the song \"Silent Night\", what are the next two words after \"Silent night\"?", options: ["\"Snowy night\"", "\"Holy night\"", "\"Happy night\""], answer: 1, fact: "Originally written in German (Stille Nacht) in Austria in 1818." },
+      { id: 40, level: "A2", topic: "Pop Culture", q: "In the song \"Frosty the Snowman\", what brings Frosty to life?", options: ["A magic silk hat", "A magic scarf", "A magic carrot"], answer: 0, fact: "When the children put the old silk hat on his head, he begins to dance around!" },
+      { id: 41, level: "A1", topic: "World", q: "In Australia and New Zealand, what season is it at Christmas?", options: ["Winter", "Summer", "Autumn"], answer: 1, fact: "Many Australians celebrate Christmas with a barbecue on the beach!" },
+      { id: 42, level: "A1", topic: "World", q: "In Japan, what fast-food restaurant do millions of people order from for Christmas dinner?", options: ["McDonald's", "KFC", "Pizza Hut"], answer: 1, fact: "Because of a 1974 ad campaign (\"Kentucky for Christmas!\"), people book KFC buckets weeks ahead." },
+      { id: 43, level: "A2", topic: "World", q: "Which country is home to the official \"Santa Claus Village\" in Lapland?", options: ["Finland", "Italy", "Brazil"], answer: 0, fact: "Located in Rovaniemi on the Arctic Circle, you can visit Santa all year round." },
+      { id: 44, level: "A2", topic: "World", q: "In Iceland, instead of one Santa Claus, how many playful \"Yule Lads\" bring gifts to children?", options: ["3", "13", "30"], answer: 1, fact: "One arrives each night for 13 nights with funny names like Spoon-Licker and Door-Slammer!" },
+      { id: 45, level: "A2", topic: "World", q: "In Norway, why do some people hide their brooms on Christmas Eve?", options: ["So Santa doesn't trip on them", "Because of an old story that witches steal them to fly", "Because dogs like to chew them"], answer: 1, fact: "It's a fun old folklore tradition still joked about today." },
+      { id: 46, level: "A1", topic: "World", q: "In Vietnam, is December 25 an official public holiday (a day off from school and work)?", options: ["Yes, everyone gets the day off", "No, it is a normal school and work day", "Only teachers get the day off"], answer: 1, fact: "Even without a day off, Vietnamese cities decorate streets, churches, and malls beautifully!" },
+      { id: 47, level: "A2", topic: "World", q: "In the Philippines, which month does the Christmas season unofficially begin (the longest in the world)?", options: ["September", "November", "December"], answer: 0, fact: "Filipinos celebrate the \"-ber months\" (September to December) with Christmas songs and lights!" },
+      { id: 48, level: "A2", topic: "World", q: "In Germany, what are the famous outdoor winter fairs with lights, food stalls, and wooden toys called?", options: ["Christmas markets", "Snow parks", "Santa malls"], answer: 0, fact: "Called Weihnachtsmärkte in German, they are famous across Europe." },
+      { id: 49, level: "A2", topic: "Classic Trivia", q: "Which holiday plant do people hang up to kiss under?", options: ["Mistletoe", "Cactus", "Sunflower"], answer: 0, fact: "Standing under mistletoe is a classic Christmas party tradition." },
+      { id: 50, level: "A1", topic: "Classic Trivia", q: "What color is Santa's belt?", options: ["Red", "Black", "White"], answer: 1, fact: "It is black with a big gold buckle!" },
+      { id: 51, level: "A1", topic: "Classic Trivia", q: "What is the most popular Christmas candy in the US?", options: ["Candy canes", "Lollipops", "Gummy bears"], answer: 0, fact: "Over a billion candy canes are made every year." },
+      { id: 52, level: "A2", topic: "Classic Trivia", q: "In which city was Jesus born?", options: ["Rome", "Bethlehem", "Cairo"], answer: 1, fact: "Bethlehem is a historic city located near Jerusalem." },
+      { id: 53, level: "A2", topic: "Classic Trivia", q: "What is the Grinch's dog's name?", options: ["Buddy", "Rex", "Max"], answer: 2, fact: "Max is the Grinch's loyal little dog who pulls his sleigh." },
+      { id: 54, level: "A1", topic: "Classic Trivia", q: "What Christmas song begins with the words \"Dashing through the snow\"?", options: ["Silent Night", "Jingle Bells", "Last Christmas"], answer: 1, fact: "Jingle Bells was actually written in 1857 for Thanksgiving originally!" },
+      { id: 55, level: "A2", topic: "Classic Trivia", q: "What is Santa's real name in Christmas traditions?", options: ["Saint Nicholas", "Kris Kringle", "Both A and B"], answer: 2, fact: "Santa Claus comes from Saint Nicholas (Sinterklaas) and is also called Kris Kringle." },
+      { id: 56, level: "A1", topic: "Classic Trivia", q: "How many reindeer pull Santa's sleigh (including Rudolph)?", options: ["6", "9", "12"], answer: 1, fact: "Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen, and Rudolph." },
+      { id: 57, level: "A2", topic: "Classic Trivia", q: "What red plant is a famous Christmas symbol?", options: ["Poinsettia", "Tulip", "Rose"], answer: 0, fact: "In Vietnam, this flower is called \"hoa trạng nguyên\"!" },
+      { id: 58, level: "A2", topic: "Classic Trivia", q: "What is the name of Santa's sleigh?", options: ["The Snow Express", "The Red Rocket", "It has no name"], answer: 2, fact: "Trick question! Santa's sleigh doesn't have an official name." },
+      { id: 59, level: "A1", topic: "Classic Trivia", q: "What does \"Feliz Navidad\" mean in English?", options: ["Merry Christmas", "Happy New Year", "Good Morning"], answer: 0, fact: "It is Spanish—and also a super catchy Christmas song!" },
+      { id: 60, level: "A2", topic: "Classic Trivia", q: "What type of evergreen tree is traditionally used as a Christmas tree?", options: ["Fir", "Banana tree", "Bamboo"], answer: 0, fact: "Pine and spruce trees are also used, but fir trees are the classic choice." },
+      { id: 61, level: "A2", topic: "Classic Trivia", q: "What is the literal meaning of the word \"Noel\"?", options: ["Snow", "Birth", "Star"], answer: 1, fact: "It comes from the Latin word natalis, meaning birth." },
+      { id: 62, level: "A2", topic: "Classic Trivia", q: "Which country started the tradition of Christmas trees?", options: ["France", "Australia", "Germany"], answer: 2, fact: "The tradition began in Germany in the 16th century." },
+      { id: 63, level: "A2", topic: "Classic Trivia", q: "What color are mistletoe berries?", options: ["Red", "Blue", "White"], answer: 2, fact: "Trick question! Holly has red berries, while mistletoe has white berries." },
+      { id: 64, level: "A2", topic: "Classic Trivia", q: "What is traditionally hidden inside a British Christmas pudding for good luck?", options: ["A ring", "A coin", "A candy cane"], answer: 1, fact: "Finding the coin is said to bring wealth and good luck in the new year!" },
+      { id: 65, level: "Bonus", topic: "Classic Trivia", q: "In the movie Elf, what does Buddy put on his spaghetti?", options: ["Ketchup", "Cheese", "Syrup"], answer: 2, fact: "He pours sweet maple syrup on it because elves love sugar!" },
+      { id: 66, level: "Bonus", topic: "Classic Trivia", q: "What is the name of the Grinch's mountain?", options: ["Mount Crumpit", "Mount Everest", "Mount Frost"], answer: 0, fact: "Mount Crumpit looks right down over Whoville." },
+      { id: 67, level: "Bonus", topic: "Classic Trivia", q: "What is the name of the boy in the movie The Polar Express?", options: ["He has no name", "Billy", "Charlie"], answer: 0, fact: "In the credits, he is simply called \"Hero Boy.\"" },
+      { id: 68, level: "Bonus", topic: "Classic Trivia", q: "Which Christmas song repeats the sound \"pa rum pum pum pum\"?", options: ["Jingle Bells", "Silent Night", "The Little Drummer Boy"], answer: 2, fact: "The song is about a poor boy who plays his drum as a gift." },
+      { id: 69, level: "Bonus", topic: "Classic Trivia", q: "Which Christmas movie features a funny dad named Clark Griswold?", options: ["Christmas Vacation", "Home Alone", "Elf"], answer: 0, fact: "Full title: National Lampoon's Christmas Vacation (1989)." },
+      { id: 70, level: "Bonus", topic: "Classic Trivia", q: "Who wrote the famous book A Christmas Carol?", options: ["J.K. Rowling", "Charles Dickens", "William Shakespeare"], answer: 1, fact: "Written in 1843 in England." },
+      { id: 71, level: "Bonus", topic: "Classic Trivia", q: "In A Christmas Carol, which ghost visits Ebenezer Scrooge first?", options: ["The Ghost of Christmas Past", "The Ghost of Christmas Future", "Jacob Marley"], answer: 2, fact: "Scrooge's old business partner warns him that three spirits will visit." },
+      { id: 72, level: "Bonus", topic: "Classic Trivia", q: "Which actor plays Buddy in the movie Elf?", options: ["Will Ferrell", "Jim Carrey", "Tom Holland"], answer: 0, fact: "Elf came out in 2003 and is a modern holiday classic." },
+      { id: 73, level: "Bonus", topic: "Classic Trivia", q: "Which classic American Christmas movie has the famous line \"You'll shoot your eye out!\"?", options: ["The Grinch", "Home Alone", "A Christmas Story"], answer: 2, fact: "Little Ralphie really wants a BB gun for Christmas!" },
+      { id: 74, level: "Bonus", topic: "Classic Trivia", q: "Which country is the largest exporter of real Christmas trees?", options: ["Canada", "Japan", "Egypt"], answer: 0, fact: "Canada exports millions of evergreen trees every holiday season." },
+      { id: 75, level: "Bonus", topic: "Classic Trivia", q: "What kind of small sweet pie is very popular at Christmas in the UK?", options: ["Mince pie", "Lemon pie", "Mango pie"], answer: 0, fact: "Today it is filled with sweet dried fruit and spices, not meat!" },
+      { id: 76, level: "Bonus", topic: "Classic Trivia", q: "Which Christmas carol mentions \"figgy pudding\"?", options: ["We Wish You a Merry Christmas", "Jingle Bells", "Frosty the Snowman"], answer: 0, fact: "\"Now bring us some figgy pudding!\"" },
+      { id: 77, level: "Bonus", topic: "Classic Trivia", q: "Which Christmas song mentions a bird called a \"partridge\"?", options: ["The Twelve Days of Christmas", "Silent Night", "Deck the Halls"], answer: 0, fact: "\"On the first day of Christmas... a partridge in a pear tree!\"" },
+      { id: 78, level: "Bonus", topic: "Classic Trivia", q: "What are the traditional names of the Three Wise Men?", options: ["Tom, Dick, and Harry", "Melchior, Caspar, and Balthazar", "Peter, Paul, and John"], answer: 1, fact: "They brought gold, frankincense, and myrrh." },
+      { id: 79, level: "Bonus", topic: "Classic Trivia", q: "In which country did the tradition of the Advent calendar begin?", options: ["Germany", "USA", "Spain"], answer: 0, fact: "An Advent calendar counts down from December 1 to December 24, often with chocolates!" },
+      { id: 80, level: "Bonus", topic: "Classic Trivia", q: "Where did the custom of hanging Christmas stockings originally come from?", options: ["The Netherlands", "Brazil", "Korea"], answer: 0, fact: "Children left wooden shoes by the fireplace for Sinterklaas, which later became stockings." },
+      { id: 81, level: "Bonus", topic: "Classic Trivia", q: "Which country created the creamy Christmas drink called eggnog?", options: ["Italy", "Mexico", "England"], answer: 2, fact: "It evolved from a warm medieval British milk drink called posset." },
+      { id: 82, level: "Bonus", topic: "Classic Trivia", q: "Which country is especially famous for celebrating Three Kings' Day (Día de Reyes) on January 6?", options: ["Japan", "Canada", "Spain"], answer: 2, fact: "In Spain and many Latin American countries, kids often get their big gifts on January 6!" },
+      { id: 83, level: "Bonus", topic: "Classic Trivia", q: "In what year was the first printed Christmas card sent?", options: ["1843", "1950", "2001"], answer: 0, fact: "Created in London in 1843—the exact same year A Christmas Carol was published!" }
+    ];
+
+    /* 10 Pre-Teach Vocabulary Words */
+    const VOCABULARY = [
+      { word: "reindeer", def: "Animals that pull Santa's sleigh.", vi: "tuần lộc", icon: "🦌" },
+      { word: "sleigh", def: "Santa's snow vehicle without wheels.", vi: "xe trượt tuyết", icon: "🛷" },
+      { word: "chimney", def: "A smoke pipe on the roof of a house.", vi: "ống khói", icon: "🏠" },
+      { word: "stocking", def: "A big Christmas sock hung for small gifts.", vi: "tất Giáng Sinh", icon: "🧦" },
+      { word: "wreath", def: "A round green decoration hung on a door.", vi: "vòng nguyệt quế", icon: "🌿" },
+      { word: "ornament", def: "A shiny decoration hung on a Christmas tree.", vi: "đồ trang trí cây thông", icon: "🎄" },
+      { word: "mistletoe", def: "A green plant with white berries hung at Christmas.", vi: "cây tầm gửi", icon: "🌱" },
+      { word: "elf (pl. elves)", def: "Santa's small helpers who make toys.", vi: "trợ lý của ông già Noel", icon: "🧝" },
+      { word: "gingerbread", def: "A sweet cookie flavored with ginger.", vi: "bánh gừng", icon: "🍪" },
+      { word: "coal", def: "A black rock used to make fire.", vi: "than đá", icon: "🪨" }
+    ];
+
+    /* =========================================================================
+       2. GLOBAL STATE, PREFERENCES & WEB AUDIO SYNTHESIZER
+       ========================================================================= */
+    const state = {
+      view: 'home', // 'home' | 'showdown-setup' | 'showdown-play' | 'showdown-end' | 'grid-setup' | 'grid-play' | 'grid-end' | 'blitz-setup' | 'blitz-play' | 'blitz-end'
+      soundEnabled: true,
+      fontScale: 1,
+      filters: {
+        difficulty: 'core', // 'all' | 'A1' | 'A2' | 'core' | 'Bonus'
+        topic: 'All'
+      },
+      // Mode 1: Team Showdown
+      showdown: {
+        teamCount: 2,
+        teamNames: ['Reindeer', 'Elves', 'Snowmen', 'Santas'],
+        questionCount: 15, // 10, 15, 20, 0 (Endless)
+        timerSeconds: 0, // 0, 15, 20, 30
+        teams: [],
+        activeTeamIdx: 0,
+        deck: [],
+        currentIdx: 0,
+        answered: false,
+        selectedOpt: null,
+        timerLeft: 0,
+        timerInterval: null
+      },
+      // Mode 2: Mystery Grid
+      grid: {
+        teamCount: 2,
+        teamNames: ['Reindeer', 'Elves', 'Snowmen', 'Santas'],
+        gridSize: 16, // 12, 16, 20
+        teams: [],
+        activeTeamIdx: 0,
+        tiles: [],
+        currentTileIdx: null,
+        modalAnswered: false,
+        modalSelectedOpt: null
+      },
+      // Mode 3: Streak Blitz
+      blitz: {
+        subMode: 'survival', // 'survival' | '60sec'
+        lives: 3,
+        timeLeft: 60,
+        timerInterval: null,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        correctCount: 0,
+        totalAnswered: 0,
+        missed: [],
+        deck: [],
+        currentIdx: 0,
+        answered: false,
+        selectedOpt: null,
+        pausedForFact: false,
+        autoNextTimeout: null
+      }
+    };
+
+    const TEAM_COLORS = [
+      { bg: 'bg-pine-600', light: 'bg-pine-50 dark:bg-pine-700/25', border: 'border-pine-600', text: 'text-pine-700 dark:text-green-300' },
+      { bg: 'bg-cranberry-600', light: 'bg-cranberry-50 dark:bg-cranberry-700/25', border: 'border-cranberry-600', text: 'text-cranberry-700 dark:text-rose-300' },
+      { bg: 'bg-gold-600', light: 'bg-gold-50 dark:bg-gold-600/25', border: 'border-gold-600', text: 'text-gold-600 dark:text-amber-300' },
+      { bg: 'bg-sky-600', light: 'bg-sky-50 dark:bg-sky-700/25', border: 'border-sky-600', text: 'text-sky-700 dark:text-sky-300' }
+    ];
+
+    /* Synthesized Web Audio API Sound Effects */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'correct') {
+          // Pleasant rising major triad chime
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.001, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.07 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.3);
+          });
+        } else if (type === 'wrong') {
+          // Gentle low double tone
+          [240, 190].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            gain.gain.setValueAtTime(0.12, now + i * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.24);
+          });
+        } else if (type === 'tick') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'powerup') {
+          [440, 554.37, 659.25, 880].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.12, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.26);
+          });
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.1);
+            gain.gain.setValueAtTime(0.14, now + i * 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.4);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.1);
+            osc.stop(now + i * 0.1 + 0.42);
+          });
+        }
+      } catch (e) { /* Ignore audio errors */ }
+    }
+
+    /* =========================================================================
+       3. UTILITIES: FILTERING, SHUFFLING, THEME, FONT, TOAST
+       ========================================================================= */
+    function getFilteredQuestions() {
+      return QUESTIONS.filter(q => {
+        const d = state.filters.difficulty;
+        const t = state.filters.topic;
+        const diffMatch =
+          d === 'all' ||
+          (d === 'core' && (q.level === 'A1' || q.level === 'A2')) ||
+          q.level === d;
+        const topicMatch = t === 'All' || q.topic === t;
+        return diffMatch && topicMatch;
+      });
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-msg');
+      txt.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('opacity-0'), 2200);
+    }
+
+    /* Theme Persistence */
+    function initTheme() {
+      const saved = localStorage.getItem('xmas_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeBtn();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('xmas_theme', isDark ? 'dark' : 'light');
+      updateThemeBtn();
+    }
+
+    function updateThemeBtn() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('btn-theme').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    /* Font Scaling */
+    function adjustFont(delta) {
+      state.fontScale = Math.min(1.36, Math.max(0.76, +(state.fontScale + delta).toFixed(2)));
+      document.documentElement.style.setProperty('--font-scale', state.fontScale);
+      document.getElementById('font-scale-label').textContent = Math.round(state.fontScale * 100) + '%';
+    }
+
+    function resetFont() {
+      state.fontScale = 1;
+      document.documentElement.style.setProperty('--font-scale', 1);
+      document.getElementById('font-scale-label').textContent = '100%';
+    }
+
+    /* Sound Toggle */
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+      showToast(state.soundEnabled ? 'Sound Effects On' : 'Sound Effects Off');
+    }
+
+    /* Fullscreen Toggle */
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    /* Vocabulary Modal */
+    function openVocabModal() {
+      const list = document.getElementById('vocab-list');
+      list.innerHTML = VOCABULARY.map(v => `
+        <div class="p-4 rounded-2xl border border-gray-200 dark:border-slate-700 bg-gray-50/70 dark:bg-slate-800/60 flex items-start gap-3.5">
+          <div class="text-3xl shrink-0 mt-0.5">${v.icon}</div>
+          <div>
+            <div class="flex flex-wrap items-baseline gap-2">
+              <span class="text-xl font-extrabold">${escapeHtml(v.word)}</span>
+              <span class="text-sm font-semibold px-2 py-0.5 rounded-lg bg-pine-100 text-pine-700 dark:bg-pine-700/30 dark:text-green-300">${escapeHtml(v.vi)}</span>
+            </div>
+            <p class="text-base text-gray-600 dark:text-slate-300 mt-1">${escapeHtml(v.def)}</p>
+          </div>
+        </div>
+      `).join('');
+      const modal = document.getElementById('vocab-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVocabModal() {
+      const modal = document.getElementById('vocab-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* Clear all running timers */
+    function clearAllTimers() {
+      clearInterval(state.showdown.timerInterval);
+      clearInterval(state.blitz.timerInterval);
+      clearTimeout(state.blitz.autoNextTimeout);
+      state.showdown.timerInterval = null;
+      state.blitz.timerInterval = null;
+      state.blitz.autoNextTimeout = null;
+    }
+
+    function goHome() {
+      clearAllTimers();
+      closeGridModal();
+      state.view = 'home';
+      render();
+    }
+
+    function setFilter(type, value) {
+      state.filters[type] = value;
+      render();
+    }
+
+    /* =========================================================================
+       4. SHARED UI HELPERS (FILTER BAR & BADGES)
+       ========================================================================= */
+    function renderFilterBar() {
+      const count = getFilteredQuestions().length;
+      const diffs = [
+        { id: 'all', label: 'All (83)' },
+        { id: 'A1', label: 'A1 Easy' },
+        { id: 'A2', label: 'A2 Core' },
+        { id: 'core', label: 'A1 + A2 Core (64)' },
+        { id: 'Bonus', label: 'Bonus Culture (19)' }
+      ];
+      const topics = ['All', 'Basics', 'Santa', 'Symbols', 'Food', 'Pop Culture', 'World', 'Classic Trivia'];
+
+      return `
+        <section class="surface-card rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base sm:text-lg font-extrabold tracking-tight flex items-center gap-2">
+              🎯 Question Pool Filter
+            </h2>
+            <span class="px-3.5 py-1 rounded-full text-sm font-extrabold ${count > 0 ? 'bg-pine-100 text-pine-700 dark:bg-pine-700/30 dark:text-green-300' : 'bg-cranberry-100 text-cranberry-700 dark:bg-cranberry-700/30 dark:text-rose-300'}">
+              ${count} Question${count === 1 ? '' : 's'} Ready
+            </span>
+          </div>
+
+          <div class="space-y-3.5">
+            <!-- Difficulty -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 w-20">Level:</span>
+              ${diffs.map(d => `
+                <button onclick="setFilter('difficulty', '${d.id}')" class="px-3.5 py-1.5 rounded-xl text-sm font-bold transition-colors ${
+                  state.filters.difficulty === d.id
+                    ? 'bg-pine-600 text-white shadow-sm'
+                    : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700'
+                }">${d.label}</button>
+              `).join('')}
+            </div>
+
+            <!-- Topic -->
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 w-20">Topic:</span>
+              ${topics.map(t => `
+                <button onclick="setFilter('topic', '${t}')" class="px-3 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
+                  state.filters.topic === t
+                    ? 'bg-cranberry-600 text-white shadow-sm'
+                    : 'bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700'
+                }">${t === 'All' ? 'All Topics' : t}</button>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function levelBadge(level) {
+      if (level === 'A1') return `<span class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-pine-100 text-pine-700 dark:bg-pine-700/30 dark:text-green-300">A1 Easy</span>`;
+      if (level === 'A2') return `<span class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-gold-100 text-gold-600 dark:bg-gold-600/25 dark:text-amber-300">A2 Core</span>`;
+      return `<span class="px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold bg-cranberry-100 text-cranberry-700 dark:bg-cranberry-700/30 dark:text-rose-300">Bonus Culture</span>`;
+    }
+
+    /* =========================================================================
+       5. HOME VIEW
+       ========================================================================= */
+    function renderHome() {
+      const poolCount = getFilteredQuestions().length;
+      const bestSurvival = localStorage.getItem('xmas_best_survival') || 0;
+      const best60 = localStorage.getItem('xmas_best_60sec') || 0;
+
+      return `
+        <div class="space-y-6 sm:space-y-8 my-auto">
+          <!-- Hero Header -->
+          <div class="text-center max-w-3xl mx-auto space-y-2">
+            <h1 class="text-4xl sm:text-5xl font-black tracking-tight">Do You Know Christmas?</h1>
+            <p class="text-lg sm:text-xl text-gray-600 dark:text-slate-400 font-medium">
+              Choose a classroom game mode below. Designed for big screens & A1–A2 EFL teens.
+            </p>
+          </div>
+
+          <!-- Shared Filter Bar -->
+          ${renderFilterBar()}
+
+          <!-- 3 Game Mode Cards -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+            <!-- Mode 1: Team Showdown -->
+            <div class="surface-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-sm hover:shadow-md border-t-4 border-t-pine-600">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-4xl">🏆</span>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-pine-50 text-pine-700 dark:bg-pine-700/25 dark:text-green-300">2–4 Teams</span>
+                </div>
+                <h3 class="text-2xl font-extrabold mb-2">Team Showdown</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-base leading-relaxed mb-6">
+                  Classic classroom quiz race with editable teams, streak bonuses, optional countdown timer, and manual teacher score controls.
+                </p>
+              </div>
+              <button onclick="openModeSetup('showdown-setup')" ${poolCount === 0 ? 'disabled' : ''} class="w-full py-3.5 px-5 rounded-2xl bg-pine-600 hover:bg-pine-700 disabled:opacity-40 text-white font-extrabold text-lg transition-colors">
+                Play Team Showdown →
+              </button>
+            </div>
+
+            <!-- Mode 2: Mystery Grid -->
+            <div class="surface-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-sm hover:shadow-md border-t-4 border-t-cranberry-600">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-4xl">🎁</span>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-cranberry-50 text-cranberry-700 dark:bg-cranberry-700/25 dark:text-rose-300">Tile Board</span>
+                </div>
+                <h3 class="text-2xl font-extrabold mb-2">Mystery Grid</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-base leading-relaxed mb-6">
+                  Baamboozle-style numbered board! Pick tiles to answer trivia or uncover hidden Gift Boxes, Double Points, Steals, and Snowballs.
+                </p>
+              </div>
+              <button onclick="openModeSetup('grid-setup')" ${poolCount === 0 ? 'disabled' : ''} class="w-full py-3.5 px-5 rounded-2xl bg-cranberry-600 hover:bg-cranberry-700 disabled:opacity-40 text-white font-extrabold text-lg transition-colors">
+                Play Mystery Grid →
+              </button>
+            </div>
+
+            <!-- Mode 3: Streak Blitz -->
+            <div class="surface-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-sm hover:shadow-md border-t-4 border-t-gold-500">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-4xl">🔥</span>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gold-50 text-gold-600 dark:bg-gold-600/25 dark:text-amber-300">Whole Class</span>
+                </div>
+                <h3 class="text-2xl font-extrabold mb-2">Streak Blitz</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-base leading-relaxed mb-4">
+                  Fast-paced hot-seat challenge! Choose <strong>3 Lives Survival</strong> or <strong>60-Second Blitz</strong> with streak multipliers and a missed-question review.
+                </p>
+                <div class="text-xs font-bold text-gray-500 dark:text-slate-400 mb-5 flex gap-3">
+                  <span>Best Survival: ${bestSurvival}</span>
+                  <span>•</span>
+                  <span>Best 60s: ${best60}</span>
+                </div>
+              </div>
+              <button onclick="openModeSetup('blitz-setup')" ${poolCount === 0 ? 'disabled' : ''} class="w-full py-3.5 px-5 rounded-2xl bg-gold-600 hover:bg-amber-700 disabled:opacity-40 text-white font-extrabold text-lg transition-colors">
+                Play Streak Blitz →
+              </button>
+            </div>
+          </div>
+
+          <!-- Keyboard Tip -->
+          <div class="text-center text-sm text-gray-500 dark:text-slate-400 font-medium">
+            💡 Keyboard Shortcuts during games: <kbd class="px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 font-bold">1</kbd> <kbd class="px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 font-bold">2</kbd> <kbd class="px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 font-bold">3</kbd> (or A/B/C) to answer • <kbd class="px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 font-bold">Space</kbd> / <kbd class="px-2 py-0.5 rounded bg-gray-200 dark:bg-slate-700 font-bold">Enter</kbd> for Next
+          </div>
+        </div>
+      `;
+    }
+
+    function openModeSetup(viewName) {
+      if (getFilteredQuestions().length === 0) {
+        showToast('Please select a filter with at least 1 question!');
+        return;
+      }
+      state.view = viewName;
+      render();
+    }
+
+    /* =========================================================================
+       6. MODE 1: TEAM SHOWDOWN (QUIZ RACE)
+       ========================================================================= */
+    function renderShowdownSetup() {
+      const s = state.showdown;
+      const poolCount = getFilteredQuestions().length;
+
+      return `
+        <div class="max-w-3xl mx-auto w-full space-y-6 my-auto">
+          <div class="flex items-center justify-between">
+            <h1 class="text-3xl sm:text-4xl font-black">🏆 Team Showdown Setup</h1>
+            <button onclick="goHome()" class="px-4 py-2 rounded-xl surface-card font-bold text-sm hover:bg-gray-100 dark:hover:bg-slate-700">← Back</button>
+          </div>
+
+          <div class="surface-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+            <!-- Number of Teams -->
+            <div>
+              <label class="block text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2.5">Number of Teams</label>
+              <div class="grid grid-cols-3 gap-3">
+                ${[2, 3, 4].map(n => `
+                  <button onclick="state.showdown.teamCount=${n}; render();" class="py-3 rounded-2xl font-extrabold text-lg border-2 transition-colors ${
+                    s.teamCount === n ? 'border-pine-600 bg-pine-50 dark:bg-pine-700/30 text-pine-700 dark:text-green-300' : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800'
+                  }">${n} Teams</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Editable Team Names -->
+            <div>
+              <label class="block text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2.5">Team Names</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${Array.from({ length: s.teamCount }, (_, i) => `
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-4 h-4 rounded-full shrink-0 ${TEAM_COLORS[i].bg}"></span>
+                    <input type="text" value="${escapeHtml(s.teamNames[i])}" oninput="state.showdown.teamNames[${i}] = this.value"
+                      class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-600 bg-transparent font-bold focus:outline-none focus:ring-2 focus:ring-pine-600" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Question Count -->
+            <div>
+              <label class="block text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2.5">Number of Questions (Pool: ${poolCount})</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${[{ v: 10, l: '10 Qs' }, { v: 15, l: '15 Qs' }, { v: 20, l: '20 Qs' }, { v: 0, l: 'Endless' }].map(opt => `
+                  <button onclick="state.showdown.questionCount=${opt.v}; render();" class="py-2.5 rounded-2xl font-bold border-2 transition-colors ${
+                    s.questionCount === opt.v ? 'border-pine-600 bg-pine-50 dark:bg-pine-700/30 text-pine-700 dark:text-green-300' : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800'
+                  }">${opt.l}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Optional Timer -->
+            <div>
+              <label class="block text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2.5">Countdown Timer</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                ${[{ v: 0, l: 'Off' }, { v: 15, l: '15 sec' }, { v: 20, l: '20 sec' }, { v: 30, l: '30 sec' }].map(opt => `
+                  <button onclick="state.showdown.timerSeconds=${opt.v}; render();" class="py-2.5 rounded-2xl font-bold border-2 transition-colors ${
+                    s.timerSeconds === opt.v ? 'border-pine-600 bg-pine-50 dark:bg-pine-700/30 text-pine-700 dark:text-green-300' : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800'
+                  }">${opt.l}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <button onclick="startShowdown()" class="w-full py-4 rounded-2xl bg-pine-600 hover:bg-pine-700 text-white font-black text-xl shadow-md transition-colors">
+              Start Team Showdown 🚀
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startShowdown() {
+      const s = state.showdown;
+      const pool = shuffle(getFilteredQuestions());
+      if (pool.length === 0) return showToast('No questions match your filter.');
+
+      s.teams = Array.from({ length: s.teamCount }, (_, i) => ({
+        name: (s.teamNames[i] || `Team ${i + 1}`).trim(),
+        score: 0,
+        streak: 0
+      }));
+      s.activeTeamIdx = 0;
+      s.deck = s.questionCount > 0 ? pool.slice(0, Math.min(s.questionCount, pool.length)) : pool;
+      s.currentIdx = 0;
+      s.answered = false;
+      s.selectedOpt = null;
+      state.view = 'showdown-play';
+      startShowdownTimer();
+      render();
+    }
+
+    function startShowdownTimer() {
+      clearInterval(state.showdown.timerInterval);
+      const s = state.showdown;
+      if (s.timerSeconds <= 0) return;
+      s.timerLeft = s.timerSeconds;
+      s.timerInterval = setInterval(() => {
+        s.timerLeft--;
+        const badge = document.getElementById('sd-timer-badge');
+        if (badge) badge.textContent = `⏱ ${s.timerLeft}s`;
+        if (s.timerLeft <= 5 && s.timerLeft > 0) playSound('tick');
+        if (s.timerLeft <= 0) {
+          clearInterval(s.timerInterval);
+          if (!s.answered) {
+            s.answered = true;
+            s.selectedOpt = -1; // Timeout
+            s.teams[s.activeTeamIdx].streak = 0;
+            playSound('wrong');
+            render();
+          }
+        }
+      }, 1000);
+    }
+
+    function selectShowdownTeam(idx) {
+      state.showdown.activeTeamIdx = idx;
+      render();
+    }
+
+    function adjustShowdownScore(idx, delta, evt) {
+      evt.stopPropagation();
+      state.showdown.teams[idx].score += delta;
+      render();
+    }
+
+    function answerShowdown(optIdx) {
+      const s = state.showdown;
+      if (s.answered) return;
+      clearInterval(s.timerInterval);
+      s.answered = true;
+      s.selectedOpt = optIdx;
+
+      const q = s.deck[s.currentIdx];
+      const team = s.teams[s.activeTeamIdx];
+      if (optIdx === q.answer) {
+        team.streak++;
+        const bonus = team.streak >= 3 ? 5 : 0;
+        team.score += 10 + bonus;
+        playSound('correct');
+        if (bonus) showToast(`🔥 ${team.name} Streak Bonus! +15 pts`);
+      } else {
+        team.streak = 0;
+        playSound('wrong');
+      }
+      render();
+    }
+
+    function nextShowdownQuestion() {
+      const s = state.showdown;
+      s.activeTeamIdx = (s.activeTeamIdx + 1) % s.teams.length;
+      s.currentIdx++;
+
+      if (s.currentIdx >= s.deck.length) {
+        if (s.questionCount === 0) {
+          // Endless mode: reshuffle pool
+          s.deck = shuffle(getFilteredQuestions());
+          s.currentIdx = 0;
+        } else {
+          endShowdown();
+          return;
+        }
+      }
+      s.answered = false;
+      s.selectedOpt = null;
+      startShowdownTimer();
+      render();
+    }
+
+    function endShowdown() {
+      clearInterval(state.showdown.timerInterval);
+      playSound('win');
+      state.view = 'showdown-end';
+      render();
+    }
+
+    function renderShowdownPlay() {
+      const s = state.showdown;
+      const q = s.deck[s.currentIdx];
+      const letters = ['A', 'B', 'C'];
+
+      return `
+        <div class="flex flex-col gap-5 flex-1">
+          <!-- Slim Top Scoreboard -->
+          <div class="grid grid-cols-2 sm:grid-cols-${s.teams.length} gap-3">
+            ${s.teams.map((t, i) => {
+              const isActive = i === s.activeTeamIdx;
+              const col = TEAM_COLORS[i];
+              return `
+                <div onclick="selectShowdownTeam(${i})" class="surface-card rounded-2xl p-3 sm:p-4 cursor-pointer flex items-center justify-between gap-2 border-2 ${
+                  isActive ? `${col.border} ${col.light} shadow-md` : 'border-transparent opacity-80 hover:opacity-100'
+                }" title="Click to make ${escapeHtml(t.name)} active">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-3 h-3 rounded-full shrink-0 ${col.bg}"></span>
+                      <span class="font-extrabold text-sm sm:text-base truncate">${escapeHtml(t.name)}</span>
+                      ${t.streak >= 2 ? `<span class="text-xs font-bold text-gold-600 dark:text-amber-300">🔥${t.streak}</span>` : ''}
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-black leading-tight mt-0.5">${t.score}</div>
+                  </div>
+                  <div class="flex flex-col gap-1 shrink-0">
+                    <button onclick="adjustShowdownScore(${i}, 5, event)" class="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-gray-200/80 dark:bg-slate-700 hover:bg-pine-600 hover:text-white transition-colors">+5</button>
+                    <button onclick="adjustShowdownScore(${i}, -5, event)" class="px-2 py-0.5 rounded-lg text-xs font-extrabold bg-gray-200/80 dark:bg-slate-700 hover:bg-cranberry-600 hover:text-white transition-colors">-5</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Question Meta Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div class="flex items-center gap-2.5">
+              <span class="font-extrabold text-sm sm:text-base text-gray-500 dark:text-slate-400">
+                ${s.questionCount > 0 ? `Question ${s.currentIdx + 1} / ${s.deck.length}` : `Endless • Q${s.currentIdx + 1}`}
+              </span>
+              ${levelBadge(q.level)}
+              <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-gray-200/80 dark:bg-slate-700 text-gray-700 dark:text-slate-200">${escapeHtml(q.topic)}</span>
+            </div>
+            <div class="flex items-center gap-3">
+              ${s.timerSeconds > 0 ? `<span id="sd-timer-badge" class="px-3.5 py-1 rounded-full text-sm font-extrabold ${s.timerLeft <= 5 ? 'bg-cranberry-600 text-white' : 'bg-gray-200 dark:bg-slate-700'}">⏱ ${s.timerLeft}s</span>` : ''}
+              <button onclick="endShowdown()" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-cranberry-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">End Game</button>
+            </div>
+          </div>
+
+          <!-- Giant Question Card -->
+          <div class="surface-card rounded-3xl p-6 sm:p-10 shadow-sm flex-1 flex flex-col justify-center gap-7">
+            <div class="q-text text-center">${escapeHtml(q.q)}</div>
+
+            <!-- 3 Large A/B/C Answer Buttons -->
+            <div class="grid grid-cols-1 gap-3.5 sm:gap-4 max-w-4xl mx-auto w-full">
+              ${q.options.map((opt, idx) => {
+                let btnStyle = 'surface-card border-2 border-gray-200 dark:border-slate-700 hover:border-pine-600 dark:hover:border-green-400 hover:bg-gray-50 dark:hover:bg-slate-800';
+                let badgeStyle = 'bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-200';
+
+                if (s.answered) {
+                  if (idx === q.answer) {
+                    btnStyle = 'bg-pine-600 border-2 border-pine-600 text-white shadow-md';
+                    badgeStyle = 'bg-white/20 text-white';
+                  } else if (idx === s.selectedOpt) {
+                    btnStyle = 'bg-cranberry-600 border-2 border-cranberry-600 text-white';
+                    badgeStyle = 'bg-white/20 text-white';
+                  } else {
+                    btnStyle = 'surface-card border-2 border-gray-200 dark:border-slate-700 opacity-45';
+                  }
+                }
+
+                return `
+                  <button onclick="answerShowdown(${idx})" ${s.answered ? 'disabled' : ''} class="answer-btn w-full text-left px-5 sm:px-7 py-4 sm:py-5 rounded-2xl flex items-center gap-4 sm:gap-5 ${btnStyle}">
+                    <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0 ${badgeStyle}">${letters[idx]}</span>
+                    <span class="opt-text">${escapeHtml(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Feedback & Fun Fact -->
+            ${s.answered ? `
+              <div class="max-w-4xl mx-auto w-full pt-2 animate-pop flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-gray-200 dark:border-slate-700 mt-1">
+                <div class="fact-text text-gray-700 dark:text-slate-200">
+                  <span class="font-extrabold ${s.selectedOpt === q.answer ? 'text-pine-600 dark:text-green-400' : 'text-cranberry-600 dark:text-rose-400'}">
+                    ${s.selectedOpt === q.answer ? '✓ Correct!' : (s.selectedOpt === -1 ? '⏱ Time\'s Up!' : '✕ Not quite!')}
+                  </span>
+                  ${escapeHtml(q.fact)}
+                </div>
+                <button onclick="nextShowdownQuestion()" class="shrink-0 px-8 py-4 rounded-2xl bg-pine-600 hover:bg-pine-700 text-white font-black text-xl shadow-md transition-colors">
+                  Next Question →
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeamPodium(teams, title, replayFn) {
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      const topScore = sorted[0]?.score ?? 0;
+      const winners = sorted.filter(t => t.score === topScore).map(t => t.name);
+
+      return `
+        <div class="max-w-3xl mx-auto w-full my-auto text-center space-y-6 animate-pop">
+          <div class="text-6xl">🏆</div>
+          <div>
+            <h1 class="text-4xl sm:text-5xl font-black">${escapeHtml(title)}</h1>
+            <p class="text-xl sm:text-2xl font-bold text-pine-600 dark:text-green-400 mt-2">
+              ${winners.length > 1 ? `It's a Tie: ${winners.map(escapeHtml).join(' & ')}!` : `Winner: ${escapeHtml(winners[0])}!`}
+            </p>
+          </div>
+
+          <div class="surface-card rounded-3xl p-6 sm:p-8 space-y-3 text-left shadow-sm">
+            ${sorted.map((t, i) => `
+              <div class="flex items-center justify-between p-4 rounded-2xl ${i === 0 ? 'bg-gold-50 dark:bg-gold-600/20 border-2 border-gold-500' : 'bg-gray-50 dark:bg-slate-800/70'}">
+                <div class="flex items-center gap-4">
+                  <span class="text-2xl font-black w-8 text-center">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</span>
+                  <span class="text-xl sm:text-2xl font-extrabold">${escapeHtml(t.name)}</span>
+                </div>
+                <span class="text-2xl sm:text-3xl font-black">${t.score} pts</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-4">
+            <button onclick="${replayFn}" class="px-8 py-4 rounded-2xl bg-pine-600 hover:bg-pine-700 text-white font-extrabold text-lg transition-colors">Play Again</button>
+            <button onclick="goHome()" class="px-8 py-4 rounded-2xl surface-card font-extrabold text-lg hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors">Back to Home</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       7. MODE 2: MYSTERY GRID (BAAMBOOZLE / JEOPARDY-STYLE TILE BOARD)
+       ========================================================================= */
+    function renderGridSetup() {
+      const g = state.grid;
+      const poolCount = getFilteredQuestions().length;
+
+      return `
+        <div class="max-w-3xl mx-auto w-full space-y-6 my-auto">
+          <div class="flex items-center justify-between">
+            <h1 class="text-3xl sm:text-4xl font-black">🎁 Mystery Grid Setup</h1>
+            <button onclick="goHome()" class="px-4 py-2 rounded-xl surface-card font-bold text-sm hover:bg-gray-100 dark:hover:bg-slate-700">← Back</button>
+          </div>
+
+          <div class="surface-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+            <!-- Teams -->
+            <div>
+              <label class="block text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2.5">Number of Teams</label>
+              <div class="grid grid-cols-3 gap-3">
+                ${[2, 3, 4].map(n => `
+                  <button onclick="state.grid.teamCount=${n}; render();" class="py-3 rounded-2xl font-extrabold text-lg border-2 transition-colors ${
+                    g.teamCount === n ? 'border-cranberry-600 bg-cranberry-50 dark:bg-cranberry-700/30 text-cranberry-700 dark:text-rose-300' : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800'
+                  }">${n} Teams</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Team Names -->
+            <div>
+              <label class="block text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2.5">Team Names</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${Array.from({ length: g.teamCount }, (_, i) => `
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-4 h-4 rounded-full shrink-0 ${TEAM_COLORS[i].bg}"></span>
+                    <input type="text" value="${escapeHtml(g.teamNames[i])}" oninput="state.grid.teamNames[${i}] = this.value"
+                      class="w-full px-4 py-2.5 rounded-xl border border-gray-300 dark:border-slate-600 bg-transparent font-bold focus:outline-none focus:ring-2 focus:ring-cranberry-600" />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Grid Size -->
+            <div>
+              <label class="block text-sm font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-2.5">Board Size (Includes 2–4 Hidden Power-Ups • Pool: ${poolCount})</label>
+              <div class="grid grid-cols-3 gap-3">
+                ${[12, 16, 20].map(sz => `
+                  <button onclick="state.grid.gridSize=${sz}; render();" class="py-3 rounded-2xl font-extrabold text-lg border-2 transition-colors ${
+                    g.gridSize === sz ? 'border-cranberry-600 bg-cranberry-50 dark:bg-cranberry-700/30 text-cranberry-700 dark:text-rose-300' : 'border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800'
+                  }">${sz} Tiles</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <button onclick="startGrid()" class="w-full py-4 rounded-2xl bg-cranberry-600 hover:bg-cranberry-700 text-white font-black text-xl shadow-md transition-colors">
+              Launch Mystery Grid 🎁
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startGrid() {
+      const g = state.grid;
+      const pool = shuffle(getFilteredQuestions());
+      if (pool.length === 0) return showToast('No questions match your filter.');
+
+      g.teams = Array.from({ length: g.teamCount }, (_, i) => ({
+        name: (g.teamNames[i] || `Team ${i + 1}`).trim(),
+        score: 0,
+        doubleNext: false
+      }));
+      g.activeTeamIdx = 0;
+
+      // Determine 2 to 4 power-up tiles
+      const powerUpCount = g.gridSize === 12 ? 2 : g.gridSize === 16 ? 3 : 4;
+      const allPowerUps = shuffle([
+        { type: 'gift', title: 'Gift Box!', desc: '+15 Free Points!', icon: '🎁' },
+        { type: 'double', title: 'Double Points!', desc: 'Your next correct answer is worth 2x (+20 pts)!', icon: '⭐' },
+        { type: 'steal', title: 'Steal 10 Points!', desc: 'Choose another team to steal 10 points from!', icon: '🕵️' },
+        { type: 'snowball', title: 'Snowball Oops!', desc: 'Oh no! Lose 5 points!', icon: '❄️' }
+      ]).slice(0, powerUpCount);
+
+      const qCount = g.gridSize - powerUpCount;
+      const tileItems = [];
+
+      for (let i = 0; i < qCount; i++) {
+        tileItems.push({ kind: 'question', data: pool[i % pool.length], used: false });
+      }
+      for (const pu of allPowerUps) {
+        tileItems.push({ kind: 'powerup', data: pu, used: false });
+      }
+
+      g.tiles = shuffle(tileItems);
+      g.currentTileIdx = null;
+      state.view = 'grid-play';
+      render();
+    }
+
+    function renderGridPlay() {
+      const g = state.grid;
+      const cols = g.gridSize === 12 ? 'grid-cols-3 sm:grid-cols-4' : g.gridSize === 16 ? 'grid-cols-4' : 'grid-cols-4 sm:grid-cols-5';
+      const remaining = g.tiles.filter(t => !t.used).length;
+
+      return `
+        <div class="flex flex-col gap-5 flex-1">
+          <!-- Team Scoreboard -->
+          <div class="grid grid-cols-2 sm:grid-cols-${g.teams.length} gap-3">
+            ${g.teams.map((t, i) => {
+              const isActive = i === g.activeTeamIdx;
+              const col = TEAM_COLORS[i];
+              return `
+                <div onclick="state.grid.activeTeamIdx=${i}; render();" class="surface-card rounded-2xl p-3 sm:p-4 cursor-pointer flex items-center justify-between border-2 ${
+                  isActive ? `${col.border} ${col.light} shadow-md` : 'border-transparent opacity-80 hover:opacity-100'
+                }">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="w-3 h-3 rounded-full shrink-0 ${col.bg}"></span>
+                      <span class="font-extrabold text-sm sm:text-base truncate">${escapeHtml(t.name)}</span>
+                      ${t.doubleNext ? `<span class="px-1.5 py-0.5 rounded bg-gold-500 text-white text-[10px] font-black">2X</span>` : ''}
+                    </div>
+                    <div class="text-2xl sm:text-3xl font-black leading-tight mt-0.5">${t.score}</div>
+                  </div>
+                  ${isActive ? `<span class="text-xs font-extrabold uppercase tracking-wider px-2 py-1 rounded-lg ${col.bg} text-white">Turn</span>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Status Bar -->
+          <div class="flex items-center justify-between px-1">
+            <div class="text-sm sm:text-base font-bold text-gray-600 dark:text-slate-300">
+              <span class="font-extrabold text-cranberry-600 dark:text-rose-400">${escapeHtml(g.teams[g.activeTeamIdx].name)}</span>, pick a tile! (${remaining} left)
+            </div>
+            <button onclick="endGridGame()" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-gray-500 hover:text-cranberry-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800">End Game</button>
+          </div>
+
+          <!-- Numbered Tile Board -->
+          <div class="grid ${cols} gap-3.5 sm:gap-4 flex-1">
+            ${g.tiles.map((tile, idx) => `
+              <button onclick="openGridTile(${idx})" ${tile.used ? 'disabled' : ''} class="grid-tile rounded-3xl flex flex-col items-center justify-center min-h-[100px] sm:min-h-[130px] font-black text-3xl sm:text-5xl border-2 ${
+                tile.used
+                  ? 'bg-gray-100/60 dark:bg-slate-800/40 border-gray-200/60 dark:border-slate-700/50 text-gray-300 dark:text-slate-600 cursor-default'
+                  : 'surface-card border-gray-200 dark:border-slate-700 hover:border-cranberry-600 dark:hover:border-rose-400 shadow-sm hover:shadow-md'
+              }">
+                <span>${tile.used ? (tile.kind === 'powerup' ? tile.data.icon : '✓') : idx + 1}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openGridTile(idx) {
+      const g = state.grid;
+      const tile = g.tiles[idx];
+      if (tile.used) return;
+      g.currentTileIdx = idx;
+      g.modalAnswered = false;
+      g.modalSelectedOpt = null;
+
+      if (tile.kind === 'powerup') {
+        playSound(tile.data.type === 'snowball' ? 'wrong' : 'powerup');
+        applyPowerUpImmediate(tile.data);
+      }
+      renderGridModal();
+      const modal = document.getElementById('grid-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function applyPowerUpImmediate(pu) {
+      const g = state.grid;
+      const team = g.teams[g.activeTeamIdx];
+      if (pu.type === 'gift') team.score += 15;
+      else if (pu.type === 'double') team.doubleNext = true;
+      else if (pu.type === 'snowball') team.score -= 5;
+    }
+
+    function stealFromTeam(targetIdx) {
+      const g = state.grid;
+      const active = g.teams[g.activeTeamIdx];
+      const target = g.teams[targetIdx];
+      target.score -= 10;
+      active.score += 10;
+      playSound('correct');
+      showToast(`${active.name} stole 10 pts from ${target.name}!`);
+      finishGridTurn();
+    }
+
+    function answerGridQuestion(optIdx) {
+      const g = state.grid;
+      if (g.modalAnswered) return;
+      g.modalAnswered = true;
+      g.modalSelectedOpt = optIdx;
+
+      const tile = g.tiles[g.currentTileIdx];
+      const q = tile.data;
+      const team = g.teams[g.activeTeamIdx];
+
+      if (optIdx === q.answer) {
+        const pts = team.doubleNext ? 20 : 10;
+        team.score += pts;
+        team.doubleNext = false;
+        playSound('correct');
+      } else {
+        team.doubleNext = false;
+        playSound('wrong');
+      }
+      renderGridModal();
+    }
+
+    function finishGridTurn() {
+      const g = state.grid;
+      if (g.currentTileIdx !== null) {
+        g.tiles[g.currentTileIdx].used = true;
+      }
+      closeGridModal();
+      g.activeTeamIdx = (g.activeTeamIdx + 1) % g.teams.length;
+
+      if (g.tiles.every(t => t.used)) {
+        endGridGame();
+      } else {
+        render();
+      }
+    }
+
+    function closeGridModal() {
+      const modal = document.getElementById('grid-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.grid.currentTileIdx = null;
+    }
+
+    function endGridGame() {
+      closeGridModal();
+      playSound('win');
+      state.view = 'grid-end';
+      render();
+    }
+
+    function renderGridModal() {
+      const g = state.grid;
+      const tile = g.tiles[g.currentTileIdx];
+      const team = g.teams[g.activeTeamIdx];
+      const container = document.getElementById('grid-modal-content');
+
+      if (tile.kind === 'powerup') {
+        const pu = tile.data;
+        const isSteal = pu.type === 'steal';
+        container.innerHTML = `
+          <div class="text-center space-y-6 py-4">
+            <div class="text-7xl">${pu.icon}</div>
+            <div>
+              <div class="text-sm font-extrabold uppercase tracking-wider text-gray-500 dark:text-slate-400">${escapeHtml(team.name)}</div>
+              <h2 class="text-4xl sm:text-5xl font-black mt-1">${escapeHtml(pu.title)}</h2>
+              <p class="text-xl sm:text-2xl text-gray-600 dark:text-slate-300 font-semibold mt-3">${escapeHtml(pu.desc)}</p>
+            </div>
+            ${isSteal ? `
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                ${g.teams.map((t, i) => i === g.activeTeamIdx ? '' : `
+                  <button onclick="stealFromTeam(${i})" class="px-6 py-3.5 rounded-2xl bg-cranberry-600 hover:bg-cranberry-700 text-white font-extrabold text-lg transition-colors">
+                    Steal from ${escapeHtml(t.name)} (${t.score} pts)
+                  </button>
+                `).join('')}
+              </div>
+            ` : `
+              <button onclick="finishGridTurn()" class="px-10 py-4 rounded-2xl bg-pine-600 hover:bg-pine-700 text-white font-black text-xl transition-colors">
+                Continue →
+              </button>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      // Question Modal
+      const q = tile.data;
+      const letters = ['A', 'B', 'C'];
+      const ptsWorth = team.doubleNext ? 20 : 10;
+
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3.5 py-1 rounded-full text-sm font-extrabold bg-gray-900 dark:bg-white text-white dark:text-slate-900">Tile #${g.currentTileIdx + 1}</span>
+              <span class="font-extrabold text-base text-pine-600 dark:text-green-400">${escapeHtml(team.name)} (+${ptsWorth} pts)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              ${levelBadge(q.level)}
+              <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-gray-200/80 dark:bg-slate-700">${escapeHtml(q.topic)}</span>
+            </div>
+          </div>
+
+          <div class="q-text text-center py-2">${escapeHtml(q.q)}</div>
+
+          <div class="grid grid-cols-1 gap-3.5">
+            ${q.options.map((opt, idx) => {
+              let btnStyle = 'surface-card border-2 border-gray-200 dark:border-slate-700 hover:border-pine-600 dark:hover:border-green-400';
+              let badgeStyle = 'bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-200';
+              if (g.modalAnswered) {
+                if (idx === q.answer) {
+                  btnStyle = 'bg-pine-600 border-2 border-pine-600 text-white';
+                  badgeStyle = 'bg-white/20 text-white';
+                } else if (idx === g.modalSelectedOpt) {
+                  btnStyle = 'bg-cranberry-600 border-2 border-cranberry-600 text-white';
+                  badgeStyle = 'bg-white/20 text-white';
+                } else {
+                  btnStyle = 'surface-card border-2 border-gray-200 dark:border-slate-700 opacity-45';
+                }
+              }
+              return `
+                <button onclick="answerGridQuestion(${idx})" ${g.modalAnswered ? 'disabled' : ''} class="answer-btn w-full text-left px-5 sm:px-7 py-4 sm:py-5 rounded-2xl flex items-center gap-4 ${btnStyle}">
+                  <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0 ${badgeStyle}">${letters[idx]}</span>
+                  <span class="opt-text">${escapeHtml(opt)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${g.modalAnswered ? `
+            <div class="pt-3 border-t border-gray-200 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+              <div class="fact-text text-gray-700 dark:text-slate-200">
+                <span class="font-extrabold ${g.modalSelectedOpt === q.answer ? 'text-pine-600 dark:text-green-400' : 'text-cranberry-600 dark:text-rose-400'}">
+                  ${g.modalSelectedOpt === q.answer ? '✓ Correct!' : '✕ Not quite!'}
+                </span>
+                ${escapeHtml(q.fact)}
+              </div>
+              <button onclick="finishGridTurn()" class="shrink-0 px-8 py-4 rounded-2xl bg-pine-600 hover:bg-pine-700 text-white font-black text-xl transition-colors">
+                Back to Board →
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       8. MODE 3: STREAK BLITZ (3 LIVES SURVIVAL / 60-SECOND BLITZ)
+       ========================================================================= */
+    function renderBlitzSetup() {
+      const b = state.blitz;
+      const bestSurvival = localStorage.getItem('xmas_best_survival') || 0;
+      const best60 = localStorage.getItem('xmas_best_60sec') || 0;
+
+      return `
+        <div class="max-w-3xl mx-auto w-full space-y-6 my-auto">
+          <div class="flex items-center justify-between">
+            <h1 class="text-3xl sm:text-4xl font-black">🔥 Streak Blitz Setup</h1>
+            <button onclick="goHome()" class="px-4 py-2 rounded-xl surface-card font-bold text-sm hover:bg-gray-100 dark:hover:bg-slate-700">← Back</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <button onclick="state.blitz.subMode='survival'; render();" class="surface-card rounded-3xl p-6 text-left border-2 transition-all ${
+              b.subMode === 'survival' ? 'border-gold-500 bg-gold-50/70 dark:bg-gold-600/20 shadow-md' : 'border-gray-200 dark:border-slate-700 hover:border-gold-500/60'
+            }">
+              <div class="text-4xl mb-3">❤️❤️❤️</div>
+              <h3 class="text-2xl font-extrabold mb-1">3 Lives Survival</h3>
+              <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Keep answering until you lose 3 hearts. Build x2 (5+) and x3 (10+) streak multipliers!</p>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-gold-600 dark:text-amber-300">Best Score: ${bestSurvival}</div>
+            </button>
+
+            <button onclick="state.blitz.subMode='60sec'; render();" class="surface-card rounded-3xl p-6 text-left border-2 transition-all ${
+              b.subMode === '60sec' ? 'border-gold-500 bg-gold-50/70 dark:bg-gold-600/20 shadow-md' : 'border-gray-200 dark:border-slate-700 hover:border-gold-500/60'
+            }">
+              <div class="text-4xl mb-3">⏱️⚡</div>
+              <h3 class="text-2xl font-extrabold mb-1">60-Second Blitz</h3>
+              <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Race against the 60-second timer bar! Answer as many questions as possible as a class.</p>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-gold-600 dark:text-amber-300">Best Score: ${best60}</div>
+            </button>
+          </div>
+
+          <button onclick="startBlitz()" class="w-full py-4 rounded-2xl bg-gold-600 hover:bg-amber-700 text-white font-black text-xl shadow-md transition-colors">
+            Start ${b.subMode === 'survival' ? '3 Lives Survival' : '60-Second Blitz'} 🔥
+          </button>
+        </div>
+      `;
+    }
+
+    function startBlitz() {
+      const b = state.blitz;
+      const pool = shuffle(getFilteredQuestions());
+      if (pool.length === 0) return showToast('No questions match your filter.');
+
+      clearAllTimers();
+      b.lives = 3;
+      b.timeLeft = 60;
+      b.score = 0;
+      b.streak = 0;
+      b.bestStreak = 0;
+      b.correctCount = 0;
+      b.totalAnswered = 0;
+      b.missed = [];
+      b.deck = pool;
+      b.currentIdx = 0;
+      b.answered = false;
+      b.selectedOpt = null;
+      b.pausedForFact = false;
+
+      state.view = 'blitz-play';
+
+      if (b.subMode === '60sec') {
+        b.timerInterval = setInterval(() => {
+          if (b.pausedForFact) return;
+          b.timeLeft--;
+          const bar = document.getElementById('blitz-time-bar');
+          const txt = document.getElementById('blitz-time-txt');
+          if (bar) bar.style.width = `${(b.timeLeft / 60) * 100}%`;
+          if (txt) txt.textContent = `${b.timeLeft}s`;
+          if (b.timeLeft <= 5 && b.timeLeft > 0) playSound('tick');
+          if (b.timeLeft <= 0) {
+            endBlitz();
+          }
+        }, 1000);
+      }
+
+      render();
+    }
+
+    function answerBlitz(optIdx) {
+      const b = state.blitz;
+      if (b.answered) return;
+      b.answered = true;
+      b.selectedOpt = optIdx;
+      b.totalAnswered++;
+
+      const q = b.deck[b.currentIdx];
+      if (optIdx === q.answer) {
+        b.streak++;
+        b.correctCount++;
+        if (b.streak > b.bestStreak) b.bestStreak = b.streak;
+        const mult = b.streak >= 10 ? 3 : b.streak >= 5 ? 2 : 1;
+        b.score += 10 * mult;
+        playSound('correct');
+      } else {
+        b.streak = 0;
+        b.missed.push(q);
+        playSound('wrong');
+        if (b.subMode === 'survival') {
+          b.lives--;
+        }
+      }
+
+      render();
+
+      if (b.subMode === 'survival' && b.lives <= 0) {
+        b.autoNextTimeout = setTimeout(() => endBlitz(), 1100);
+        return;
+      }
+
+      // Brief 1.2s feedback flash before auto-advancing (unless teacher clicks Pause & Read)
+      b.autoNextTimeout = setTimeout(() => {
+        if (!b.pausedForFact && state.view === 'blitz-play') {
+          nextBlitzQuestion();
+        }
+      }, 1200);
+    }
+
+    function pauseBlitzForFact() {
+      const b = state.blitz;
+      b.pausedForFact = true;
+      clearTimeout(b.autoNextTimeout);
+      render();
+    }
+
+    function nextBlitzQuestion() {
+      const b = state.blitz;
+      clearTimeout(b.autoNextTimeout);
+      b.pausedForFact = false;
+      b.answered = false;
+      b.selectedOpt = null;
+      b.currentIdx++;
+      if (b.currentIdx >= b.deck.length) {
+        b.deck = shuffle(getFilteredQuestions());
+        b.currentIdx = 0;
+      }
+      render();
+    }
+
+    function endBlitz() {
+      clearAllTimers();
+      const b = state.blitz;
+      const key = b.subMode === 'survival' ? 'xmas_best_survival' : 'xmas_best_60sec';
+      const prev = Number(localStorage.getItem(key) || 0);
+      if (b.score > prev) localStorage.setItem(key, b.score);
+      playSound('win');
+      state.view = 'blitz-end';
+      render();
+    }
+
+    function renderBlitzPlay() {
+      const b = state.blitz;
+      const q = b.deck[b.currentIdx];
+      const letters = ['A', 'B', 'C'];
+      const mult = b.streak >= 10 ? 3 : b.streak >= 5 ? 2 : 1;
+      const bestKey = b.subMode === 'survival' ? 'xmas_best_survival' : 'xmas_best_60sec';
+      const bestScore = Math.max(b.score, Number(localStorage.getItem(bestKey) || 0));
+
+      return `
+        <div class="flex flex-col gap-5 flex-1">
+          <!-- Sleek Top HUD -->
+          <div class="surface-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <!-- Lives or Timer -->
+            <div class="flex items-center gap-3">
+              ${b.subMode === 'survival'
+                ? `<div class="text-2xl sm:text-3xl tracking-widest">${'❤️'.repeat(Math.max(0, b.lives))}${'🖤'.repeat(Math.max(0, 3 - b.lives))}</div>`
+                : `<div class="flex items-center gap-2.5">
+                     <span id="blitz-time-txt" class="text-2xl sm:text-3xl font-black w-14 ${b.timeLeft <= 10 ? 'text-cranberry-600' : ''}">${b.timeLeft}s</span>
+                     <div class="w-32 sm:w-48 h-3.5 rounded-full bg-gray-200 dark:bg-slate-700 overflow-hidden">
+                       <div id="blitz-time-bar" class="h-full bg-gold-500 transition-all duration-1000 linear" style="width:${(b.timeLeft / 60) * 100}%"></div>
+                     </div>
+                   </div>`
+              }
+            </div>
+
+            <!-- Score & Streak -->
+            <div class="flex items-center gap-4 sm:gap-6">
+              <div class="text-center">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">Streak</div>
+                <div class="text-xl sm:text-2xl font-black text-gold-600 dark:text-amber-300">
+                  🔥 ${b.streak} ${mult > 1 ? `<span class="text-xs px-1.5 py-0.5 rounded bg-gold-500 text-white">x${mult}</span>` : ''}
+                </div>
+              </div>
+              <div class="text-center">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">Score</div>
+                <div class="text-xl sm:text-2xl font-black">${b.score}</div>
+              </div>
+              <div class="text-center hidden sm:block">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">Best</div>
+                <div class="text-xl sm:text-2xl font-black text-gray-500 dark:text-slate-400">${bestScore}</div>
+              </div>
+              <button onclick="endBlitz()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-gray-500 hover:text-cranberry-600 hover:bg-gray-100 dark:hover:bg-slate-800">Finish</button>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="surface-card rounded-3xl p-6 sm:p-10 shadow-sm flex-1 flex flex-col justify-center gap-7">
+            <div class="flex items-center justify-center gap-2.5">
+              ${levelBadge(q.level)}
+              <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-gray-200/80 dark:bg-slate-700">${escapeHtml(q.topic)}</span>
+            </div>
+
+            <div class="q-text text-center">${escapeHtml(q.q)}</div>
+
+            <div class="grid grid-cols-1 gap-3.5 sm:gap-4 max-w-4xl mx-auto w-full">
+              ${q.options.map((opt, idx) => {
+                let btnStyle = 'surface-card border-2 border-gray-200 dark:border-slate-700 hover:border-gold-500';
+                let badgeStyle = 'bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-200';
+                if (b.answered) {
+                  if (idx === q.answer) {
+                    btnStyle = 'bg-pine-600 border-2 border-pine-600 text-white';
+                    badgeStyle = 'bg-white/20 text-white';
+                  } else if (idx === b.selectedOpt) {
+                    btnStyle = 'bg-cranberry-600 border-2 border-cranberry-600 text-white';
+                    badgeStyle = 'bg-white/20 text-white';
+                  } else {
+                    btnStyle = 'surface-card border-2 border-gray-200 dark:border-slate-700 opacity-45';
+                  }
+                }
+                return `
+                  <button onclick="answerBlitz(${idx})" ${b.answered ? 'disabled' : ''} class="answer-btn w-full text-left px-5 sm:px-7 py-4 sm:py-5 rounded-2xl flex items-center gap-4 sm:gap-5 ${btnStyle}">
+                    <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center font-black text-xl sm:text-2xl shrink-0 ${badgeStyle}">${letters[idx]}</span>
+                    <span class="opt-text">${escapeHtml(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${b.answered ? `
+              <div class="max-w-4xl mx-auto w-full pt-2 border-t border-gray-200 dark:border-slate-700 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+                <div class="fact-text text-gray-700 dark:text-slate-200">
+                  <span class="font-extrabold ${b.selectedOpt === q.answer ? 'text-pine-600 dark:text-green-400' : 'text-cranberry-600 dark:text-rose-400'}">
+                    ${b.selectedOpt === q.answer ? '✓ Correct!' : '✕ Missed!'}
+                  </span>
+                  ${escapeHtml(q.fact)}
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  ${!b.pausedForFact ? `<button onclick="pauseBlitzForFact()" class="px-5 py-3 rounded-xl surface-card font-bold text-sm hover:bg-gray-100 dark:hover:bg-slate-700">⏸ Pause & Read</button>` : ''}
+                  <button onclick="nextBlitzQuestion()" class="px-7 py-3 rounded-xl bg-gold-600 hover:bg-amber-700 text-white font-black text-lg">Next →</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBlitzEnd() {
+      const b = state.blitz;
+      const accuracy = b.totalAnswered > 0 ? Math.round((b.correctCount / b.totalAnswered) * 100) : 0;
+
+      return `
+        <div class="max-w-4xl mx-auto w-full space-y-6 my-auto animate-pop">
+          <div class="text-center space-y-2">
+            <div class="text-6xl">🔥</div>
+            <h1 class="text-4xl sm:text-5xl font-black">Streak Blitz Complete!</h1>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-3 gap-4">
+            <div class="surface-card rounded-3xl p-5 text-center">
+              <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">Final Score</div>
+              <div class="text-3xl sm:text-4xl font-black text-pine-600 dark:text-green-400 mt-1">${b.score}</div>
+            </div>
+            <div class="surface-card rounded-3xl p-5 text-center">
+              <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">Accuracy</div>
+              <div class="text-3xl sm:text-4xl font-black mt-1">${accuracy}%</div>
+            </div>
+            <div class="surface-card rounded-3xl p-5 text-center">
+              <div class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400">Best Streak</div>
+              <div class="text-3xl sm:text-4xl font-black text-gold-600 dark:text-amber-300 mt-1">🔥 ${b.bestStreak}</div>
+            </div>
+          </div>
+
+          <!-- Missed Questions Debrief -->
+          <div class="surface-card rounded-3xl p-6 space-y-3">
+            <h2 class="text-xl font-extrabold flex items-center gap-2">
+              📝 Class Debrief: Missed Questions (${b.missed.length})
+            </h2>
+            ${b.missed.length === 0
+              ? `<p class="text-pine-600 dark:text-green-400 font-bold text-lg">Perfect run! Zero missed questions! 🎉</p>`
+              : `<div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                  ${b.missed.map(m => `
+                    <div class="p-4 rounded-2xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                      <div class="font-extrabold text-base sm:text-lg">${escapeHtml(m.q)}</div>
+                      <div class="text-pine-600 dark:text-green-400 font-bold text-sm sm:text-base mt-1">✓ Answer: ${escapeHtml(m.options[m.answer])}</div>
+                      <div class="text-gray-600 dark:text-slate-400 text-sm mt-0.5">${escapeHtml(m.fact)}</div>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-4">
+            <button onclick="startBlitz()" class="px-8 py-4 rounded-2xl bg-gold-600 hover:bg-amber-700 text-white font-extrabold text-lg">Play Again</button>
+            <button onclick="goHome()" class="px-8 py-4 rounded-2xl surface-card font-extrabold text-lg hover:bg-gray-100 dark:hover:bg-slate-700">Back to Home</button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. MAIN RENDER & KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function render() {
+      const root = document.getElementById('app-root');
+      const pill = document.getElementById('active-mode-pill');
+
+      const modeLabels = {
+        'showdown-setup': 'Team Showdown',
+        'showdown-play': 'Team Showdown',
+        'showdown-end': 'Team Showdown',
+        'grid-setup': 'Mystery Grid',
+        'grid-play': 'Mystery Grid',
+        'grid-end': 'Mystery Grid',
+        'blitz-setup': 'Streak Blitz',
+        'blitz-play': 'Streak Blitz',
+        'blitz-end': 'Streak Blitz'
+      };
+
+      if (modeLabels[state.view]) {
+        pill.textContent = modeLabels[state.view];
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+
+      switch (state.view) {
+        case 'home': root.innerHTML = renderHome(); break;
+        case 'showdown-setup': root.innerHTML = renderShowdownSetup(); break;
+        case 'showdown-play': root.innerHTML = renderShowdownPlay(); break;
+        case 'showdown-end': root.innerHTML = renderTeamPodium(state.showdown.teams, 'Team Showdown Results', 'startShowdown()'); break;
+        case 'grid-setup': root.innerHTML = renderGridSetup(); break;
+        case 'grid-play': root.innerHTML = renderGridPlay(); break;
+        case 'grid-end': root.innerHTML = renderTeamPodium(state.grid.teams, 'Mystery Grid Results', 'startGrid()'); break;
+        case 'blitz-setup': root.innerHTML = renderBlitzSetup(); break;
+        case 'blitz-play': root.innerHTML = renderBlitzPlay(); break;
+        case 'blitz-end': root.innerHTML = renderBlitzEnd(); break;
+      }
+    }
+
+    /* Global Keyboard Shortcuts (1/2/3 or A/B/C to answer, Space/Enter for Next) */
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      const key = e.key.toLowerCase();
+      const optMap = { '1': 0, 'a': 0, '2': 1, 'b': 1, '3': 2, 'c': 2 };
+
+      // Escape closes vocab modal
+      if (key === 'escape') {
+        closeVocabModal();
+        return;
+      }
+
+      // Team Showdown shortcuts
+      if (state.view === 'showdown-play') {
+        if (!state.showdown.answered && key in optMap) {
+          e.preventDefault();
+          answerShowdown(optMap[key]);
+        } else if (state.showdown.answered && (key === ' ' || key === 'enter')) {
+          e.preventDefault();
+          nextShowdownQuestion();
+        }
+      }
+
+      // Mystery Grid modal shortcuts
+      if (state.view === 'grid-play' && state.grid.currentTileIdx !== null) {
+        const tile = state.grid.tiles[state.grid.currentTileIdx];
+        if (tile.kind === 'question') {
+          if (!state.grid.modalAnswered && key in optMap) {
+            e.preventDefault();
+            answerGridQuestion(optMap[key]);
+          } else if (state.grid.modalAnswered && (key === ' ' || key === 'enter')) {
+            e.preventDefault();
+            finishGridTurn();
+          }
+        } else if (tile.data.type !== 'steal' && (key === ' ' || key === 'enter')) {
+          e.preventDefault();
+          finishGridTurn();
+        }
+      }
+
+      // Streak Blitz shortcuts
+      if (state.view === 'blitz-play') {
+        if (!state.blitz.answered && key in optMap) {
+          e.preventDefault();
+          answerBlitz(optMap[key]);
+        } else if (state.blitz.answered && (key === ' ' || key === 'enter')) {
+          e.preventDefault();
+          nextBlitzQuestion();
+        }
+      }
+    });
+
+    /* Initialize App */
+    window.onload = () => {
+      initTheme();
+      render();
+    };
+  </script>
+</body>
+</html>
