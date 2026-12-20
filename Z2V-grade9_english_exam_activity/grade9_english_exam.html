@@ -1,0 +1,4001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 9 English Final Review Exam (2026–2027)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --ink: #1e293b;
+    --muted: #5b6b80;
+    --border: #dce3ec;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-border: #93c5fd;
+    --correct: #15803d;
+    --correct-bg: #ecfdf5;
+    --correct-border: #86efac;
+    --wrong: #b91c1c;
+    --wrong-bg: #fef2f2;
+    --wrong-border: #fca5a5;
+    --accent: #0f172a;
+    --radius: 10px;
+    --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+  }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 15px;
+  }
+
+  /* Sticky Top Navigation */
+  .top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 6px rgba(15, 23, 42, 0.05);
+  }
+
+  .nav-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .nav-brand {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .nav-link {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .nav-link:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-pill {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    padding: 0;
+  }
+
+  .icon-btn:hover {
+    background: #eef2f7;
+    color: var(--accent);
+    border-color: var(--border);
+  }
+
+  .icon-btn.unlocked {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fcd34d;
+  }
+
+  .icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Teacher Bar (Hidden until unlocked) */
+  .teacher-bar {
+    display: none;
+    background: #0f172a;
+    color: #f8fafc;
+    border-bottom: 1px solid #334155;
+  }
+
+  .teacher-bar.visible {
+    display: block;
+  }
+
+  .teacher-bar-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 9px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .teacher-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fbbf24;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .teacher-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .t-btn {
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .t-btn:hover {
+    background: #334155;
+  }
+
+  .t-btn.t-primary {
+    background: #2563eb;
+    border-color: #3b82f6;
+  }
+
+  .t-btn.t-primary:hover {
+    background: #1d4ed8;
+  }
+
+  .t-btn.t-success {
+    background: #16a34a;
+    border-color: #22c55e;
+  }
+
+  .t-btn.t-success:hover {
+    background: #15803d;
+  }
+
+  .t-btn.t-danger {
+    background: #991b1b;
+    border-color: #dc2626;
+  }
+
+  .t-btn.t-danger:hover {
+    background: #7f1d1d;
+  }
+
+  /* Main Page Container */
+  .container {
+    max-width: 980px;
+    margin: 24px auto 64px;
+    padding: 0 16px;
+  }
+
+  /* Exam Header Card */
+  .exam-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+
+  .exam-header h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  .exam-header h2 {
+    margin: 0 0 18px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .student-info-grid {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .student-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .student-field input {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 14px;
+    color: var(--ink);
+    min-width: 180px;
+    outline: none;
+  }
+
+  .student-field input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+
+  /* Score Summary Card (Teacher Mode only) */
+  .score-summary {
+    display: none;
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .score-summary.visible {
+    display: block;
+  }
+
+  .score-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .score-big {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  .score-parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+  }
+
+  .score-chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .score-chip strong {
+    display: block;
+    font-size: 15px;
+    color: var(--accent);
+  }
+
+  /* Section Cards */
+  .exam-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .section-title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--accent);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .section-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .subsection-title {
+    margin: 18px 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .section-instruction {
+    margin: 8px 0 16px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  /* Part I Compact Rows */
+  .q-row.compact-q {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: background 0.12s ease;
+  }
+
+  .q-row.compact-q:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .q-num-badge {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Question Cards (Part II) */
+  .q-card {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    background: #fff;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .q-num {
+    font-weight: 700;
+    color: var(--primary);
+    min-width: 24px;
+    flex-shrink: 0;
+  }
+
+  .q-dialogue {
+    flex: 1;
+  }
+
+  .dialogue-line {
+    margin-bottom: 2px;
+  }
+
+  /* Option Grids & Pills */
+  .opts-grid {
+    display: grid;
+    gap: 8px;
+  }
+
+  .opts-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .opts-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .opts-1 {
+    grid-template-columns: 1fr;
+  }
+
+  .opt-pill {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    font-size: 14.5px;
+    user-select: none;
+  }
+
+  .opt-pill:hover {
+    border-color: var(--primary-border);
+    background: var(--primary-soft);
+  }
+
+  .opt-pill input[type="radio"] {
+    margin-top: 3px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .opt-pill:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    font-weight: 600;
+  }
+
+  .opt-letter {
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .opt-text u {
+    text-decoration-thickness: 1.8px;
+    text-underline-offset: 2px;
+  }
+
+  /* Part III Signs & Notices */
+  .sign-card {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 18px;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .sign-img-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    min-height: 150px;
+  }
+
+  .sign-img {
+    max-width: 100%;
+    max-height: 195px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  .sign-prompt {
+    font-weight: 700;
+    margin-bottom: 10px;
+    font-size: 15px;
+  }
+
+  /* Part IV Word Form Table */
+  .ref-table-wrapper {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 14px 0 22px;
+    background: #fff;
+  }
+
+  .ref-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .btn-subtle {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .btn-subtle:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+
+  .wf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  .wf-table th, .wf-table td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .wf-table thead th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .wf-table .stt-col {
+    text-align: center;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .table-footnote {
+    padding: 8px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-style: italic;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Part IV & V Fill-in Inputs */
+  .fill-row {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    margin-bottom: 4px;
+  }
+
+  .fill-row:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .fill-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .fill-sentence {
+    flex: 1;
+    line-height: 1.9;
+  }
+
+  .inline-input {
+    border: none;
+    border-bottom: 2px solid #94a3b8;
+    background: #f8fafc;
+    padding: 2px 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--primary);
+    width: 165px;
+    border-radius: 4px 4px 0 0;
+    outline: none;
+    transition: all 0.15s ease;
+  }
+
+  .inline-input-wide {
+    width: 235px;
+  }
+
+  .inline-input:focus {
+    border-bottom-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .cue-tag {
+    font-weight: 700;
+    font-size: 13px;
+    color: #475569;
+    margin-left: 4px;
+  }
+
+  /* Part V Dictionary Boxes */
+  .dict-group {
+    margin-bottom: 20px;
+  }
+
+  .dict-box {
+    border: 1.5px solid #94a3b8;
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fcfdff;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .dict-head {
+    margin-bottom: 8px;
+    color: var(--accent);
+  }
+
+  .dict-list {
+    list-style: none;
+    padding-left: 4px;
+    margin: 0 0 8px;
+  }
+
+  .dict-list li {
+    margin-bottom: 4px;
+  }
+
+  .dict-source {
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-all;
+    border-top: 1px dashed var(--border);
+    padding-top: 6px;
+  }
+
+  .dict-source span {
+    text-decoration: underline;
+  }
+
+  /* Part VI Rewriting */
+  .rewrite-card {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+
+  .rewrite-orig {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .rewrite-input-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-left: 22px;
+    flex-wrap: wrap;
+  }
+
+  .rewrite-arrow {
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  .rewrite-starter {
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .rewrite-input {
+    flex: 1;
+    min-width: 240px;
+    border: none;
+    border-bottom: 2px solid #94a3b8;
+    background: #f8fafc;
+    padding: 4px 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--primary);
+    border-radius: 4px 4px 0 0;
+    outline: none;
+  }
+
+  .rewrite-input:focus {
+    border-bottom-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  /* Grading & Answer Reveal States (Only active after Teacher Unlock) */
+  .ans-reveal {
+    display: none;
+    grid-column: 1 / -1;
+    margin-top: 7px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--correct-bg);
+    color: var(--correct);
+    border: 1px solid var(--correct-border);
+  }
+
+  .ans-reveal.visible {
+    display: inline-block;
+  }
+
+  .state-correct {
+    border-color: var(--correct-border) !important;
+    background: #f3fdf6 !important;
+  }
+
+  .state-wrong {
+    border-color: var(--wrong-border) !important;
+    background: #fff6f6 !important;
+  }
+
+  .opt-pill.opt-is-correct {
+    border-color: var(--correct) !important;
+    background: var(--correct-bg) !important;
+    color: var(--correct) !important;
+    font-weight: 700;
+  }
+
+  .opt-pill.opt-is-wrong {
+    border-color: var(--wrong) !important;
+    background: var(--wrong-bg) !important;
+    color: var(--wrong) !important;
+  }
+
+  input.inp-correct {
+    border-bottom-color: var(--correct) !important;
+    background: var(--correct-bg) !important;
+    color: var(--correct) !important;
+  }
+
+  input.inp-wrong {
+    border-bottom-color: var(--wrong) !important;
+    background: var(--wrong-bg) !important;
+    color: var(--wrong) !important;
+  }
+
+  /* Footer */
+  .exam-footer {
+    text-align: center;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .footer-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-outline {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-outline:hover {
+    background: #f1f5f9;
+  }
+
+  /* Password & Teacher Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    animation: popIn 0.16s ease-out;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 17px;
+    color: var(--accent);
+  }
+
+  .modal-close {
+    border: none;
+    background: transparent;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  .modal-close:hover {
+    background: #f1f5f9;
+    color: var(--accent);
+  }
+
+  .modal-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+
+  .pw-input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+
+  .pw-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+
+  .pw-error {
+    color: var(--wrong);
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 18px;
+    margin-bottom: 10px;
+  }
+
+  .modal-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background: #1e40af;
+  }
+
+  .teacher-modal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .teacher-modal-list button {
+    width: 100%;
+    text-align: left;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .teacher-modal-list button:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary);
+  }
+
+  .teacher-modal-list button.lock-btn {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: var(--wrong);
+  }
+
+  .teacher-modal-list button.lock-btn:hover {
+    background: #fee2e2;
+  }
+
+  /* Responsive */
+  @media (max-width: 720px) {
+    .opts-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .opts-2 { grid-template-columns: 1fr; }
+    .sign-card { grid-template-columns: 1fr; }
+    .exam-section { padding: 18px 14px; }
+    .nav-links { display: none; }
+    .inline-input { width: 135px; }
+    .inline-input-wide { width: 175px; }
+  }
+
+  @media print {
+    .top-nav, .teacher-bar, .footer-actions, .btn-subtle, .modal-backdrop { display: none !important; }
+    body { background: #fff; }
+    .exam-section, .exam-header { box-shadow: none; border-color: #ccc; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Sticky Navigation Bar -->
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <div class="nav-brand">English 9 Final Review</div>
+      <div class="nav-links">
+        <a class="nav-link" href="#part1">Part I</a>
+        <a class="nav-link" href="#part2">Part II</a>
+        <a class="nav-link" href="#part3">Part III</a>
+        <a class="nav-link" href="#part4">Part IV</a>
+        <a class="nav-link" href="#part5">Part V</a>
+        <a class="nav-link" href="#part6">Part VI</a>
+      </div>
+      <div class="nav-actions">
+        <span class="progress-pill" id="progress-pill">0 / 124 answered</span>
+        <button type="button" class="icon-btn" id="gear-btn" title="Settings" aria-label="Settings" onclick="openGearModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Teacher Control Bar (Hidden until unlocked with password) -->
+  <div class="teacher-bar" id="teacher-bar">
+    <div class="teacher-bar-inner">
+      <div class="teacher-badge">Teacher Mode Unlocked</div>
+      <div class="teacher-btns">
+        <button type="button" class="t-btn t-primary" onclick="gradeExam()">Grade Student Work</button>
+        <button type="button" class="t-btn t-success" id="btn-toggle-key" onclick="toggleRevealAll()">Show Answer Key</button>
+        <button type="button" class="t-btn" onclick="clearGrading()">Clear Marks</button>
+        <button type="button" class="t-btn t-danger" onclick="lockTeacherMode()">Lock &amp; Hide</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- Exam Title & Student Details -->
+    <header class="exam-header">
+      <h1>ÔN TẬP KIỂM TRA CUỐI KỲ - HỌC KỲ I</h1>
+      <h2>MÔN TIẾNG ANH 9 – NĂM HỌC 2026-2027</h2>
+      <div class="student-info-grid">
+        <label class="student-field">
+          Student Name:
+          <input type="text" id="student-name" placeholder="Enter full name..." oninput="saveMeta()">
+        </label>
+        <label class="student-field">
+          Class:
+          <input type="text" id="student-class" placeholder="e.g. 9A1" style="min-width:110px;width:110px;" oninput="saveMeta()">
+        </label>
+      </div>
+    </header>
+
+    <!-- Score Summary (Only shown when Teacher clicks Grade) -->
+    <section class="score-summary" id="score-summary">
+      <div class="score-top">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;">Grading Summary</div>
+          <div class="score-big" id="score-total">0 / 124 (0%)</div>
+        </div>
+        <div id="score-student-meta" style="font-size:14px;color:var(--muted);font-weight:600;"></div>
+      </div>
+      <div class="score-parts" id="score-parts"></div>
+    </section>
+
+    <!-- PART I -->
+    <section class="exam-section" id="part1">
+      <h2 class="section-title">
+        <span>PART I. PRONUNCIATION</span>
+        <span class="section-count">20 questions</span>
+      </h2>
+
+      <div class="subsection-title">1. Choose the word whose underlined part is pronounced differently from the others.</div>
+      <div class="compact-list">
+        
+      <div class="q-row compact-q" id="card-p1_1_1">
+        <div class="q-num-badge">1.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_1" data-idx="0">
+          <input type="radio" name="p1_1_1" value="0" onchange="onAnswerChange('p1_1_1')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">need<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_1" data-idx="1">
+          <input type="radio" name="p1_1_1" value="1" onchange="onAnswerChange('p1_1_1')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">start<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_1" data-idx="2">
+          <input type="radio" name="p1_1_1" value="2" onchange="onAnswerChange('p1_1_1')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">happen<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_1" data-idx="3">
+          <input type="radio" name="p1_1_1" value="3" onchange="onAnswerChange('p1_1_1')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">wait<u>ed</u></span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_1"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_2">
+        <div class="q-num-badge">2.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_2" data-idx="0">
+          <input type="radio" name="p1_1_2" value="0" onchange="onAnswerChange('p1_1_2')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">call<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_2" data-idx="1">
+          <input type="radio" name="p1_1_2" value="1" onchange="onAnswerChange('p1_1_2')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">help<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_2" data-idx="2">
+          <input type="radio" name="p1_1_2" value="2" onchange="onAnswerChange('p1_1_2')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">borrow<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_2" data-idx="3">
+          <input type="radio" name="p1_1_2" value="3" onchange="onAnswerChange('p1_1_2')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">answer<u>ed</u></span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_2"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_3">
+        <div class="q-num-badge">3.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_3" data-idx="0">
+          <input type="radio" name="p1_1_3" value="0" onchange="onAnswerChange('p1_1_3')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">play<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_3" data-idx="1">
+          <input type="radio" name="p1_1_3" value="1" onchange="onAnswerChange('p1_1_3')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">look<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_3" data-idx="2">
+          <input type="radio" name="p1_1_3" value="2" onchange="onAnswerChange('p1_1_3')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">laugh<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_3" data-idx="3">
+          <input type="radio" name="p1_1_3" value="3" onchange="onAnswerChange('p1_1_3')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">work<u>ed</u></span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_3"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_4">
+        <div class="q-num-badge">4.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_4" data-idx="0">
+          <input type="radio" name="p1_1_4" value="0" onchange="onAnswerChange('p1_1_4')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">decid<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_4" data-idx="1">
+          <input type="radio" name="p1_1_4" value="1" onchange="onAnswerChange('p1_1_4')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">invit<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_4" data-idx="2">
+          <input type="radio" name="p1_1_4" value="2" onchange="onAnswerChange('p1_1_4')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">want<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_4" data-idx="3">
+          <input type="radio" name="p1_1_4" value="3" onchange="onAnswerChange('p1_1_4')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">repair<u>ed</u></span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_4"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_5">
+        <div class="q-num-badge">5.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_5" data-idx="0">
+          <input type="radio" name="p1_1_5" value="0" onchange="onAnswerChange('p1_1_5')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">improv<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_5" data-idx="1">
+          <input type="radio" name="p1_1_5" value="1" onchange="onAnswerChange('p1_1_5')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">believ<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_5" data-idx="2">
+          <input type="radio" name="p1_1_5" value="2" onchange="onAnswerChange('p1_1_5')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">visit<u>ed</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_5" data-idx="3">
+          <input type="radio" name="p1_1_5" value="3" onchange="onAnswerChange('p1_1_5')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">follow<u>ed</u></span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_5"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_6">
+        <div class="q-num-badge">6.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_6" data-idx="0">
+          <input type="radio" name="p1_1_6" value="0" onchange="onAnswerChange('p1_1_6')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">pl<u>a</u>ne</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_6" data-idx="1">
+          <input type="radio" name="p1_1_6" value="1" onchange="onAnswerChange('p1_1_6')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">c<u>a</u>ke</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_6" data-idx="2">
+          <input type="radio" name="p1_1_6" value="2" onchange="onAnswerChange('p1_1_6')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">g<u>a</u>me</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_6" data-idx="3">
+          <input type="radio" name="p1_1_6" value="3" onchange="onAnswerChange('p1_1_6')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">h<u>a</u>ve</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_6"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_7">
+        <div class="q-num-badge">7.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_7" data-idx="0">
+          <input type="radio" name="p1_1_7" value="0" onchange="onAnswerChange('p1_1_7')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">r<u>i</u>de</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_7" data-idx="1">
+          <input type="radio" name="p1_1_7" value="1" onchange="onAnswerChange('p1_1_7')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">k<u>i</u>nd</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_7" data-idx="2">
+          <input type="radio" name="p1_1_7" value="2" onchange="onAnswerChange('p1_1_7')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">w<u>i</u>n</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_7" data-idx="3">
+          <input type="radio" name="p1_1_7" value="3" onchange="onAnswerChange('p1_1_7')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">m<u>i</u>ne</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_7"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_8">
+        <div class="q-num-badge">8.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_8" data-idx="0">
+          <input type="radio" name="p1_1_8" value="0" onchange="onAnswerChange('p1_1_8')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">h<u>a</u>nd</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_8" data-idx="1">
+          <input type="radio" name="p1_1_8" value="1" onchange="onAnswerChange('p1_1_8')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">m<u>a</u>ke</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_8" data-idx="2">
+          <input type="radio" name="p1_1_8" value="2" onchange="onAnswerChange('p1_1_8')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">s<u>a</u>fe</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_8" data-idx="3">
+          <input type="radio" name="p1_1_8" value="3" onchange="onAnswerChange('p1_1_8')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">s<u>a</u>me</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_8"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_9">
+        <div class="q-num-badge">9.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_9" data-idx="0">
+          <input type="radio" name="p1_1_9" value="0" onchange="onAnswerChange('p1_1_9')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">br<u>i</u>ght</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_9" data-idx="1">
+          <input type="radio" name="p1_1_9" value="1" onchange="onAnswerChange('p1_1_9')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">n<u>i</u>ght</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_9" data-idx="2">
+          <input type="radio" name="p1_1_9" value="2" onchange="onAnswerChange('p1_1_9')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">h<u>i</u>gh</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_9" data-idx="3">
+          <input type="radio" name="p1_1_9" value="3" onchange="onAnswerChange('p1_1_9')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">h<u>i</u>ll</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_9"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_1_10">
+        <div class="q-num-badge">10.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_1_10" data-idx="0">
+          <input type="radio" name="p1_1_10" value="0" onchange="onAnswerChange('p1_1_10')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">d<u>ay</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_10" data-idx="1">
+          <input type="radio" name="p1_1_10" value="1" onchange="onAnswerChange('p1_1_10')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">b<u>ay</u></span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_10" data-idx="2">
+          <input type="radio" name="p1_1_10" value="2" onchange="onAnswerChange('p1_1_10')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">s<u>ay</u>s</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_1_10" data-idx="3">
+          <input type="radio" name="p1_1_10" value="3" onchange="onAnswerChange('p1_1_10')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">m<u>ay</u></span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_1_10"></div>
+      </div>
+      </div>
+
+      <div class="subsection-title" style="margin-top:26px;">2. Choose the word whose main stress is placed differently from the others.</div>
+      <div class="compact-list">
+        
+      <div class="q-row compact-q" id="card-p1_2_1">
+        <div class="q-num-badge">1.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_1" data-idx="0">
+          <input type="radio" name="p1_2_1" value="0" onchange="onAnswerChange('p1_2_1')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">observe</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_1" data-idx="1">
+          <input type="radio" name="p1_2_1" value="1" onchange="onAnswerChange('p1_2_1')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">agree</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_1" data-idx="2">
+          <input type="radio" name="p1_2_1" value="2" onchange="onAnswerChange('p1_2_1')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">happen</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_1" data-idx="3">
+          <input type="radio" name="p1_2_1" value="3" onchange="onAnswerChange('p1_2_1')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">delay</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_1"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_2">
+        <div class="q-num-badge">2.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_2" data-idx="0">
+          <input type="radio" name="p1_2_2" value="0" onchange="onAnswerChange('p1_2_2')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">complex</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_2" data-idx="1">
+          <input type="radio" name="p1_2_2" value="1" onchange="onAnswerChange('p1_2_2')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">machine</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_2" data-idx="2">
+          <input type="radio" name="p1_2_2" value="2" onchange="onAnswerChange('p1_2_2')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">flora</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_2" data-idx="3">
+          <input type="radio" name="p1_2_2" value="3" onchange="onAnswerChange('p1_2_2')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">campus</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_2"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_3">
+        <div class="q-num-badge">3.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_3" data-idx="0">
+          <input type="radio" name="p1_2_3" value="0" onchange="onAnswerChange('p1_2_3')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">provide</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_3" data-idx="1">
+          <input type="radio" name="p1_2_3" value="1" onchange="onAnswerChange('p1_2_3')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">suggest</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_3" data-idx="2">
+          <input type="radio" name="p1_2_3" value="2" onchange="onAnswerChange('p1_2_3')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">protect</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_3" data-idx="3">
+          <input type="radio" name="p1_2_3" value="3" onchange="onAnswerChange('p1_2_3')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">offer</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_3"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_4">
+        <div class="q-num-badge">4.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_4" data-idx="0">
+          <input type="radio" name="p1_2_4" value="0" onchange="onAnswerChange('p1_2_4')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">repeat</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_4" data-idx="1">
+          <input type="radio" name="p1_2_4" value="1" onchange="onAnswerChange('p1_2_4')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">thrilling</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_4" data-idx="2">
+          <input type="radio" name="p1_2_4" value="2" onchange="onAnswerChange('p1_2_4')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">fauna</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_4" data-idx="3">
+          <input type="radio" name="p1_2_4" value="3" onchange="onAnswerChange('p1_2_4')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">structure</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_4"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_5">
+        <div class="q-num-badge">5.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_5" data-idx="0">
+          <input type="radio" name="p1_2_5" value="0" onchange="onAnswerChange('p1_2_5')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">mistake</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_5" data-idx="1">
+          <input type="radio" name="p1_2_5" value="1" onchange="onAnswerChange('p1_2_5')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">seabed</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_5" data-idx="2">
+          <input type="radio" name="p1_2_5" value="2" onchange="onAnswerChange('p1_2_5')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">touching</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_5" data-idx="3">
+          <input type="radio" name="p1_2_5" value="3" onchange="onAnswerChange('p1_2_5')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">basic</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_5"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_6">
+        <div class="q-num-badge">6.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_6" data-idx="0">
+          <input type="radio" name="p1_2_6" value="0" onchange="onAnswerChange('p1_2_6')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">snorkelling</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_6" data-idx="1">
+          <input type="radio" name="p1_2_6" value="1" onchange="onAnswerChange('p1_2_6')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">popular</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_6" data-idx="2">
+          <input type="radio" name="p1_2_6" value="2" onchange="onAnswerChange('p1_2_6')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">important</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_6" data-idx="3">
+          <input type="radio" name="p1_2_6" value="3" onchange="onAnswerChange('p1_2_6')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">difficult</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_6"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_7">
+        <div class="q-num-badge">7.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_7" data-idx="0">
+          <input type="radio" name="p1_2_7" value="0" onchange="onAnswerChange('p1_2_7')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">engineer</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_7" data-idx="1">
+          <input type="radio" name="p1_2_7" value="1" onchange="onAnswerChange('p1_2_7')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">volunteer</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_7" data-idx="2">
+          <input type="radio" name="p1_2_7" value="2" onchange="onAnswerChange('p1_2_7')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">understand</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_7" data-idx="3">
+          <input type="radio" name="p1_2_7" value="3" onchange="onAnswerChange('p1_2_7')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">family</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_7"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_8">
+        <div class="q-num-badge">8.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_8" data-idx="0">
+          <input type="radio" name="p1_2_8" value="0" onchange="onAnswerChange('p1_2_8')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">performance</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_8" data-idx="1">
+          <input type="radio" name="p1_2_8" value="1" onchange="onAnswerChange('p1_2_8')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">wonderful</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_8" data-idx="2">
+          <input type="radio" name="p1_2_8" value="2" onchange="onAnswerChange('p1_2_8')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">dangerous</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_8" data-idx="3">
+          <input type="radio" name="p1_2_8" value="3" onchange="onAnswerChange('p1_2_8')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">interesting</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_8"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_9">
+        <div class="q-num-badge">9.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_9" data-idx="0">
+          <input type="radio" name="p1_2_9" value="0" onchange="onAnswerChange('p1_2_9')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">holiday</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_9" data-idx="1">
+          <input type="radio" name="p1_2_9" value="1" onchange="onAnswerChange('p1_2_9')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">dependent</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_9" data-idx="2">
+          <input type="radio" name="p1_2_9" value="2" onchange="onAnswerChange('p1_2_9')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">cinema</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_9" data-idx="3">
+          <input type="radio" name="p1_2_9" value="3" onchange="onAnswerChange('p1_2_9')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">brilliant</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_9"></div>
+      </div>
+      <div class="q-row compact-q" id="card-p1_2_10">
+        <div class="q-num-badge">10.</div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p1_2_10" data-idx="0">
+          <input type="radio" name="p1_2_10" value="0" onchange="onAnswerChange('p1_2_10')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">recommend</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_10" data-idx="1">
+          <input type="radio" name="p1_2_10" value="1" onchange="onAnswerChange('p1_2_10')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">confidence</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_10" data-idx="2">
+          <input type="radio" name="p1_2_10" value="2" onchange="onAnswerChange('p1_2_10')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">excellent</span>
+        </label>
+        <label class="opt-pill" data-qid="p1_2_10" data-idx="3">
+          <input type="radio" name="p1_2_10" value="3" onchange="onAnswerChange('p1_2_10')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">beautiful</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p1_2_10"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- PART II -->
+    <section class="exam-section" id="part2">
+      <h2 class="section-title">
+        <span>PART II. VOCABULARY, GRAMMAR AND COMMUNICATION</span>
+        <span class="section-count">40 questions</span>
+      </h2>
+      <p class="section-instruction">Choose the word or phrase (A, B, C or D) that best fits the blank space in each sentence.</p>
+      
+      <div class="q-card" id="card-p2_1">
+        <div class="q-header">
+          <span class="q-num">1.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Minh:</strong> Who made the ceramic vase you bought at the craft village?</div><div class="dialogue-line"><strong>Trang:</strong> A skilled local _______ made it by hand.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_1" data-idx="0">
+          <input type="radio" name="p2_1" value="0" onchange="onAnswerChange('p2_1')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">firefighter</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_1" data-idx="1">
+          <input type="radio" name="p2_1" value="1" onchange="onAnswerChange('p2_1')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">electrician</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_1" data-idx="2">
+          <input type="radio" name="p2_1" value="2" onchange="onAnswerChange('p2_1')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">artisan</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_1" data-idx="3">
+          <input type="radio" name="p2_1" value="3" onchange="onAnswerChange('p2_1')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">collector</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_1"></div>
+      </div>
+      <div class="q-card" id="card-p2_2">
+        <div class="q-header">
+          <span class="q-num">2.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Khang:</strong> Why do you prefer travelling by underground?</div><div class="dialogue-line"><strong>Nhi:</strong> It's a _______ service. The trains usually arrive on time.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_2" data-idx="0">
+          <input type="radio" name="p2_2" value="0" onchange="onAnswerChange('p2_2')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">polluted</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_2" data-idx="1">
+          <input type="radio" name="p2_2" value="1" onchange="onAnswerChange('p2_2')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">reliable</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_2" data-idx="2">
+          <input type="radio" name="p2_2" value="2" onchange="onAnswerChange('p2_2')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">noisy</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_2" data-idx="3">
+          <input type="radio" name="p2_2" value="3" onchange="onAnswerChange('p2_2')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">crowded</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_2"></div>
+      </div>
+      <div class="q-card" id="card-p2_3">
+        <div class="q-header">
+          <span class="q-num">3.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Duy:</strong> What helps you avoid stress when you have several assignments?</div><div class="dialogue-line"><strong>Han:</strong> I always finish each task before its _______.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_3" data-idx="0">
+          <input type="radio" name="p2_3" value="0" onchange="onAnswerChange('p2_3')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">priority</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_3" data-idx="1">
+          <input type="radio" name="p2_3" value="1" onchange="onAnswerChange('p2_3')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">due date</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_3" data-idx="2">
+          <input type="radio" name="p2_3" value="2" onchange="onAnswerChange('p2_3')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">achievement</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_3" data-idx="3">
+          <input type="radio" name="p2_3" value="3" onchange="onAnswerChange('p2_3')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">distraction</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_3"></div>
+      </div>
+      <div class="q-card" id="card-p2_4">
+        <div class="q-header">
+          <span class="q-num">4.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Thanh:</strong> How can we protect historical buildings?</div><div class="dialogue-line"><strong>My:</strong> We should _______ them for future generations.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_4" data-idx="0">
+          <input type="radio" name="p2_4" value="0" onchange="onAnswerChange('p2_4')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">replace</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_4" data-idx="1">
+          <input type="radio" name="p2_4" value="1" onchange="onAnswerChange('p2_4')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">preserve</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_4" data-idx="2">
+          <input type="radio" name="p2_4" value="2" onchange="onAnswerChange('p2_4')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">remove</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_4" data-idx="3">
+          <input type="radio" name="p2_4" value="3" onchange="onAnswerChange('p2_4')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">destroy</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_4"></div>
+      </div>
+      <div class="q-card" id="card-p2_5">
+        <div class="q-header">
+          <span class="q-num">5.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Tung:</strong> What did you see while snorkelling?</div><div class="dialogue-line"><strong>Diep:</strong> We saw colourful fish swimming around a _______.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_5" data-idx="0">
+          <input type="radio" name="p2_5" value="0" onchange="onAnswerChange('p2_5')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">tent</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_5" data-idx="1">
+          <input type="radio" name="p2_5" value="1" onchange="onAnswerChange('p2_5')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">campus</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_5" data-idx="2">
+          <input type="radio" name="p2_5" value="2" onchange="onAnswerChange('p2_5')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">monument</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_5" data-idx="3">
+          <input type="radio" name="p2_5" value="3" onchange="onAnswerChange('p2_5')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">coral reef</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_5"></div>
+      </div>
+      <div class="q-card" id="card-p2_6">
+        <div class="q-header">
+          <span class="q-num">6.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Duc:</strong> Does your family still follow the customs of your ancestors?</div><div class="dialogue-line"><strong>An:</strong> Yes. We _______ traditional customs during Tet.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_6" data-idx="0">
+          <input type="radio" name="p2_6" value="0" onchange="onAnswerChange('p2_6')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">observe</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_6" data-idx="1">
+          <input type="radio" name="p2_6" value="1" onchange="onAnswerChange('p2_6')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">ignore</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_6" data-idx="2">
+          <input type="radio" name="p2_6" value="2" onchange="onAnswerChange('p2_6')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">replace</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_6" data-idx="3">
+          <input type="radio" name="p2_6" value="3" onchange="onAnswerChange('p2_6')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">invent</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_6"></div>
+      </div>
+      <div class="q-card" id="card-p2_7">
+        <div class="q-header">
+          <span class="q-num">7.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Anthony:</strong> What impressed you most on your eco-tour?</div><div class="dialogue-line"><strong>Rose:</strong> The _______ scenery, with its beautiful waterfalls and mountains.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_7" data-idx="0">
+          <input type="radio" name="p2_7" value="0" onchange="onAnswerChange('p2_7')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">embarrassing</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_7" data-idx="1">
+          <input type="radio" name="p2_7" value="1" onchange="onAnswerChange('p2_7')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">unpleasant</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_7" data-idx="2">
+          <input type="radio" name="p2_7" value="2" onchange="onAnswerChange('p2_7')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">magnificent</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_7" data-idx="3">
+          <input type="radio" name="p2_7" value="3" onchange="onAnswerChange('p2_7')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">ordinary</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_7"></div>
+      </div>
+      <div class="q-card" id="card-p2_8">
+        <div class="q-header">
+          <span class="q-num">8.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Bao:</strong> Why is this ancient temple important?</div><div class="dialogue-line"><strong>Ngoc:</strong> It is part of our cultural _______ and reminds us of our history.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_8" data-idx="0">
+          <input type="radio" name="p2_8" value="0" onchange="onAnswerChange('p2_8')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">heritage</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_8" data-idx="1">
+          <input type="radio" name="p2_8" value="1" onchange="onAnswerChange('p2_8')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">performance</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_8" data-idx="2">
+          <input type="radio" name="p2_8" value="2" onchange="onAnswerChange('p2_8')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">generation</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_8" data-idx="3">
+          <input type="radio" name="p2_8" value="3" onchange="onAnswerChange('p2_8')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">lifestyle</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_8"></div>
+      </div>
+      <div class="q-card" id="card-p2_9">
+        <div class="q-header">
+          <span class="q-num">9.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Hai:</strong> What was the highlight of your trip to the Central Highlands?</div><div class="dialogue-line"><strong>Thu:</strong> Attending a _______ where local people played traditional metal instruments.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_9" data-idx="0">
+          <input type="radio" name="p2_9" value="0" onchange="onAnswerChange('p2_9')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">fashion show</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_9" data-idx="1">
+          <input type="radio" name="p2_9" value="1" onchange="onAnswerChange('p2_9')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">puppet show</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_9" data-idx="2">
+          <input type="radio" name="p2_9" value="2" onchange="onAnswerChange('p2_9')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">dance competition</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_9" data-idx="3">
+          <input type="radio" name="p2_9" value="3" onchange="onAnswerChange('p2_9')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">gong show</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_9"></div>
+      </div>
+      <div class="q-card" id="card-p2_10">
+        <div class="q-header">
+          <span class="q-num">10.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Thomas:</strong> Has your family observed this custom for a long time?</div><div class="dialogue-line"><strong>Sarah:</strong> Yes. It's a _______ tradition passed down for centuries.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_10" data-idx="0">
+          <input type="radio" name="p2_10" value="0" onchange="onAnswerChange('p2_10')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">modern</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_10" data-idx="1">
+          <input type="radio" name="p2_10" value="1" onchange="onAnswerChange('p2_10')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">temporary</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_10" data-idx="2">
+          <input type="radio" name="p2_10" value="2" onchange="onAnswerChange('p2_10')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">deep-rooted</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_10" data-idx="3">
+          <input type="radio" name="p2_10" value="3" onchange="onAnswerChange('p2_10')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">recent</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_10"></div>
+      </div>
+      <div class="q-card" id="card-p2_11">
+        <div class="q-header">
+          <span class="q-num">11.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Long:</strong> How did you feel during your first parachute jump?</div><div class="dialogue-line"><strong>Tien:</strong> It was an _______ experience. The excitement was unforgettable.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_11" data-idx="0">
+          <input type="radio" name="p2_11" value="0" onchange="onAnswerChange('p2_11')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">unpleasant</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_11" data-idx="1">
+          <input type="radio" name="p2_11" value="1" onchange="onAnswerChange('p2_11')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">exhilarating</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_11" data-idx="2">
+          <input type="radio" name="p2_11" value="2" onchange="onAnswerChange('p2_11')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">embarrassing</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_11" data-idx="3">
+          <input type="radio" name="p2_11" value="3" onchange="onAnswerChange('p2_11')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">disappointing</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_11"></div>
+      </div>
+      <div class="q-card" id="card-p2_12">
+        <div class="q-header">
+          <span class="q-num">12.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Vu:</strong> What did you enjoy most on the school trip?</div><div class="dialogue-line"><strong>Oanh:</strong> We had a chance to _______ the seabed and discover marine life.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_12" data-idx="0">
+          <input type="radio" name="p2_12" value="0" onchange="onAnswerChange('p2_12')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">replace</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_12" data-idx="1">
+          <input type="radio" name="p2_12" value="1" onchange="onAnswerChange('p2_12')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">build</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_12" data-idx="2">
+          <input type="radio" name="p2_12" value="2" onchange="onAnswerChange('p2_12')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">destroy</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_12" data-idx="3">
+          <input type="radio" name="p2_12" value="3" onchange="onAnswerChange('p2_12')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">explore</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_12"></div>
+      </div>
+      <div class="q-card" id="card-p2_13">
+        <div class="q-header">
+          <span class="q-num">13.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Tuan:</strong> Why did you find the farewell ceremony so memorable?</div><div class="dialogue-line"><strong>Giang:</strong> The speeches were so _______ that many of us were moved to tears.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_13" data-idx="0">
+          <input type="radio" name="p2_13" value="0" onchange="onAnswerChange('p2_13')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">touching</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_13" data-idx="1">
+          <input type="radio" name="p2_13" value="1" onchange="onAnswerChange('p2_13')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">unpleasant</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_13" data-idx="2">
+          <input type="radio" name="p2_13" value="2" onchange="onAnswerChange('p2_13')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">ordinary</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_13" data-idx="3">
+          <input type="radio" name="p2_13" value="3" onchange="onAnswerChange('p2_13')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">embarrassing</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_13"></div>
+      </div>
+      <div class="q-card" id="card-p2_14">
+        <div class="q-header">
+          <span class="q-num">14.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Hoang:</strong> How did you feel after forgetting your lines on stage?</div><div class="dialogue-line"><strong>Uyen:</strong> I felt _______ when everyone laughed at my mistake.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_14" data-idx="0">
+          <input type="radio" name="p2_14" value="0" onchange="onAnswerChange('p2_14')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">relaxed</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_14" data-idx="1">
+          <input type="radio" name="p2_14" value="1" onchange="onAnswerChange('p2_14')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">embarrassed</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_14" data-idx="2">
+          <input type="radio" name="p2_14" value="2" onchange="onAnswerChange('p2_14')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">satisfied</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_14" data-idx="3">
+          <input type="radio" name="p2_14" value="3" onchange="onAnswerChange('p2_14')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">proud</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_14"></div>
+      </div>
+      <div class="q-card" id="card-p2_15">
+        <div class="q-header">
+          <span class="q-num">15.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>George:</strong> How can young people learn about life in the past?</div><div class="dialogue-line"><strong>Linda:</strong> They can listen to stories told by older _______.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_15" data-idx="0">
+          <input type="radio" name="p2_15" value="0" onchange="onAnswerChange('p2_15')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">generations</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_15" data-idx="1">
+          <input type="radio" name="p2_15" value="1" onchange="onAnswerChange('p2_15')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">structures</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_15" data-idx="2">
+          <input type="radio" name="p2_15" value="2" onchange="onAnswerChange('p2_15')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">monuments</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_15" data-idx="3">
+          <input type="radio" name="p2_15" value="3" onchange="onAnswerChange('p2_15')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">ingredients</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_15"></div>
+      </div>
+      <div class="q-card" id="card-p2_16">
+        <div class="q-header">
+          <span class="q-num">16.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Kevin:</strong> What did you learn during the eco-tour?</div><div class="dialogue-line"><strong>Jessica:</strong> We learnt about different _______ of plants and animals.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_16" data-idx="0">
+          <input type="radio" name="p2_16" value="0" onchange="onAnswerChange('p2_16')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">performances</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_16" data-idx="1">
+          <input type="radio" name="p2_16" value="1" onchange="onAnswerChange('p2_16')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">experiences</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_16" data-idx="2">
+          <input type="radio" name="p2_16" value="2" onchange="onAnswerChange('p2_16')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">specialities</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_16" data-idx="3">
+          <input type="radio" name="p2_16" value="3" onchange="onAnswerChange('p2_16')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">species</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_16"></div>
+      </div>
+      <div class="q-card" id="card-p2_17">
+        <div class="q-header">
+          <span class="q-num">17.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Khoi:</strong> How do you manage your schoolwork?</div><div class="dialogue-line"><strong>Yen:</strong> I give priority _______ the most important tasks.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_17" data-idx="0">
+          <input type="radio" name="p2_17" value="0" onchange="onAnswerChange('p2_17')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">from</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_17" data-idx="1">
+          <input type="radio" name="p2_17" value="1" onchange="onAnswerChange('p2_17')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">at</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_17" data-idx="2">
+          <input type="radio" name="p2_17" value="2" onchange="onAnswerChange('p2_17')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">to</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_17" data-idx="3">
+          <input type="radio" name="p2_17" value="3" onchange="onAnswerChange('p2_17')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">on</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_17"></div>
+      </div>
+      <div class="q-card" id="card-p2_18">
+        <div class="q-header">
+          <span class="q-num">18.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Charles:</strong> Is learning _______ rote an effective way to study?</div><div class="dialogue-line"><strong>Daisy:</strong> Understanding and practising are more important.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_18" data-idx="0">
+          <input type="radio" name="p2_18" value="0" onchange="onAnswerChange('p2_18')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">from</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_18" data-idx="1">
+          <input type="radio" name="p2_18" value="1" onchange="onAnswerChange('p2_18')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">with</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_18" data-idx="2">
+          <input type="radio" name="p2_18" value="2" onchange="onAnswerChange('p2_18')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">at</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_18" data-idx="3">
+          <input type="radio" name="p2_18" value="3" onchange="onAnswerChange('p2_18')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">by</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_18"></div>
+      </div>
+      <div class="q-card" id="card-p2_19">
+        <div class="q-header">
+          <span class="q-num">19.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>James:</strong> What is this old communal house famous for?</div><div class="dialogue-line"><strong>Mary:</strong> It is known _______ its traditional architecture.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_19" data-idx="0">
+          <input type="radio" name="p2_19" value="0" onchange="onAnswerChange('p2_19')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">at</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_19" data-idx="1">
+          <input type="radio" name="p2_19" value="1" onchange="onAnswerChange('p2_19')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">with</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_19" data-idx="2">
+          <input type="radio" name="p2_19" value="2" onchange="onAnswerChange('p2_19')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">for</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_19" data-idx="3">
+          <input type="radio" name="p2_19" value="3" onchange="onAnswerChange('p2_19')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">from</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_19"></div>
+      </div>
+      <div class="q-card" id="card-p2_20">
+        <div class="q-header">
+          <span class="q-num">20.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Tri:</strong> Why do families prepare banh chung at Tet?</div><div class="dialogue-line"><strong>Huong:</strong> This dish is closely associated _______ the festival.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_20" data-idx="0">
+          <input type="radio" name="p2_20" value="0" onchange="onAnswerChange('p2_20')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">with</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_20" data-idx="1">
+          <input type="radio" name="p2_20" value="1" onchange="onAnswerChange('p2_20')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">from</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_20" data-idx="2">
+          <input type="radio" name="p2_20" value="2" onchange="onAnswerChange('p2_20')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">for</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_20" data-idx="3">
+          <input type="radio" name="p2_20" value="3" onchange="onAnswerChange('p2_20')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">at</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_20"></div>
+      </div>
+      <div class="q-card" id="card-p2_21">
+        <div class="q-header">
+          <span class="q-num">21.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Huy:</strong> How do local people keep their traditional crafts alive?</div><div class="dialogue-line"><strong>Vy:</strong> They _______ their skills to younger generations.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_21" data-idx="0">
+          <input type="radio" name="p2_21" value="0" onchange="onAnswerChange('p2_21')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">pass down</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_21" data-idx="1">
+          <input type="radio" name="p2_21" value="1" onchange="onAnswerChange('p2_21')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">run out of</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_21" data-idx="2">
+          <input type="radio" name="p2_21" value="2" onchange="onAnswerChange('p2_21')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">come back</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_21" data-idx="3">
+          <input type="radio" name="p2_21" value="3" onchange="onAnswerChange('p2_21')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">look around</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_21"></div>
+      </div>
+      <div class="q-card" id="card-p2_22">
+        <div class="q-header">
+          <span class="q-num">22.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Quan:</strong> How can we improve the air quality in our city?</div><div class="dialogue-line"><strong>Thao:</strong> We should _______ the use of private vehicles.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_22" data-idx="0">
+          <input type="radio" name="p2_22" value="0" onchange="onAnswerChange('p2_22')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">look forward to</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_22" data-idx="1">
+          <input type="radio" name="p2_22" value="1" onchange="onAnswerChange('p2_22')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">get on with</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_22" data-idx="2">
+          <input type="radio" name="p2_22" value="2" onchange="onAnswerChange('p2_22')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">run out of</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_22" data-idx="3">
+          <input type="radio" name="p2_22" value="3" onchange="onAnswerChange('p2_22')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">cut down on</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_22"></div>
+      </div>
+      <div class="q-card" id="card-p2_23">
+        <div class="q-header">
+          <span class="q-num">23.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Paul:</strong> What did you do before sunset at the campsite?</div><div class="dialogue-line"><strong>Jane:</strong> We _______ our tents so we could sleep in them that night.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_23" data-idx="0">
+          <input type="radio" name="p2_23" value="0" onchange="onAnswerChange('p2_23')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">took off</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_23" data-idx="1">
+          <input type="radio" name="p2_23" value="1" onchange="onAnswerChange('p2_23')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">looked after</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_23" data-idx="2">
+          <input type="radio" name="p2_23" value="2" onchange="onAnswerChange('p2_23')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">put up</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_23" data-idx="3">
+          <input type="radio" name="p2_23" value="3" onchange="onAnswerChange('p2_23')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">ran out of</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_23"></div>
+      </div>
+      <div class="q-card" id="card-p2_24">
+        <div class="q-header">
+          <span class="q-num">24.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Emily:</strong> Why do local people hold this festival every year?</div><div class="dialogue-line"><strong>Olivia:</strong> To keep their traditional customs _______.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_24" data-idx="0">
+          <input type="radio" name="p2_24" value="0" onchange="onAnswerChange('p2_24')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">alive</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_24" data-idx="1">
+          <input type="radio" name="p2_24" value="1" onchange="onAnswerChange('p2_24')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">away</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_24" data-idx="2">
+          <input type="radio" name="p2_24" value="2" onchange="onAnswerChange('p2_24')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">apart</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_24" data-idx="3">
+          <input type="radio" name="p2_24" value="3" onchange="onAnswerChange('p2_24')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">off</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_24"></div>
+      </div>
+      <div class="q-card" id="card-p2_25">
+        <div class="q-header">
+          <span class="q-num">25.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Phong:</strong> I need a place to buy traditional handicrafts.</div><div class="dialogue-line"><strong>Linh:</strong> Let me show you _______ to buy them.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_25" data-idx="0">
+          <input type="radio" name="p2_25" value="0" onchange="onAnswerChange('p2_25')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">what</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_25" data-idx="1">
+          <input type="radio" name="p2_25" value="1" onchange="onAnswerChange('p2_25')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">who</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_25" data-idx="2">
+          <input type="radio" name="p2_25" value="2" onchange="onAnswerChange('p2_25')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">where</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_25" data-idx="3">
+          <input type="radio" name="p2_25" value="3" onchange="onAnswerChange('p2_25')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">which</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_25"></div>
+      </div>
+      <div class="q-card" id="card-p2_26">
+        <div class="q-header">
+          <span class="q-num">26.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Daniel:</strong> What should I do to feel less tired?</div><div class="dialogue-line"><strong>Anna:</strong> If you want to stay healthy, you _______ get enough sleep.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_26" data-idx="0">
+          <input type="radio" name="p2_26" value="0" onchange="onAnswerChange('p2_26')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">must not</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_26" data-idx="1">
+          <input type="radio" name="p2_26" value="1" onchange="onAnswerChange('p2_26')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">cannot</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_26" data-idx="2">
+          <input type="radio" name="p2_26" value="2" onchange="onAnswerChange('p2_26')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">should</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_26" data-idx="3">
+          <input type="radio" name="p2_26" value="3" onchange="onAnswerChange('p2_26')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">should not</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_26"></div>
+      </div>
+      <div class="q-card" id="card-p2_27">
+        <div class="q-header">
+          <span class="q-num">27.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>David:</strong> Traffic congestion is becoming a serious problem.</div><div class="dialogue-line"><strong>Emma:</strong> The more private vehicles there are, _______ the traffic congestion becomes.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_27" data-idx="0">
+          <input type="radio" name="p2_27" value="0" onchange="onAnswerChange('p2_27')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">worse</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_27" data-idx="1">
+          <input type="radio" name="p2_27" value="1" onchange="onAnswerChange('p2_27')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">the worse</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_27" data-idx="2">
+          <input type="radio" name="p2_27" value="2" onchange="onAnswerChange('p2_27')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">the worst</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_27" data-idx="3">
+          <input type="radio" name="p2_27" value="3" onchange="onAnswerChange('p2_27')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">worst</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_27"></div>
+      </div>
+      <div class="q-card" id="card-p2_28">
+        <div class="q-header">
+          <span class="q-num">28.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Henry:</strong> What were you doing when your grandmother called?</div><div class="dialogue-line"><strong>Jack:</strong> I _______ through some old family photographs.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_28" data-idx="0">
+          <input type="radio" name="p2_28" value="0" onchange="onAnswerChange('p2_28')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">was looking</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_28" data-idx="1">
+          <input type="radio" name="p2_28" value="1" onchange="onAnswerChange('p2_28')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">have looked</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_28" data-idx="2">
+          <input type="radio" name="p2_28" value="2" onchange="onAnswerChange('p2_28')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">am looking</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_28" data-idx="3">
+          <input type="radio" name="p2_28" value="3" onchange="onAnswerChange('p2_28')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">look</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_28"></div>
+      </div>
+      <div class="q-card" id="card-p2_29">
+        <div class="q-header">
+          <span class="q-num">29.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Kiet:</strong> There aren't many traditional houses in our neighbourhood.</div><div class="dialogue-line"><strong>Quynh:</strong> I wish there _______ more of them.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_29" data-idx="0">
+          <input type="radio" name="p2_29" value="0" onchange="onAnswerChange('p2_29')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">were</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_29" data-idx="1">
+          <input type="radio" name="p2_29" value="1" onchange="onAnswerChange('p2_29')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">have been</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_29" data-idx="2">
+          <input type="radio" name="p2_29" value="2" onchange="onAnswerChange('p2_29')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">are</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_29" data-idx="3">
+          <input type="radio" name="p2_29" value="3" onchange="onAnswerChange('p2_29')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">will be</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_29"></div>
+      </div>
+      <div class="q-card" id="card-p2_30">
+        <div class="q-header">
+          <span class="q-num">30.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Andrew:</strong> Can you read the writing on this ancient monument?</div><div class="dialogue-line"><strong>Kate:</strong> No. I wish I _______ understand it.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_30" data-idx="0">
+          <input type="radio" name="p2_30" value="0" onchange="onAnswerChange('p2_30')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">will</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_30" data-idx="1">
+          <input type="radio" name="p2_30" value="1" onchange="onAnswerChange('p2_30')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">may</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_30" data-idx="2">
+          <input type="radio" name="p2_30" value="2" onchange="onAnswerChange('p2_30')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">can</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_30" data-idx="3">
+          <input type="radio" name="p2_30" value="3" onchange="onAnswerChange('p2_30')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">could</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_30"></div>
+      </div>
+      <div class="q-card" id="card-p2_31">
+        <div class="q-header">
+          <span class="q-num">31.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Brian:</strong> Would you like to join us on a snorkelling trip?</div><div class="dialogue-line"><strong>Alice:</strong> Certainly! I _______ snorkelling before, so I'm really excited.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_31" data-idx="0">
+          <input type="radio" name="p2_31" value="0" onchange="onAnswerChange('p2_31')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">didn't try</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_31" data-idx="1">
+          <input type="radio" name="p2_31" value="1" onchange="onAnswerChange('p2_31')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">have never tried</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_31" data-idx="2">
+          <input type="radio" name="p2_31" value="2" onchange="onAnswerChange('p2_31')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">don't try</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_31" data-idx="3">
+          <input type="radio" name="p2_31" value="3" onchange="onAnswerChange('p2_31')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">wasn't trying</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_31"></div>
+      </div>
+      <div class="q-card" id="card-p2_32">
+        <div class="q-header">
+          <span class="q-num">32.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Nhat:</strong> Are you still a member of the school adventure club?</div><div class="dialogue-line"><strong>Tram:</strong> Yes. I have been a member _______ last September.</div></div>
+        </div>
+        <div class="opts-grid opts-4">
+        <label class="opt-pill" data-qid="p2_32" data-idx="0">
+          <input type="radio" name="p2_32" value="0" onchange="onAnswerChange('p2_32')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">for</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_32" data-idx="1">
+          <input type="radio" name="p2_32" value="1" onchange="onAnswerChange('p2_32')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">during</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_32" data-idx="2">
+          <input type="radio" name="p2_32" value="2" onchange="onAnswerChange('p2_32')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">since</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_32" data-idx="3">
+          <input type="radio" name="p2_32" value="3" onchange="onAnswerChange('p2_32')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">in</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_32"></div>
+      </div>
+      <div class="q-card" id="card-p2_33">
+        <div class="q-header">
+          <span class="q-num">33.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Alice:</strong> Could you show me the way to the community centre? – <strong>Peter:</strong> _______</div></div>
+        </div>
+        <div class="opts-grid opts-2">
+        <label class="opt-pill" data-qid="p2_33" data-idx="0">
+          <input type="radio" name="p2_33" value="0" onchange="onAnswerChange('p2_33')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Thanks for your help.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_33" data-idx="1">
+          <input type="radio" name="p2_33" value="1" onchange="onAnswerChange('p2_33')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">Sorry for being late.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_33" data-idx="2">
+          <input type="radio" name="p2_33" value="2" onchange="onAnswerChange('p2_33')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Enjoy your trip!</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_33" data-idx="3">
+          <input type="radio" name="p2_33" value="3" onchange="onAnswerChange('p2_33')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">Sure. Follow me.</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_33"></div>
+      </div>
+      <div class="q-card" id="card-p2_34">
+        <div class="q-header">
+          <span class="q-num">34.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Sophie:</strong> Would you like me to carry your shopping bags? – <strong>Lucy:</strong> _______</div></div>
+        </div>
+        <div class="opts-grid opts-2">
+        <label class="opt-pill" data-qid="p2_34" data-idx="0">
+          <input type="radio" name="p2_34" value="0" onchange="onAnswerChange('p2_34')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Thanks for inviting me.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_34" data-idx="1">
+          <input type="radio" name="p2_34" value="1" onchange="onAnswerChange('p2_34')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">Have a safe journey.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_34" data-idx="2">
+          <input type="radio" name="p2_34" value="2" onchange="onAnswerChange('p2_34')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">That's so kind of you.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_34" data-idx="3">
+          <input type="radio" name="p2_34" value="3" onchange="onAnswerChange('p2_34')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">I'm sorry I broke them.</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_34"></div>
+      </div>
+      <div class="q-card" id="card-p2_35">
+        <div class="q-header">
+          <span class="q-num">35.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Grace:</strong> The school counsellor will give a talk this Friday.</div><div class="dialogue-line"><strong>Helen:</strong> _______ I did not hear the day clearly.</div></div>
+        </div>
+        <div class="opts-grid opts-2">
+        <label class="opt-pill" data-qid="p2_35" data-idx="0">
+          <input type="radio" name="p2_35" value="0" onchange="onAnswerChange('p2_35')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Thanks for inviting me.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_35" data-idx="1">
+          <input type="radio" name="p2_35" value="1" onchange="onAnswerChange('p2_35')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">Could you say that again?</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_35" data-idx="2">
+          <input type="radio" name="p2_35" value="2" onchange="onAnswerChange('p2_35')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">I am sorry I was late.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_35" data-idx="3">
+          <input type="radio" name="p2_35" value="3" onchange="onAnswerChange('p2_35')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">That is kind of you.</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_35"></div>
+      </div>
+      <div class="q-card" id="card-p2_36">
+        <div class="q-header">
+          <span class="q-num">36.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Phuc:</strong> Thanks a lot for lending me your book on local history. – <strong>Chi:</strong> _______</div></div>
+        </div>
+        <div class="opts-grid opts-2">
+        <label class="opt-pill" data-qid="p2_36" data-idx="0">
+          <input type="radio" name="p2_36" value="0" onchange="onAnswerChange('p2_36')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">I'm sorry I'm late.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_36" data-idx="1">
+          <input type="radio" name="p2_36" value="1" onchange="onAnswerChange('p2_36')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">No problem at all.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_36" data-idx="2">
+          <input type="radio" name="p2_36" value="2" onchange="onAnswerChange('p2_36')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Shall I lend you one?</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_36" data-idx="3">
+          <input type="radio" name="p2_36" value="3" onchange="onAnswerChange('p2_36')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">I beg your pardon?</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_36"></div>
+      </div>
+      <div class="q-card" id="card-p2_37">
+        <div class="q-header">
+          <span class="q-num">37.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Robert:</strong> _______ taking the time to tell us about this temple. – <strong>William:</strong> You're very welcome.</div></div>
+        </div>
+        <div class="opts-grid opts-2">
+        <label class="opt-pill" data-qid="p2_37" data-idx="0">
+          <input type="radio" name="p2_37" value="0" onchange="onAnswerChange('p2_37')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">I'm sorry for</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_37" data-idx="1">
+          <input type="radio" name="p2_37" value="1" onchange="onAnswerChange('p2_37')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">Could you help me with</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_37" data-idx="2">
+          <input type="radio" name="p2_37" value="2" onchange="onAnswerChange('p2_37')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Would you mind</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_37" data-idx="3">
+          <input type="radio" name="p2_37" value="3" onchange="onAnswerChange('p2_37')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">Thank you very much for</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_37"></div>
+      </div>
+      <div class="q-card" id="card-p2_38">
+        <div class="q-header">
+          <span class="q-num">38.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Lam:</strong> I am really sorry I forgot your sleeping bag. – <strong>Bich:</strong> _______ I have an extra one.</div></div>
+        </div>
+        <div class="opts-grid opts-2">
+        <label class="opt-pill" data-qid="p2_38" data-idx="0">
+          <input type="radio" name="p2_38" value="0" onchange="onAnswerChange('p2_38')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">That is all right.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_38" data-idx="1">
+          <input type="radio" name="p2_38" value="1" onchange="onAnswerChange('p2_38')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">Thanks for the gift.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_38" data-idx="2">
+          <input type="radio" name="p2_38" value="2" onchange="onAnswerChange('p2_38')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Have a nice trip.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_38" data-idx="3">
+          <input type="radio" name="p2_38" value="3" onchange="onAnswerChange('p2_38')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">Good luck with it.</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_38"></div>
+      </div>
+      <div class="q-card" id="card-p2_39">
+        <div class="q-header">
+          <span class="q-num">39.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Sam:</strong> _______ I accidentally damaged your camping equipment. – <strong>Su:</strong> That's okay. We can repair it.</div></div>
+        </div>
+        <div class="opts-grid opts-2">
+        <label class="opt-pill" data-qid="p2_39" data-idx="0">
+          <input type="radio" name="p2_39" value="0" onchange="onAnswerChange('p2_39')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Thank you very much.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_39" data-idx="1">
+          <input type="radio" name="p2_39" value="1" onchange="onAnswerChange('p2_39')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">That's very kind of you.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_39" data-idx="2">
+          <input type="radio" name="p2_39" value="2" onchange="onAnswerChange('p2_39')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Could you say that again?</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_39" data-idx="3">
+          <input type="radio" name="p2_39" value="3" onchange="onAnswerChange('p2_39')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">I'm really sorry.</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_39"></div>
+      </div>
+      <div class="q-card" id="card-p2_40">
+        <div class="q-header">
+          <span class="q-num">40.</span>
+          <div class="q-dialogue"><div class="dialogue-line"><strong>Edward:</strong> Oh, my mistake! I took your notebook by accident. – <strong>Nancy:</strong> _______</div></div>
+        </div>
+        <div class="opts-grid opts-2">
+        <label class="opt-pill" data-qid="p2_40" data-idx="0">
+          <input type="radio" name="p2_40" value="0" onchange="onAnswerChange('p2_40')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Could you speak louder?</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_40" data-idx="1">
+          <input type="radio" name="p2_40" value="1" onchange="onAnswerChange('p2_40')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">No worries. Here is yours.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_40" data-idx="2">
+          <input type="radio" name="p2_40" value="2" onchange="onAnswerChange('p2_40')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Good luck with the exam.</span>
+        </label>
+        <label class="opt-pill" data-qid="p2_40" data-idx="3">
+          <input type="radio" name="p2_40" value="3" onchange="onAnswerChange('p2_40')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">Thanks for inviting me.</span>
+        </label></div>
+        <div class="ans-reveal" id="reveal-p2_40"></div>
+      </div>
+    </section>
+
+    <!-- PART III -->
+    <section class="exam-section" id="part3">
+      <h2 class="section-title">
+        <span>PART III. SIGNS AND NOTICES</span>
+        <span class="section-count">6 questions</span>
+      </h2>
+      <p class="section-instruction">Look at each sign or notice. Choose the best answer (A, B, C or D) for questions 1–6.</p>
+      
+      <div class="q-card sign-card" id="card-p3_1">
+        <div class="sign-img-wrap">
+          <img src="img01.PNG" alt="Please Recycle - Protect the Environment for our Children" class="sign-img" loading="lazy">
+        </div>
+        <div class="sign-body">
+          <div class="sign-prompt"><span class="q-num">1.</span> What does the notice mean?</div>
+          <div class="opts-grid opts-1">
+        <label class="opt-pill opt-full" data-qid="p3_1" data-idx="0">
+          <input type="radio" name="p3_1" value="0" onchange="onAnswerChange('p3_1')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">We should recycle to protect the environment.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_1" data-idx="1">
+          <input type="radio" name="p3_1" value="1" onchange="onAnswerChange('p3_1')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">Recycling is harmful to the environment.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_1" data-idx="2">
+          <input type="radio" name="p3_1" value="2" onchange="onAnswerChange('p3_1')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Children need to protect the environment.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_1" data-idx="3">
+          <input type="radio" name="p3_1" value="3" onchange="onAnswerChange('p3_1')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">We should plant trees instead of recycling.</span>
+        </label></div>
+          <div class="ans-reveal" id="reveal-p3_1"></div>
+        </div>
+      </div>
+      <div class="q-card sign-card" id="card-p3_2">
+        <div class="sign-img-wrap">
+          <img src="img02.PNG" alt="NOTICE - Children 12 and under must be accompanied by an adult when using the Swimming Pool" class="sign-img" loading="lazy">
+        </div>
+        <div class="sign-body">
+          <div class="sign-prompt"><span class="q-num">2.</span> What does this sign say?</div>
+          <div class="opts-grid opts-1">
+        <label class="opt-pill opt-full" data-qid="p3_2" data-idx="0">
+          <input type="radio" name="p3_2" value="0" onchange="onAnswerChange('p3_2')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Children aged 12 and under must be accompanied by an adult.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_2" data-idx="1">
+          <input type="radio" name="p3_2" value="1" onchange="onAnswerChange('p3_2')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">Adults cannot use the swimming pool with children.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_2" data-idx="2">
+          <input type="radio" name="p3_2" value="2" onchange="onAnswerChange('p3_2')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Children are not allowed to use the swimming pool.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_2" data-idx="3">
+          <input type="radio" name="p3_2" value="3" onchange="onAnswerChange('p3_2')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">Children 12 and under must be accompanied by other children when using the swimming pool.</span>
+        </label></div>
+          <div class="ans-reveal" id="reveal-p3_2"></div>
+        </div>
+      </div>
+      <div class="q-card sign-card" id="card-p3_3">
+        <div class="sign-img-wrap">
+          <img src="img03.PNG" alt="BLACK FRIDAY up to 80% - SALE OFF 15% NEW ARRIVALS - CASH BACK 20% BILLS FROM 2,000,000VND - 17/11-21/11" class="sign-img" loading="lazy">
+        </div>
+        <div class="sign-body">
+          <div class="sign-prompt"><span class="q-num">3.</span> What does the notice mean?</div>
+          <div class="opts-grid opts-1">
+        <label class="opt-pill opt-full" data-qid="p3_3" data-idx="0">
+          <input type="radio" name="p3_3" value="0" onchange="onAnswerChange('p3_3')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">The shop offers an 80% discount on all items.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_3" data-idx="1">
+          <input type="radio" name="p3_3" value="1" onchange="onAnswerChange('p3_3')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">New arrivals will be discounted by 15%.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_3" data-idx="2">
+          <input type="radio" name="p3_3" value="2" onchange="onAnswerChange('p3_3')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">All purchases qualify for 20% cashback.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_3" data-idx="3">
+          <input type="radio" name="p3_3" value="3" onchange="onAnswerChange('p3_3')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">Special offers last for the whole November.</span>
+        </label></div>
+          <div class="ans-reveal" id="reveal-p3_3"></div>
+        </div>
+      </div>
+      <div class="q-card sign-card" id="card-p3_4">
+        <div class="sign-img-wrap">
+          <img src="img04.PNG" alt="ELECTRIC VEHICLE PARKING - CHARGING STATION" class="sign-img" loading="lazy">
+        </div>
+        <div class="sign-body">
+          <div class="sign-prompt"><span class="q-num">4.</span> What does the sign say?</div>
+          <div class="opts-grid opts-1">
+        <label class="opt-pill opt-full" data-qid="p3_4" data-idx="0">
+          <input type="radio" name="p3_4" value="0" onchange="onAnswerChange('p3_4')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Only petrol-powered cars can park here.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_4" data-idx="1">
+          <input type="radio" name="p3_4" value="1" onchange="onAnswerChange('p3_4')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">There is no electricity for your cars.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_4" data-idx="2">
+          <input type="radio" name="p3_4" value="2" onchange="onAnswerChange('p3_4')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">You can charge your electric cars here.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_4" data-idx="3">
+          <input type="radio" name="p3_4" value="3" onchange="onAnswerChange('p3_4')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">You can't charge your electric cars at home.</span>
+        </label></div>
+          <div class="ans-reveal" id="reveal-p3_4"></div>
+        </div>
+      </div>
+      <div class="q-card sign-card" id="card-p3_5">
+        <div class="sign-img-wrap">
+          <img src="img05.PNG" alt="Balance scale comparing Add Flavor sugary drinks and sweets with Natural Sweetness fruits" class="sign-img" loading="lazy">
+        </div>
+        <div class="sign-body">
+          <div class="sign-prompt"><span class="q-num">5.</span> What does the picture suggest?</div>
+          <div class="opts-grid opts-1">
+        <label class="opt-pill opt-full" data-qid="p3_5" data-idx="0">
+          <input type="radio" name="p3_5" value="0" onchange="onAnswerChange('p3_5')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Fruits are heavier than sugar and sweets when weighed on a scale.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_5" data-idx="1">
+          <input type="radio" name="p3_5" value="1" onchange="onAnswerChange('p3_5')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">We should eat more sweets to add flavour.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_5" data-idx="2">
+          <input type="radio" name="p3_5" value="2" onchange="onAnswerChange('p3_5')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">You should balance your diet with both candies and fruits.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_5" data-idx="3">
+          <input type="radio" name="p3_5" value="3" onchange="onAnswerChange('p3_5')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">Choose natural fruits instead of sugary drinks and sweets.</span>
+        </label></div>
+          <div class="ans-reveal" id="reveal-p3_5"></div>
+        </div>
+      </div>
+      <div class="q-card sign-card" id="card-p3_6">
+        <div class="sign-img-wrap">
+          <img src="img06.PNG" alt="No bullying prohibition sign" class="sign-img" loading="lazy">
+        </div>
+        <div class="sign-body">
+          <div class="sign-prompt"><span class="q-num">6.</span> What does this sign say?</div>
+          <div class="opts-grid opts-1">
+        <label class="opt-pill opt-full" data-qid="p3_6" data-idx="0">
+          <input type="radio" name="p3_6" value="0" onchange="onAnswerChange('p3_6')">
+          <span class="opt-letter">A.</span>
+          <span class="opt-text">Students should play together during break time.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_6" data-idx="1">
+          <input type="radio" name="p3_6" value="1" onchange="onAnswerChange('p3_6')">
+          <span class="opt-letter">B.</span>
+          <span class="opt-text">Two people are helping a friend who fell down.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_6" data-idx="2">
+          <input type="radio" name="p3_6" value="2" onchange="onAnswerChange('p3_6')">
+          <span class="opt-letter">C.</span>
+          <span class="opt-text">Bullying is strictly forbidden and must be stopped.</span>
+        </label>
+        <label class="opt-pill opt-full" data-qid="p3_6" data-idx="3">
+          <input type="radio" name="p3_6" value="3" onchange="onAnswerChange('p3_6')">
+          <span class="opt-letter">D.</span>
+          <span class="opt-text">You should shout loudly to call for a teacher.</span>
+        </label></div>
+          <div class="ans-reveal" id="reveal-p3_6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART IV -->
+    <section class="exam-section" id="part4">
+      <h2 class="section-title">
+        <span>PART IV. WORD FORM</span>
+        <span class="section-count">30 questions</span>
+      </h2>
+      
+    <div class="ref-table-wrapper" id="word-form-ref-container">
+      <div class="ref-table-header">
+        <span>Word Form Reference Table</span>
+        <button type="button" class="btn-subtle" id="toggle-ref-btn" onclick="toggleRefTable()">Hide Table</button>
+      </div>
+      <div class="table-scroll" id="wf-table-body">
+        <table class="wf-table">
+          <thead>
+            <tr>
+              <th style="width:48px;">STT</th>
+              <th>Verb (V)</th>
+              <th>Noun (N)</th>
+              <th>Adjective (Adj)</th>
+              <th>Adverb (Adv)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class='stt-col'>1</td><td>—</td><td><strong>health (U):</strong> sức khỏe</td><td><strong>healthy:</strong> khỏe mạnh, có lợi cho sức khỏe; <strong>unhealthy:</strong> có hại cho sức khỏe</td><td><strong>healthily:</strong> một cách lành mạnh</td></tr>
+<tr><td class='stt-col'>2</td><td>—</td><td><strong>effect/effects:</strong> tác động, ảnh hưởng, hệ quả; <strong>effect (U):</strong> tác động, hiệu lực</td><td><strong>effective:</strong> có hiệu quả; <strong>ineffective:</strong> không hiệu quả</td><td><strong>effectively:</strong> một cách hiệu quả</td></tr>
+<tr><td class='stt-col'>3</td><td>—</td><td><strong>anxiety (U):</strong> sự lo lắng, bất an</td><td><strong>anxious:</strong> lo lắng</td><td><strong>anxiously:</strong> một cách lo lắng</td></tr>
+<tr><td class='stt-col'>4</td><td><strong>preserve:</strong> bảo tồn, gìn giữ</td><td><strong>preservation (U):</strong> sự bảo tồn, gìn giữ</td><td><strong>preserved:</strong> được bảo tồn</td><td>—</td></tr>
+<tr><td class='stt-col'>5</td><td><strong>recognise:</strong> nhận ra, công nhận</td><td><strong>recognition (U):</strong> sự nhận ra, sự công nhận</td><td><strong>recognisable:</strong> có thể nhận ra</td><td>—</td></tr>
+<tr><td class='stt-col'>6</td><td><strong>generate:</strong> tạo ra, sản sinh</td><td><strong>generation (s):</strong> thế hệ; <strong>generation (U):</strong> sự tạo ra</td><td><strong>generational:</strong> thuộc về thế hệ</td><td>—</td></tr>
+<tr><td class='stt-col'>7</td><td>—</td><td><strong>tradition/traditions:</strong> phong tục, truyền thống; <strong>tradition (U):</strong> truyền thống nói chung</td><td><strong>traditional:</strong> thuộc về truyền thống</td><td><strong>traditionally:</strong> theo truyền thống</td></tr>
+<tr><td class='stt-col'>8</td><td>—</td><td><strong>culture/cultures:</strong> nền văn hóa, các nền văn hóa; <strong>culture (U):</strong> văn hóa nói chung</td><td><strong>cultural:</strong> thuộc về văn hóa</td><td><strong>culturally:</strong> về mặt văn hóa</td></tr>
+<tr><td class='stt-col'>9</td><td>—</td><td><strong>confidence (U):</strong> sự tự tin, sự tin tưởng</td><td><strong>confident:</strong> tự tin, tin tưởng</td><td><strong>confidently:</strong> một cách tự tin</td></tr>
+<tr><td class='stt-col'>10</td><td><strong>amaze:</strong> làm kinh ngạc</td><td><strong>amazement (U):</strong> sự kinh ngạc</td><td><strong>amazing:</strong> đáng kinh ngạc, tuyệt vời; <strong>amazed:</strong> cảm thấy kinh ngạc</td><td><strong>amazingly:</strong> một cách đáng kinh ngạc</td></tr>
+<tr><td class='stt-col'>11</td><td><strong>promote:</strong> thúc đẩy, quảng bá, thăng chức</td><td><strong>promotion (s/U):</strong> sự thúc đẩy, quảng bá, thăng chức</td><td><strong>promotional:</strong> nhằm quảng bá, quảng cáo</td><td>—</td></tr>
+<tr><td class='stt-col'>12</td><td>—</td><td><strong>optimism (U):</strong> sự lạc quan; <strong>optimist (s):</strong> người lạc quan</td><td><strong>optimistic:</strong> lạc quan</td><td><strong>optimistically:</strong> một cách lạc quan</td></tr>
+<tr><td class='stt-col'>13</td><td><strong>embarrass:</strong> làm ngượng ngùng, xấu hổ</td><td><strong>embarrassment (U):</strong> sự ngượng ngùng, xấu hổ</td><td><strong>embarrassing:</strong> gây ngượng ngùng; <strong>embarrassed:</strong> cảm thấy ngượng ngùng</td><td><strong>embarrassingly:</strong> đến mức gây ngượng ngùng</td></tr>
+<tr><td class='stt-col'>14</td><td><strong>perform:</strong> biểu diễn, thực hiện</td><td><strong>performance (s/U):</strong> màn trình diễn, sự thực hiện, kết quả hoạt động; <strong>performer (s):</strong> người biểu diễn</td><td>—</td><td>—</td></tr>
+<tr><td class='stt-col'>15</td><td>—</td><td><strong>memory:</strong> ký ức, kỷ niệm / <strong>memories:</strong> những ký ức, kỷ niệm; <strong>memory (U):</strong> trí nhớ</td><td><strong>memorable:</strong> đáng nhớ</td><td>—</td></tr>
+
+          </tbody>
+        </table>
+        <div class="table-footnote">(s): danh từ đếm được, có dạng số nhiều; (U): danh từ không đếm được;</div>
+      </div>
+    </div>
+      <p class="section-instruction">Use the correct form of the word given in brackets to complete each sentence.</p>
+      <div class="fill-list">
+        
+      <div class="fill-row" id="card-p4_1">
+        <div class="fill-line">
+          <span class="q-num">1.</span>
+          <div class="fill-sentence">
+            <input type="text" class="inline-input" id="inp-p4_1" data-qid="p4_1" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_1')"><span class="sent-part">, the ancient building is still in excellent condition after hundreds of years.</span>
+            <span class="cue-tag">(AMAZE)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_1"></div>
+      </div>
+      <div class="fill-row" id="card-p4_2">
+        <div class="fill-line">
+          <span class="q-num">2.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Teenagers should develop</span> <input type="text" class="inline-input" id="inp-p4_2" data-qid="p4_2" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_2')"> <span class="sent-part">eating habits to stay fit.</span>
+            <span class="cue-tag">(HEALTH)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_2"></div>
+      </div>
+      <div class="fill-row" id="card-p4_3">
+        <div class="fill-line">
+          <span class="q-num">3.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Several</span> <input type="text" class="inline-input" id="inp-p4_3" data-qid="p4_3" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_3')"> <span class="sent-part">of the same family live in this traditional house.</span>
+            <span class="cue-tag">(GENERATE)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_3"></div>
+      </div>
+      <div class="fill-row" id="card-p4_4">
+        <div class="fill-line">
+          <span class="q-num">4.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">We need to</span> <input type="text" class="inline-input" id="inp-p4_4" data-qid="p4_4" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_4')"> <span class="sent-part">our cultural heritage for future generations.</span>
+            <span class="cue-tag">(PRESERVATION)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_4"></div>
+      </div>
+      <div class="fill-row" id="card-p4_5">
+        <div class="fill-line">
+          <span class="q-num">5.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Our school trip to the mountains was a truly</span> <input type="text" class="inline-input" id="inp-p4_5" data-qid="p4_5" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_5')"> <span class="sent-part">experience.</span>
+            <span class="cue-tag">(MEMORY)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_5"></div>
+      </div>
+      <div class="fill-row" id="card-p4_6">
+        <div class="fill-line">
+          <span class="q-num">6.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Regular exercise can help teenagers reduce their</span> <input type="text" class="inline-input" id="inp-p4_6" data-qid="p4_6" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_6')"> <span class="sent-part">before examinations.</span>
+            <span class="cue-tag">(ANXIOUS)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_6"></div>
+      </div>
+      <div class="fill-row" id="card-p4_7">
+        <div class="fill-line">
+          <span class="q-num">7.</span>
+          <div class="fill-sentence">
+            <input type="text" class="inline-input" id="inp-p4_7" data-qid="p4_7" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_7')"><span class="sent-part">, Vietnamese families gather together to celebrate Tet.</span>
+            <span class="cue-tag">(TRADITION)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_7"></div>
+      </div>
+      <div class="fill-row" id="card-p4_8">
+        <div class="fill-line">
+          <span class="q-num">8.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Several talented</span> <input type="text" class="inline-input" id="inp-p4_8" data-qid="p4_8" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_8')"> <span class="sent-part">took part in the school music festival last week.</span>
+            <span class="cue-tag">(PERFORM)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_8"></div>
+      </div>
+      <div class="fill-row" id="card-p4_9">
+        <div class="fill-line">
+          <span class="q-num">9.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Students should learn how to manage their time</span> <input type="text" class="inline-input" id="inp-p4_9" data-qid="p4_9" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_9')"><span class="sent-part">.</span>
+            <span class="cue-tag">(EFFECT)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_9"></div>
+      </div>
+      <div class="fill-row" id="card-p4_10">
+        <div class="fill-line">
+          <span class="q-num">10.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The</span> <input type="text" class="inline-input" id="inp-p4_10" data-qid="p4_10" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_10')"> <span class="sent-part">of ancient buildings is important for future generations.</span>
+            <span class="cue-tag">(PRESERVE)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_10"></div>
+      </div>
+      <div class="fill-row" id="card-p4_11">
+        <div class="fill-line">
+          <span class="q-num">11.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">After practising many times, Lan felt</span> <input type="text" class="inline-input" id="inp-p4_11" data-qid="p4_11" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_11')"> <span class="sent-part">enough to speak in front of the class.</span>
+            <span class="cue-tag">(CONFIDENCE)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_11"></div>
+      </div>
+      <div class="fill-row" id="card-p4_12">
+        <div class="fill-line">
+          <span class="q-num">12.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Eating too much fast food is an</span> <input type="text" class="inline-input" id="inp-p4_12" data-qid="p4_12" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_12')"> <span class="sent-part">habit.</span>
+            <span class="cue-tag">(HEALTH)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_12"></div>
+      </div>
+      <div class="fill-row" id="card-p4_13">
+        <div class="fill-line">
+          <span class="q-num">13.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The museum uses</span> <input type="text" class="inline-input" id="inp-p4_13" data-qid="p4_13" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_13')"> <span class="sent-part">videos to attract more visitors.</span>
+            <span class="cue-tag">(PROMOTE)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_13"></div>
+      </div>
+      <div class="fill-row" id="card-p4_14">
+        <div class="fill-line">
+          <span class="q-num">14.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Lan answered the interview questions</span> <input type="text" class="inline-input" id="inp-p4_14" data-qid="p4_14" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_14')"><span class="sent-part">, without showing any signs of nervousness.</span>
+            <span class="cue-tag">(CONFIDENT)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_14"></div>
+      </div>
+      <div class="fill-row" id="card-p4_15">
+        <div class="fill-line">
+          <span class="q-num">15.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The</span> <input type="text" class="inline-input" id="inp-p4_15" data-qid="p4_15" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_15')"> <span class="sent-part">of local culture is one of the main aims of the festival.</span>
+            <span class="cue-tag">(PROMOTE)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_15"></div>
+      </div>
+      <div class="fill-row" id="card-p4_16">
+        <div class="fill-line">
+          <span class="q-num">16.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The village has changed so much that I could hardly</span> <input type="text" class="inline-input" id="inp-p4_16" data-qid="p4_16" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_16')"> <span class="sent-part">it.</span>
+            <span class="cue-tag">(RECOGNITION)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_16"></div>
+      </div>
+      <div class="fill-row" id="card-p4_17">
+        <div class="fill-line">
+          <span class="q-num">17.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Forgetting my lines during the school play was an</span> <input type="text" class="inline-input" id="inp-p4_17" data-qid="p4_17" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_17')"> <span class="sent-part">experience.</span>
+            <span class="cue-tag">(EMBARRASS)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_17"></div>
+      </div>
+      <div class="fill-row" id="card-p4_18">
+        <div class="fill-line">
+          <span class="q-num">18.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Travelling allows us to learn about many different</span> <input type="text" class="inline-input" id="inp-p4_18" data-qid="p4_18" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_18')"> <span class="sent-part">around the world.</span>
+            <span class="cue-tag">(CULTURAL)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_18"></div>
+      </div>
+      <div class="fill-row" id="card-p4_19">
+        <div class="fill-line">
+          <span class="q-num">19.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">This study plan is highly</span> <input type="text" class="inline-input" id="inp-p4_19" data-qid="p4_19" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_19')"> <span class="sent-part">in helping students prepare for their examinations.</span>
+            <span class="cue-tag">(EFFECT)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_19"></div>
+      </div>
+      <div class="fill-row" id="card-p4_20">
+        <div class="fill-line">
+          <span class="q-num">20.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">We have many wonderful</span> <input type="text" class="inline-input" id="inp-p4_20" data-qid="p4_20" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_20')"> <span class="sent-part">of our school days.</span>
+            <span class="cue-tag">(MEMORY)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_20"></div>
+      </div>
+      <div class="fill-row" id="card-p4_21">
+        <div class="fill-line">
+          <span class="q-num">21.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Despite the difficulties, teenagers should remain</span> <input type="text" class="inline-input" id="inp-p4_21" data-qid="p4_21" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_21')"> <span class="sent-part">about their future.</span>
+            <span class="cue-tag">(OPTIMISM)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_21"></div>
+      </div>
+      <div class="fill-row" id="card-p4_22">
+        <div class="fill-line">
+          <span class="q-num">22.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">To reduce plastic waste, our school plans to</span> <input type="text" class="inline-input" id="inp-p4_22" data-qid="p4_22" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_22')"> <span class="sent-part">the use of reusable bottles.</span>
+            <span class="cue-tag">(PROMOTION)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_22"></div>
+      </div>
+      <div class="fill-row" id="card-p4_23">
+        <div class="fill-line">
+          <span class="q-num">23.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Her face turned red with</span> <input type="text" class="inline-input" id="inp-p4_23" data-qid="p4_23" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_23')"> <span class="sent-part">when she realised her mistake.</span>
+            <span class="cue-tag">(EMBARRASS)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_23"></div>
+      </div>
+      <div class="fill-row" id="card-p4_24">
+        <div class="fill-line">
+          <span class="q-num">24.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The local people wear</span> <input type="text" class="inline-input" id="inp-p4_24" data-qid="p4_24" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_24')"> <span class="sent-part">costumes during the festival.</span>
+            <span class="cue-tag">(TRADITION)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_24"></div>
+      </div>
+      <div class="fill-row" id="card-p4_25">
+        <div class="fill-line">
+          <span class="q-num">25.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The students practised hard to</span> <input type="text" class="inline-input" id="inp-p4_25" data-qid="p4_25" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_25')"> <span class="sent-part">well at the school concert.</span>
+            <span class="cue-tag">(PERFORMANCE)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_25"></div>
+      </div>
+      <div class="fill-row" id="card-p4_26">
+        <div class="fill-line">
+          <span class="q-num">26.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Solar panels can</span> <input type="text" class="inline-input" id="inp-p4_26" data-qid="p4_26" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_26')"> <span class="sent-part">electricity from sunlight.</span>
+            <span class="cue-tag">(GENERATION)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_26"></div>
+      </div>
+      <div class="fill-row" id="card-p4_27">
+        <div class="fill-line">
+          <span class="q-num">27.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The students waited</span> <input type="text" class="inline-input" id="inp-p4_27" data-qid="p4_27" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_27')"> <span class="sent-part">for their examination results because they were worried.</span>
+            <span class="cue-tag">(ANXIETY)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_27"></div>
+      </div>
+      <div class="fill-row" id="card-p4_28">
+        <div class="fill-line">
+          <span class="q-num">28.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">Her</span> <input type="text" class="inline-input" id="inp-p4_28" data-qid="p4_28" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_28')"> <span class="sent-part">helps her overcome difficulties in life.</span>
+            <span class="cue-tag">(OPTIMISTIC)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_28"></div>
+      </div>
+      <div class="fill-row" id="card-p4_29">
+        <div class="fill-line">
+          <span class="q-num">29.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The town received official</span> <input type="text" class="inline-input" id="inp-p4_29" data-qid="p4_29" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_29')"> <span class="sent-part">for its efforts to preserve traditional crafts.</span>
+            <span class="cue-tag">(RECOGNISE)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_29"></div>
+      </div>
+      <div class="fill-row" id="card-p4_30">
+        <div class="fill-line">
+          <span class="q-num">30.</span>
+          <div class="fill-sentence">
+            <span class="sent-part">The students gave several impressive</span> <input type="text" class="inline-input" id="inp-p4_30" data-qid="p4_30" autocomplete="off" spellcheck="false" placeholder="type word..." oninput="onAnswerChange('p4_30')"> <span class="sent-part">at the school festival.</span>
+            <span class="cue-tag">(PERFORM)</span>
+          </div>
+        </div>
+        <div class="ans-reveal" id="reveal-p4_30"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- PART V -->
+    <section class="exam-section" id="part5">
+      <h2 class="section-title">
+        <span>PART V. DICTIONARY ENTRIES</span>
+        <span class="section-count">8 questions</span>
+      </h2>
+      <p class="section-instruction">Look at the entries of the words in a dictionary. Use what you can get from the entries to complete the sentences with TWO OR THREE WORDS.</p>
+      
+        <div class="dict-group">
+          <div class="dict-box">
+            <div class="dict-head"><strong>1. memorable</strong> <em>(adjective)</em> /ˈmemərəbl/: worth remembering or easy to remember, especially because of being special or unusual</div>
+            <ul class="dict-list"><li>+ The holiday provided many <strong><em>memorable moments</em></strong>.</li><li>+ a truly <strong><em>memorable occasion/event</em></strong></li><li>+ Olivier gives a <strong><em>memorable performance</em></strong> as Hamlet.</li><li>+ <strong><em>memorable lines/lyrics/phrases</em></strong></li><li>+ <strong>memorable for something:</strong> The city is memorable for its fantastic beaches.</li></ul>
+            <div class="dict-source">SOURCE: <span>https://www.oxfordlearnersdictionaries.com/definition/english/memorable?q=memorable+</span></div>
+          </div>
+          <div class="dict-questions">
+            <div class="fill-row dict-q-row" id="card-p5_1">
+              <div class="fill-line">
+                <span class="q-num">1.</span>
+                <div class="fill-sentence">
+                  <span class="sent-part">The actor gave a</span>
+                  <input type="text" class="inline-input inline-input-wide" id="inp-p5_1" data-qid="p5_1" autocomplete="off" spellcheck="false" placeholder="2–3 words..." oninput="onAnswerChange('p5_1')"> <span class="sent-part">in the school play.</span>
+                </div>
+              </div>
+              <div class="ans-reveal" id="reveal-p5_1"></div>
+            </div>
+            <div class="fill-row dict-q-row" id="card-p5_2">
+              <div class="fill-line">
+                <span class="q-num">2.</span>
+                <div class="fill-sentence">
+                  <span class="sent-part">The city is</span>
+                  <input type="text" class="inline-input inline-input-wide" id="inp-p5_2" data-qid="p5_2" autocomplete="off" spellcheck="false" placeholder="2–3 words..." oninput="onAnswerChange('p5_2')"> <span class="sent-part">its fantastic beaches.</span>
+                </div>
+              </div>
+              <div class="ans-reveal" id="reveal-p5_2"></div>
+            </div></div>
+        </div>
+        <div class="dict-group">
+          <div class="dict-box">
+            <div class="dict-head"><strong>2. experience</strong> <em>(noun)</em> /ɪkˈspɪəriəns/: [uncountable] the knowledge and skill that you have gained through doing something for a period of time; the process of gaining this</div>
+            <ul class="dict-list"><li>+ <strong>experience of something:</strong> Do you have any <strong><em>previous experience of</em></strong> this type of work?</li><li>+ <strong>experience in doing something:</strong> a doctor with <strong><em>experience in dealing</em></strong> with patients suffering from stress.</li><li>+ <strong>experience in something:</strong> He gained <strong><em>extensive experience in</em></strong> the field of artificial intelligence whilst working on the project.</li><li>+ <strong>experience as someone:</strong> I have over ten years' <strong><em>experience as</em></strong> a teacher.</li><li>+ <strong>experience with something:</strong> The course provides <strong><em>hands-on experience with</em></strong> various systems.</li></ul>
+            <div class="dict-source">SOURCE: <span>https://www.oxfordlearnersdictionaries.com/definition/english/experience_1?q=experience+</span></div>
+          </div>
+          <div class="dict-questions">
+            <div class="fill-row dict-q-row" id="card-p5_3">
+              <div class="fill-line">
+                <span class="q-num">3.</span>
+                <div class="fill-sentence">
+                  <span class="sent-part">He has no</span>
+                  <input type="text" class="inline-input inline-input-wide" id="inp-p5_3" data-qid="p5_3" autocomplete="off" spellcheck="false" placeholder="2–3 words..." oninput="onAnswerChange('p5_3')"> <span class="sent-part">working in a restaurant.</span>
+                </div>
+              </div>
+              <div class="ans-reveal" id="reveal-p5_3"></div>
+            </div>
+            <div class="fill-row dict-q-row" id="card-p5_4">
+              <div class="fill-line">
+                <span class="q-num">4.</span>
+                <div class="fill-sentence">
+                  <span class="sent-part">Mr. Brown has five years'</span>
+                  <input type="text" class="inline-input inline-input-wide" id="inp-p5_4" data-qid="p5_4" autocomplete="off" spellcheck="false" placeholder="2–3 words..." oninput="onAnswerChange('p5_4')"> <span class="sent-part">a tour guide.</span>
+                </div>
+              </div>
+              <div class="ans-reveal" id="reveal-p5_4"></div>
+            </div></div>
+        </div>
+        <div class="dict-group">
+          <div class="dict-box">
+            <div class="dict-head"><strong>3. complex</strong> <em>(adjective)</em> /ˈkɒmpleks/: made of many different things or parts that are related; difficult to understand</div>
+            <ul class="dict-list"><li>+ a <strong><em>complex problem/issue/process/system</em></strong></li><li>+ a <strong><em>complex argument/subject</em></strong></li><li>+ <strong><em>complex machinery</em></strong></li><li>+ the <strong><em>complex structure</em></strong> of the human brain</li><li>+ We live in an <strong><em>increasingly complex</em></strong> world.</li></ul>
+            <div class="dict-source">SOURCE: <span>https://www.oxfordlearnersdictionaries.com/definition/english/complex_1?q=complex+</span></div>
+          </div>
+          <div class="dict-questions">
+            <div class="fill-row dict-q-row" id="card-p5_5">
+              <div class="fill-line">
+                <span class="q-num">5.</span>
+                <div class="fill-sentence">
+                  <span class="sent-part">Traffic pollution is a</span>
+                  <input type="text" class="inline-input inline-input-wide" id="inp-p5_5" data-qid="p5_5" autocomplete="off" spellcheck="false" placeholder="2–3 words..." oninput="onAnswerChange('p5_5')"> <span class="sent-part">in big cities.</span>
+                </div>
+              </div>
+              <div class="ans-reveal" id="reveal-p5_5"></div>
+            </div>
+            <div class="fill-row dict-q-row" id="card-p5_6">
+              <div class="fill-line">
+                <span class="q-num">6.</span>
+                <div class="fill-sentence">
+                  <span class="sent-part">Students need time to understand the</span>
+                  <input type="text" class="inline-input inline-input-wide" id="inp-p5_6" data-qid="p5_6" autocomplete="off" spellcheck="false" placeholder="2–3 words..." oninput="onAnswerChange('p5_6')"> <span class="sent-part">the human brain.</span>
+                </div>
+              </div>
+              <div class="ans-reveal" id="reveal-p5_6"></div>
+            </div></div>
+        </div>
+        <div class="dict-group">
+          <div class="dict-box">
+            <div class="dict-head"><strong>4. physical</strong> <em>(adjective)</em> /ˈfɪzɪkl/: relating to a person's body rather than their mind</div>
+            <ul class="dict-list"><li>+ <strong><em>physical activity/fitness</em></strong></li><li>+ All subjects undergo a <strong><em>physical examination</em></strong>.</li><li>+ <strong><em>physical appearance</em></strong></li><li>+ <strong><em>physical disabilities/injuries</em></strong></li><li>+ He tends to avoid all <strong><em>physical contact</em></strong>.</li></ul>
+            <div class="dict-source">SOURCE: <span>https://www.oxfordlearnersdictionaries.com/definition/english/physical_1?q=physical+</span></div>
+          </div>
+          <div class="dict-questions">
+            <div class="fill-row dict-q-row" id="card-p5_7">
+              <div class="fill-line">
+                <span class="q-num">7.</span>
+                <div class="fill-sentence">
+                  <span class="sent-part">Some teenagers are worried about their</span>
+                  <input type="text" class="inline-input inline-input-wide" id="inp-p5_7" data-qid="p5_7" autocomplete="off" spellcheck="false" placeholder="2–3 words..." oninput="onAnswerChange('p5_7')"><span class="sent-part">.</span>
+                </div>
+              </div>
+              <div class="ans-reveal" id="reveal-p5_7"></div>
+            </div>
+            <div class="fill-row dict-q-row" id="card-p5_8">
+              <div class="fill-line">
+                <span class="q-num">8.</span>
+                <div class="fill-sentence">
+                  <span class="sent-part">People with</span>
+                  <input type="text" class="inline-input inline-input-wide" id="inp-p5_8" data-qid="p5_8" autocomplete="off" spellcheck="false" placeholder="2–3 words..." oninput="onAnswerChange('p5_8')"> <span class="sent-part">need support from society.</span>
+                </div>
+              </div>
+              <div class="ans-reveal" id="reveal-p5_8"></div>
+            </div></div>
+        </div>
+    </section>
+
+    <!-- PART VI -->
+    <section class="exam-section" id="part6">
+      <h2 class="section-title">
+        <span>PART VI. REWRITING</span>
+        <span class="section-count">20 questions</span>
+      </h2>
+      <p class="section-instruction">Rewrite the sentences so that they are nearest in meaning to the sentences printed before them.</p>
+      
+        <div class="rewrite-card" id="card-p6_1">
+          <div class="rewrite-orig"><span class="q-num">1.</span> I'm sorry I can't speak English fluently.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">I wish</span>
+            <input type="text" class="rewrite-input" id="inp-p6_1" data-qid="p6_1" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_1')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_1"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_2">
+          <div class="rewrite-orig"><span class="q-num">2.</span> My city doesn't have enough green spaces for children to play.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">I wish my</span>
+            <input type="text" class="rewrite-input" id="inp-p6_2" data-qid="p6_2" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_2')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_2"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_3">
+          <div class="rewrite-orig"><span class="q-num">3.</span> Our neighbourhood isn't quiet at night.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">I wish our</span>
+            <input type="text" class="rewrite-input" id="inp-p6_3" data-qid="p6_3" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_3')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_3"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_4">
+          <div class="rewrite-orig"><span class="q-num">4.</span> I don't have time to visit the craft village this weekend.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">I wish</span>
+            <input type="text" class="rewrite-input" id="inp-p6_4" data-qid="p6_4" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_4')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_4"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_5">
+          <div class="rewrite-orig"><span class="q-num">5.</span> It's a pity Lan doesn't live near her grandparents.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">Lan wishes</span>
+            <input type="text" class="rewrite-input" id="inp-p6_5" data-qid="p6_5" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_5')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_5"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_6">
+          <div class="rewrite-orig"><span class="q-num">6.</span> During our stay in Hoi An, we visited a lantern workshop.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">While we</span>
+            <input type="text" class="rewrite-input" id="inp-p6_6" data-qid="p6_6" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_6')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_6"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_7">
+          <div class="rewrite-orig"><span class="q-num">7.</span> My grandfather lost his wallet during his trip to the countryside.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">My grandfather lost his wallet while</span>
+            <input type="text" class="rewrite-input" id="inp-p6_7" data-qid="p6_7" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_7')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_7"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_8">
+          <div class="rewrite-orig"><span class="q-num">8.</span> During my visit to Ha Long Bay, I took a lot of photos.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">While I</span>
+            <input type="text" class="rewrite-input" id="inp-p6_8" data-qid="p6_8" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_8')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_8"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_9">
+          <div class="rewrite-orig"><span class="q-num">9.</span> Mai felt nervous during her presentation in front of the class.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">Mai felt nervous while</span>
+            <input type="text" class="rewrite-input" id="inp-p6_9" data-qid="p6_9" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_9')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_9"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_10">
+          <div class="rewrite-orig"><span class="q-num">10.</span> During my childhood, I often played folk games with my friends.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">While I</span>
+            <input type="text" class="rewrite-input" id="inp-p6_10" data-qid="p6_10" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_10')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_10"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_11">
+          <div class="rewrite-orig"><span class="q-num">11.</span> We started learning English six years ago.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">We have</span>
+            <input type="text" class="rewrite-input" id="inp-p6_11" data-qid="p6_11" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_11')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_11"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_12">
+          <div class="rewrite-orig"><span class="q-num">12.</span> My family began living in this neighbourhood in 2015.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">My family has</span>
+            <input type="text" class="rewrite-input" id="inp-p6_12" data-qid="p6_12" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_12')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_12"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_13">
+          <div class="rewrite-orig"><span class="q-num">13.</span> Nam started doing yoga two months ago.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">Nam has</span>
+            <input type="text" class="rewrite-input" id="inp-p6_13" data-qid="p6_13" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_13')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_13"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_14">
+          <div class="rewrite-orig"><span class="q-num">14.</span> My grandparents began making conical hats when they were young.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">My grandparents have</span>
+            <input type="text" class="rewrite-input" id="inp-p6_14" data-qid="p6_14" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_14')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_14"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_15">
+          <div class="rewrite-orig"><span class="q-num">15.</span> Mr Tuan began to work as a tour guide in 2020.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">Mr Tuan has</span>
+            <input type="text" class="rewrite-input" id="inp-p6_15" data-qid="p6_15" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_15')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_15"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_16">
+          <div class="rewrite-orig"><span class="q-num">16.</span> The villagers are very proud of their traditional crafts.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">The villagers take</span>
+            <input type="text" class="rewrite-input" id="inp-p6_16" data-qid="p6_16" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_16')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_16"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_17">
+          <div class="rewrite-orig"><span class="q-num">17.</span> Many students joined in the clean-up campaign last Sunday.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">Many students took</span>
+            <input type="text" class="rewrite-input" id="inp-p6_17" data-qid="p6_17" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_17')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_17"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_18">
+          <div class="rewrite-orig"><span class="q-num">18.</span> My father quit smoking last year.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">My father gave</span>
+            <input type="text" class="rewrite-input" id="inp-p6_18" data-qid="p6_18" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_18')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_18"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_19">
+          <div class="rewrite-orig"><span class="q-num">19.</span> When the teacher asked me a question, I forgot everything.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">My mind went</span>
+            <input type="text" class="rewrite-input" id="inp-p6_19" data-qid="p6_19" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_19')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_19"></div>
+        </div>
+        <div class="rewrite-card" id="card-p6_20">
+          <div class="rewrite-orig"><span class="q-num">20.</span> My elder sister is responsible for cleaning the house at weekends.</div>
+          <div class="rewrite-input-row">
+            <span class="rewrite-arrow">&rarr;</span>
+            <span class="rewrite-starter">My elder sister takes</span>
+            <input type="text" class="rewrite-input" id="inp-p6_20" data-qid="p6_20" autocomplete="off" spellcheck="false" placeholder="complete the rewritten sentence..." oninput="onAnswerChange('p6_20')">
+          </div>
+          <div class="ans-reveal" id="reveal-p6_20"></div>
+        </div>
+    </section>
+
+    <footer class="exam-footer">
+      <div class="footer-actions">
+        <button type="button" class="btn-outline" onclick="window.print()">Print Exam</button>
+        <button type="button" class="btn-outline" onclick="resetStudentAnswers()">Clear All My Answers</button>
+      </div>
+      <div>End of Exam — Progress is saved automatically in this browser.</div>
+    </footer>
+  </main>
+
+  <!-- Gear Icon Password / Teacher Modal -->
+  <div class="modal-backdrop" id="gear-modal" onclick="onBackdropClick(event)">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Teacher Access</h3>
+        <button type="button" class="modal-close" onclick="closeGearModal()">&times;</button>
+      </div>
+
+      <!-- Locked View -->
+      <div id="modal-locked-view">
+        <p class="modal-desc">Enter the teacher password to access the answer key and grading tools.</p>
+        <form onsubmit="submitPassword(event)">
+          <input type="password" id="pw-input" class="pw-input" placeholder="Password..." autocomplete="off">
+          <div class="pw-error" id="pw-error"></div>
+          <div class="modal-btn-row">
+            <button type="button" class="btn-outline" onclick="closeGearModal()">Cancel</button>
+            <button type="submit" class="btn-primary">Unlock</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Unlocked View -->
+      <div id="modal-unlocked-view" style="display:none;">
+        <p class="modal-desc">Answer key is unlocked. Choose an action below:</p>
+        <div class="teacher-modal-list">
+          <button type="button" onclick="gradeExam(); closeGearModal();">
+            <span>Grade Student Work &amp; Show Score</span>
+            <span>&rarr;</span>
+          </button>
+          <button type="button" onclick="toggleRevealAll(); closeGearModal();">
+            <span id="modal-reveal-label">Show All Correct Answers</span>
+            <span>&rarr;</span>
+          </button>
+          <button type="button" onclick="toggleRefTable(); closeGearModal();">
+            <span>Toggle Part IV Reference Table</span>
+            <span>&rarr;</span>
+          </button>
+          <button type="button" onclick="clearGrading(); closeGearModal();">
+            <span>Clear Grading Highlights</span>
+            <span>&rarr;</span>
+          </button>
+          <button type="button" class="lock-btn" onclick="lockTeacherMode(); closeGearModal();">
+            <span>Lock &amp; Hide All Answers</span>
+            <span>&#128274;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function() {
+  const ENCRYPTED_KEY = "TifSqS9/aueYAxilX/b/KWMcdUja7uq4JctcomFcnVOmQ7n+wgirU3iq/+BhYAMeKFm4BIoitiO7MA0g2SzBBvEdA37fZOTmW9lfjJN43Wb3pRdBZqkk/f95nID9TCSuXM2VFE+T+IQ1d4DbI6kyEfTQSBPNviH7iGvz7EMQEHRcM6K8wXj4uiMUBGzF1xvsWupOZzAeArSdTbjIRdgDR/FhqI1Y9J6CuiubBdtHpHaVUs7sTBA/c50qX9it25QFvsV8OFkTbprMWyo1qCOExZzhDrS9NstToEOmJIRaykFa0EfA8WP8elbj1c1No6xoTqCR3oFICyY9ajVAexUeT+KdHoqoWQyVDBEVS4h63BjKICIcm65dIKjVad8BPXO+c7CixnBUOQ/dVtaIt241/GzWS1QB7jsT87rF6PSDvu2FT82FUFuqetCQGZIuQX1Pg6Ww49fhnkzolWzZybXd9B9XwkUMWnnAi4fcJDiPxuQu3mBNYMWCHng4wRWZLpjQ1pyDXSL65CJQnVdfDRcAKSzoB7jmfZpsfXmBcxQqleEkDtRAOoHEGb/pkJu5poEbnC5Axb2m272ieqQsjPblIGoznqSU8tmfnujKdtIatvjU5Ht5XtEoEasFrOxRcqf5EOaPHkI76k/YZDYB5NMGZsDqQDFb5D/Kb/Qk0AIZy8LezEEAM0I5mbDKm6vxR3ECt21XIrmIGt/q9qdyuIFyGz40Nk6AC4qPdj57X3iwDReaSwuX4Wy7rzG1f8jfoK1jo76JlUbJ8pwYzeJ0kKAxCXI42CY52h81TkHgYZ2dlfHIyimiA1B2iZYu9AmBI0MaHWmVfZNChIuYnIeGeiRwJfwIa70+atNfPup6GtTkSZW4vlJ/phtwgMfz5kB8c/NLIaE/jSOCcudOdEinBqsL1T6UqiKLla7jPW/k88PXHfPp1QbuhE47uorZBkBn4n2Rt7ekyJrS1aBWAOygkXxDSWLmFyDEzj4hrI1dCq9BGzPAoKJy56A93Yx1IiJfL/NsjKQRX5c1vu3Vxc1dIrpCHBT2pZCVbYMsSWtqt7Sl3kCww/73Gojm1HFtRTkn+bE7fCwM+7rZWgqBYydF711D+z+eT1NdgG2ZKTg6ht7bg9q7X0eIxjONpGky3jX9uhibEesTQ2I96SELmsVlgiSNzht6K0Oz0JonjTmKIXfKDM5pQO5/INHTdhOrTw2f6p+pQ/HI/52jSuP+oC/xQf5fA+ODJxLwi+PIKbbxq+e4I7YlKrvUG6Q4i4x+BTypCf0Cu7pkfgadfr810t4Jam40SJjpBcuruPT+C0txbc8xweJ8bq8ypa/Qk0BQMcntDL5z9pJbk5b+zNaWJ5IWplv4nAg5+rY4l4eVIYMx99cVuPn4MadqHiaALfM844PpDnistOQ2CL4yH4m+4rb80nKikIpinMtTDqZJ/rM5jAswnlpHGYCc0C7bZel9nrMsqNlctyEUFW/CmRxLips1Y6FBIOYpPa4h30MPXDgF6AKfIm2yS+p2LQniV3Cmu0538tg5OeXtpFy3QZ0tWwXAzb1QsHBhqpZFuCJKHR4tdLIOyVYIF1x7W+njE5wsgfkea/f1RhHKiIKwk9xBVyzyeNEZSdTrwfMnjAu3S7kYMAMGaqeHjY+/ldMC4OBZFIOFAWFuPEWpF+aoABtB7a6GgG49xCzG4v5/ijtAqWUxBeG1DH9KhNBWEHFjw5QZsBzqO3BpZEITKxIOB13Vvwfhoxsc837kECXxEiL9GPEG70oX1MV8cPGMcQ5ifre8aB1cXqwfn+Ev6LzJpoc2rmU6fl0os3bvqo63Ly07Nn0LTPT2j+YFHKP+nrTITqgjo0Vp1HUmc4WKrLAcV5AcooDGNelCBbhdf4iYRlQsl6yVQqx53Wr0GOVVM05Cj4T3rKWpFWkIAOSUTTyybymCmmKzuFb7xoEltXLxp7oNqXuT5p4LNHhohOP2D6LB0WrOCS1i/GU/Rs84eRUqp+4E1UFYiZup0JLzZqgdVNfAdbjb4ef378ERAqHJ5UeIHr1ze5lITK4cQAhUom5mH4KhVdL0MdL7FryarL0cAvmONi7etG9eg6hGRq+GNXGje7O2Vrv5h8GjMfZiQjpAmEdytO4lWv360PgEvKOjmsIA/6lWCy4WPoAb2+5oP34wC5EwTslJfYnFJRiijcIWFASTT3SoTG2KZZvjpovRuThzh9x5JqAaJmNXjQJ0RRs7qabmmInCuyz+2I0HBHTKcvlp83P2ltsQf2tAPe+IiieG0lcel1yBbMv/84YZtxcSmILar9fe8/vBfKJwCh2e+D1tyDehkW1l1DIcLYILVbKyglD8zy3jErFtOyfdIZvCf/+G5h+FYUxveGfhYuY8eyflI/FUU54FvhjmZBOCGtRkhZk/TBtxGhLkFbEYLxY1ZBMgsirgZKkPvIpeYDiWWu6LnslTonP9k36c5fSS0XdwIs2rLzjvrJW5Va1nzn5cIkBpTgNT/Ump+HfLCATDTg1UHjUAU1k8Mj0ZnE8VMGvnKTaDWj8m7cNi9Cg9KJ4T6VByH5GeyOZ4I3ljpPoIaxclNp5FffqBN71F0XpxU77bs77pPf2amGNhBayFPDUq8Oq/yKRDokiKDw1fk+9p2Q22lL8ocnGPTiERJ9sQuJ94QKTRsyYWNnLnZi5KSvX9/VSffuZYbyZa6XrJgqKe9rQOoSOo304Ej/PJ+0c/8gakxZgzeTJV0inmhwYZD9DY8qx2Sd5wqpdK4J/RNHz0cRH0d6l4UQ8irUvu1CAs/FkVTaCCZOx7R27X9GiRbL8KSeRJwubuognYdP6+p01fulfXHT//1BkCf5FvgFo6/3e99JviGiCXul2Dclc29vra5MZ8+0j5Ec4foVe4AnDC2Q0WQOq8ISxv8N12Nl2GTOMZ4pEQv+h/7fECoviLYiczSWCRFSpF/jBPG6tEG1gGQ422eORODEih9B+f6LX8uvzp2cS1fEzo9grF7vPuIGG/ehvgSafMLwSnEdFi0ILztfeFPbk1Wa+71Rt/Dv/JsQoFsaCjyU9eoukns19uqJVL6+Th4ZNiNVFMdzIq6lEvbI73ABiE69lCC2QqIf7k0JMz5GBInTTaAhTBkno4+ISBGAnkLj0TEiAwShe9srTrc4M0FQQ8lNDuALqKBp+PGAdUinw30HW12vxsfM+wAtcglTo8ltT4GBiKI6uBPkKosoM+FGgALepzJhhVJ+f8fAPLJUla7maIxpPrQXt0uVsF2rpV2ZeKPP5DiishQCwHGa6g6NBlXbj0bkSgEffmFpe2Bq437rYfiWF/mAD3BRpgeHPrFf71sguOk8+sbp4+OTdhGjXoJaqq4YThFDkPBWiOlHjp5CBD5vQM557ACdur3tclusiiCDFdm22rDMLhQbgrheqd7V7wOzWt2xXRNkb4VxpITb/Q8NoNQtRfIbWVM8AYpKmICfuHHgGYu2ZebWOG3twU4rW0M7AnBN7hgiYcGbHpy1hUsY7chn3HqagTS/MshzAh5RknFjBnWYuzpVpNrbfYtYLH3MGPMXIuhY266Jj/CF0DfecriReWHXsl4SrpyrG0WuTYWs8V7jnhVdbr/M5muUeyAyMVpqwihpkScfdvOGIJ8wva6CAiWfjpLHSUC7UjruQakITsg60rEIs4KZWIYzofLQnRB/ZIs/MsxL3DYB0B+zQ7MCPVi1ktBlDOx7KfyZan4US3wqYvnyr2dFp2ONA/Mm696I+WGiF6+p/AwlKOXp0oi9HeGKE4thHPLQFVZQOKAgH6Glsee5dEVj1kzzaC0ZhgQWF1FU8QIy+ZellqDq9+g1TJZxSWvzQ0BQc/QhWVdVB/oTzRQ6rOZfQoo9qUA1iGniZudzC/B5PfauyVju/TptnSr95Fj2ZuSWRXr52Yd4ycwEkO2zpveHft3ytcoVMbbAaOQibbkwdG45xo8CuE/RmyURiW3b8sDorPwGlH6Q+y5O1aFxVUjiKDbUj1BZJE52Une/DY+JDi4sV7ifRhroZKD/Gj1IhF+Rle6W4QcRaEPw5vpsWJsPR0wmxV40TjIQvjMYneC4CTI3SldanWuVYcL4mnB5bRGbVmUC0+6PFk3avacl5weKnKf/7X+qS01ndI2pQlxb0jCE6aMi82lexpKHM1bohLpGNONUonvTH9GPf84/HjGujCpL4gH9+0nXInmgOIytJesJk4rTOD+vJbU87PbDRGsQ/dr99mczL7QJTO7WTaYxM+YUhP7FEDMjw2kr8MWAj3KRS0nnbAnldIw4Y5+ysvOVgzaM+prA+6KRFybs20eieRCr1PMXyUM5BDOC8dGmcgtSRxj8ObW+WdMyiUnLpDcJN8kUZfMRnjrstXHgrtFohDySnOW7MEjzYwvjOKhtgIJm4ZCETGCZ8y40T6aTG5e2RvAE2eNsC3YrBYPmWmCOK6/EJdwO6gg5qFtjVxEJAICVQXtf8wZHeSIGj8r/rOWWaQ6qBV6kVskzC5fllK6jrvno8tRJdhSkQJ+NODPixhJ4iuGtzT2qR7E3TJ3ikKB8Ng6vuZ4dEm8hWu9+nCC7jMAKApeZfhKpBKsbpqzW+Am1AuCrqfssuXMCWPDIbUPO5INKlVPcom8m0Q4tazttd6M8Jc7mfbjDn7drcSTrTiMSGDJadW/3w0zDHplS65HFfHKGA6i73F4XNHsnmEd4+mDCnB/Q==";
+  const STORAGE_KEY = "grade9_english_exam_2026_state_v1";
+  const LETTERS = ["A", "B", "C", "D"];
+
+  const MCQ_IDS = [
+    ...Array.from({length: 10}, (_, i) => `p1_1_${i+1}`),
+    ...Array.from({length: 10}, (_, i) => `p1_2_${i+1}`),
+    ...Array.from({length: 40}, (_, i) => `p2_${i+1}`),
+    ...Array.from({length: 6}, (_, i) => `p3_${i+1}`)
+  ];
+
+  const TEXT_IDS = [
+    ...Array.from({length: 30}, (_, i) => `p4_${i+1}`),
+    ...Array.from({length: 8}, (_, i) => `p5_${i+1}`),
+    ...Array.from({length: 20}, (_, i) => `p6_${i+1}`)
+  ];
+
+  const ALL_IDS = [...MCQ_IDS, ...TEXT_IDS];
+
+  let unlockedAnswers = null;
+  let answersRevealed = false;
+
+  // Deterministic keystream matching Python encryption
+  function keystreamBytes(password, length) {
+    const salt = "G9_ENG_EXAM_2026_2027_SALT";
+    const seedStr = password + "::" + salt;
+    const enc = new TextEncoder().encode(seedStr);
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < enc.length; i++) {
+      h ^= enc[i];
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    let state = h !== 0 ? h : 0xA5A5A5A5;
+    const out = new Uint8Array(length);
+    for (let i = 0; i < length; i++) {
+      state = (state ^ ((state << 13) >>> 0)) >>> 0;
+      state = (state ^ (state >>> 17)) >>> 0;
+      state = (state ^ ((state << 5) >>> 0)) >>> 0;
+      out[i] = state & 0xFF;
+    }
+    return out;
+  }
+
+  function decryptAnswers(password) {
+    try {
+      const binStr = atob(ENCRYPTED_KEY);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+      const ks = keystreamBytes(password, bytes.length);
+      const plain = new Uint8Array(bytes.length);
+      for (let i = 0; i < bytes.length; i++) plain[i] = bytes[i] ^ ks[i];
+      const text = new TextDecoder("utf-8", {fatal: true}).decode(plain);
+      const obj = JSON.parse(text);
+      if (obj && obj.__sig === "grade9_exam_key_v1" && obj.answers) {
+        return obj.answers;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function normalizeText(str, ignorePeriod) {
+    let s = (str || "").trim().toLowerCase().replace(/\s+/g, " ");
+    s = s.replace(/[’‘]/g, "'");
+    if (ignorePeriod) {
+      s = s.replace(/\.+$/g, "").trim();
+    }
+    return s;
+  }
+
+  function getStudentValue(qid) {
+    if (MCQ_IDS.includes(qid)) {
+      const checked = document.querySelector(`input[name="${qid}"]:checked`);
+      return checked ? parseInt(checked.value, 10) : null;
+    }
+    const inp = document.getElementById(`inp-${qid}`);
+    return inp ? inp.value : "";
+  }
+
+  function updateProgress() {
+    let count = 0;
+    for (const qid of ALL_IDS) {
+      const val = getStudentValue(qid);
+      if (MCQ_IDS.includes(qid)) {
+        if (val !== null) count++;
+      } else {
+        if ((val || "").trim().length > 0) count++;
+      }
+    }
+    document.getElementById("progress-pill").textContent = `${count} / ${ALL_IDS.length} answered`;
+  }
+
+  function saveState() {
+    const data = {
+      name: document.getElementById("student-name").value || "",
+      cls: document.getElementById("student-class").value || "",
+      answers: {}
+    };
+    for (const qid of ALL_IDS) {
+      data.answers[qid] = getStudentValue(qid);
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data.name) document.getElementById("student-name").value = data.name;
+      if (data.cls) document.getElementById("student-class").value = data.cls;
+      if (data.answers) {
+        for (const qid of MCQ_IDS) {
+          const v = data.answers[qid];
+          if (v !== null && v !== undefined) {
+            const rad = document.querySelector(`input[name="${qid}"][value="${v}"]`);
+            if (rad) rad.checked = true;
+          }
+        }
+        for (const qid of TEXT_IDS) {
+          const v = data.answers[qid];
+          const inp = document.getElementById(`inp-${qid}`);
+          if (inp && typeof v === "string") inp.value = v;
+        }
+      }
+    } catch (e) {}
+    updateProgress();
+  }
+
+  window.onAnswerChange = function(qid) {
+    updateProgress();
+    saveState();
+  };
+
+  window.saveMeta = function() {
+    saveState();
+  };
+
+  window.toggleRefTable = function() {
+    const body = document.getElementById("wf-table-body");
+    const btn = document.getElementById("toggle-ref-btn");
+    const hidden = body.style.display === "none";
+    body.style.display = hidden ? "block" : "none";
+    btn.textContent = hidden ? "Hide Table" : "Show Table";
+  };
+
+  window.resetStudentAnswers = function() {
+    if (!confirm("Clear all your selected and typed answers?")) return;
+    for (const qid of MCQ_IDS) {
+      document.querySelectorAll(`input[name="${qid}"]`).forEach(r => r.checked = false);
+    }
+    for (const qid of TEXT_IDS) {
+      const inp = document.getElementById(`inp-${qid}`);
+      if (inp) inp.value = "";
+    }
+    clearGrading();
+    updateProgress();
+    saveState();
+  };
+
+  // Modal & Password Handling
+  window.openGearModal = function() {
+    const modal = document.getElementById("gear-modal");
+    const lockedView = document.getElementById("modal-locked-view");
+    const unlockedView = document.getElementById("modal-unlocked-view");
+    const title = document.getElementById("modal-title");
+    document.getElementById("pw-error").textContent = "";
+
+    if (unlockedAnswers) {
+      title.textContent = "Teacher Controls";
+      lockedView.style.display = "none";
+      unlockedView.style.display = "block";
+      document.getElementById("modal-reveal-label").textContent =
+        answersRevealed ? "Hide Correct Answers" : "Show All Correct Answers";
+    } else {
+      title.textContent = "Teacher Access";
+      lockedView.style.display = "block";
+      unlockedView.style.display = "none";
+      const inp = document.getElementById("pw-input");
+      inp.value = "";
+      setTimeout(() => inp.focus(), 50);
+    }
+    modal.classList.add("open");
+  };
+
+  window.closeGearModal = function() {
+    document.getElementById("gear-modal").classList.remove("open");
+  };
+
+  window.onBackdropClick = function(e) {
+    if (e.target.id === "gear-modal") closeGearModal();
+  };
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") closeGearModal();
+  });
+
+  window.submitPassword = function(e) {
+    e.preventDefault();
+    const pw = document.getElementById("pw-input").value;
+    const dec = decryptAnswers(pw);
+    if (!dec) {
+      document.getElementById("pw-error").textContent = "Incorrect password. Please try again.";
+      document.getElementById("pw-input").select();
+      return;
+    }
+    unlockedAnswers = dec;
+    document.getElementById("gear-btn").classList.add("unlocked");
+    document.getElementById("teacher-bar").classList.add("visible");
+    // Immediately reveal correct answers upon unlocking as expected
+    showAllCorrectAnswers(true);
+    closeGearModal();
+  };
+
+  function showAllCorrectAnswers(show) {
+    if (!unlockedAnswers) return;
+    answersRevealed = show;
+    document.getElementById("btn-toggle-key").textContent = show ? "Hide Answer Key" : "Show Answer Key";
+
+    for (const qid of MCQ_IDS) {
+      const correctIdx = unlockedAnswers[qid];
+      const revealEl = document.getElementById(`reveal-${qid}`);
+      document.querySelectorAll(`.opt-pill[data-qid="${qid}"]`).forEach(pill => {
+        const idx = parseInt(pill.dataset.idx, 10);
+        if (show && idx === correctIdx) {
+          pill.classList.add("opt-is-correct");
+        } else if (!show) {
+          pill.classList.remove("opt-is-correct");
+        }
+      });
+      if (revealEl) {
+        if (show) {
+          revealEl.textContent = `Correct Answer: ${LETTERS[correctIdx]}`;
+          revealEl.classList.add("visible");
+        } else {
+          revealEl.textContent = "";
+          revealEl.classList.remove("visible");
+        }
+      }
+    }
+
+    for (const qid of TEXT_IDS) {
+      const accepted = unlockedAnswers[qid];
+      const revealEl = document.getElementById(`reveal-${qid}`);
+      if (revealEl) {
+        if (show) {
+          const display = accepted.length > 1
+            ? `${accepted[0]}  (also accepted: ${accepted.slice(1).join(" / ")})`
+            : accepted[0];
+          revealEl.textContent = `Answer: ${display}`;
+          revealEl.classList.add("visible");
+        } else {
+          revealEl.textContent = "";
+          revealEl.classList.remove("visible");
+        }
+      }
+    }
+  }
+
+  window.toggleRevealAll = function() {
+    if (!unlockedAnswers) return;
+    showAllCorrectAnswers(!answersRevealed);
+  };
+
+  window.clearGrading = function() {
+    document.getElementById("score-summary").classList.remove("visible");
+    for (const qid of ALL_IDS) {
+      const card = document.getElementById(`card-${qid}`);
+      if (card) card.classList.remove("state-correct", "state-wrong");
+      document.querySelectorAll(`.opt-pill[data-qid="${qid}"]`).forEach(p => {
+        p.classList.remove("opt-is-wrong");
+        if (!answersRevealed) p.classList.remove("opt-is-correct");
+      });
+      const inp = document.getElementById(`inp-${qid}`);
+      if (inp) inp.classList.remove("inp-correct", "inp-wrong");
+    }
+  };
+
+  window.gradeExam = function() {
+    if (!unlockedAnswers) return;
+    clearGrading();
+    showAllCorrectAnswers(true);
+
+    const sections = [
+      { label: "Part I.1 (Pron.)", ids: Array.from({length: 10}, (_, i) => `p1_1_${i+1}`) },
+      { label: "Part I.2 (Stress)", ids: Array.from({length: 10}, (_, i) => `p1_2_${i+1}`) },
+      { label: "Part II (Vocab/Gram.)", ids: Array.from({length: 40}, (_, i) => `p2_${i+1}`) },
+      { label: "Part III (Signs)", ids: Array.from({length: 6}, (_, i) => `p3_${i+1}`) },
+      { label: "Part IV (Word Form)", ids: Array.from({length: 30}, (_, i) => `p4_${i+1}`) },
+      { label: "Part V (Dictionary)", ids: Array.from({length: 8}, (_, i) => `p5_${i+1}`) },
+      { label: "Part VI (Rewriting)", ids: Array.from({length: 20}, (_, i) => `p6_${i+1}`) }
+    ];
+
+    let totalCorrect = 0;
+    const chipsHtml = [];
+
+    for (const sec of sections) {
+      let secCorrect = 0;
+      for (const qid of sec.ids) {
+        const card = document.getElementById(`card-${qid}`);
+        let isCorrect = false;
+
+        if (MCQ_IDS.includes(qid)) {
+          const studentVal = getStudentValue(qid);
+          const correctIdx = unlockedAnswers[qid];
+          isCorrect = studentVal === correctIdx;
+          if (studentVal !== null && !isCorrect) {
+            const wrongPill = document.querySelector(`.opt-pill[data-qid="${qid}"][data-idx="${studentVal}"]`);
+            if (wrongPill) wrongPill.classList.add("opt-is-wrong");
+          }
+        } else {
+          const inp = document.getElementById(`inp-${qid}`);
+          const ignorePeriod = qid.startsWith("p6_");
+          const normStudent = normalizeText(inp ? inp.value : "", ignorePeriod);
+          const accepted = unlockedAnswers[qid].map(a => normalizeText(a, ignorePeriod));
+          isCorrect = normStudent.length > 0 && accepted.includes(normStudent);
+          if (inp) {
+            inp.classList.add(isCorrect ? "inp-correct" : "inp-wrong");
+          }
+        }
+
+        if (card) card.classList.add(isCorrect ? "state-correct" : "state-wrong");
+        if (isCorrect) {
+          secCorrect++;
+          totalCorrect++;
+        }
+      }
+      chipsHtml.push(`<div class="score-chip"><span>${sec.label}</span><strong>${secCorrect} / ${sec.ids.length}</strong></div>`);
+    }
+
+    const pct = ((totalCorrect / ALL_IDS.length) * 100).toFixed(1);
+    document.getElementById("score-total").textContent = `${totalCorrect} / ${ALL_IDS.length} (${pct}%)`;
+    const sName = document.getElementById("student-name").value.trim();
+    const sCls = document.getElementById("student-class").value.trim();
+    document.getElementById("score-student-meta").textContent =
+      (sName || sCls) ? `${sName || "Unnamed Student"}${sCls ? " — Class " + sCls : ""}` : "";
+    document.getElementById("score-parts").innerHTML = chipsHtml.join("");
+    document.getElementById("score-summary").classList.add("visible");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.lockTeacherMode = function() {
+    showAllCorrectAnswers(false);
+    clearGrading();
+    unlockedAnswers = null;
+    answersRevealed = false;
+    document.getElementById("gear-btn").classList.remove("unlocked");
+    document.getElementById("teacher-bar").classList.remove("visible");
+  };
+
+  loadState();
+})();
+</script>
+</body>
+</html>
