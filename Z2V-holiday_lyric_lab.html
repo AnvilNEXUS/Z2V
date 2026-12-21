@@ -1,0 +1,2908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Lyric Lab — American Christmas Song Listening Studio</title>
+  <!-- Google Fonts: Fraunces (Editorial Serif) & Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-page: #fafaf7;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f3f3ee;
+      --bg-hover: #eaeae2;
+      --border-hairline: #e4e4dc;
+      --border-strong: #d0d0c5;
+
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+
+      --accent-pine: #1f6f54;
+      --accent-pine-hover: #175741;
+      --accent-pine-soft: rgba(31, 111, 84, 0.1);
+      --accent-cranberry: #b91c1c;
+      --accent-cranberry-soft: rgba(185, 28, 28, 0.1);
+      --accent-gold: #d97706;
+      --accent-gold-soft: rgba(217, 119, 6, 0.12);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+      --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.12);
+
+      --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      --lyric-scale: 1;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 9999px;
+
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html.dark {
+      --bg-page: #0f1211;
+      --bg-surface: #161b19;
+      --bg-subtle: #1e2522;
+      --bg-hover: #262f2b;
+      --border-hairline: #29332f;
+      --border-strong: #3b4a44;
+
+      --text-primary: #f4f4f0;
+      --text-secondary: #a8b3ad;
+      --text-muted: #7d8a84;
+
+      --accent-pine: #4ade80;
+      --accent-pine-hover: #22c55e;
+      --accent-pine-soft: rgba(74, 222, 128, 0.14);
+      --accent-cranberry: #f87171;
+      --accent-cranberry-soft: rgba(248, 113, 113, 0.15);
+      --accent-gold: #fbbf24;
+      --accent-gold-soft: rgba(251, 191, 36, 0.14);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Background Snow & Confetti Canvases */
+    #snow-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas {
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    #snow-canvas.active {
+      opacity: 1;
+    }
+    #confetti-canvas {
+      z-index: 999;
+    }
+
+    /* ==========================================================================
+       HEADER
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-page) 86%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-pine-soft);
+      color: var(--accent-pine);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 1.1rem;
+      border: 1px solid color-mix(in srgb, var(--accent-pine) 25%, transparent);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      padding: 0.2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.75rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-pine-soft);
+      color: var(--accent-pine);
+    }
+
+    .btn-primary-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary-outline:hover {
+      border-color: var(--accent-pine);
+      color: var(--accent-pine);
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .progress-pill strong {
+      color: var(--accent-pine);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT (SIDEBAR + WORKSPACE)
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* Sidebar Song Rail */
+    .song-rail {
+      position: sticky;
+      top: 5.2rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+      max-height: calc(100vh - 6.8rem);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.25rem 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 0.6rem;
+    }
+
+    .rail-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .song-list {
+      list-style: none;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding-right: 0.2rem;
+    }
+
+    .song-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .song-list::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+    }
+
+    .song-item {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      transition: background-color 0.18s ease, transform 0.18s var(--spring);
+      border: 1px solid transparent;
+    }
+
+    .song-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .song-item.active {
+      background: var(--accent-pine-soft);
+      border-color: color-mix(in srgb, var(--accent-pine) 30%, transparent);
+    }
+
+    .song-item-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-item-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-item.active .song-item-title {
+      color: var(--accent-pine);
+    }
+
+    .song-item-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mastery-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .m-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: background-color 0.25s ease, transform 0.25s var(--spring);
+    }
+
+    .m-dot.done {
+      background: var(--accent-pine);
+      transform: scale(1.15);
+    }
+
+    /* ==========================================================================
+       WORKSPACE CARD
+       ========================================================================== */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    .song-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-pine);
+      margin-bottom: 0.35rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 0.4rem;
+    }
+
+    .hero-theme {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      max-width: 65ch;
+    }
+
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 1.15rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .btn-audio-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1.1rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-pine);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    html.dark .btn-audio-primary {
+      color: #0b1410;
+    }
+    .btn-audio-primary:hover {
+      background: var(--accent-pine-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.56rem 1rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border-hairline);
+      transition: all 0.2s ease;
+    }
+
+    .btn-subtle:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-link-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: var(--radius-pill);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-link-subtle:hover {
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    /* Collapsible Inline YouTube Player */
+    .inline-player-wrap {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transition: max-height 0.4s var(--spring), opacity 0.3s ease, margin-top 0.3s ease;
+    }
+
+    .inline-player-wrap.open {
+      max-height: 320px;
+      opacity: 1;
+      margin-top: 1rem;
+    }
+
+    .player-frame-box {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: #000;
+      aspect-ratio: 16 / 5;
+      min-height: 180px;
+      max-height: 220px;
+      width: 100%;
+    }
+
+    .player-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .player-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.45rem;
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       SEGMENTED ACTIVITY TABS
+       ========================================================================== */
+    .tab-bar {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      gap: 0.25rem;
+      align-self: flex-start;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 0.58rem 1.15rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+      transition: all 0.25s var(--spring);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-check {
+      display: none;
+      color: var(--accent-pine);
+      font-size: 0.85rem;
+    }
+
+    .tab-btn.completed .tab-check {
+      display: inline;
+    }
+
+    /* ==========================================================================
+       ACTIVITY STAGE
+       ========================================================================== */
+    .activity-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 2rem 2.25rem;
+      box-shadow: var(--shadow-sm);
+      animation: stageEnter 0.4s var(--spring);
+    }
+
+    @keyframes stageEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .activity-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      padding: 0.2rem;
+    }
+
+    .pill-switch button {
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .pill-switch button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-badge {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 0.35rem 0.8rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+    }
+
+    /* ==========================================================================
+       LYRIC TYPOGRAPHY & STAGGERED LINES
+       ========================================================================== */
+    .lyric-stage {
+      font-family: var(--font-serif);
+      font-size: calc(1.75rem * var(--lyric-scale));
+      line-height: 1.85;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin: 0.5rem 0 1.75rem;
+    }
+
+    .lyric-line {
+      opacity: 0;
+      animation: lineFadeIn 0.45s var(--spring) forwards;
+    }
+
+    @keyframes lineFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       ACTIVITY 1: CLOZE LISTENING
+       ========================================================================== */
+    .cloze-slot {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      min-width: 5.5ch;
+      padding: 0 0.45rem;
+      margin: 0 0.12rem;
+      border-bottom: 2.5px solid var(--border-strong);
+      border-radius: 6px 6px 0 0;
+      background: var(--bg-subtle);
+      color: var(--accent-pine);
+      font-family: var(--font-serif);
+      font-size: inherit;
+      font-weight: 500;
+      line-height: 1.35;
+      vertical-align: baseline;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .cloze-slot.active-gap {
+      border-bottom-color: var(--accent-pine);
+      background: var(--accent-pine-soft);
+      box-shadow: 0 0 0 3px var(--accent-pine-soft);
+    }
+
+    .cloze-slot.correct {
+      border-bottom-color: var(--accent-pine);
+      background: var(--accent-pine-soft);
+      color: var(--accent-pine);
+      animation: pulseGreen 0.5s ease;
+    }
+
+    .cloze-slot.incorrect {
+      border-bottom-color: var(--accent-cranberry);
+      background: var(--accent-cranberry-soft);
+      color: var(--accent-cranberry);
+      animation: shakeX 0.38s ease;
+    }
+
+    .cloze-input {
+      display: inline-block;
+      min-width: 5.5ch;
+      padding: 0 0.35rem;
+      margin: 0 0.12rem;
+      border: none;
+      border-bottom: 2.5px solid var(--border-strong);
+      border-radius: 6px 6px 0 0;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-serif);
+      font-size: inherit;
+      font-weight: 500;
+      line-height: 1.35;
+      text-align: center;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .cloze-input:focus {
+      border-bottom-color: var(--accent-pine);
+      background: var(--accent-pine-soft);
+    }
+
+    .cloze-input.correct {
+      border-bottom-color: var(--accent-pine);
+      background: var(--accent-pine-soft);
+      color: var(--accent-pine);
+      animation: pulseGreen 0.5s ease;
+    }
+
+    .cloze-input.incorrect {
+      border-bottom-color: var(--accent-cranberry);
+      background: var(--accent-cranberry-soft);
+      color: var(--accent-cranberry);
+      animation: shakeX 0.38s ease;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding: 1.1rem 1.25rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+    }
+
+    .bank-label {
+      width: 100%;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .word-chip {
+      padding: 0.5rem 1.1rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s var(--spring);
+      animation: chipSlide 0.3s var(--spring);
+    }
+
+    .word-chip:hover:not(:disabled) {
+      border-color: var(--accent-pine);
+      color: var(--accent-pine);
+      transform: translateY(-2px);
+    }
+
+    .word-chip:disabled {
+      opacity: 0.32;
+      cursor: default;
+      transform: none;
+      text-decoration: line-through;
+    }
+
+    .hints-panel {
+      background: var(--accent-gold-soft);
+      border: 1px solid color-mix(in srgb, var(--accent-gold) 30%, transparent);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: none;
+      animation: stageEnter 0.25s ease;
+    }
+
+    .hints-panel.open {
+      display: block;
+    }
+
+    .hints-panel h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .hints-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.5rem 1rem;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    /* Action Row */
+    .action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .action-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-check {
+      padding: 0.62rem 1.3rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-pine);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    html.dark .btn-check { color: #0b1410; }
+    .btn-check:hover { background: var(--accent-pine-hover); }
+
+    .feedback-msg {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .feedback-msg.success { color: var(--accent-pine); }
+    .feedback-msg.error { color: var(--accent-cranberry); }
+
+    /* Language Spotlight Collapsible */
+    .spotlight-card {
+      margin-top: 1.5rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .spotlight-toggle {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    .spotlight-body {
+      padding: 0 1.2rem 1rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    .spotlight-card.open .spotlight-body {
+      display: block;
+    }
+
+    /* ==========================================================================
+       ACTIVITY 2: LYRIC SCRAMBLE
+       ========================================================================== */
+    .scramble-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .scramble-section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .scramble-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .scramble-slot {
+      min-height: 3.4rem;
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: all 0.25s var(--spring);
+    }
+
+    .scramble-slot.filled {
+      border-style: solid;
+      border-color: var(--border-hairline);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scramble-slot.correct {
+      border-color: var(--accent-pine);
+      background: var(--accent-pine-soft);
+      animation: pulseGreen 0.5s ease;
+    }
+
+    .scramble-slot.incorrect {
+      border-color: var(--accent-cranberry);
+      background: var(--accent-cranberry-soft);
+      animation: shakeX 0.38s ease;
+    }
+
+    .slot-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .slot-text {
+      font-family: var(--font-serif);
+      font-size: calc(1.32rem * var(--lyric-scale));
+      line-height: 1.4;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .slot-placeholder {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-style: italic;
+      flex: 1;
+    }
+
+    .slot-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .mini-ctrl {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      font-size: 0.82rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mini-ctrl:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .scramble-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .pool-tile {
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-serif);
+      font-size: calc(1.22rem * var(--lyric-scale));
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      transition: all 0.2s var(--spring);
+    }
+
+    .pool-tile:hover {
+      border-color: var(--accent-pine);
+      color: var(--accent-pine);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       ACTIVITY 3: SPOT THE MISHEARD LYRIC
+       ========================================================================== */
+    .proof-word {
+      position: relative;
+      display: inline-block;
+      padding: 0.02rem 0.22rem;
+      margin: 0 0.02rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .proof-word:hover {
+      background: var(--bg-hover);
+    }
+
+    .proof-word.authentic-wiggle {
+      animation: softWiggle 0.35s ease;
+    }
+
+    .proof-word.hint-pulse {
+      background: var(--accent-gold-soft);
+      box-shadow: 0 0 0 3px var(--accent-gold-soft);
+      animation: pulseGold 1.4s infinite;
+    }
+
+    .proof-word.fixed {
+      color: var(--accent-pine);
+      background: var(--accent-pine-soft);
+      font-weight: 600;
+      cursor: default;
+      animation: flipIn 0.45s var(--spring);
+    }
+
+    /* Popover for Decoy Choices */
+    .choice-popover {
+      position: fixed;
+      z-index: 80;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.65rem;
+      box-shadow: var(--shadow-popover);
+      display: none;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 170px;
+      animation: stageEnter 0.2s var(--spring);
+    }
+
+    .choice-popover.open {
+      display: flex;
+    }
+
+    .popover-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0.15rem 0.4rem;
+    }
+
+    .popover-opt {
+      text-align: left;
+      padding: 0.48rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .popover-opt:hover {
+      background: var(--accent-pine-soft);
+      color: var(--accent-pine);
+    }
+
+    .popover-opt.wrong-opt {
+      background: var(--accent-cranberry-soft);
+      color: var(--accent-cranberry);
+      animation: shakeX 0.35s ease;
+    }
+
+    /* Floating Toast for Authentic Words */
+    .mini-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text-primary);
+      color: var(--bg-page);
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      transition: opacity 0.25s ease, transform 0.25s var(--spring);
+    }
+
+    .mini-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Discovered Phonetic Clues Tray */
+    .clues-tray {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .clue-item {
+      padding: 0.85rem 1.1rem;
+      border-radius: var(--radius-md);
+      background: var(--accent-pine-soft);
+      border-left: 3px solid var(--accent-pine);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      animation: chipSlide 0.35s var(--spring);
+    }
+
+    .clue-item strong {
+      color: var(--accent-pine);
+    }
+
+    /* ==========================================================================
+       MODAL: CUSTOM LYRICS STUDIO
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-popover);
+      animation: stageEnter 0.3s var(--spring);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent-pine);
+    }
+
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       KEYFRAME ANIMATIONS
+       ========================================================================== */
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(31, 111, 84, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(31, 111, 84, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(31, 111, 84, 0); }
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 2px var(--accent-gold-soft); }
+      50% { box-shadow: 0 0 0 7px rgba(217, 119, 6, 0.22); }
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    @keyframes softWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(-2deg); }
+      60% { transform: rotate(2deg); }
+    }
+
+    @keyframes chipSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes flipIn {
+      0% { transform: scale(0.85); opacity: 0.4; }
+      60% { transform: scale(1.06); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+        gap: 1.25rem;
+      }
+
+      .song-rail {
+        position: static;
+        max-height: none;
+        padding: 0.75rem;
+      }
+
+      .song-list {
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 0.35rem;
+      }
+
+      .song-item {
+        min-width: 215px;
+        flex-shrink: 0;
+      }
+
+      .activity-card {
+        padding: 1.35rem 1.25rem;
+      }
+
+      .lyric-stage {
+        font-size: calc(1.4rem * var(--lyric-scale));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 0.75rem 1rem;
+      }
+      .brand-sub { display: none; }
+      .song-hero { padding: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle Falling Snow & Celebratory Confetti Canvases -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♪</div>
+        <div>
+          <div class="brand-title">Holiday Lyric Lab</div>
+          <div class="brand-sub">American Christmas Listening Studio</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="progress-pill" title="Completed activities across all 12 songs">
+          <span>Mastery</span>
+          <strong id="mastery-count">0 / 36</strong>
+        </div>
+
+        <button class="btn-primary-outline" id="open-studio-btn" title="Create activities from your own pasted lyrics">
+          <span>+ Paste Lyrics</span>
+        </button>
+
+        <div class="ctrl-group" role="group" aria-label="Classroom font size">
+          <button class="icon-btn" id="font-dec" title="Decrease lyric size">A-</button>
+          <button class="icon-btn" id="font-inc" title="Increase lyric size">A+</button>
+        </div>
+
+        <div class="ctrl-group" role="group" aria-label="Visual preferences">
+          <button class="icon-btn" id="snow-toggle" title="Toggle gentle falling snow" aria-pressed="false">❄ Snow</button>
+          <button class="icon-btn" id="theme-toggle" title="Toggle Light / Dark Mode" aria-pressed="false">◐ Theme</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <main class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="song-rail" aria-label="Song Library">
+      <div class="rail-header">
+        <span class="rail-title">12 Classic Tracks</span>
+        <span class="rail-title" style="font-weight:500;">3 Dots = 3 Labs</span>
+      </div>
+      <ul class="song-list" id="song-list"></ul>
+    </aside>
+
+    <!-- Right Workspace -->
+    <section class="workspace" aria-live="polite">
+      <!-- Song Hero & Audio Bar -->
+      <div class="song-hero">
+        <div class="hero-top">
+          <div>
+            <div class="hero-kicker" id="hero-kicker">Track 01 · 1994</div>
+            <h1 class="hero-title" id="hero-title">All I Want for Christmas Is You</h1>
+            <p class="hero-theme" id="hero-theme"></p>
+          </div>
+        </div>
+
+        <div class="audio-bar">
+          <a id="audio-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-audio-primary">
+            <span>▶ Open Official Audio ↗</span>
+          </a>
+          <button id="toggle-player-btn" class="btn-subtle" aria-expanded="false">
+            <span>Toggle Inline Player</span>
+          </button>
+          <a id="google-lyrics-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-link-subtle">
+            <span>Find Full Lyrics on Google ↗</span>
+          </a>
+        </div>
+
+        <div class="inline-player-wrap" id="inline-player-wrap">
+          <div class="player-frame-box" id="player-frame-box"></div>
+          <p class="player-note">If a studio track blocks embedded playback, use 'Open Official Audio' to listen in a new tab.</p>
+        </div>
+      </div>
+
+      <!-- Segmented Activity Tabs -->
+      <div class="tab-bar" role="tablist" aria-label="Listening Activities">
+        <button class="tab-btn active" role="tab" data-tab="cloze" aria-selected="true">
+          <span>1. Cloze Listening</span>
+          <span class="tab-check">✓</span>
+        </button>
+        <button class="tab-btn" role="tab" data-tab="scramble" aria-selected="false">
+          <span>2. Lyric Scramble</span>
+          <span class="tab-check">✓</span>
+        </button>
+        <button class="tab-btn" role="tab" data-tab="proofread" aria-selected="false">
+          <span>3. Spot the Misheard Lyric</span>
+          <span class="tab-check">✓</span>
+        </button>
+      </div>
+
+      <!-- Active Activity Stage -->
+      <div class="activity-card" id="activity-stage"></div>
+    </section>
+  </main>
+
+  <!-- Inline Choice Popover (for Activity 3) -->
+  <div class="choice-popover" id="choice-popover" role="dialog" aria-label="Choose the authentic lyric"></div>
+
+  <!-- Floating Mini Toast -->
+  <div class="mini-toast" id="mini-toast" role="status"></div>
+
+  <!-- Custom Lyrics Studio Modal -->
+  <div class="modal-backdrop" id="studio-modal" role="dialog" aria-modal="true" aria-labelledby="studio-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="studio-modal-title">Custom Lyrics Studio</h2>
+        <button class="icon-btn" id="close-studio-btn" aria-label="Close modal">✕</button>
+      </div>
+      <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1.1rem;">
+        Paste any 4+ lines of lyrics and an optional YouTube URL. Holiday Lyric Lab will automatically generate Cloze Listening, Lyric Scramble, and Proofreader activities.
+      </p>
+      <form id="studio-form">
+        <div class="form-group">
+          <label class="form-label" for="custom-title">Song Title</label>
+          <input class="form-input" id="custom-title" type="text" placeholder="e.g., Silent Night" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custom-artist">Artist (Optional)</label>
+          <input class="form-input" id="custom-artist" type="text" placeholder="e.g., Traditional" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custom-url">Audio / YouTube URL (Optional)</label>
+          <input class="form-input" id="custom-url" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="custom-lyrics">Lyrics (at least 4 lines)</label>
+          <textarea class="form-textarea" id="custom-lyrics" placeholder="Paste one line per row..." required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.25rem;">
+          <button type="button" class="btn-subtle" id="cancel-studio-btn">Cancel</button>
+          <button type="submit" class="btn-check">Generate 3 Activities</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. VERIFIED SONG LIBRARY DATA (12 ICONIC AMERICAN CHRISTMAS SONGS)
+       ========================================================================== */
+    const SONGS = [
+      {
+        id: "all-i-want",
+        title: "All I Want for Christmas Is You",
+        artist: "Mariah Carey",
+        year: 1994,
+        url: "https://www.youtube.com/watch?v=bXlk2q_kt3I",
+        videoId: "bXlk2q_kt3I",
+        theme: "Celebrates choosing love and togetherness over holiday gifts and traditions.",
+        lines: [
+          "I don't want a lot for Christmas",
+          "There is just one thing I need",
+          "I don't care about the presents",
+          "Underneath the Christmas tree"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "lot", hint: "Quantifier meaning 'a large amount'" },
+          { lineIndex: 1, word: "need", hint: "Verb meaning 'require' (rhymes with 'tree' slant-rhyme)" },
+          { lineIndex: 2, word: "presents", hint: "Plural noun: wrapped gifts" },
+          { lineIndex: 3, word: "Underneath", hint: "Preposition meaning 'directly below'" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "lot", decoy: "list", options: ["lot", "list", "gift"], phoneticNote: "Minimal vowel & coda contrast: 'lot' /lɑːt/ vs. 'list' /lɪst/" },
+          { lineIndex: 1, original: "need", decoy: "read", options: ["need", "read", "keep"], phoneticNote: "Initial consonant pair: /n/ vs. /r/" },
+          { lineIndex: 2, original: "presents", decoy: "presence", options: ["presents", "presence", "parents"], phoneticNote: "Homophone trap! 'presents' (gifts) vs. 'presence' (being there)" },
+          { lineIndex: 3, original: "tree", decoy: "three", options: ["tree", "three", "free"], phoneticNote: "Consonant cluster contrast: /tr/ vs. /θr/" }
+        ],
+        pedNote: "Focuses on the homophone 'presents' vs. 'presence' and natural American English contractions ('don't') paired with prepositions of place ('underneath')."
+      },
+      {
+        id: "rockin-around",
+        title: "Rockin' Around the Christmas Tree",
+        artist: "Brenda Lee",
+        year: 1958,
+        url: "https://www.youtube.com/watch?v=TFsZy9t-qDc",
+        videoId: "TFsZy9t-qDc",
+        theme: "An upbeat 1950s rockabilly invitation to dance, celebrate, and enjoy a festive party.",
+        lines: [
+          "Rockin' around the Christmas tree",
+          "At the Christmas party hop",
+          "Mistletoe hung where you can see",
+          "Every couple tries to stop"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "around", hint: "Preposition meaning 'in a circle near'" },
+          { lineIndex: 1, word: "party", hint: "Noun: a social celebration" },
+          { lineIndex: 2, word: "Mistletoe", hint: "A holiday plant people kiss underneath" },
+          { lineIndex: 3, word: "couple", hint: "Noun: two people together" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "tree", decoy: "free", options: ["tree", "free", "three"], phoneticNote: "Initial cluster contrast: /tr/ vs. /fr/" },
+          { lineIndex: 1, original: "hop", decoy: "shop", options: ["hop", "shop", "top"], phoneticNote: "1950s slang 'hop' (a dance) vs. 'shop'" },
+          { lineIndex: 2, original: "see", decoy: "sea", options: ["see", "sea", "be"], phoneticNote: "Homophone check: verb 'see' vs. noun 'sea'" },
+          { lineIndex: 3, original: "stop", decoy: "drop", options: ["stop", "drop", "shop"], phoneticNote: "Rhyme anchor with 'hop': /stɑːp/ vs. /drɑːp/" }
+        ],
+        pedNote: "Introduces 1950s American cultural vocabulary ('party hop', 'mistletoe'), dropped '-g' pronunciation ('Rockin''), and an ABAB rhyme scheme (tree/see, hop/stop)."
+      },
+      {
+        id: "jingle-bell-rock",
+        title: "Jingle Bell Rock",
+        artist: "Bobby Helms",
+        year: 1957,
+        url: "https://www.youtube.com/watch?v=ZnDmmiiFSUU",
+        videoId: "ZnDmmiiFSUU",
+        theme: "Blends classic winter imagery with lively 1950s rock-and-roll dancing in the frosty air.",
+        lines: [
+          "Jingle bell, jingle bell, jingle bell rock",
+          "Jingle bells chime in jingle bell time",
+          "Dancing and prancing in Jingle Bell Square",
+          "In the frosty air"
+        ],
+        clozeTargets: [
+          { lineIndex: 1, word: "chime", hint: "Verb: to make a clear, musical bell sound" },
+          { lineIndex: 1, word: "time", hint: "Noun: musical rhythm or tempo (rhymes with 'chime')" },
+          { lineIndex: 2, word: "Dancing", hint: "Gerund verb: moving rhythmically to music" },
+          { lineIndex: 3, word: "frosty", hint: "Adjective: very cold, covered with frost" }
+        ],
+        decoys: [
+          { lineIndex: 1, original: "chime", decoy: "climb", options: ["chime", "climb", "shine"], phoneticNote: "Internal rhyme listening: 'chime' /tʃaɪm/ vs. 'climb' /klaɪm/" },
+          { lineIndex: 1, original: "time", decoy: "rhyme", options: ["time", "rhyme", "line"], phoneticNote: "Initial consonant contrast: /t/ vs. /r/" },
+          { lineIndex: 2, original: "Square", decoy: "Fair", options: ["Square", "Fair", "Stair"], phoneticNote: "Rhyme anchor with 'air': 'Square' vs. 'Fair'" },
+          { lineIndex: 3, original: "frosty", decoy: "foggy", options: ["frosty", "foggy", "chilly"], phoneticNote: "Winter weather adjectives: 'frosty' (icy) vs. 'foggy' (misty)" }
+        ],
+        pedNote: "Highlights internal rhymes ('chime/time', 'Dancing/prancing') and vivid winter adjectives ('frosty')."
+      },
+      {
+        id: "white-christmas",
+        title: "White Christmas",
+        artist: "Bing Crosby",
+        year: 1942,
+        url: "https://www.youtube.com/watch?v=v5ryZdpEHqM",
+        videoId: "v5ryZdpEHqM",
+        theme: "A nostalgic ballad longing for snowy, peaceful childhood Christmases of the past.",
+        lines: [
+          "I'm dreaming of a white Christmas",
+          "Just like the ones I used to know",
+          "Where the treetops glisten and children listen",
+          "To hear sleigh bells in the snow"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "dreaming", hint: "Present continuous verb: imagining fondly" },
+          { lineIndex: 1, word: "used", hint: "Part of '___ to' for past habits or states" },
+          { lineIndex: 2, word: "glisten", hint: "Verb: to shine softly with snow or moisture" },
+          { lineIndex: 3, word: "sleigh", hint: "Noun: a snow carriage pulled by horses" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "white", decoy: "bright", options: ["white", "bright", "quiet"], phoneticNote: "Rhyming adjective contrast: /waɪt/ vs. /braɪt/" },
+          { lineIndex: 1, original: "know", decoy: "glow", options: ["know", "glow", "show"], phoneticNote: "Silent 'k' spelling & rhyme with 'snow'" },
+          { lineIndex: 2, original: "glisten", decoy: "glitter", options: ["glisten", "glitter", "gleam"], phoneticNote: "Silent 't' internal rhyme: 'glisten' /ˈɡlɪsən/ + 'listen' /ˈlɪsən/" },
+          { lineIndex: 3, original: "hear", decoy: "near", options: ["hear", "near", "fear"], phoneticNote: "Initial consonant contrast: /h/ vs. /n/" }
+        ],
+        pedNote: "Showcases 'used to + base verb' for nostalgia, silent letters ('know', 'glisten', 'listen', 'sleigh'), and internal rhyme."
+      },
+      {
+        id: "jingle-bells",
+        title: "Jingle Bells",
+        artist: "Frank Sinatra",
+        year: 1957,
+        url: "https://www.youtube.com/watch?v=hLf0-lro8X8",
+        videoId: "hLf0-lro8X8",
+        theme: "A joyful winter ride through the snowy countryside in a horse-drawn sleigh.",
+        lines: [
+          "Jingle bells, jingle bells, jingle all the way",
+          "Oh, what fun it is to ride in a one-horse open sleigh",
+          "Bells on bob-tail ring, making spirits bright",
+          "What fun it is to ride and sing a sleighing song tonight"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "way", hint: "Noun in the idiom 'all the ___' (continuously)" },
+          { lineIndex: 1, word: "ride", hint: "Verb: to travel in or on a vehicle" },
+          { lineIndex: 2, word: "spirits", hint: "Plural noun: people's moods or feelings" },
+          { lineIndex: 3, word: "tonight", hint: "Time adverb meaning 'this evening'" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "way", decoy: "day", options: ["way", "day", "bay"], phoneticNote: "Initial consonant contrast: /w/ vs. /d/" },
+          { lineIndex: 1, original: "ride", decoy: "slide", options: ["ride", "slide", "glide"], phoneticNote: "Rhyming action verbs: 'ride' vs. 'slide'" },
+          { lineIndex: 2, original: "bright", decoy: "light", options: ["bright", "light", "white"], phoneticNote: "Collocation 'making spirits bright' (cheering everyone up)" },
+          { lineIndex: 3, original: "sing", decoy: "ring", options: ["sing", "ring", "bring"], phoneticNote: "Minimal pair: /s/ vs. /r/" }
+        ],
+        pedNote: "Teaches the exclamation structure 'What fun it is to + verb', the idiom 'make spirits bright', and the irregular spelling of 'sleigh' (/sleɪ/)."
+      },
+      {
+        id: "most-wonderful-time",
+        title: "It's the Most Wonderful Time of the Year",
+        artist: "Andy Williams",
+        year: 1963,
+        url: "https://www.youtube.com/watch?v=AN_R4pR1hck",
+        videoId: "AN_R4pR1hck",
+        theme: "Celebrates holiday gatherings, caroling, marshmallows, and warm seasonal cheer.",
+        lines: [
+          "It's the most wonderful time of the year",
+          "With the kids jingle belling",
+          "And everyone telling you \"be of good cheer\"",
+          "It's the most wonderful time of the year"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "wonderful", hint: "Adjective (superlative): extremely delightful" },
+          { lineIndex: 1, word: "kids", hint: "Informal plural noun: children" },
+          { lineIndex: 2, word: "telling", hint: "Present participle verb: saying to someone" },
+          { lineIndex: 2, word: "cheer", hint: "Noun in the classic phrase 'be of good ___' (be happy)" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "year", decoy: "hear", options: ["year", "hear", "near"], phoneticNote: "Initial sound contrast: /j/ vs. /h/" },
+          { lineIndex: 1, original: "kids", decoy: "bells", options: ["kids", "bells", "friends"], phoneticNote: "Context listening: who is 'jingle belling'?" },
+          { lineIndex: 2, original: "telling", decoy: "yelling", options: ["telling", "yelling", "calling"], phoneticNote: "Minimal pair: /t/ vs. /j/ (rhymes with 'belling')" },
+          { lineIndex: 2, original: "cheer", decoy: "clear", options: ["cheer", "clear", "dear"], phoneticNote: "Idiom check: 'be of good cheer'" }
+        ],
+        pedNote: "Demonstrates superlative adjectives ('the most wonderful'), playful verb coinage ('jingle belling'), and the traditional holiday idiom 'be of good cheer'."
+      },
+      {
+        id: "let-it-snow",
+        title: "Let It Snow! Let It Snow! Let It Snow!",
+        artist: "Dean Martin",
+        year: 1959,
+        url: "https://www.youtube.com/watch?v=Rnil5LyK_B0",
+        videoId: "Rnil5LyK_B0",
+        theme: "Cozying up indoors by a warm fire while a fierce winter storm rages outside.",
+        lines: [
+          "Oh, the weather outside is frightful",
+          "But the fire is so delightful",
+          "And since we've no place to go",
+          "Let it snow, let it snow, let it snow"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "weather", hint: "Noun: outdoor atmospheric conditions" },
+          { lineIndex: 0, word: "frightful", hint: "Adjective: terrible or unpleasant" },
+          { lineIndex: 1, word: "delightful", hint: "Adjective: charming and very pleasant" },
+          { lineIndex: 2, word: "place", hint: "Noun: a destination or location" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "outside", decoy: "inside", options: ["outside", "inside", "outdoors"], phoneticNote: "Antonym listening check: 'outside' vs. 'inside'" },
+          { lineIndex: 0, original: "frightful", decoy: "playful", options: ["frightful", "playful", "awful"], phoneticNote: "Suffix '-ful' rhyme pair: 'frightful' / 'delightful'" },
+          { lineIndex: 1, original: "fire", decoy: "light", options: ["fire", "light", "night"], phoneticNote: "Cozy indoor imagery contrast" },
+          { lineIndex: 2, original: "place", decoy: "way", options: ["place", "way", "time"], phoneticNote: "Collocation: 'no place to go'" }
+        ],
+        pedNote: "Great for teaching contrasting '-ful' adjectives ('frightful' vs. 'delightful'), causal 'since', and the permissive 'Let it + verb' imperative."
+      },
+      {
+        id: "christmas-song",
+        title: "The Christmas Song (Merry Christmas to You)",
+        artist: "Nat King Cole",
+        year: 1961,
+        url: "https://www.youtube.com/watch?v=wKhRnZZ0cJI",
+        videoId: "wKhRnZZ0cJI",
+        theme: "Paints warm, sensory snapshots of classic American Christmas Eve traditions.",
+        lines: [
+          "Chestnuts roasting on an open fire",
+          "Jack Frost nipping at your nose",
+          "Yuletide carols being sung by a choir",
+          "And folks dressed up like Eskimos"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "roasting", hint: "Present participle verb: cooking over dry heat" },
+          { lineIndex: 1, word: "nipping", hint: "Verb: biting lightly (used for cold winter air)" },
+          { lineIndex: 2, word: "carols", hint: "Plural noun: traditional Christmas songs" },
+          { lineIndex: 2, word: "choir", hint: "Noun: an organized group of singers (/ˈkwaɪər/)" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "roasting", decoy: "toasting", options: ["roasting", "toasting", "burning"], phoneticNote: "Minimal pair: /r/ vs. /t/ ('roasting' vs. 'toasting')" },
+          { lineIndex: 1, original: "nose", decoy: "toes", options: ["nose", "toes", "clothes"], phoneticNote: "Body-part rhyme contrast: /n/ vs. /t/" },
+          { lineIndex: 2, original: "choir", decoy: "wire", options: ["choir", "wire", "shire"], phoneticNote: "Tricky English spelling! 'choir' sounds like /ˈkwaɪər/ and rhymes with 'fire'" },
+          { lineIndex: 3, original: "dressed", decoy: "wrapped", options: ["dressed", "wrapped", "bundled"], phoneticNote: "Phrasal verb: 'dressed up'" }
+        ],
+        pedNote: "Features passive progressive structure ('being sung by a choir'), personification ('Jack Frost'), and the famously irregular spelling/pronunciation of 'choir' (/ˈkwaɪər/)."
+      },
+      {
+        id: "rudolph",
+        title: "Rudolph the Red-Nosed Reindeer",
+        artist: "Burl Ives",
+        year: 1964,
+        url: "https://www.youtube.com/watch?v=UjyKUthmIqM",
+        videoId: "UjyKUthmIqM",
+        theme: "Tells the heartwarming story of an outcast reindeer whose glowing red nose saves Christmas Eve.",
+        lines: [
+          "Rudolph the Red-Nosed Reindeer",
+          "Had a very shiny nose",
+          "And if you ever saw it",
+          "You would even say it glows"
+        ],
+        clozeTargets: [
+          { lineIndex: 1, word: "shiny", hint: "Adjective: bright and reflecting light" },
+          { lineIndex: 1, word: "nose", hint: "Noun: the part of the face used for smelling" },
+          { lineIndex: 2, word: "saw", hint: "Irregular past tense of 'see'" },
+          { lineIndex: 3, word: "glows", hint: "Verb: shines steadily with warm light" }
+        ],
+        decoys: [
+          { lineIndex: 1, original: "shiny", decoy: "tiny", options: ["shiny", "tiny", "shining"], phoneticNote: "Initial sound contrast: /ʃ/ vs. /t/" },
+          { lineIndex: 1, original: "nose", decoy: "rose", options: ["nose", "rose", "bows"], phoneticNote: "Famous mondegreen! /n/ vs. /r/" },
+          { lineIndex: 2, original: "ever", decoy: "never", options: ["ever", "never", "even"], phoneticNote: "Adverb contrast in conditionals: 'if you ever' vs. 'never'" },
+          { lineIndex: 3, original: "glows", decoy: "grows", options: ["glows", "grows", "goes"], phoneticNote: "Classic /l/ vs. /r/ minimal pair: 'glows' vs. 'grows'" }
+        ],
+        pedNote: "Models the second conditional ('if you ever saw it, you would even say...') and the critical /l/ vs. /r/ pronunciation distinction ('glows' vs. 'grows')."
+      },
+      {
+        id: "frosty",
+        title: "Frosty the Snowman",
+        artist: "Gene Autry",
+        year: 1950,
+        url: "https://www.youtube.com/watch?v=6zuAxw5quX8",
+        videoId: "6zuAxw5quX8",
+        theme: "Recounts the magical adventure of a snowman who comes to life and plays with village children.",
+        lines: [
+          "Frosty the Snowman was a jolly happy soul",
+          "With a corncob pipe and a button nose",
+          "And two eyes made of coal",
+          "Frosty the Snowman is a fairy tale, they say"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "jolly", hint: "Adjective: cheerful and full of good humor" },
+          { lineIndex: 1, word: "button", hint: "Noun: a small round fastener on clothes" },
+          { lineIndex: 2, word: "coal", hint: "Noun: black rock burned for fuel (rhymes with 'soul')" },
+          { lineIndex: 3, word: "fairy", hint: "First word of '___ tale' (a magical folk story)" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "soul", decoy: "bowl", options: ["soul", "bowl", "pole"], phoneticNote: "Initial consonant contrast: /s/ vs. /b/" },
+          { lineIndex: 1, original: "pipe", decoy: "hat", options: ["pipe", "hat", "scarf"], phoneticNote: "Listening for specific descriptive details" },
+          { lineIndex: 2, original: "coal", decoy: "cold", options: ["coal", "cold", "gold"], phoneticNote: "Final consonant cluster: 'coal' /koʊl/ vs. 'cold' /koʊld/" },
+          { lineIndex: 3, original: "say", decoy: "play", options: ["say", "play", "stay"], phoneticNote: "Reporting phrase 'they say' vs. 'they play'" }
+        ],
+        pedNote: "Great for descriptive noun modifiers ('corncob pipe', 'button nose'), the material phrase 'made of coal', and the /koʊl/ vs. /koʊld/ ending sound."
+      },
+      {
+        id: "santa-claus",
+        title: "Santa Claus Is Comin' to Town",
+        artist: "Bruce Springsteen",
+        year: 1975,
+        url: "https://www.youtube.com/watch?v=76WFkKp8Tjs",
+        videoId: "76WFkKp8Tjs",
+        theme: "A playful warning for kids to be on their best behavior because Santa is checking his list.",
+        lines: [
+          "You better watch out, you better not cry",
+          "You better not pout, I'm telling you why",
+          "Santa Claus is coming to town",
+          "He's making a list and checking it twice"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "watch", hint: "Part of the phrasal verb '___ out' (be careful)" },
+          { lineIndex: 1, word: "pout", hint: "Verb: to push out your lips when annoyed or sulking" },
+          { lineIndex: 2, word: "coming", hint: "Present continuous verb: arriving soon" },
+          { lineIndex: 3, word: "twice", hint: "Frequency adverb meaning 'two times'" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "cry", decoy: "try", options: ["cry", "try", "shy"], phoneticNote: "Initial consonant cluster: /kr/ vs. /tr/" },
+          { lineIndex: 1, original: "pout", decoy: "shout", options: ["pout", "shout", "doubt"], phoneticNote: "Rhyme pair with 'out': 'pout' vs. 'shout'" },
+          { lineIndex: 2, original: "town", decoy: "down", options: ["town", "down", "around"], phoneticNote: "Initial stop contrast: voiceless /t/ vs. voiced /d/" },
+          { lineIndex: 3, original: "twice", decoy: "nice", options: ["twice", "nice", "price"], phoneticNote: "Consonant cluster /tw/ vs. /n/ ('twice' vs. 'nice')" }
+        ],
+        pedNote: "Demonstrates spoken American advice structure '(had) better + base verb', negative '(had) better not', and the phrasal verb 'watch out'."
+      },
+      {
+        id: "winter-wonderland",
+        title: "Winter Wonderland",
+        artist: "Bing Crosby",
+        year: 1962,
+        url: "https://www.youtube.com/watch?v=GP5_dJUd3BY",
+        videoId: "GP5_dJUd3BY",
+        theme: "Captures the romantic joy of strolling hand-in-hand through a glistening snowy landscape.",
+        lines: [
+          "Sleigh bells ring, are you listening?",
+          "In the lane, snow is glistening",
+          "A beautiful sight, we're happy tonight",
+          "Walking in a winter wonderland"
+        ],
+        clozeTargets: [
+          { lineIndex: 0, word: "listening", hint: "Present continuous verb: paying attention to sound" },
+          { lineIndex: 1, word: "glistening", hint: "Verb: sparkling softly in winter light" },
+          { lineIndex: 2, word: "sight", hint: "Noun: something wonderful to look at" },
+          { lineIndex: 3, word: "wonderland", hint: "Compound noun: a magical, enchanting place" }
+        ],
+        decoys: [
+          { lineIndex: 0, original: "ring", decoy: "sing", options: ["ring", "sing", "bring"], phoneticNote: "Minimal pair: /r/ vs. /s/" },
+          { lineIndex: 1, original: "lane", decoy: "rain", options: ["lane", "rain", "plain"], phoneticNote: "Classic /l/ vs. /r/ minimal pair: 'lane' vs. 'rain'" },
+          { lineIndex: 2, original: "sight", decoy: "night", options: ["sight", "night", "light"], phoneticNote: "Internal rhyme check: 'sight' vs. 'tonight'" },
+          { lineIndex: 3, original: "Walking", decoy: "Talking", options: ["Walking", "Talking", "Working"], phoneticNote: "Silent 'l' minimal pair: /wɔːkɪŋ/ vs. /tɔːkɪŋ/" }
+        ],
+        pedNote: "Practices silent 't' in 'listening/glistening', the /l/ vs. /r/ contrast ('lane' vs. 'rain'), and compound noun imagery ('wonderland')."
+      }
+    ];
+
+    /* ==========================================================================
+       2. APPLICATION STATE & PERSISTENCE
+       ========================================================================== */
+    const state = {
+      songs: [...SONGS],
+      currentSongIndex: 0,
+      currentTab: "cloze", // 'cloze' | 'scramble' | 'proofread'
+      fontScale: 1,
+      snowActive: false,
+      playerOpen: false,
+      // Mastery map: { [songId]: { cloze: bool, scramble: bool, proofread: bool } }
+      mastery: JSON.parse(localStorage.getItem("hll_mastery") || "{}"),
+
+      // Activity 1 (Cloze) state
+      clozeMode: "bank", // 'bank' | 'type'
+      clozeAnswers: [],
+      clozeActiveGap: 0,
+      clozeChecked: false,
+      clozeHintsOpen: false,
+      clozeSpotlightOpen: false,
+      clozeBankOrder: [],
+
+      // Activity 2 (Scramble) state
+      scrambleDiff: "lines", // 'lines' | 'phrases'
+      scrambleTargets: [],
+      scramblePlaced: [], // array of { id, text } or null
+      scramblePool: [],
+      scrambleStatus: [], // 'correct' | 'incorrect' | null
+
+      // Activity 3 (Proofread) state
+      proofFound: [], // array of decoy indices found
+      proofHintIndex: null
+    };
+
+    /* ==========================================================================
+       3. UTILITY HELPERS (SHUFFLE, TOKENIZE, TOAST, CONFETTI)
+       ========================================================================== */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Guarantee a shuffled array is not in the exact original order
+    function shuffleNonIdentity(arr) {
+      if (arr.length <= 1) return [...arr];
+      let res = shuffleArray(arr);
+      let tries = 0;
+      while (res.every((item, idx) => item.id === arr[idx].id) && tries < 10) {
+        res = shuffleArray(arr);
+        tries++;
+      }
+      return res;
+    }
+
+    // Tokenizes a line into words & punctuation while keeping punctuation intact
+    function tokenizeLine(line) {
+      // Splits on spaces, then separates leading/trailing punctuation from each word
+      return line.split(" ").map((chunk) => {
+        const match = chunk.match(/^([^A-Za-z0-9']*)([A-Za-z0-9'-]+)([^A-Za-z0-9']*)$/);
+        if (match) {
+          return { prefix: match[1], word: match[2], suffix: match[3] };
+        }
+        return { prefix: "", word: chunk, suffix: "" };
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("mini-toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function markMastery(songId, tab) {
+      if (!state.mastery[songId]) {
+        state.mastery[songId] = { cloze: false, scramble: false, proofread: false };
+      }
+      const alreadyDone = state.mastery[songId][tab];
+      state.mastery[songId][tab] = true;
+      localStorage.setItem("hll_mastery", JSON.stringify(state.mastery));
+      renderSongRail();
+      updateTabChecks();
+      updateMasteryCount();
+      if (!alreadyDone) {
+        launchConfetti();
+      } else {
+        launchConfetti();
+      }
+    }
+
+    function updateMasteryCount() {
+      let total = 0;
+      SONGS.forEach((s) => {
+        const m = state.mastery[s.id];
+        if (m) {
+          if (m.cloze) total++;
+          if (m.scramble) total++;
+          if (m.proofread) total++;
+        }
+      });
+      document.getElementById("mastery-count").textContent = `${total} / 36`;
+    }
+
+    function updateTabChecks() {
+      const song = state.songs[state.currentSongIndex];
+      const m = state.mastery[song.id] || {};
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const t = btn.dataset.tab;
+        btn.classList.toggle("completed", !!m[t]);
+      });
+    }
+
+    /* ==========================================================================
+       4. RENDERING: SONG RAIL & HERO
+       ========================================================================== */
+    function renderSongRail() {
+      const list = document.getElementById("song-list");
+      list.innerHTML = "";
+      state.songs.forEach((song, idx) => {
+        const m = state.mastery[song.id] || {};
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.className = `song-item ${idx === state.currentSongIndex ? "active" : ""}`;
+        btn.innerHTML = `
+          <div class="song-item-info">
+            <div class="song-item-title">${idx + 1}. ${escapeHtml(song.title)}</div>
+            <div class="song-item-meta">${escapeHtml(song.artist)} · ${song.year}</div>
+          </div>
+          <div class="mastery-dots" aria-label="Activity progress">
+            <span class="m-dot ${m.cloze ? "done" : ""}" title="Cloze Listening"></span>
+            <span class="m-dot ${m.scramble ? "done" : ""}" title="Lyric Scramble"></span>
+            <span class="m-dot ${m.proofread ? "done" : ""}" title="Spot the Misheard Lyric"></span>
+          </div>
+        `;
+        btn.addEventListener("click", () => selectSong(idx));
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    function renderHero() {
+      const song = state.songs[state.currentSongIndex];
+      const num = String(state.currentSongIndex + 1).padStart(2, "0");
+      document.getElementById("hero-kicker").textContent = `Track ${num} · ${song.artist} (${song.year})`;
+      document.getElementById("hero-title").textContent = song.title;
+      document.getElementById("hero-theme").textContent = song.theme;
+
+      const extLink = document.getElementById("audio-external-link");
+      extLink.href = song.url || `https://www.youtube.com/results?search_query=${encodeURIComponent(song.title + " " + song.artist)}`;
+
+      const googleLink = document.getElementById("google-lyrics-link");
+      googleLink.href = `https://www.google.com/search?q=${encodeURIComponent(song.title + " " + song.artist + " lyrics")}`;
+
+      // Reset inline player when switching songs
+      const playerWrap = document.getElementById("inline-player-wrap");
+      const frameBox = document.getElementById("player-frame-box");
+      const toggleBtn = document.getElementById("toggle-player-btn");
+
+      if (song.videoId) {
+        toggleBtn.style.display = "inline-flex";
+        if (state.playerOpen) {
+          frameBox.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${song.videoId}" title="${escapeHtml(song.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+          playerWrap.classList.add("open");
+          toggleBtn.setAttribute("aria-expanded", "true");
+        } else {
+          frameBox.innerHTML = "";
+          playerWrap.classList.remove("open");
+          toggleBtn.setAttribute("aria-expanded", "false");
+        }
+      } else {
+        toggleBtn.style.display = "none";
+        frameBox.innerHTML = "";
+        playerWrap.classList.remove("open");
+      }
+    }
+
+    function selectSong(idx) {
+      state.currentSongIndex = idx;
+      closePopover();
+      initClozeState();
+      initScrambleState();
+      initProofState();
+      renderSongRail();
+      renderHero();
+      updateTabChecks();
+      renderActivity();
+    }
+
+    /* ==========================================================================
+       5. ACTIVITY 1: CLOZE LISTENING
+       ========================================================================== */
+    function initClozeState() {
+      const song = state.songs[state.currentSongIndex];
+      state.clozeAnswers = song.clozeTargets.map(() => "");
+      state.clozeActiveGap = 0;
+      state.clozeChecked = false;
+      state.clozeHintsOpen = false;
+      state.clozeBankOrder = shuffleArray(song.clozeTargets.map((t, i) => ({ word: t.word, id: i })));
+    }
+
+    function renderClozeActivity(stage) {
+      const song = state.songs[state.currentSongIndex];
+
+      // Build toolbar
+      const html = `
+        <div class="activity-toolbar">
+          <div class="toolbar-left">
+            <div class="pill-switch" role="group" aria-label="Input mode">
+              <button class="${state.clozeMode === "bank" ? "active" : ""}" id="mode-bank-btn">Word Bank</button>
+              <button class="${state.clozeMode === "type" ? "active" : ""}" id="mode-type-btn">Type Answer</button>
+            </div>
+            <button class="btn-subtle" id="cloze-hint-btn" style="padding:0.38rem 0.85rem; font-size:0.8rem;">
+              ${state.clozeHintsOpen ? "Hide Hints" : "Show Hints"}
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <span class="status-badge">Fill ${song.clozeTargets.length} gaps</span>
+          </div>
+        </div>
+
+        <div class="hints-panel ${state.clozeHintsOpen ? "open" : ""}" id="cloze-hints-panel">
+          <h4>Cloze Clues</h4>
+          <ul class="hints-list">
+            ${song.clozeTargets.map((t, i) => `<li><strong>Gap ${i + 1}:</strong> ${escapeHtml(t.hint)}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="lyric-stage" id="cloze-lyrics"></div>
+
+        ${state.clozeMode === "bank" ? `
+          <div class="word-bank" id="cloze-word-bank">
+            <div class="bank-label">Word Bank — click a word to fill the highlighted gap</div>
+          </div>
+        ` : ""}
+
+        <div class="action-row">
+          <div class="action-btns">
+            <button class="btn-check" id="cloze-check-btn">Check Answers</button>
+            <button class="btn-subtle" id="cloze-reveal-btn">Reveal Answers</button>
+            <button class="btn-subtle" id="cloze-reset-btn">Reset</button>
+          </div>
+          <div class="feedback-msg" id="cloze-feedback"></div>
+        </div>
+
+        <div class="spotlight-card ${state.clozeSpotlightOpen ? "open" : ""}" id="spotlight-card">
+          <button class="spotlight-toggle" id="spotlight-toggle" aria-expanded="${state.clozeSpotlightOpen}">
+            <span>✦ Language Spotlight</span>
+            <span>${state.clozeSpotlightOpen ? "−" : "+"}</span>
+          </button>
+          <div class="spotlight-body">${escapeHtml(song.pedNote)}</div>
+        </div>
+      `;
+
+      stage.innerHTML = html;
+
+      // Render lyric lines with inline gaps
+      const lyricsEl = document.getElementById("cloze-lyrics");
+      const usedTargetIndices = new Set();
+
+      song.lines.forEach((line, lineIdx) => {
+        const p = document.createElement("p");
+        p.className = "lyric-line";
+        p.style.animationDelay = `${lineIdx * 65}ms`;
+
+        const tokens = tokenizeLine(line);
+        tokens.forEach((tok, tokIdx) => {
+          if (tokIdx > 0) p.appendChild(document.createTextNode(" "));
+          if (tok.prefix) p.appendChild(document.createTextNode(tok.prefix));
+
+          // Find matching unused cloze target on this line
+          const targetIdx = song.clozeTargets.findIndex(
+            (t, idx) =>
+              t.lineIndex === lineIdx &&
+              !usedTargetIndices.has(idx) &&
+              t.word.toLowerCase() === tok.word.toLowerCase()
+          );
+
+          if (targetIdx !== -1) {
+            usedTargetIndices.add(targetIdx);
+            const target = song.clozeTargets[targetIdx];
+            const val = state.clozeAnswers[targetIdx] || "";
+            const isCorrect = state.clozeChecked && val.trim().toLowerCase() === target.word.toLowerCase();
+            const isWrong = state.clozeChecked && !isCorrect;
+
+            if (state.clozeMode === "bank") {
+              const slot = document.createElement("button");
+              slot.type = "button";
+              slot.className = `cloze-slot ${state.clozeActiveGap === targetIdx ? "active-gap" : ""} ${isCorrect ? "correct" : ""} ${isWrong ? "incorrect" : ""}`;
+              slot.textContent = val || `(${targetIdx + 1})`;
+              slot.title = val ? "Click to clear" : `Gap ${targetIdx + 1}: ${target.hint}`;
+              slot.addEventListener("click", () => {
+                if (state.clozeAnswers[targetIdx]) {
+                  state.clozeAnswers[targetIdx] = "";
+                  state.clozeChecked = false;
+                }
+                state.clozeActiveGap = targetIdx;
+                renderClozeActivity(stage);
+              });
+              p.appendChild(slot);
+            } else {
+              const inp = document.createElement("input");
+              inp.type = "text";
+              inp.className = `cloze-input ${isCorrect ? "correct" : ""} ${isWrong ? "incorrect" : ""}`;
+              inp.value = val;
+              inp.placeholder = `(${targetIdx + 1})`;
+              inp.style.width = `${Math.max(target.word.length + 2, 7)}ch`;
+              inp.setAttribute("aria-label", `Gap ${targetIdx + 1}`);
+              inp.addEventListener("input", (e) => {
+                state.clozeAnswers[targetIdx] = e.target.value;
+                if (state.clozeChecked) {
+                  state.clozeChecked = false;
+                  inp.classList.remove("correct", "incorrect");
+                }
+              });
+              inp.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") checkCloze(stage);
+              });
+              p.appendChild(inp);
+            }
+          } else {
+            p.appendChild(document.createTextNode(tok.word));
+          }
+
+          if (tok.suffix) p.appendChild(document.createTextNode(tok.suffix));
+        });
+
+        lyricsEl.appendChild(p);
+      });
+
+      // Populate Word Bank if in bank mode
+      if (state.clozeMode === "bank") {
+        const bankEl = document.getElementById("cloze-word-bank");
+        const usedCounts = {};
+        state.clozeAnswers.forEach((a) => {
+          if (a) usedCounts[a.toLowerCase()] = (usedCounts[a.toLowerCase()] || 0) + 1;
+        });
+
+        state.clozeBankOrder.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "word-chip";
+          btn.textContent = item.word;
+          const lower = item.word.toLowerCase();
+          if (usedCounts[lower] > 0) {
+            btn.disabled = true;
+            usedCounts[lower]--;
+          }
+          btn.addEventListener("click", () => {
+            // Place in active gap or first empty gap
+            let gap = state.clozeActiveGap;
+            if (state.clozeAnswers[gap]) {
+              const nextEmpty = state.clozeAnswers.findIndex((a) => !a);
+              if (nextEmpty !== -1) gap = nextEmpty;
+            }
+            state.clozeAnswers[gap] = item.word;
+            state.clozeChecked = false;
+            const nextEmpty = state.clozeAnswers.findIndex((a) => !a);
+            if (nextEmpty !== -1) state.clozeActiveGap = nextEmpty;
+            renderClozeActivity(stage);
+          });
+          bankEl.appendChild(btn);
+        });
+      }
+
+      // Wire up controls
+      document.getElementById("mode-bank-btn").addEventListener("click", () => {
+        state.clozeMode = "bank";
+        renderClozeActivity(stage);
+      });
+      document.getElementById("mode-type-btn").addEventListener("click", () => {
+        state.clozeMode = "type";
+        renderClozeActivity(stage);
+      });
+      document.getElementById("cloze-hint-btn").addEventListener("click", () => {
+        state.clozeHintsOpen = !state.clozeHintsOpen;
+        renderClozeActivity(stage);
+      });
+      document.getElementById("cloze-check-btn").addEventListener("click", () => checkCloze(stage));
+      document.getElementById("cloze-reveal-btn").addEventListener("click", () => {
+        state.clozeAnswers = song.clozeTargets.map((t) => t.word);
+        state.clozeChecked = true;
+        renderClozeActivity(stage);
+        const fb = document.getElementById("cloze-feedback");
+        fb.textContent = "Answers revealed — listen along to reinforce!";
+        fb.className = "feedback-msg";
+      });
+      document.getElementById("cloze-reset-btn").addEventListener("click", () => {
+        initClozeState();
+        renderClozeActivity(stage);
+      });
+      document.getElementById("spotlight-toggle").addEventListener("click", () => {
+        state.clozeSpotlightOpen = !state.clozeSpotlightOpen;
+        renderClozeActivity(stage);
+      });
+    }
+
+    function checkCloze(stage) {
+      const song = state.songs[state.currentSongIndex];
+      state.clozeChecked = true;
+      let correctCount = 0;
+      song.clozeTargets.forEach((t, i) => {
+        if ((state.clozeAnswers[i] || "").trim().toLowerCase() === t.word.toLowerCase()) {
+          correctCount++;
+        }
+      });
+      renderClozeActivity(stage);
+      const fb = document.getElementById("cloze-feedback");
+      if (correctCount === song.clozeTargets.length) {
+        fb.textContent = "Perfect! 100% accurate listening.";
+        fb.className = "feedback-msg success";
+        markMastery(song.id, "cloze");
+      } else {
+        fb.textContent = `${correctCount} / ${song.clozeTargets.length} correct — try adjusting the highlighted gaps.`;
+        fb.className = "feedback-msg error";
+      }
+    }
+
+    /* ==========================================================================
+       6. ACTIVITY 2: LYRIC SCRAMBLE (4 LINES / 8 PHRASES)
+       ========================================================================== */
+    function buildScrambleItems(song, diff) {
+      if (diff === "lines") {
+        return song.lines.map((line, i) => ({ id: i, text: line }));
+      }
+      // 8 Phrases: split each line cleanly in half at natural word boundary
+      const phrases = [];
+      let id = 0;
+      song.lines.forEach((line) => {
+        const words = line.split(" ");
+        const mid = Math.ceil(words.length / 2);
+        phrases.push({ id: id++, text: words.slice(0, mid).join(" ") });
+        phrases.push({ id: id++, text: words.slice(mid).join(" ") });
+      });
+      return phrases;
+    }
+
+    function initScrambleState() {
+      const song = state.songs[state.currentSongIndex];
+      const targets = buildScrambleItems(song, state.scrambleDiff);
+      state.scrambleTargets = targets;
+      state.scramblePlaced = targets.map(() => null);
+      state.scramblePool = shuffleNonIdentity(targets);
+      state.scrambleStatus = targets.map(() => null);
+    }
+
+    function renderScrambleActivity(stage) {
+      const song = state.songs[state.currentSongIndex];
+
+      stage.innerHTML = `
+        <div class="activity-toolbar">
+          <div class="toolbar-left">
+            <div class="pill-switch" role="group" aria-label="Scramble difficulty">
+              <button class="${state.scrambleDiff === "lines" ? "active" : ""}" id="diff-lines-btn">4 Lines</button>
+              <button class="${state.scrambleDiff === "phrases" ? "active" : ""}" id="diff-phrases-btn">8 Phrases</button>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <span class="status-badge">Click tiles or use ↑ ↓ arrows to order</span>
+          </div>
+        </div>
+
+        <div class="scramble-grid">
+          <div>
+            <div class="scramble-section-label">Your Ordered Lyrics</div>
+            <div class="scramble-slots" id="scramble-slots"></div>
+          </div>
+
+          <div>
+            <div class="scramble-section-label">Shuffled Pool (${state.scramblePool.length} remaining)</div>
+            <div class="scramble-pool" id="scramble-pool"></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <div class="action-btns">
+            <button class="btn-check" id="scramble-check-btn">Check Order</button>
+            <button class="btn-subtle" id="scramble-reset-btn">Reset</button>
+          </div>
+          <div class="feedback-msg" id="scramble-feedback"></div>
+        </div>
+      `;
+
+      const slotsEl = document.getElementById("scramble-slots");
+      state.scramblePlaced.forEach((item, idx) => {
+        const status = state.scrambleStatus[idx];
+        const slot = document.createElement("div");
+        slot.className = `scramble-slot ${item ? "filled" : ""} ${status || ""}`;
+
+        if (item) {
+          slot.innerHTML = `
+            <span class="slot-num">${idx + 1}</span>
+            <span class="slot-text" title="Click to return to pool">${escapeHtml(item.text)}</span>
+            <div class="slot-controls">
+              <button class="mini-ctrl" data-act="up" title="Move up" aria-label="Move up">↑</button>
+              <button class="mini-ctrl" data-act="down" title="Move down" aria-label="Move down">↓</button>
+              <button class="mini-ctrl" data-act="remove" title="Return to pool" aria-label="Return to pool">✕</button>
+            </div>
+          `;
+          slot.querySelector(".slot-text").addEventListener("click", () => removePlaced(idx, stage));
+          slot.querySelector('[data-act="remove"]').addEventListener("click", () => removePlaced(idx, stage));
+          slot.querySelector('[data-act="up"]').addEventListener("click", () => movePlaced(idx, -1, stage));
+          slot.querySelector('[data-act="down"]').addEventListener("click", () => movePlaced(idx, 1, stage));
+        } else {
+          slot.innerHTML = `
+            <span class="slot-num">${idx + 1}</span>
+            <span class="slot-placeholder">Click a tile below to place here…</span>
+          `;
+        }
+        slotsEl.appendChild(slot);
+      });
+
+      const poolEl = document.getElementById("scramble-pool");
+      if (state.scramblePool.length === 0) {
+        poolEl.innerHTML = `<span style="font-size:0.86rem; color:var(--text-muted); font-style:italic;">All tiles placed! Click "Check Order" to verify.</span>`;
+      } else {
+        state.scramblePool.forEach((item, pIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pool-tile";
+          btn.textContent = item.text;
+          btn.addEventListener("click", () => {
+            const emptyIdx = state.scramblePlaced.findIndex((x) => x === null);
+            if (emptyIdx !== -1) {
+              state.scramblePlaced[emptyIdx] = item;
+              state.scramblePool.splice(pIdx, 1);
+              state.scrambleStatus[emptyIdx] = null;
+              renderScrambleActivity(stage);
+            }
+          });
+          poolEl.appendChild(btn);
+        });
+      }
+
+      document.getElementById("diff-lines-btn").addEventListener("click", () => {
+        if (state.scrambleDiff !== "lines") {
+          state.scrambleDiff = "lines";
+          initScrambleState();
+          renderScrambleActivity(stage);
+        }
+      });
+      document.getElementById("diff-phrases-btn").addEventListener("click", () => {
+        if (state.scrambleDiff !== "phrases") {
+          state.scrambleDiff = "phrases";
+          initScrambleState();
+          renderScrambleActivity(stage);
+        }
+      });
+      document.getElementById("scramble-reset-btn").addEventListener("click", () => {
+        initScrambleState();
+        renderScrambleActivity(stage);
+      });
+      document.getElementById("scramble-check-btn").addEventListener("click", () => {
+        let correctCount = 0;
+        state.scramblePlaced.forEach((item, idx) => {
+          if (item && item.id === state.scrambleTargets[idx].id) {
+            state.scrambleStatus[idx] = "correct";
+            correctCount++;
+          } else if (item) {
+            state.scrambleStatus[idx] = "incorrect";
+          } else {
+            state.scrambleStatus[idx] = null;
+          }
+        });
+        renderScrambleActivity(stage);
+        const fb = document.getElementById("scramble-feedback");
+        if (correctCount === state.scrambleTargets.length) {
+          fb.textContent = "Spot on! Every line is in perfect rhythm.";
+          fb.className = "feedback-msg success";
+          markMastery(song.id, "scramble");
+        } else {
+          fb.textContent = `${correctCount} / ${state.scrambleTargets.length} in the right spot — adjust the red tiles.`;
+          fb.className = "feedback-msg error";
+        }
+      });
+    }
+
+    function removePlaced(idx, stage) {
+      const item = state.scramblePlaced[idx];
+      if (!item) return;
+      state.scramblePlaced[idx] = null;
+      state.scrambleStatus[idx] = null;
+      state.scramblePool.push(item);
+      renderScrambleActivity(stage);
+    }
+
+    function movePlaced(idx, dir, stage) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.scramblePlaced.length) return;
+      [state.scramblePlaced[idx], state.scramblePlaced[target]] = [state.scramblePlaced[target], state.scramblePlaced[idx]];
+      state.scrambleStatus[idx] = null;
+      state.scrambleStatus[target] = null;
+      renderScrambleActivity(stage);
+    }
+
+    /* ==========================================================================
+       7. ACTIVITY 3: SPOT THE MISHEARD LYRIC (LISTENING PROOFREAD)
+       ========================================================================== */
+    function initProofState() {
+      state.proofFound = [];
+      state.proofHintIndex = null;
+    }
+
+    function renderProofActivity(stage) {
+      const song = state.songs[state.currentSongIndex];
+      const totalDecoys = song.decoys.length;
+      const foundCount = state.proofFound.length;
+
+      stage.innerHTML = `
+        <div class="activity-toolbar">
+          <div class="toolbar-left">
+            <span class="status-badge">Found <strong>${foundCount} / ${totalDecoys}</strong> misheard words</span>
+            <button class="btn-subtle" id="proof-hint-btn" style="padding:0.38rem 0.85rem; font-size:0.8rem;" ${foundCount === totalDecoys ? "disabled" : ""}>
+              Show Hint
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn-subtle" id="proof-reset-btn" style="padding:0.38rem 0.85rem; font-size:0.8rem;">Reset</button>
+          </div>
+        </div>
+
+        <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1.15rem;">
+          Listen carefully to the song. Four words below have been swapped with look-alike or sound-alike decoys. Click any word you think is wrong!
+        </p>
+
+        <div class="lyric-stage" id="proof-lyrics"></div>
+
+        <div class="clues-tray" id="clues-tray"></div>
+      `;
+
+      const lyricsEl = document.getElementById("proof-lyrics");
+      const usedDecoys = new Set();
+
+      song.lines.forEach((line, lineIdx) => {
+        const p = document.createElement("p");
+        p.className = "lyric-line";
+        p.style.animationDelay = `${lineIdx * 65}ms`;
+
+        const tokens = tokenizeLine(line);
+        tokens.forEach((tok, tokIdx) => {
+          if (tokIdx > 0) p.appendChild(document.createTextNode(" "));
+          if (tok.prefix) p.appendChild(document.createTextNode(tok.prefix));
+
+          const decoyIdx = song.decoys.findIndex(
+            (d, idx) =>
+              d.lineIndex === lineIdx &&
+              !usedDecoys.has(idx) &&
+              d.original.toLowerCase() === tok.word.toLowerCase()
+          );
+
+          const span = document.createElement("span");
+          span.className = "proof-word";
+
+          if (decoyIdx !== -1) {
+            usedDecoys.add(decoyIdx);
+            const decoyObj = song.decoys[decoyIdx];
+            const isFound = state.proofFound.includes(decoyIdx);
+
+            if (isFound) {
+              span.textContent = decoyObj.original;
+              span.classList.add("fixed");
+            } else {
+              span.textContent = decoyObj.decoy;
+              if (state.proofHintIndex === decoyIdx) {
+                span.classList.add("hint-pulse");
+              }
+              span.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openChoicePopover(e.currentTarget, decoyObj, decoyIdx, stage);
+              });
+            }
+          } else {
+            span.textContent = tok.word;
+            span.addEventListener("click", () => {
+              closePopover();
+              span.classList.remove("authentic-wiggle");
+              void span.offsetWidth;
+              span.classList.add("authentic-wiggle");
+              showToast("That word matches the song!");
+            });
+          }
+
+          p.appendChild(span);
+          if (tok.suffix) p.appendChild(document.createTextNode(tok.suffix));
+        });
+
+        lyricsEl.appendChild(p);
+      });
+
+      // Render discovered phonetic clues
+      const tray = document.getElementById("clues-tray");
+      if (state.proofFound.length > 0) {
+        const heading = document.createElement("div");
+        heading.className = "scramble-section-label";
+        heading.textContent = "Discovered Phonetic Clues";
+        tray.appendChild(heading);
+
+        state.proofFound.forEach((dIdx) => {
+          const d = song.decoys[dIdx];
+          const div = document.createElement("div");
+          div.className = "clue-item";
+          div.innerHTML = `<strong>${escapeHtml(d.decoy)} → ${escapeHtml(d.original)}:</strong> ${escapeHtml(d.phoneticNote)}`;
+          tray.appendChild(div);
+        });
+      }
+
+      document.getElementById("proof-hint-btn").addEventListener("click", () => {
+        const unfound = song.decoys.map((_, i) => i).filter((i) => !state.proofFound.includes(i));
+        if (unfound.length > 0) {
+          state.proofHintIndex = unfound[0];
+          renderProofActivity(stage);
+        }
+      });
+
+      document.getElementById("proof-reset-btn").addEventListener("click", () => {
+        closePopover();
+        initProofState();
+        renderProofActivity(stage);
+      });
+    }
+
+    function openChoicePopover(anchorEl, decoyObj, decoyIdx, stage) {
+      const pop = document.getElementById("choice-popover");
+      const rect = anchorEl.getBoundingClientRect();
+      const shuffled = shuffleArray(decoyObj.options);
+
+      pop.innerHTML = `<div class="popover-label">Pick the real lyric</div>`;
+      shuffled.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "popover-opt";
+        btn.textContent = opt;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (opt.toLowerCase() === decoyObj.original.toLowerCase()) {
+            closePopover();
+            if (!state.proofFound.includes(decoyIdx)) {
+              state.proofFound.push(decoyIdx);
+            }
+            if (state.proofHintIndex === decoyIdx) state.proofHintIndex = null;
+            renderProofActivity(stage);
+
+            const song = state.songs[state.currentSongIndex];
+            if (state.proofFound.length === song.decoys.length) {
+              showToast("All misheard lyrics fixed! 100%");
+              markMastery(song.id, "proofread");
+            }
+          } else {
+            btn.classList.remove("wrong-opt");
+            void btn.offsetWidth;
+            btn.classList.add("wrong-opt");
+          }
+        });
+        pop.appendChild(btn);
+      });
+
+      pop.classList.add("open");
+      const popRect = pop.getBoundingClientRect();
+      let left = rect.left;
+      let top = rect.bottom + 8;
+      if (left + popRect.width > window.innerWidth - 12) {
+        left = window.innerWidth - popRect.width - 12;
+      }
+      if (top + popRect.height > window.innerHeight - 12) {
+        top = rect.top - popRect.height - 8;
+      }
+      pop.style.left = `${Math.max(12, left)}px`;
+      pop.style.top = `${Math.max(12, top)}px`;
+    }
+
+    function closePopover() {
+      document.getElementById("choice-popover").classList.remove("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("choice-popover");
+      if (pop.classList.contains("open") && !pop.contains(e.target)) {
+        closePopover();
+      }
+    });
+
+    /* ==========================================================================
+       8. MASTER RENDER DISPATCHER
+       ========================================================================== */
+    function renderActivity() {
+      const stage = document.getElementById("activity-stage");
+      // Retrigger subtle entrance animation
+      stage.style.animation = "none";
+      void stage.offsetWidth;
+      stage.style.animation = "";
+
+      if (state.currentTab === "cloze") renderClozeActivity(stage);
+      else if (state.currentTab === "scramble") renderScrambleActivity(stage);
+      else renderProofActivity(stage);
+    }
+
+    /* ==========================================================================
+       9. CUSTOM LYRICS STUDIO (AUTO-GENERATOR)
+       ========================================================================== */
+    const STOPWORDS = new Set([
+      "about", "above", "after", "again", "could", "every", "first", "found", "great",
+      "house", "large", "never", "other", "place", "right", "small", "sound", "still",
+      "their", "there", "these", "thing", "think", "three", "under", "water", "where",
+      "which", "while", "world", "would", "write", "yours", "should", "through"
+    ]);
+
+    function extractYouTubeId(url) {
+      if (!url) return "";
+      const m = url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : "";
+    }
+
+    function buildCustomSong(title, artist, url, rawLyrics) {
+      const lines = rawLyrics
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0)
+        .slice(0, 8);
+
+      // Select up to 4 meaningful content words (>4 chars)
+      const candidates = [];
+      lines.forEach((line, lineIndex) => {
+        tokenizeLine(line).forEach((tok) => {
+          const clean = tok.word.replace(/[^A-Za-z]/g, "");
+          if (clean.length > 4 && !STOPWORDS.has(clean.toLowerCase())) {
+            candidates.push({ lineIndex, word: tok.word });
+          }
+        });
+      });
+
+      const chosen = [];
+      const seenWords = new Set();
+      for (const c of candidates) {
+        if (chosen.length >= 4) break;
+        if (!seenWords.has(c.word.toLowerCase())) {
+          seenWords.add(c.word.toLowerCase());
+          chosen.push(c);
+        }
+      }
+
+      // Fallback if very short words
+      if (chosen.length === 0 && lines.length > 0) {
+        const firstWord = tokenizeLine(lines[0])[0]?.word || "song";
+        chosen.push({ lineIndex: 0, word: firstWord });
+      }
+
+      const clozeTargets = chosen.map((c) => ({
+        lineIndex: c.lineIndex,
+        word: c.word,
+        hint: `Starts with '${c.word[0].toUpperCase()}' (${c.word.length} letters)`
+      }));
+
+      const fallbackDecoys = ["bright", "night", "light", "sound", "round", "ground", "snow", "glow"];
+      const decoys = chosen.map((c, i) => {
+        const decoyWord = fallbackDecoys[i % fallbackDecoys.length];
+        const altWord = fallbackDecoys[(i + 3) % fallbackDecoys.length];
+        return {
+          lineIndex: c.lineIndex,
+          original: c.word,
+          decoy: decoyWord,
+          options: [c.word, decoyWord, altWord],
+          phoneticNote: `Listening check: authentic lyric '${c.word}' vs. swapped word '${decoyWord}'.`
+        };
+      });
+
+      return {
+        id: "custom-" + Date.now(),
+        title,
+        artist: artist || "Custom Track",
+        year: new Date().getFullYear(),
+        url: url || "",
+        videoId: extractYouTubeId(url),
+        theme: "Custom teacher-created listening activity.",
+        lines,
+        clozeTargets,
+        decoys,
+        pedNote: "Auto-generated from custom lyrics. Focus on listening for stressed content words and line rhythm."
+      };
+    }
+
+    /* ==========================================================================
+       10. AMBIENT SNOW & CELEBRATORY CONFETTI CANVASES
+       ========================================================================== */
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let snowflakes = [];
+    let snowAnimId = null;
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initSnowflakes() {
+      snowflakes = Array.from({ length: 42 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.2 + 0.8,
+        speed: Math.random() * 0.55 + 0.25,
+        drift: Math.random() * 0.4 - 0.2
+      }));
+    }
+
+    function drawSnow() {
+      if (!state.snowActive) return;
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      const isDark = document.documentElement.classList.contains("dark");
+      snowCtx.fillStyle = isDark ? "rgba(255, 255, 255, 0.22)" : "rgba(31, 111, 84, 0.16)";
+      snowflakes.forEach((f) => {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fill();
+        f.y += f.speed;
+        f.x += f.drift;
+        if (f.y > snowCanvas.height) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+      });
+      snowAnimId = requestAnimationFrame(drawSnow);
+    }
+
+    // Celebratory Confetti Burst
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+
+    function launchConfetti() {
+      const colors = ["#1f6f54", "#4ade80", "#f59e0b", "#b91c1c", "#fbbf24"];
+      confettiParticles = Array.from({ length: 55 }, () => ({
+        x: window.innerWidth / 2,
+        y: window.innerHeight * 0.45,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 0.75) * 12,
+        size: Math.random() * 6 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1
+      }));
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter((p) => p.life > 0.02);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.life -= 0.018;
+        confettiCtx.globalAlpha = p.life;
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+      });
+      confettiCtx.globalAlpha = 1;
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ==========================================================================
+       11. INITIALIZATION & EVENT LISTENERS
+       ========================================================================== */
+    function initTheme() {
+      const saved = localStorage.getItem("hll_theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = saved ? saved === "dark" : prefersDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      document.getElementById("theme-toggle").setAttribute("aria-pressed", String(isDark));
+    }
+
+    window.addEventListener("load", () => {
+      initTheme();
+      resizeCanvases();
+      initSnowflakes();
+      window.addEventListener("resize", resizeCanvases);
+
+      // Header controls
+      document.getElementById("theme-toggle").addEventListener("click", (e) => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("hll_theme", isDark ? "dark" : "light");
+        e.currentTarget.setAttribute("aria-pressed", String(isDark));
+      });
+
+      document.getElementById("snow-toggle").addEventListener("click", (e) => {
+        state.snowActive = !state.snowActive;
+        snowCanvas.classList.toggle("active", state.snowActive);
+        e.currentTarget.classList.toggle("active", state.snowActive);
+        e.currentTarget.setAttribute("aria-pressed", String(state.snowActive));
+        if (state.snowActive) {
+          drawSnow();
+        } else {
+          cancelAnimationFrame(snowAnimId);
+          snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        }
+      });
+
+      document.getElementById("font-inc").addEventListener("click", () => {
+        state.fontScale = Math.min(1.45, +(state.fontScale + 0.1).toFixed(2));
+        document.documentElement.style.setProperty("--lyric-scale", state.fontScale);
+      });
+
+      document.getElementById("font-dec").addEventListener("click", () => {
+        state.fontScale = Math.max(0.8, +(state.fontScale - 0.1).toFixed(2));
+        document.documentElement.style.setProperty("--lyric-scale", state.fontScale);
+      });
+
+      // Inline YouTube player toggle
+      document.getElementById("toggle-player-btn").addEventListener("click", () => {
+        state.playerOpen = !state.playerOpen;
+        renderHero();
+      });
+
+      // Activity Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closePopover();
+          state.currentTab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-selected", String(b === btn));
+          });
+          renderActivity();
+        });
+      });
+
+      // Custom Lyrics Studio Modal
+      const modal = document.getElementById("studio-modal");
+      document.getElementById("open-studio-btn").addEventListener("click", () => modal.classList.add("open"));
+      document.getElementById("close-studio-btn").addEventListener("click", () => modal.classList.remove("open"));
+      document.getElementById("cancel-studio-btn").addEventListener("click", () => modal.classList.remove("open"));
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+
+      document.getElementById("studio-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("custom-title").value.trim();
+        const artist = document.getElementById("custom-artist").value.trim();
+        const url = document.getElementById("custom-url").value.trim();
+        const lyrics = document.getElementById("custom-lyrics").value.trim();
+        if (!title || !lyrics) return;
+
+        const customSong = buildCustomSong(title, artist, url, lyrics);
+        state.songs.unshift(customSong);
+        modal.classList.remove("open");
+        e.target.reset();
+        selectSong(0);
+        showToast(`Created 3 labs for "${title}"!`);
+      });
+
+      // Initial render
+      updateMasteryCount();
+      selectSong(0);
+    });
+  </script>
+</body>
+</html>
