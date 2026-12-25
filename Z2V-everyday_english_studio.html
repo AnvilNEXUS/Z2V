@@ -1,0 +1,3520 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-scale="large">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Everyday English Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & WARM PARCHMENT THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+      --scale: 1.05;
+
+      /* Light Mode (Default) — Warm Sunlit Parchment */
+      --bg-app: #f3e2be;
+      --bg-app-gradient: radial-gradient(circle at 18% 12%, rgba(250, 242, 223, 0.78) 0%, rgba(245, 223, 176, 0.45) 45%, rgba(227, 194, 134, 0.35) 100%);
+      --bg-surface: #fcf6e8;
+      --bg-surface-2: #efe0be;
+      --bg-elevated: #fffaf0;
+      --border-subtle: #dec697;
+      --border-strong: #c8aa74;
+
+      --text-primary: #2b1d12;
+      --text-secondary: #5a432e;
+      --text-muted: #7e6449;
+
+      --accent: #9c4221;
+      --accent-hover: #7e3318;
+      --accent-soft: rgba(156, 66, 33, 0.12);
+      --accent-border: rgba(156, 66, 33, 0.38);
+
+      --teal: #2b6b5e;
+      --teal-soft: rgba(43, 107, 94, 0.12);
+
+      --success: #246c49;
+      --success-soft: rgba(36, 108, 73, 0.12);
+      --success-border: rgba(36, 108, 73, 0.4);
+
+      --error: #b83227;
+      --error-soft: rgba(184, 50, 39, 0.11);
+      --error-border: rgba(184, 50, 39, 0.4);
+
+      --warning: #b4690e;
+      --warning-soft: rgba(180, 105, 14, 0.13);
+      --warning-border: rgba(180, 105, 14, 0.38);
+
+      --shadow-sm: 0 1px 3px rgba(43, 29, 18, 0.08);
+      --shadow-md: 0 6px 20px rgba(43, 29, 18, 0.11);
+      --shadow-lg: 0 18px 42px rgba(43, 29, 18, 0.18);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+      --transition: 170ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Dark Mode — Warm Walnut / Aged Parchment Night */
+    [data-theme="dark"] {
+      --bg-app: #1c1510;
+      --bg-app-gradient: radial-gradient(circle at 20% 10%, rgba(56, 42, 31, 0.55) 0%, rgba(28, 21, 16, 0.92) 60%, #16100c 100%);
+      --bg-surface: #281f18;
+      --bg-surface-2: #211913;
+      --bg-elevated: #33271e;
+      --border-subtle: #443528;
+      --border-strong: #5d4938;
+
+      --text-primary: #f7ebd2;
+      --text-secondary: #d7c39f;
+      --text-muted: #a6906f;
+
+      --accent: #e07a47;
+      --accent-hover: #ec8e5e;
+      --accent-soft: rgba(224, 122, 71, 0.16);
+      --accent-border: rgba(224, 122, 71, 0.45);
+
+      --teal: #54b29d;
+      --teal-soft: rgba(84, 178, 157, 0.15);
+
+      --success: #4ec48b;
+      --success-soft: rgba(78, 196, 139, 0.15);
+      --success-border: rgba(78, 196, 139, 0.45);
+
+      --error: #f06d62;
+      --error-soft: rgba(240, 109, 98, 0.15);
+      --error-border: rgba(240, 109, 98, 0.45);
+
+      --warning: #eab349;
+      --warning-soft: rgba(234, 179, 73, 0.16);
+      --warning-border: rgba(234, 179, 73, 0.42);
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    [data-scale="normal"] { --scale: 0.92; }
+    [data-scale="large"]  { --scale: 1.05; }
+    [data-scale="xl"]     { --scale: 1.22; }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      background-image: var(--bg-app-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       TOP HEADER BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.65rem 1.4rem;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      color: #fffaf0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .type-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .type-tab {
+      padding: 0.48rem 1.05rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .type-tab:hover { color: var(--text-primary); }
+
+    .type-tab.active {
+      background: var(--accent);
+      color: #fffaf0;
+      box-shadow: 0 2px 8px rgba(156, 66, 33, 0.28);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .scale-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.18rem;
+      gap: 0.15rem;
+    }
+
+    .scale-btn {
+      padding: 0.32rem 0.55rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .scale-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       QUESTION SET NAVIGATOR SUB-HEADER
+       ========================================================================== */
+    .nav-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.55rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      transition: all var(--transition);
+    }
+
+    .nav-bar.hidden-focus { display: none; }
+
+    .filter-groups {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 0.2rem;
+    }
+
+    .filter-pill {
+      padding: 0.3rem 0.72rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 700;
+    }
+
+    .set-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex: 1 1 320px;
+      justify-content: flex-end;
+      min-width: 260px;
+    }
+
+    .set-select {
+      flex: 1;
+      max-width: 420px;
+      min-width: 180px;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .set-select:focus { border-color: var(--accent); }
+
+    .set-counter {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       SHARED BUTTONS
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.52rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fffaf0;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: transparent;
+    }
+
+    .btn-danger-outline {
+      color: var(--error);
+      border-color: var(--error-border);
+      background: transparent;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) { background: var(--error-soft); }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-icon.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .btn-icon svg { width: 18px; height: 18px; }
+
+    /* ==========================================================================
+       MAIN PRESENTATION STAGE
+       ========================================================================== */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 1.25rem 1.4rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .activity-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 0.95rem 1.25rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .activity-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 240px;
+    }
+
+    .activity-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .activity-title {
+      font-family: var(--font-display);
+      font-size: calc(1.32rem * var(--scale));
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.62rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .instruction-text {
+      font-size: calc(0.98rem * var(--scale));
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .activity-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-pill);
+      font-size: calc(0.9rem * var(--scale));
+      font-weight: 700;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .score-pill.perfect {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .empty-state {
+      margin: 3rem auto;
+      max-width: 520px;
+      text-align: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       TYPE 1: WORD CLOUD SORT
+       ========================================================================== */
+    .t1-workspace {
+      display: flex;
+      gap: 1.2rem;
+      flex: 1;
+      min-height: 520px;
+    }
+
+    .t1-workspace.layout-right { flex-direction: row; align-items: stretch; }
+    .t1-workspace.layout-bottom { flex-direction: column; }
+
+    .t1-categories {
+      display: grid;
+      gap: 1rem;
+      flex: 1;
+    }
+
+    .t1-workspace.layout-right .t1-categories { flex: 1 1 65%; }
+
+    .t1-categories.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t1-categories.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .t1-categories.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t1-categories.cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .t1-workspace.layout-bottom .t1-categories.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .t1-workspace.layout-bottom .t1-categories.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+    .category-box {
+      background: var(--bg-surface);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      min-height: 195px;
+      transition: border-color var(--transition), background-color var(--transition), transform var(--transition);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .category-box:hover { border-color: var(--accent-border); }
+
+    .category-box.drag-over {
+      border-color: var(--accent);
+      border-style: solid;
+      background: var(--accent-soft);
+      transform: scale(1.01);
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .category-title {
+      font-family: var(--font-display);
+      font-size: calc(1.15rem * var(--scale));
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .category-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      color: var(--text-muted);
+    }
+
+    .category-hint {
+      font-size: calc(0.84rem * var(--scale));
+      color: var(--text-muted);
+      margin: -0.3rem 0 0;
+    }
+
+    .category-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 0.55rem;
+      flex: 1;
+    }
+
+    .t1-cloud-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.05rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .t1-workspace.layout-right .t1-cloud-panel {
+      flex: 0 0 34%;
+      min-width: 295px;
+      max-width: 460px;
+    }
+
+    .t1-workspace.layout-bottom .t1-cloud-panel {
+      width: 100%;
+      min-height: 170px;
+    }
+
+    .cloud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .cloud-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .cloud-stage {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 0.85rem 0.95rem;
+      padding: 0.85rem 0.6rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      min-height: 120px;
+      border: 2px solid transparent;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .cloud-stage.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.58rem 1.1rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: calc(1.04rem * var(--scale));
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .word-chip:active { cursor: grabbing; }
+
+    .word-chip.in-cloud.animated {
+      animation: cloudFloat var(--float-dur, 5s) ease-in-out var(--float-delay, 0s) infinite alternate;
+      will-change: transform;
+    }
+
+    .word-chip.in-cloud:hover,
+    .word-chip.in-cloud:focus-visible,
+    .word-chip.selected,
+    .word-chip.dragging {
+      animation-play-state: paused;
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(156, 66, 33, 0.2);
+      z-index: 5;
+    }
+
+    .word-chip.selected {
+      background: var(--accent);
+      color: #fffaf0;
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+
+    .word-chip.dragging { opacity: 0.45; }
+
+    .word-chip.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+      animation: none;
+    }
+
+    .word-chip.incorrect {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+      animation: none;
+    }
+
+    @keyframes cloudFloat {
+      0%   { transform: translate3d(0px, 0px, 0) rotate(var(--rot-a, -1deg)); }
+      50%  { transform: translate3d(var(--dx, 5px), var(--dy, -7px), 0) rotate(var(--rot-b, 1.2deg)); }
+      100% { transform: translate3d(calc(var(--dx, 5px) * -0.7), calc(var(--dy, -7px) * -0.6), 0) rotate(var(--rot-a, -1deg)); }
+    }
+
+    .feedback-banner {
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feedback-banner.success {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+    }
+
+    .feedback-banner p {
+      margin: 0;
+      font-size: calc(0.98rem * var(--scale));
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       TYPE 2: COLLOCATION SNAP
+       ========================================================================== */
+    .t2-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      flex: 1;
+    }
+
+    .t2-board {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .t2-column {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .t2-col-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0 0 0.2rem;
+    }
+
+    .t2-card {
+      padding: 0.95rem 1.2rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 2px solid var(--border-subtle);
+      font-size: calc(1.16rem * var(--scale));
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: left;
+      cursor: grab;
+      user-select: none;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .t2-card:hover {
+      border-color: var(--accent-border);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .t2-card.selected {
+      background: var(--accent);
+      color: #fffaf0;
+      border-color: var(--accent);
+      transform: scale(1.02);
+    }
+
+    .t2-card.hint-glow {
+      border-color: var(--warning);
+      background: var(--warning-soft);
+      box-shadow: 0 0 0 3px var(--warning-soft);
+    }
+
+    .t2-card.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.02);
+    }
+
+    .t2-card.shake {
+      animation: shake 380ms ease;
+      border-color: var(--error);
+      background: var(--error-soft);
+      color: var(--error);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .t2-context-strip {
+      background: var(--success-soft);
+      border: 1.5px solid var(--success-border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      animation: fadeSlideUp 220ms ease;
+    }
+
+    .t2-context-phrase {
+      font-family: var(--font-display);
+      font-size: calc(1.2rem * var(--scale));
+      font-weight: 800;
+      color: var(--success);
+    }
+
+    .t2-context-sentence {
+      font-size: calc(1.08rem * var(--scale));
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .t2-matched-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .t2-matched-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--success-border);
+      border-left: 5px solid var(--success);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .t2-matched-item .pair {
+      font-family: var(--font-display);
+      font-size: calc(1.1rem * var(--scale));
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .t2-matched-item .example {
+      font-size: calc(0.95rem * var(--scale));
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       TYPE 3: CONTEXT CLOZE
+       ========================================================================== */
+    .t3-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      flex: 1;
+      max-width: 1020px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .t3-progress {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .t3-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+
+    .t3-dot.active {
+      width: 34px;
+      border-radius: var(--radius-pill);
+      background: var(--accent);
+    }
+
+    .t3-dot.done-ok { background: var(--success); }
+    .t3-dot.done-err { background: var(--error); }
+
+    .t3-stage-card {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.1rem 2rem;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+
+    .t3-prompt-lines {
+      font-family: var(--font-display);
+      font-size: calc(1.56rem * var(--scale));
+      line-height: 1.65;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .t3-prompt-line { margin: 0.3rem 0; }
+
+    .t3-speaker {
+      display: inline-block;
+      font-size: 0.72em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-right: 0.45rem;
+    }
+
+    .t3-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 165px;
+      padding: 0.12rem 0.85rem;
+      margin: 0 0.22rem;
+      border-radius: var(--radius-sm);
+      border: 2.5px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .t3-blank.filled {
+      border-style: solid;
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+    }
+
+    .t3-blank.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .t3-blank.incorrect {
+      background: var(--error-soft);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    .t3-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    .t3-option {
+      padding: 0.78rem 1.35rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      border: 2px solid var(--border-strong);
+      font-size: calc(1.1rem * var(--scale));
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      transition: all var(--transition);
+    }
+
+    .t3-option:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .t3-option.selected {
+      background: var(--accent);
+      color: #fffaf0;
+      border-color: var(--accent);
+    }
+
+    .t3-tip-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .t3-tip-box {
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: var(--warning-soft);
+      border: 1.5px solid var(--warning-border);
+      color: var(--text-primary);
+      font-size: calc(0.98rem * var(--scale));
+      line-height: 1.5;
+      animation: fadeSlideUp 200ms ease;
+    }
+
+    .t3-tip-box strong { color: var(--warning); }
+
+    .t3-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 1rem;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       COACH CONFIG SLIDE-OVER SIDEBAR
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 21, 16, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+    }
+
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .coach-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(490px, 95vw);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .coach-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 1.1rem 1.3rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .drawer-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.15rem 1.3rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.3rem;
+      background: var(--bg-surface-2);
+      padding: 0.28rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .drawer-tab {
+      padding: 0.5rem 0.35rem;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .drawer-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 0.58rem 0.78rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+
+    .textarea {
+      resize: vertical;
+      min-height: 165px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+    }
+
+    .seg-control {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 70px;
+      padding: 0.48rem 0.6rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fffaf0;
+      border-color: var(--accent);
+    }
+
+    .config-card {
+      padding: 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .dropzone-upload {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      background: var(--bg-surface);
+    }
+
+    .dropzone-upload:hover, .dropzone-upload.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .set-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .set-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .set-list-item.current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .set-list-meta { min-width: 0; flex: 1; }
+
+    .set-list-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .set-list-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 0.7rem 1.2rem;
+      border-radius: var(--radius-pill);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      animation: fadeSlideUp 200ms ease;
+    }
+
+    .toast.success { background: var(--success); color: #fffaf0; }
+    .toast.error   { background: var(--error); color: #fffaf0; }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .topbar { flex-wrap: wrap; }
+      .type-tabs { order: 3; width: 100%; justify-content: center; }
+      .t1-workspace.layout-right { flex-direction: column; }
+      .t1-workspace.layout-right .t1-cloud-panel { max-width: none; min-width: 0; flex: none; }
+      .t1-categories.cols-3,
+      .t1-categories.cols-4,
+      .t1-categories.cols-5,
+      .t1-workspace.layout-bottom .t1-categories.cols-4,
+      .t1-workspace.layout-bottom .t1-categories.cols-5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .t2-board { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar, .nav-bar { padding: 0.6rem 0.9rem; }
+      .stage { padding: 0.9rem; }
+      .scale-stepper { display: none; }
+      .t1-categories.cols-2,
+      .t1-categories.cols-3,
+      .t1-categories.cols-4,
+      .t1-categories.cols-5,
+      .t1-workspace.layout-bottom .t1-categories.cols-4,
+      .t1-workspace.layout-bottom .t1-categories.cols-5 {
+        grid-template-columns: 1fr;
+      }
+      .t3-stage-card { padding: 1.35rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">EN</span>
+        <h1 class="brand-name">Everyday English Studio</h1>
+      </div>
+
+      <nav class="type-tabs" aria-label="Activity Types">
+        <button class="type-tab active" data-type="word-cloud-sort">Word Cloud Sort</button>
+        <button class="type-tab" data-type="collocation-snap">Collocation Snap</button>
+        <button class="type-tab" data-type="context-cloze">Context Cloze</button>
+      </nav>
+
+      <div class="topbar-controls">
+        <div class="scale-stepper" aria-label="Font Size">
+          <button class="scale-btn" data-scale="normal" title="Normal Font">A</button>
+          <button class="scale-btn" data-scale="large" title="Large Font">A+</button>
+          <button class="scale-btn" data-scale="xl" title="XL Projector Font">XL</button>
+        </div>
+
+        <button class="btn-icon" id="focusModeBtn" title="Toggle Focus Mode (Hide Filter Bar)" aria-label="Toggle Focus Mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+
+        <button class="btn-icon" id="themeToggleBtn" title="Toggle Light / Dark Mode" aria-label="Toggle Light or Dark Mode">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button class="btn-icon" id="openCoachBtn" title="Coach Config" aria-label="Open Coach Config">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- QUESTION SET NAVIGATOR SUB-HEADER -->
+    <section class="nav-bar" id="navBar" aria-label="Question Set Navigator">
+      <div class="filter-groups">
+        <div class="filter-group" id="topicPills"></div>
+        <div class="filter-group" id="levelPills"></div>
+      </div>
+
+      <div class="set-switcher">
+        <button class="btn-icon" id="prevSetBtn" title="Previous Set (Left Arrow)" aria-label="Previous Set">←</button>
+        <select class="set-select" id="setSelect" aria-label="Select Question Set"></select>
+        <button class="btn-icon" id="nextSetBtn" title="Next Set (Right Arrow)" aria-label="Next Set">→</button>
+        <span class="set-counter" id="setCounter">1 / 8</span>
+      </div>
+    </section>
+
+    <!-- MAIN PRESENTATION STAGE -->
+    <main class="stage" id="mainStage"></main>
+  </div>
+
+  <!-- COACH CONFIG SLIDE-OVER SIDEBAR -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="coach-drawer" id="coachDrawer" aria-label="Coach Config Sidebar">
+    <div class="drawer-header">
+      <h2 class="drawer-title">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        Coach Config
+      </h2>
+      <button class="btn-icon" id="closeCoachBtn" aria-label="Close Coach Config" style="width:34px; height:34px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ==========================================================================
+       BUILT-IN QUESTION BANK (20 COMPLETE A1-A2 SETS)
+       ========================================================================== */
+    const BUILTIN_SETS = [
+      // ===================== TYPE 1: WORD CLOUD SORT (8 SETS) =====================
+      {
+        id: "wc-a1-home-yard",
+        type: "word-cloud-sort",
+        topic: "Home & Yard",
+        level: "A1",
+        title: "Around the House & Yard",
+        instruction: "Drag or click each household item into the area where it belongs.",
+        explanation: "Organizing everyday home and yard vocabulary by room makes it easy to describe what you need.",
+        categories: [
+          { id: "yard", label: "Front & Backyard", hint: "Outdoor spaces" },
+          { id: "kitchen", label: "Kitchen", hint: "Cooking & food" },
+          { id: "garage", label: "Garage & Tools", hint: "Fixing & storage" },
+          { id: "living", label: "Living Room", hint: "Relaxing" }
+        ],
+        items: [
+          { id: "i1", text: "lawn mower", categoryId: "yard" },
+          { id: "i2", text: "garden hose", categoryId: "yard" },
+          { id: "i3", text: "patio chairs", categoryId: "yard" },
+          { id: "i4", text: "blender", categoryId: "kitchen" },
+          { id: "i5", text: "dish soap", categoryId: "kitchen" },
+          { id: "i6", text: "cutting board", categoryId: "kitchen" },
+          { id: "i7", text: "screwdriver", categoryId: "garage" },
+          { id: "i8", text: "extension cord", categoryId: "garage" },
+          { id: "i9", text: "sofa", categoryId: "living" },
+          { id: "i10", text: "remote control", categoryId: "living" }
+        ]
+      },
+      {
+        id: "wc-a1-warehouse-shop",
+        type: "word-cloud-sort",
+        topic: "Shopping",
+        level: "A1",
+        title: "Warehouse Club Shopping",
+        instruction: "Sort each item into the right section of a warehouse club store.",
+        explanation: "Knowing store sections helps you ask staff for directions and find bulk items faster.",
+        categories: [
+          { id: "fresh", label: "Fresh Food", hint: "Produce & meat" },
+          { id: "pantry", label: "Pantry & Bulk", hint: "Dry goods" },
+          { id: "household", label: "Household", hint: "Home supplies" },
+          { id: "checkout", label: "Checkout & Front", hint: "Entering & paying" }
+        ],
+        items: [
+          { id: "i1", text: "rotisserie chicken", categoryId: "fresh" },
+          { id: "i2", text: "fresh strawberries", categoryId: "fresh" },
+          { id: "i3", text: "bag of jasmine rice", categoryId: "pantry" },
+          { id: "i4", text: "olive oil", categoryId: "pantry" },
+          { id: "i5", text: "paper towels", categoryId: "household" },
+          { id: "i6", text: "laundry detergent", categoryId: "household" },
+          { id: "i7", text: "membership card", categoryId: "checkout" },
+          { id: "i8", text: "shopping cart", categoryId: "checkout" },
+          { id: "i9", text: "receipt checker", categoryId: "checkout" },
+          { id: "i10", text: "food court combo", categoryId: "checkout" }
+        ]
+      },
+      {
+        id: "wc-a1-tennis-ready",
+        type: "word-cloud-sort",
+        topic: "Sports & Leisure",
+        level: "A1",
+        title: "Ready for Tennis",
+        instruction: "Place each tennis word into the matching category.",
+        explanation: "These core tennis terms help you chat naturally with partners before and during a match.",
+        categories: [
+          { id: "gear", label: "Gear & Clothing", hint: "What you bring" },
+          { id: "court", label: "On the Court", hint: "Parts of the court" },
+          { id: "actions", label: "Actions", hint: "How you play" },
+          { id: "cool", label: "Stay Cool", hint: "Warm weather care" }
+        ],
+        items: [
+          { id: "i1", text: "tennis racket", categoryId: "gear" },
+          { id: "i2", text: "court shoes", categoryId: "gear" },
+          { id: "i3", text: "extra grip tape", categoryId: "gear" },
+          { id: "i4", text: "baseline", categoryId: "court" },
+          { id: "i5", text: "service box", categoryId: "court" },
+          { id: "i6", text: "net", categoryId: "court" },
+          { id: "i7", text: "serve the ball", categoryId: "actions" },
+          { id: "i8", text: "hit a forehand", categoryId: "actions" },
+          { id: "i9", text: "cold water bottle", categoryId: "cool" },
+          { id: "i10", text: "sunscreen", categoryId: "cool" }
+        ]
+      },
+      {
+        id: "wc-a1-neighbor-talk",
+        type: "word-cloud-sort",
+        topic: "Neighbors",
+        level: "A1",
+        title: "Neighborhood & Weather Small Talk",
+        instruction: "Sort each phrase or sight into the right small-talk group.",
+        explanation: "Short, warm greetings and weather comments are the easiest way to connect on your street.",
+        categories: [
+          { id: "greetings", label: "Friendly Greetings", hint: "Saying hello" },
+          { id: "weather", label: "Warm Weather", hint: "Sky & air" },
+          { id: "street", label: "Around the Street", hint: "Daily sights" },
+          { id: "closings", label: "Polite Closings", hint: "Saying goodbye" }
+        ],
+        items: [
+          { id: "i1", text: "How's it going?", categoryId: "greetings" },
+          { id: "i2", text: "Nice to see you!", categoryId: "greetings" },
+          { id: "i3", text: "humid afternoon", categoryId: "weather" },
+          { id: "i4", text: "sudden thunderstorm", categoryId: "weather" },
+          { id: "i5", text: "bright sunshine", categoryId: "weather" },
+          { id: "i6", text: "walking the dog", categoryId: "street" },
+          { id: "i7", text: "recycling bin", categoryId: "street" },
+          { id: "i8", text: "mail carrier", categoryId: "street" },
+          { id: "i9", text: "Have a good one!", categoryId: "closings" },
+          { id: "i10", text: "See you around!", categoryId: "closings" }
+        ]
+      },
+      {
+        id: "wc-a2-home-repairs",
+        type: "word-cloud-sort",
+        topic: "Home & Yard",
+        level: "A2",
+        title: "Home Maintenance: Who Do You Call?",
+        instruction: "Match each household issue to the right service professional.",
+        explanation: "Describing the exact problem clearly helps you schedule repairs quickly over the phone.",
+        categories: [
+          { id: "plumber", label: "Plumber", hint: "Water & pipes" },
+          { id: "ac", label: "AC Technician", hint: "Cooling & air" },
+          { id: "electrician", label: "Electrician", hint: "Power & lights" },
+          { id: "lawn", label: "Lawn Care", hint: "Grass & yard" }
+        ],
+        items: [
+          { id: "i1", text: "leaking kitchen sink", categoryId: "plumber" },
+          { id: "i2", text: "clogged drain", categoryId: "plumber" },
+          { id: "i3", text: "warm air from vents", categoryId: "ac" },
+          { id: "i4", text: "broken thermostat", categoryId: "ac" },
+          { id: "i5", text: "air filter change", categoryId: "ac" },
+          { id: "i6", text: "flickering ceiling light", categoryId: "electrician" },
+          { id: "i7", text: "tripped breaker", categoryId: "electrician" },
+          { id: "i8", text: "overgrown grass", categoryId: "lawn" },
+          { id: "i9", text: "broken sprinkler head", categoryId: "lawn" },
+          { id: "i10", text: "trimming the hedges", categoryId: "lawn" }
+        ]
+      },
+      {
+        id: "wc-a2-shopping-steps",
+        type: "word-cloud-sort",
+        topic: "Shopping",
+        level: "A2",
+        title: "Smart Bulk Shopping: Step by Step",
+        instruction: "Sort each action into the stage of a bulk shopping trip.",
+        explanation: "Sequencing everyday errands helps you talk through routines smoothly in past or future tense.",
+        categories: [
+          { id: "before", label: "Before You Go", hint: "Planning" },
+          { id: "aisles", label: "In the Aisles", hint: "Choosing items" },
+          { id: "checkout", label: "At Checkout", hint: "Paying" },
+          { id: "after", label: "After Shopping", hint: "Home & returns" }
+        ],
+        items: [
+          { id: "i1", text: "make a shopping list", categoryId: "before" },
+          { id: "i2", text: "check the pantry", categoryId: "before" },
+          { id: "i3", text: "compare unit prices", categoryId: "aisles" },
+          { id: "i4", text: "try a free sample", categoryId: "aisles" },
+          { id: "i5", text: "check the expiration date", categoryId: "aisles" },
+          { id: "i6", text: "scan your card", categoryId: "checkout" },
+          { id: "i7", text: "tap your credit card", categoryId: "checkout" },
+          { id: "i8", text: "show your receipt", categoryId: "checkout" },
+          { id: "i9", text: "unload the trunk", categoryId: "after" },
+          { id: "i10", text: "return an unopened item", categoryId: "after" }
+        ]
+      },
+      {
+        id: "wc-a2-daily-4w",
+        type: "word-cloud-sort",
+        topic: "Daily Errands",
+        level: "A2",
+        title: "Everyday Plans: Who, What, Where, When?",
+        instruction: "Sort each everyday phrase under Who, What, Where, or When.",
+        explanation: "Clear English sentences put who, what, where, and when in a natural order.",
+        categories: [
+          { id: "who", label: "Who", hint: "People" },
+          { id: "what", label: "What", hint: "Tasks" },
+          { id: "where", label: "Where", hint: "Places" },
+          { id: "when", label: "When", hint: "Time" }
+        ],
+        items: [
+          { id: "i1", text: "my next-door neighbor", categoryId: "who" },
+          { id: "i2", text: "a tennis partner", categoryId: "who" },
+          { id: "i3", text: "fill up the gas tank", categoryId: "what" },
+          { id: "i4", text: "pick up a prescription", categoryId: "what" },
+          { id: "i5", text: "pay the water bill", categoryId: "what" },
+          { id: "i6", text: "at the neighborhood court", categoryId: "where" },
+          { id: "i7", text: "in the driveway", categoryId: "where" },
+          { id: "i8", text: "at the pharmacy counter", categoryId: "where" },
+          { id: "i9", text: "early Saturday morning", categoryId: "when" },
+          { id: "i10", text: "on trash pickup day", categoryId: "when" }
+        ]
+      },
+      {
+        id: "wc-a2-polite-phrases",
+        type: "word-cloud-sort",
+        topic: "Neighbors",
+        level: "A2",
+        title: "Polite Phrases for Everyday Conversations",
+        instruction: "Group each spoken expression by how it is used in conversation.",
+        explanation: "Having ready-to-use polite phrases builds confidence when asking for help or clarifying fast speech.",
+        categories: [
+          { id: "asking", label: "Asking for Help", hint: "Requests" },
+          { id: "offering", label: "Offering Help", hint: "Being helpful" },
+          { id: "clarify", label: "Asking to Clarify", hint: "When it's fast" },
+          { id: "thanking", label: "Thanking & Replying", hint: "Warm responses" }
+        ],
+        items: [
+          { id: "i1", text: "Could you give me a hand?", categoryId: "asking" },
+          { id: "i2", text: "Would you mind watching my mail?", categoryId: "asking" },
+          { id: "i3", text: "Let me help with those bags.", categoryId: "offering" },
+          { id: "i4", text: "Do you need to borrow a ladder?", categoryId: "offering" },
+          { id: "i5", text: "Sorry, could you say that again?", categoryId: "clarify" },
+          { id: "i6", text: "Could you speak a little slower?", categoryId: "clarify" },
+          { id: "i7", text: "What does HOA mean?", categoryId: "clarify" },
+          { id: "i8", text: "I really appreciate it.", categoryId: "thanking" },
+          { id: "i9", text: "No problem at all!", categoryId: "thanking" },
+          { id: "i10", text: "Anytime, happy to help!", categoryId: "thanking" }
+        ]
+      },
+
+      // ===================== TYPE 2: COLLOCATION SNAP (6 SETS) =====================
+      {
+        id: "cs-a1-home-chores",
+        type: "collocation-snap",
+        topic: "Home & Yard",
+        level: "A1",
+        title: "Home & Yard Chores",
+        instruction: "Snap each verb to its natural partner to unlock an example sentence.",
+        pairs: [
+          { id: "p1", left: "mow", right: "the lawn", example: "I usually **mow the lawn** early on Saturday morning before it gets hot." },
+          { id: "p2", left: "water", right: "the plants", example: "Please **water the plants** in the backyard after sunset." },
+          { id: "p3", left: "take out", right: "the trash", example: "We **take out the trash** to the curb on Monday night." },
+          { id: "p4", left: "lock", right: "the front door", example: "Don't forget to **lock the front door** before going to bed." },
+          { id: "p5", left: "turn on", right: "the air conditioning", example: "It's warm inside—let's **turn on the air conditioning**." },
+          { id: "p6", left: "check", right: "the mailbox", example: "I always **check the mailbox** when I get back from errands." }
+        ]
+      },
+      {
+        id: "cs-a1-store-checkout",
+        type: "collocation-snap",
+        topic: "Shopping",
+        level: "A1",
+        title: "At the Store & Checkout",
+        instruction: "Connect each action verb with its everyday shopping partner.",
+        pairs: [
+          { id: "p1", left: "push", right: "a shopping cart", example: "It's easier to **push a shopping cart** when buying big packs of water." },
+          { id: "p2", left: "show", right: "your membership card", example: "You need to **show your membership card** at the entrance." },
+          { id: "p3", left: "pay", right: "by card", example: "At this register, you can **pay by card** or tap your phone." },
+          { id: "p4", left: "grab", right: "a quick lunch", example: "After shopping, let's **grab a quick lunch** at the food court." },
+          { id: "p5", left: "load", right: "the car trunk", example: "It took five minutes to **load the car trunk** with all our groceries." },
+          { id: "p6", left: "keep", right: "the receipt", example: "Always **keep the receipt** in case you need to return an item." }
+        ]
+      },
+      {
+        id: "cs-a1-tennis-court",
+        type: "collocation-snap",
+        topic: "Sports & Leisure",
+        level: "A1",
+        title: "On the Tennis Court",
+        instruction: "Pair the two halves to form natural tennis expressions.",
+        pairs: [
+          { id: "p1", left: "reserve", right: "a court", example: "We should **reserve a court** online for 7:30 AM tomorrow." },
+          { id: "p2", left: "warm up", right: "for ten minutes", example: "Let's **warm up for ten minutes** before we start the first set." },
+          { id: "p3", left: "serve", right: "the ball", example: "It's your turn to **serve the ball** from the right side." },
+          { id: "p4", left: "keep", right: "score", example: "Can you **keep score** during this game? I always forget!" },
+          { id: "p5", left: "take", right: "a water break", example: "It's sunny today—let's **take a water break** in the shade." },
+          { id: "p6", left: "play", right: "doubles", example: "Two more friends are coming, so we can **play doubles**." }
+        ]
+      },
+      {
+        id: "cs-a2-friendly-neighbors",
+        type: "collocation-snap",
+        topic: "Neighbors",
+        level: "A2",
+        title: "Friendly Neighbor Expressions",
+        instruction: "Snap each starter to its natural neighborhood phrase.",
+        pairs: [
+          { id: "p1", left: "wave", right: "to the neighbors", example: "I always **wave to the neighbors** when I pull into the driveway." },
+          { id: "p2", left: "stop by", right: "for a quick chat", example: "Feel free to **stop by for a quick chat** anytime this weekend." },
+          { id: "p3", left: "borrow", right: "a tool", example: "Could I **borrow a tool** to tighten the fence gate?" },
+          { id: "p4", left: "keep an eye", right: "on the house", example: "Thanks for offering to **keep an eye on the house** while we travel." },
+          { id: "p5", left: "bring in", right: "a package", example: "It started to rain, so I helped **bring in a package** from their porch." },
+          { id: "p6", left: "host", right: "a backyard barbecue", example: "Our next-door neighbors plan to **host a backyard barbecue** on Sunday." }
+        ]
+      },
+      {
+        id: "cs-a2-errands-driving",
+        type: "collocation-snap",
+        topic: "Daily Errands",
+        level: "A2",
+        title: "Errands, Driving & Weather",
+        instruction: "Match each everyday verb with its natural errand or driving ending.",
+        pairs: [
+          { id: "p1", left: "fill up", right: "the gas tank", example: "I need to **fill up the gas tank** before driving across town." },
+          { id: "p2", left: "beat", right: "the afternoon traffic", example: "Let's leave at 3:30 PM to **beat the afternoon traffic**." },
+          { id: "p3", left: "run", right: "a few errands", example: "I have to **run a few errands** at the bank and the post office." },
+          { id: "p4", left: "stay", right: "out of the heat", example: "Between noon and four, it's best to **stay out of the heat**." },
+          { id: "p5", left: "pay", right: "the utility bill", example: "I set up autopay to **pay the utility bill** every month." },
+          { id: "p6", left: "schedule", right: "a repair visit", example: "I called the service company to **schedule a repair visit** for Friday." }
+        ]
+      },
+      {
+        id: "cs-a2-smart-shopping",
+        type: "collocation-snap",
+        topic: "Shopping",
+        level: "A2",
+        title: "Smart Wholesale Shopping",
+        instruction: "Connect each phrase to build natural bulk-shopping collocations.",
+        pairs: [
+          { id: "p1", left: "stock up", right: "on essentials", example: "Once a month, we **stock up on essentials** like paper towels and rice." },
+          { id: "p2", left: "buy", right: "in bulk", example: "You can save a lot of money when you **buy in bulk**." },
+          { id: "p3", left: "compare", right: "the unit price", example: "Check the shelf tag to **compare the unit price** per ounce." },
+          { id: "p4", left: "try", right: "a free sample", example: "Let's **try a free sample** of those grilled dumplings in the next aisle." },
+          { id: "p5", left: "wait", right: "in the checkout line", example: "On Sunday afternoons, you might **wait in the checkout line** for ten minutes." },
+          { id: "p6", left: "ask for", right: "a refund", example: "If the toaster doesn't work, you can bring it back and **ask for a refund**." }
+        ]
+      },
+
+      // ===================== TYPE 3: CONTEXT CLOZE (6 SETS) =====================
+      {
+        id: "cc-a1-neighbor-basics",
+        type: "context-cloze",
+        topic: "Neighbors",
+        level: "A1",
+        title: "Greetings, Requests & Everyday Verbs",
+        instruction: "Choose the most natural word or phrase to complete each conversation.",
+        questions: [
+          {
+            lines: ["Hi Mark! Could I ___ your hedge clippers for twenty minutes?"],
+            answer: "borrow",
+            options: ["borrow", "lend", "give", "send"],
+            tip: "Use 'borrow' when you take something temporarily FROM someone. Use 'lend' when you give it TO someone."
+          },
+          {
+            lines: ["A: Morning! How's it going?", "B: ___, thanks! How about you?"],
+            answer: "Pretty good",
+            options: ["Pretty good", "Yes, I go", "Going home", "Very well, goodbye"],
+            tip: "'How's it going?' is a friendly way to ask 'How are you?'. Natural replies include 'Pretty good, thanks!' or 'Doing well!'."
+          },
+          {
+            lines: ["I usually ___ tennis with my neighbor on Saturday mornings."],
+            answer: "play",
+            options: ["play", "do", "go", "make"],
+            tip: "Use 'play' for ball sports and competitive games (play tennis, play golf, play soccer)."
+          },
+          {
+            lines: ["The recycling truck comes ___ Tuesday mornings at 7:00 AM."],
+            answer: "on",
+            options: ["on", "in", "at", "by"],
+            tip: "Always use 'on' with days of the week (on Tuesday, on Saturday mornings, on trash day)."
+          },
+          {
+            lines: ["I'm staying home this afternoon to ___ the furniture delivery truck."],
+            answer: "wait for",
+            options: ["wait for", "wait", "wait to", "waiting"],
+            tip: "Always include 'for' after 'wait' when you mention what or who you are waiting for."
+          }
+        ]
+      },
+      {
+        id: "cc-a1-store-phrases",
+        type: "context-cloze",
+        topic: "Shopping",
+        level: "A1",
+        title: "At the Store & Food Court",
+        instruction: "Select the best expression for each everyday shopping situation.",
+        questions: [
+          {
+            lines: ["Excuse me, ___ is this 25-pound bag of jasmine rice?"],
+            answer: "how much",
+            options: ["how much", "how many", "what price", "how cost"],
+            tip: "Use 'How much is...?' for singular items or uncountable things, and 'How much are...?' for plural items."
+          },
+          {
+            lines: ["Excuse me, ___ the paper towels and trash bags?"],
+            answer: "where can I find",
+            options: ["where can I find", "where I find", "where finding", "where are find"],
+            tip: "'Where can I find...?' is a polite, natural way to ask store staff for an item's aisle."
+          },
+          {
+            lines: ["Could I have ___ ice in my iced tea, please?"],
+            answer: "a little",
+            options: ["a little", "a few", "many", "few"],
+            tip: "Use 'a little' with uncountable nouns like ice, water, or sugar. Use 'a few' with countable plural nouns."
+          },
+          {
+            lines: ["A: Would you like to pay with cash?", "B: No thanks, I'll ___ credit card."],
+            answer: "pay by",
+            options: ["pay by", "pay in", "pay on", "pay at"],
+            tip: "Say 'pay by credit card' (or 'pay with a card') and 'pay in cash'."
+          },
+          {
+            lines: ["The car is all loaded up. Let's ___ and put the groceries away."],
+            answer: "go home",
+            options: ["go home", "go to home", "go at home", "going to home"],
+            tip: "'Home' works as an adverb here, so we say 'go home'—never 'go to home'."
+          }
+        ]
+      },
+      {
+        id: "cc-a1-house-yard",
+        type: "context-cloze",
+        topic: "Home & Yard",
+        level: "A1",
+        title: "Around the House & Yard",
+        instruction: "Pick the accurate everyday phrase for each home and yard sentence.",
+        questions: [
+          {
+            lines: ["It's getting warm in the living room. Let's ___ the air conditioning."],
+            answer: "turn on",
+            options: ["turn on", "open", "start up", "make on"],
+            tip: "Use 'turn on / turn off' for machines, lights, and AC. Use 'open / close' for doors and windows."
+          },
+          {
+            lines: ["___ two big shade trees in our backyard."],
+            answer: "There are",
+            options: ["There are", "There is", "They have", "It has"],
+            tip: "Use 'There are' for plural nouns (two trees) and 'There is' for singular nouns (a patio)."
+          },
+          {
+            lines: ["You can park your car right ___ the garage."],
+            answer: "in front of",
+            options: ["in front of", "front of", "in front", "at front of"],
+            tip: "Use the full three-word preposition 'in front of' before a noun (in front of the house / garage)."
+          },
+          {
+            lines: ["On weekends, I like to ___ the yard work early in the morning."],
+            answer: "do",
+            options: ["do", "make", "play", "have"],
+            tip: "Use 'do' for chores and routine tasks: do the yard work, do the dishes, do the laundry."
+          },
+          {
+            lines: ["We ___ change the AC air filter every three months."],
+            answer: "need to",
+            options: ["need to", "need", "needing to", "needs to"],
+            tip: "Use 'need to + base verb' (need to change, need to buy) when talking about a necessary action."
+          }
+        ]
+      },
+      {
+        id: "cc-a2-neighbor-polite",
+        type: "context-cloze",
+        topic: "Neighbors",
+        level: "A2",
+        title: "Polite Neighbor & Community Talk",
+        instruction: "Choose the natural A2 expression to complete each polite conversation.",
+        questions: [
+          {
+            lines: ["Would you mind ___ an eye on our packages while we're out of town?"],
+            answer: "keeping",
+            options: ["keeping", "keep", "to keep", "kept"],
+            tip: "'Would you mind' is always followed by verb-ing (Would you mind keeping / watching / helping?)."
+          },
+          {
+            lines: ["We're really looking forward to ___ everyone at the block party!"],
+            answer: "meeting",
+            options: ["meeting", "meet", "met", "be meet"],
+            tip: "'Look forward to' is followed by a noun or verb-ing (meeting, seeing)—never a bare verb."
+          },
+          {
+            lines: ["I ___ live in a high-rise apartment, so having a backyard feels amazing."],
+            answer: "used to",
+            options: ["used to", "use to", "am used to", "was use to"],
+            tip: "'Used to + base verb' describes a past situation or habit that is no longer true today."
+          },
+          {
+            lines: ["Are you ___ in joining our Saturday morning tennis group?"],
+            answer: "interested",
+            options: ["interested", "interesting", "interest", "interestingly"],
+            tip: "Use '-ed' (interested) for how a person feels, and '-ing' (interesting) for the thing or activity."
+          },
+          {
+            lines: ["Could you ___ me what day bulk trash pickup is this month?"],
+            answer: "tell",
+            options: ["tell", "say", "speak", "talk"],
+            tip: "'Tell' is followed directly by a person (tell me, tell him). 'Say' cannot take a person directly without 'to'."
+          }
+        ]
+      },
+      {
+        id: "cc-a2-home-utilities",
+        type: "context-cloze",
+        topic: "Home & Yard",
+        level: "A2",
+        title: "Home Repairs & Utilities",
+        instruction: "Select the best phrase for handling home maintenance and errands.",
+        questions: [
+          {
+            lines: ["We're ___ laundry detergent, so let's add it to the shopping list."],
+            answer: "running out of",
+            options: ["running out of", "running away from", "running into", "running over"],
+            tip: "'Run out of' means you have almost none left (running out of detergent, milk, or gas)."
+          },
+          {
+            lines: ["I need to ___ with the AC technician before summer starts."],
+            answer: "make an appointment",
+            options: ["make an appointment", "do an appointment", "take a meeting", "have a schedule"],
+            tip: "In English, we always 'make an appointment' (or 'schedule an appointment') for service visits and doctors."
+          },
+          {
+            lines: ["The plumber was great—he arrived right ___ at 9:00 AM."],
+            answer: "on time",
+            options: ["on time", "at time", "by time", "in schedule"],
+            tip: "'On time' means punctual—arriving at the exact scheduled time."
+          },
+          {
+            lines: ["I'm going to ___ a few bags of mulch at the hardware store."],
+            answer: "pick up",
+            options: ["pick up", "take up", "bring up", "get up"],
+            tip: "'Pick up' is a natural everyday phrasal verb meaning to stop by a store and buy or collect something."
+          },
+          {
+            lines: ["The backyard sprinkler ___ yesterday, so I need to replace the head."],
+            answer: "stopped working",
+            options: ["stopped working", "stopped to work", "stop work", "was stop working"],
+            tip: "'Stop + verb-ing' means an action or machine quit functioning (stopped working, stopped running)."
+          }
+        ]
+      },
+      {
+        id: "cc-a2-tennis-errands",
+        type: "context-cloze",
+        topic: "Sports & Leisure",
+        level: "A2",
+        title: "Tennis, Weather & Errands",
+        instruction: "Choose the accurate expression to complete each practical sentence.",
+        questions: [
+          {
+            lines: ["It's ___ humid to play tennis at 2:00 PM—let's play at 7:00 AM instead."],
+            answer: "too",
+            options: ["too", "enough", "very much", "so many"],
+            tip: "Use 'too + adjective + to + verb' (too humid to play) to say something is excessive and prevents an action."
+          },
+          {
+            lines: ["A: When should we hit the courts?", "B: I suggest ___ early before the sun gets strong."],
+            answer: "playing",
+            options: ["playing", "to play", "play", "we playing"],
+            tip: "'Suggest' is followed by verb-ing (suggest playing, suggest leaving)—never 'suggest to play'."
+          },
+          {
+            lines: ["If we leave after 5:00 PM, we'll ___ heavy freeway traffic."],
+            answer: "get stuck in",
+            options: ["get stuck in", "get lost on", "stay stuck at", "fall into"],
+            tip: "'Get stuck in traffic' is the most natural way to describe being delayed by slow-moving cars."
+          },
+          {
+            lines: ["It only ___ about ten minutes to drive from our street to the warehouse club."],
+            answer: "takes",
+            options: ["takes", "spends", "uses", "costs"],
+            tip: "Use 'It takes + [time] + to [verb]' to describe travel or task duration (never 'It spends')."
+          },
+          {
+            lines: ["When you come over to the court, please ___ some extra cold water."],
+            answer: "bring",
+            options: ["bring", "take", "carry to", "send"],
+            tip: "Use 'bring' for movement toward the speaker's location, and 'take' for movement away from the speaker."
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       APPLICATION STATE & PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      CUSTOM_SETS: "everyday_en_studio_custom_v1",
+      PREFS: "everyday_en_studio_prefs_v1"
+    };
+
+    const DEFAULT_TOPICS = ["Home & Yard", "Neighbors", "Shopping", "Sports & Leisure", "Daily Errands"];
+
+    const state = {
+      library: [],
+      prefs: {
+        theme: "light",
+        scale: "large",           // normal | large | xl
+        cloudPosition: "right",   // right | bottom
+        cloudAnimation: true,     // floating | still
+        feedbackMode: "check",    // check | instant
+        showTips: true,           // usage tips in Cloze
+        focusMode: false,
+        activityType: "word-cloud-sort",
+        topicFilter: "All",
+        levelFilter: "All",
+        currentSetId: "wc-a1-home-yard"
+      },
+      coachTab: "display",        // display | sets | prompt
+      uploadMode: "merge",        // merge | replace
+      confirmResetDefaults: false,
+
+      t1: { placements: {}, selectedItemId: null, checked: false, floatSeeds: {} },
+      t2: { leftOrder: [], rightOrder: [], selectedLeftId: null, selectedRightId: null, matchedIds: [], lastMatched: null, attempts: 0, hintId: null },
+      t3: { currentIndex: 0, answers: {}, checkedMap: {}, tipOpenMap: {}, showSummary: false },
+
+      promptCfg: {
+        type: "word-cloud-sort",
+        topic: "Home & Yard",
+        level: "A2",
+        focus: "Weekend yard projects, patio hosting, and hardware store errands",
+        countParam: 4
+      }
+    };
+
+    /* ==========================================================================
+       UTILITIES
+       ========================================================================== */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatBoldMarkdown(str) {
+      return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function showToast(message, variant = "default") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast ${variant}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        el.style.transition = "all 200ms ease";
+        setTimeout(() => el.remove(), 220);
+      }, 2500);
+    }
+
+    function savePrefs() {
+      try { localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(state.prefs)); } catch (e) {}
+    }
+
+    function getCustomSets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CUSTOM_SETS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function saveCustomSets(sets) {
+      try { localStorage.setItem(STORAGE_KEYS.CUSTOM_SETS, JSON.stringify(sets)); } catch (e) {}
+    }
+
+    function rebuildLibrary() {
+      const custom = getCustomSets();
+      const map = new Map();
+      BUILTIN_SETS.forEach(s => map.set(s.id, { ...s, _builtin: true }));
+      custom.forEach(s => map.set(s.id, { ...s, _builtin: false }));
+      state.library = Array.from(map.values());
+    }
+
+    function loadInitialData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || "null");
+        if (saved && typeof saved === "object") state.prefs = { ...state.prefs, ...saved };
+      } catch (e) {}
+      rebuildLibrary();
+      ensureValidSelection();
+    }
+
+    function getTopics() {
+      const base = [...DEFAULT_TOPICS];
+      state.library.forEach(s => {
+        if (s.topic && !base.includes(s.topic)) base.push(s.topic);
+      });
+      return base;
+    }
+
+    function getFilteredSets() {
+      return state.library.filter(s => {
+        if (s.type !== state.prefs.activityType) return false;
+        if (state.prefs.topicFilter !== "All" && s.topic !== state.prefs.topicFilter) return false;
+        if (state.prefs.levelFilter !== "All" && s.level !== state.prefs.levelFilter) return false;
+        return true;
+      });
+    }
+
+    function getCurrentSet() {
+      const filtered = getFilteredSets();
+      return filtered.find(s => s.id === state.prefs.currentSetId) || filtered[0] || null;
+    }
+
+    function ensureValidSelection() {
+      const filtered = getFilteredSets();
+      if (filtered.length === 0) {
+        state.prefs.currentSetId = "";
+        return;
+      }
+      if (!filtered.some(s => s.id === state.prefs.currentSetId)) {
+        state.prefs.currentSetId = filtered[0].id;
+      }
+    }
+
+    function selectSetById(id) {
+      const target = state.library.find(s => s.id === id);
+      if (!target) return;
+      state.prefs.activityType = target.type;
+      state.prefs.currentSetId = target.id;
+      if (state.prefs.topicFilter !== "All" && state.prefs.topicFilter !== target.topic) {
+        state.prefs.topicFilter = "All";
+      }
+      if (state.prefs.levelFilter !== "All" && state.prefs.levelFilter !== target.level) {
+        state.prefs.levelFilter = "All";
+      }
+      initActivityState(target);
+      savePrefs();
+      renderAll();
+    }
+
+    function stepSet(delta) {
+      const filtered = getFilteredSets();
+      if (filtered.length <= 1) return;
+      const idx = filtered.findIndex(s => s.id === state.prefs.currentSetId);
+      const nextIdx = (idx + delta + filtered.length) % filtered.length;
+      state.prefs.currentSetId = filtered[nextIdx].id;
+      initActivityState(filtered[nextIdx]);
+      savePrefs();
+      renderAll();
+    }
+
+    /* ==========================================================================
+       INITIALIZE ACTIVITY RUNTIME STATE
+       ========================================================================== */
+    function initActivityState(set) {
+      if (!set) return;
+      if (set.type === "word-cloud-sort") {
+        const placements = {};
+        const floatSeeds = {};
+        set.items.forEach((item, idx) => {
+          placements[item.id] = null;
+          floatSeeds[item.id] = {
+            dur: (3.8 + (idx % 5) * 0.6).toFixed(2) + "s",
+            delay: (-idx * 0.55).toFixed(2) + "s",
+            dx: ((idx % 2 === 0 ? 1 : -1) * (4 + (idx % 4) * 2)) + "px",
+            dy: ((idx % 3 === 0 ? -1 : 1) * (5 + (idx % 3) * 2)) + "px",
+            rotA: ((idx % 2 === 0 ? -1 : 1) * (0.8 + (idx % 3) * 0.4)).toFixed(1) + "deg",
+            rotB: ((idx % 2 === 0 ? 1 : -1) * (0.9 + (idx % 2) * 0.5)).toFixed(1) + "deg"
+          };
+        });
+        state.t1 = { placements, selectedItemId: null, checked: false, floatSeeds };
+      } else if (set.type === "collocation-snap") {
+        state.t2 = {
+          leftOrder: shuffleArray(set.pairs.map(p => p.id)),
+          rightOrder: shuffleArray(set.pairs.map(p => p.id)),
+          selectedLeftId: null,
+          selectedRightId: null,
+          matchedIds: [],
+          lastMatched: null,
+          attempts: 0,
+          hintId: null
+        };
+      } else if (set.type === "context-cloze") {
+        state.t3 = {
+          currentIndex: 0,
+          answers: {},
+          checkedMap: {},
+          tipOpenMap: {},
+          showSummary: false
+        };
+      }
+    }
+
+    /* ==========================================================================
+       TOP CHROME & NAVIGATOR RENDERING
+       ========================================================================== */
+    function applyPresentationPrefs() {
+      document.documentElement.setAttribute("data-theme", state.prefs.theme);
+      document.documentElement.setAttribute("data-scale", state.prefs.scale);
+
+      const isDark = state.prefs.theme === "dark";
+      document.getElementById("themeIconSun").style.display = isDark ? "block" : "none";
+      document.getElementById("themeIconMoon").style.display = isDark ? "none" : "block";
+
+      document.querySelectorAll(".scale-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.scale === state.prefs.scale);
+      });
+
+      document.querySelectorAll(".type-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.type === state.prefs.activityType);
+      });
+
+      const navBar = document.getElementById("navBar");
+      navBar.classList.toggle("hidden-focus", state.prefs.focusMode);
+      document.getElementById("focusModeBtn").classList.toggle("active", state.prefs.focusMode);
+    }
+
+    function renderNavigator() {
+      const topics = ["All", ...getTopics()];
+      const levels = ["All", "A1", "A2"];
+
+      const topicEl = document.getElementById("topicPills");
+      topicEl.innerHTML = `<span class="filter-label">Topic</span>` + topics.map(t => `
+        <button class="filter-pill ${state.prefs.topicFilter === t ? "active" : ""}" data-topic="${escapeHtml(t)}">${escapeHtml(t)}</button>
+      `).join("");
+
+      topicEl.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.prefs.topicFilter = btn.dataset.topic;
+          ensureValidSelection();
+          initActivityState(getCurrentSet());
+          savePrefs();
+          renderAll();
+        });
+      });
+
+      const lvlEl = document.getElementById("levelPills");
+      lvlEl.innerHTML = `<span class="filter-label">Level</span>` + levels.map(l => `
+        <button class="filter-pill ${state.prefs.levelFilter === l ? "active" : ""}" data-lvl="${l}">${l}</button>
+      `).join("");
+
+      lvlEl.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.prefs.levelFilter = btn.dataset.lvl;
+          ensureValidSelection();
+          initActivityState(getCurrentSet());
+          savePrefs();
+          renderAll();
+        });
+      });
+
+      const filtered = getFilteredSets();
+      const select = document.getElementById("setSelect");
+      const counter = document.getElementById("setCounter");
+      const prevBtn = document.getElementById("prevSetBtn");
+      const nextBtn = document.getElementById("nextSetBtn");
+
+      if (filtered.length === 0) {
+        select.innerHTML = `<option value="">No matching sets</option>`;
+        counter.textContent = "0 / 0";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+      } else {
+        select.innerHTML = filtered.map(s => `
+          <option value="${escapeHtml(s.id)}" ${s.id === state.prefs.currentSetId ? "selected" : ""}>
+            ${escapeHtml(s.title)} — ${escapeHtml(s.topic)} · ${escapeHtml(s.level)}
+          </option>
+        `).join("");
+        const idx = filtered.findIndex(s => s.id === state.prefs.currentSetId);
+        counter.textContent = `${idx + 1} / ${filtered.length}`;
+        prevBtn.disabled = filtered.length <= 1;
+        nextBtn.disabled = filtered.length <= 1;
+      }
+    }
+
+    function renderAll() {
+      applyPresentationPrefs();
+      renderNavigator();
+      renderStage();
+      if (document.getElementById("coachDrawer").classList.contains("open")) {
+        renderCoachDrawer();
+      }
+    }
+
+    /* ==========================================================================
+       MAIN STAGE RENDERER
+       ========================================================================== */
+    function renderStage() {
+      const stage = document.getElementById("mainStage");
+      const set = getCurrentSet();
+
+      if (!set) {
+        stage.innerHTML = `
+          <div class="empty-state">
+            <h2 style="margin:0 0 0.5rem; font-family:var(--font-display);">No matching question sets</h2>
+            <p style="margin:0 0 1.2rem; color:var(--text-secondary);">No sets match the current Topic and Level filters for this activity type.</p>
+            <button class="btn btn-primary" id="clearFiltersBtn">Clear Filters</button>
+          </div>
+        `;
+        document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+          state.prefs.topicFilter = "All";
+          state.prefs.levelFilter = "All";
+          ensureValidSelection();
+          initActivityState(getCurrentSet());
+          savePrefs();
+          renderAll();
+        });
+        return;
+      }
+
+      if (set.type === "word-cloud-sort") renderType1(stage, set);
+      else if (set.type === "collocation-snap") renderType2(stage, set);
+      else renderType3(stage, set);
+    }
+
+    /* --------------------------------------------------------------------------
+       TYPE 1: WORD CLOUD SORT
+       -------------------------------------------------------------------------- */
+    function renderType1(stage, set) {
+      const { placements, selectedItemId, checked, floatSeeds } = state.t1;
+      const isInstant = state.prefs.feedbackMode === "instant";
+      const showValidation = checked || isInstant;
+
+      let placedCount = 0;
+      let correctCount = 0;
+      set.items.forEach(item => {
+        const cat = placements[item.id];
+        if (cat) {
+          placedCount++;
+          if (cat === item.categoryId) correctCount++;
+        }
+      });
+
+      const allPlaced = placedCount === set.items.length;
+      const isPerfect = allPlaced && correctCount === set.items.length;
+      const layoutClass = state.prefs.cloudPosition === "bottom" ? "layout-bottom" : "layout-right";
+      const colClass = `cols-${Math.min(5, Math.max(2, set.categories.length))}`;
+      const cloudItems = set.items.filter(i => !placements[i.id]);
+
+      const scoreText = showValidation
+        ? `${correctCount} / ${set.items.length} correct`
+        : `${placedCount} / ${set.items.length} sorted`;
+
+      stage.innerHTML = `
+        <div class="activity-header">
+          <div class="activity-header-left">
+            <div class="activity-title-row">
+              <h2 class="activity-title">${escapeHtml(set.title)}</h2>
+              <span class="badge">${escapeHtml(set.topic)}</span>
+              <span class="badge accent">${escapeHtml(set.level)}</span>
+            </div>
+            <p class="instruction-text">${escapeHtml(set.instruction)}</p>
+          </div>
+          <div class="activity-actions">
+            <span class="score-pill ${isPerfect && showValidation ? "perfect" : ""}">${scoreText}</span>
+            <button class="btn" id="t1LayoutBtn" title="Switch Word Cloud Position">
+              Cloud: ${state.prefs.cloudPosition === "right" ? "Right" : "Bottom"}
+            </button>
+            ${!isInstant ? `<button class="btn btn-primary" id="t1CheckBtn">Check Answers</button>` : ""}
+            <button class="btn" id="t1ShowBtn">Show Answers</button>
+            <button class="btn" id="t1ResetBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="t1-workspace ${layoutClass}">
+          <section class="t1-categories ${colClass}" aria-label="Categories">
+            ${set.categories.map(cat => {
+              const catItems = set.items.filter(i => placements[i.id] === cat.id);
+              return `
+                <div class="category-box" data-cat-id="${escapeHtml(cat.id)}">
+                  <div class="category-header">
+                    <h3 class="category-title">${escapeHtml(cat.label)}</h3>
+                    <span class="category-count">${catItems.length}</span>
+                  </div>
+                  ${cat.hint ? `<p class="category-hint">${escapeHtml(cat.hint)}</p>` : ""}
+                  <div class="category-items">
+                    ${catItems.map(item => {
+                      const isSel = selectedItemId === item.id;
+                      const stateCls = showValidation ? (item.categoryId === cat.id ? "correct" : "incorrect") : "";
+                      return `
+                        <div class="word-chip ${isSel ? "selected" : ""} ${stateCls}"
+                             draggable="true"
+                             data-item-id="${escapeHtml(item.id)}"
+                             data-placed="true"
+                             title="Click to return to cloud, or drag to another category">${escapeHtml(item.text)}</div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </section>
+
+          <aside class="t1-cloud-panel" aria-label="Word Cloud">
+            <div class="cloud-header">
+              <span class="cloud-label">Word Cloud (${cloudItems.length} left)</span>
+              <span class="cloud-label" style="text-transform:none; letter-spacing:0; font-weight:500;">Drag or click</span>
+            </div>
+            <div class="cloud-stage" id="t1CloudDropzone">
+              ${cloudItems.length === 0
+                ? `<div style="color:var(--text-muted); font-size:calc(0.95rem * var(--scale)); text-align:center;">All ${set.items.length} items sorted!</div>`
+                : cloudItems.map(item => {
+                    const seed = floatSeeds[item.id] || {};
+                    const isSel = selectedItemId === item.id;
+                    const animCls = state.prefs.cloudAnimation ? "animated" : "";
+                    return `
+                      <div class="word-chip in-cloud ${animCls} ${isSel ? "selected" : ""}"
+                           draggable="true"
+                           data-item-id="${escapeHtml(item.id)}"
+                           style="--float-dur:${seed.dur}; --float-delay:${seed.delay}; --dx:${seed.dx}; --dy:${seed.dy}; --rot-a:${seed.rotA}; --rot-b:${seed.rotB};">
+                        ${escapeHtml(item.text)}
+                      </div>
+                    `;
+                  }).join("")
+              }
+            </div>
+          </aside>
+        </div>
+
+        ${(checked || (isInstant && allPlaced)) ? `
+          <div class="feedback-banner ${isPerfect ? "success" : ""}">
+            <p><strong>${isPerfect ? "Great job!" : `Score: ${correctCount} / ${set.items.length}`}</strong> — ${escapeHtml(set.explanation || "Review any red items and move them to the right category.")}</p>
+            <div style="display:flex; gap:0.5rem;">
+              ${!isPerfect ? `<button class="btn" id="t1RetryWrongBtn">Return Wrong Items</button>` : ""}
+              <button class="btn btn-primary" id="t1NextSetBtn">Next Set →</button>
+            </div>
+          </div>
+        ` : ""}
+      `;
+
+      document.getElementById("t1LayoutBtn").addEventListener("click", () => {
+        state.prefs.cloudPosition = state.prefs.cloudPosition === "right" ? "bottom" : "right";
+        savePrefs();
+        renderAll();
+      });
+
+      const checkBtn = document.getElementById("t1CheckBtn");
+      if (checkBtn) {
+        checkBtn.addEventListener("click", () => {
+          state.t1.checked = true;
+          renderStage();
+        });
+      }
+
+      document.getElementById("t1ShowBtn").addEventListener("click", () => {
+        set.items.forEach(i => { state.t1.placements[i.id] = i.categoryId; });
+        state.t1.checked = true;
+        state.t1.selectedItemId = null;
+        renderStage();
+      });
+
+      document.getElementById("t1ResetBtn").addEventListener("click", () => {
+        initActivityState(set);
+        renderStage();
+      });
+
+      stage.querySelectorAll(".word-chip").forEach(chip => {
+        const itemId = chip.dataset.itemId;
+        const isPlaced = chip.dataset.placed === "true";
+
+        chip.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", itemId);
+          chip.classList.add("dragging");
+          state.t1.selectedItemId = itemId;
+        });
+        chip.addEventListener("dragend", () => chip.classList.remove("dragging"));
+        chip.addEventListener("click", e => {
+          e.stopPropagation();
+          if (isPlaced && !state.t1.selectedItemId) {
+            placeT1Item(itemId, null);
+          } else {
+            state.t1.selectedItemId = state.t1.selectedItemId === itemId ? null : itemId;
+            renderStage();
+          }
+        });
+      });
+
+      stage.querySelectorAll(".category-box").forEach(box => {
+        const catId = box.dataset.catId;
+        box.addEventListener("dragover", e => { e.preventDefault(); box.classList.add("drag-over"); });
+        box.addEventListener("dragleave", () => box.classList.remove("drag-over"));
+        box.addEventListener("drop", e => {
+          e.preventDefault();
+          box.classList.remove("drag-over");
+          const itemId = e.dataTransfer.getData("text/plain") || state.t1.selectedItemId;
+          if (itemId) placeT1Item(itemId, catId);
+        });
+        box.addEventListener("click", () => {
+          if (state.t1.selectedItemId) placeT1Item(state.t1.selectedItemId, catId);
+        });
+      });
+
+      const cloudZone = document.getElementById("t1CloudDropzone");
+      cloudZone.addEventListener("dragover", e => { e.preventDefault(); cloudZone.classList.add("drag-over"); });
+      cloudZone.addEventListener("dragleave", () => cloudZone.classList.remove("drag-over"));
+      cloudZone.addEventListener("drop", e => {
+        e.preventDefault();
+        cloudZone.classList.remove("drag-over");
+        const itemId = e.dataTransfer.getData("text/plain") || state.t1.selectedItemId;
+        if (itemId) placeT1Item(itemId, null);
+      });
+
+      const retryWrong = document.getElementById("t1RetryWrongBtn");
+      if (retryWrong) {
+        retryWrong.addEventListener("click", () => {
+          set.items.forEach(i => {
+            if (state.t1.placements[i.id] && state.t1.placements[i.id] !== i.categoryId) {
+              state.t1.placements[i.id] = null;
+            }
+          });
+          state.t1.checked = false;
+          renderStage();
+        });
+      }
+
+      const nextSetBtn = document.getElementById("t1NextSetBtn");
+      if (nextSetBtn) nextSetBtn.addEventListener("click", () => stepSet(1));
+    }
+
+    function placeT1Item(itemId, catId) {
+      state.t1.placements[itemId] = catId;
+      state.t1.selectedItemId = null;
+      if (state.prefs.feedbackMode !== "instant") state.t1.checked = false;
+      renderStage();
+    }
+
+    /* --------------------------------------------------------------------------
+       TYPE 2: COLLOCATION SNAP
+       -------------------------------------------------------------------------- */
+    function renderType2(stage, set) {
+      const { leftOrder, rightOrder, selectedLeftId, selectedRightId, matchedIds, lastMatched, attempts, hintId } = state.t2;
+      const total = set.pairs.length;
+      const allDone = matchedIds.length === total;
+      const pairMap = Object.fromEntries(set.pairs.map(p => [p.id, p]));
+
+      const remainingLeft = leftOrder.filter(id => !matchedIds.includes(id));
+      const remainingRight = rightOrder.filter(id => !matchedIds.includes(id));
+
+      stage.innerHTML = `
+        <div class="activity-header">
+          <div class="activity-header-left">
+            <div class="activity-title-row">
+              <h2 class="activity-title">${escapeHtml(set.title)}</h2>
+              <span class="badge">${escapeHtml(set.topic)}</span>
+              <span class="badge accent">${escapeHtml(set.level)}</span>
+            </div>
+            <p class="instruction-text">${escapeHtml(set.instruction)}</p>
+          </div>
+          <div class="activity-actions">
+            <span class="score-pill ${allDone ? "perfect" : ""}">${matchedIds.length} / ${total} snapped · ${attempts} tries</span>
+            ${!allDone ? `<button class="btn" id="t2HintBtn">Hint</button>` : ""}
+            ${!allDone ? `<button class="btn" id="t2RevealBtn">Reveal All</button>` : ""}
+            <button class="btn" id="t2ResetBtn">Shuffle / Reset</button>
+          </div>
+        </div>
+
+        <div class="t2-container">
+          ${lastMatched ? `
+            <div class="t2-context-strip">
+              <div class="t2-context-phrase">✓ ${escapeHtml(lastMatched.left)} ${escapeHtml(lastMatched.right)}</div>
+              <p class="t2-context-sentence">${formatBoldMarkdown(lastMatched.example)}</p>
+            </div>
+          ` : ""}
+
+          ${!allDone ? `
+            <div class="t2-board">
+              <div class="t2-column">
+                <h3 class="t2-col-title">1. Starters / Stems</h3>
+                ${remainingLeft.map(id => {
+                  const p = pairMap[id];
+                  const cls = [selectedLeftId === id ? "selected" : "", hintId === id ? "hint-glow" : ""].join(" ");
+                  return `
+                    <div class="t2-card ${cls}" draggable="true" data-side="left" data-pair-id="${escapeHtml(id)}">
+                      <span>${escapeHtml(p.left)}</span>
+                      <span style="opacity:0.4; font-size:0.85em;">→</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+
+              <div class="t2-column">
+                <h3 class="t2-col-title">2. Partners / Endings</h3>
+                ${remainingRight.map(id => {
+                  const p = pairMap[id];
+                  const cls = [selectedRightId === id ? "selected" : "", hintId === id ? "hint-glow" : ""].join(" ");
+                  return `
+                    <div class="t2-card ${cls}" data-side="right" data-pair-id="${escapeHtml(id)}">
+                      <span>${escapeHtml(p.right)}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          ` : `
+            <div class="feedback-banner success">
+              <p><strong>All ${total} collocations mastered!</strong> Practice reading each example sentence aloud below.</p>
+              <div style="display:flex; gap:0.5rem;">
+                <button class="btn" id="t2PlayAgainBtn">Play Again</button>
+                <button class="btn btn-primary" id="t2NextSetBtn">Next Set →</button>
+              </div>
+            </div>
+          `}
+
+          ${matchedIds.length > 0 ? `
+            <div>
+              <h3 class="t2-col-title" style="margin-bottom:0.6rem;">Completed Pairs (${matchedIds.length})</h3>
+              <div class="t2-matched-list">
+                ${matchedIds.map(id => {
+                  const p = pairMap[id];
+                  return `
+                    <div class="t2-matched-item">
+                      <div class="pair">${escapeHtml(p.left)} ${escapeHtml(p.right)}</div>
+                      <p class="example">${formatBoldMarkdown(p.example)}</p>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      const hintBtn = document.getElementById("t2HintBtn");
+      if (hintBtn) {
+        hintBtn.addEventListener("click", () => {
+          if (remainingLeft.length > 0) {
+            state.t2.hintId = remainingLeft[0];
+            renderStage();
+          }
+        });
+      }
+
+      const revealBtn = document.getElementById("t2RevealBtn");
+      if (revealBtn) {
+        revealBtn.addEventListener("click", () => {
+          state.t2.matchedIds = set.pairs.map(p => p.id);
+          state.t2.lastMatched = set.pairs[set.pairs.length - 1];
+          state.t2.hintId = null;
+          renderStage();
+        });
+      }
+
+      document.getElementById("t2ResetBtn").addEventListener("click", () => {
+        initActivityState(set);
+        renderStage();
+      });
+
+      const playAgain = document.getElementById("t2PlayAgainBtn");
+      if (playAgain) playAgain.addEventListener("click", () => { initActivityState(set); renderStage(); });
+
+      const nextSetBtn = document.getElementById("t2NextSetBtn");
+      if (nextSetBtn) nextSetBtn.addEventListener("click", () => stepSet(1));
+
+      stage.querySelectorAll(".t2-card").forEach(card => {
+        const side = card.dataset.side;
+        const pid = card.dataset.pairId;
+
+        if (side === "left") {
+          card.addEventListener("dragstart", e => {
+            e.dataTransfer.setData("text/plain", pid);
+            state.t2.selectedLeftId = pid;
+          });
+          card.addEventListener("click", () => {
+            state.t2.selectedLeftId = state.t2.selectedLeftId === pid ? null : pid;
+            if (state.t2.selectedLeftId && state.t2.selectedRightId) {
+              attemptT2Snap(set, state.t2.selectedLeftId, state.t2.selectedRightId);
+            } else {
+              renderStage();
+            }
+          });
+        } else {
+          card.addEventListener("dragover", e => { e.preventDefault(); card.classList.add("drag-over"); });
+          card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+          card.addEventListener("drop", e => {
+            e.preventDefault();
+            card.classList.remove("drag-over");
+            const leftId = e.dataTransfer.getData("text/plain") || state.t2.selectedLeftId;
+            if (leftId) attemptT2Snap(set, leftId, pid);
+          });
+          card.addEventListener("click", () => {
+            state.t2.selectedRightId = state.t2.selectedRightId === pid ? null : pid;
+            if (state.t2.selectedLeftId && state.t2.selectedRightId) {
+              attemptT2Snap(set, state.t2.selectedLeftId, state.t2.selectedRightId);
+            } else {
+              renderStage();
+            }
+          });
+        }
+      });
+    }
+
+    function attemptT2Snap(set, leftId, rightId) {
+      state.t2.attempts++;
+      if (leftId === rightId) {
+        const pair = set.pairs.find(p => p.id === leftId);
+        state.t2.matchedIds.push(leftId);
+        state.t2.lastMatched = pair;
+        state.t2.selectedLeftId = null;
+        state.t2.selectedRightId = null;
+        state.t2.hintId = null;
+        renderStage();
+      } else {
+        const lEl = document.querySelector(`.t2-card[data-side="left"][data-pair-id="${CSS.escape(leftId)}"]`);
+        const rEl = document.querySelector(`.t2-card[data-side="right"][data-pair-id="${CSS.escape(rightId)}"]`);
+        if (lEl) lEl.classList.add("shake");
+        if (rEl) rEl.classList.add("shake");
+        state.t2.selectedLeftId = null;
+        state.t2.selectedRightId = null;
+        setTimeout(() => renderStage(), 380);
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       TYPE 3: CONTEXT CLOZE
+       -------------------------------------------------------------------------- */
+    function renderType3(stage, set) {
+      const { currentIndex, answers, checkedMap, tipOpenMap, showSummary } = state.t3;
+      const total = set.questions.length;
+
+      let totalCorrect = 0;
+      set.questions.forEach((item, idx) => {
+        if (answers[idx] === item.answer) totalCorrect++;
+      });
+
+      if (showSummary) {
+        stage.innerHTML = `
+          <div class="activity-header">
+            <div class="activity-header-left">
+              <div class="activity-title-row">
+                <h2 class="activity-title">${escapeHtml(set.title)} — Summary</h2>
+                <span class="badge">${escapeHtml(set.topic)}</span>
+                <span class="badge accent">${escapeHtml(set.level)}</span>
+              </div>
+            </div>
+            <div class="activity-actions">
+              <span class="score-pill ${totalCorrect === total ? "perfect" : ""}">${totalCorrect} / ${total} correct</span>
+              <button class="btn" id="t3ReviewBtn">Review Items</button>
+              <button class="btn" id="t3RetryBtn">Retry Set</button>
+              <button class="btn btn-primary" id="t3NextSetBtn">Next Set →</button>
+            </div>
+          </div>
+
+          <div class="t2-matched-list">
+            ${set.questions.map((q, idx) => {
+              const userAns = answers[idx] || "(unanswered)";
+              const ok = userAns === q.answer;
+              return `
+                <div class="t2-matched-item" style="border-left-color:${ok ? "var(--success)" : "var(--error)"}; border-color:${ok ? "var(--success-border)" : "var(--error-border)"};">
+                  <div class="pair">${idx + 1}. ${ok ? "✓" : "✗"} ${escapeHtml(q.answer)}</div>
+                  <p class="example" style="margin-bottom:0.35rem;">${escapeHtml(q.lines.join(" / ").replace("___", `[${q.answer}]`))}</p>
+                  <p class="example" style="color:var(--text-muted); font-size:0.86em;"><strong>Grammar &amp; Usage Tip:</strong> ${escapeHtml(q.tip)}</p>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        document.getElementById("t3ReviewBtn").addEventListener("click", () => {
+          state.t3.showSummary = false;
+          state.t3.currentIndex = 0;
+          renderStage();
+        });
+        document.getElementById("t3RetryBtn").addEventListener("click", () => {
+          initActivityState(set);
+          renderStage();
+        });
+        document.getElementById("t3NextSetBtn").addEventListener("click", () => stepSet(1));
+        return;
+      }
+
+      const q = set.questions[currentIndex];
+      const chosen = answers[currentIndex] || "";
+      const isInstant = state.prefs.feedbackMode === "instant";
+      const isChecked = !!checkedMap[currentIndex] || (isInstant && !!chosen);
+      const isCorrect = chosen === q.answer;
+      const tipVisible = tipOpenMap[currentIndex] !== undefined ? tipOpenMap[currentIndex] : state.prefs.showTips;
+
+      const blankCls = chosen
+        ? (isChecked ? (isCorrect ? "filled correct" : "filled incorrect") : "filled")
+        : "";
+
+      const renderLine = (line) => {
+        const escaped = escapeHtml(line);
+        const withSpeaker = escaped.replace(/^([A-Z]:)\s*/, '<span class="t3-speaker">$1</span>');
+        return withSpeaker.replace("___", `<span class="t3-blank ${blankCls}" id="t3BlankSlot" title="Click to clear">${chosen ? escapeHtml(chosen) : "________"}</span>`);
+      };
+
+      stage.innerHTML = `
+        <div class="activity-header">
+          <div class="activity-header-left">
+            <div class="activity-title-row">
+              <h2 class="activity-title">${escapeHtml(set.title)}</h2>
+              <span class="badge">${escapeHtml(set.topic)}</span>
+              <span class="badge accent">${escapeHtml(set.level)}</span>
+            </div>
+            <p class="instruction-text">${escapeHtml(set.instruction)}</p>
+          </div>
+          <div class="activity-actions">
+            <span class="score-pill">${currentIndex + 1} / ${total} · ${totalCorrect} correct</span>
+            ${!isInstant ? `<button class="btn btn-primary" id="t3CheckBtn">Check</button>` : ""}
+            <button class="btn" id="t3ResetBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="t3-container">
+          <div class="t3-progress" aria-label="Question Progress">
+            ${set.questions.map((item, idx) => {
+              let cls = "";
+              if (idx === currentIndex) cls = "active";
+              else if (checkedMap[idx] || (isInstant && answers[idx])) {
+                cls = answers[idx] === item.answer ? "done-ok" : "done-err";
+              }
+              return `<button class="t3-dot ${cls}" data-q-idx="${idx}" title="Question ${idx + 1}"></button>`;
+            }).join("")}
+          </div>
+
+          <div class="t3-stage-card">
+            <div class="t3-prompt-lines">
+              ${q.lines.map(line => `<p class="t3-prompt-line">${renderLine(line)}</p>`).join("")}
+            </div>
+
+            <div class="t3-tray">
+              ${q.options.map(opt => `
+                <button class="t3-option ${chosen === opt ? "selected" : ""}" data-opt="${escapeHtml(opt)}">${escapeHtml(opt)}</button>
+              `).join("")}
+            </div>
+
+            ${isChecked ? `
+              <div class="t3-tip-wrap">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+                  <strong style="color:${isCorrect ? "var(--success)" : "var(--error)"}; font-size:calc(1rem * var(--scale));">
+                    ${isCorrect ? "✓ Correct!" : `✗ Best fit: "${escapeHtml(q.answer)}"`}
+                  </strong>
+                  <button class="btn" id="t3ToggleTipBtn" style="padding:0.3rem 0.7rem; font-size:0.8rem;">
+                    ${tipVisible ? "Hide Usage Tip" : "Show Usage Tip"}
+                  </button>
+                </div>
+                ${tipVisible ? `<div class="t3-tip-box"><strong>Grammar &amp; Usage Tip:</strong> ${escapeHtml(q.tip)}</div>` : ""}
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="t3-nav">
+            <button class="btn" id="t3PrevBtn" ${currentIndex === 0 ? "disabled" : ""}>← Previous</button>
+            <button class="btn btn-primary" id="t3NextBtn">
+              ${currentIndex < total - 1 ? "Next Item →" : "Finish & View Summary"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const checkBtn = document.getElementById("t3CheckBtn");
+      if (checkBtn) {
+        checkBtn.addEventListener("click", () => {
+          if (!state.t3.answers[currentIndex]) {
+            showToast("Choose an option first!", "error");
+            return;
+          }
+          state.t3.checkedMap[currentIndex] = true;
+          renderStage();
+        });
+      }
+
+      document.getElementById("t3ResetBtn").addEventListener("click", () => {
+        initActivityState(set);
+        renderStage();
+      });
+
+      stage.querySelectorAll(".t3-dot").forEach(dot => {
+        dot.addEventListener("click", () => {
+          state.t3.currentIndex = Number(dot.dataset.qIdx);
+          renderStage();
+        });
+      });
+
+      const blank = document.getElementById("t3BlankSlot");
+      if (blank) {
+        blank.addEventListener("click", () => {
+          if (state.t3.answers[currentIndex]) {
+            delete state.t3.answers[currentIndex];
+            delete state.t3.checkedMap[currentIndex];
+            renderStage();
+          }
+        });
+      }
+
+      stage.querySelectorAll(".t3-option").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.t3.answers[currentIndex] = btn.dataset.opt;
+          if (state.prefs.feedbackMode === "instant") state.t3.checkedMap[currentIndex] = true;
+          else delete state.t3.checkedMap[currentIndex];
+          renderStage();
+        });
+      });
+
+      const toggleTip = document.getElementById("t3ToggleTipBtn");
+      if (toggleTip) {
+        toggleTip.addEventListener("click", () => {
+          state.t3.tipOpenMap[currentIndex] = !tipVisible;
+          renderStage();
+        });
+      }
+
+      document.getElementById("t3PrevBtn").addEventListener("click", () => {
+        if (state.t3.currentIndex > 0) { state.t3.currentIndex--; renderStage(); }
+      });
+
+      document.getElementById("t3NextBtn").addEventListener("click", () => {
+        if (state.t3.currentIndex < total - 1) {
+          state.t3.currentIndex++;
+        } else {
+          state.t3.showSummary = true;
+        }
+        renderStage();
+      });
+    }
+
+    /* ==========================================================================
+       COACH CONFIG DRAWER
+       ========================================================================== */
+    const drawer = document.getElementById("coachDrawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+
+    function openDrawer() {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+      renderCoachDrawer();
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    document.getElementById("openCoachBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeCoachBtn").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    function renderCoachDrawer() {
+      const body = document.getElementById("drawerBody");
+      body.innerHTML = `
+        <div class="drawer-tabs">
+          <button class="drawer-tab ${state.coachTab === "display" ? "active" : ""}" data-tab="display">Display &amp; Mode</button>
+          <button class="drawer-tab ${state.coachTab === "sets" ? "active" : ""}" data-tab="sets">Question Sets</button>
+          <button class="drawer-tab ${state.coachTab === "prompt" ? "active" : ""}" data-tab="prompt">Prompt Generator</button>
+        </div>
+        <div id="coachTabContent" style="display:flex; flex-direction:column; gap:1rem;"></div>
+      `;
+
+      body.querySelectorAll(".drawer-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.coachTab = btn.dataset.tab;
+          state.confirmResetDefaults = false;
+          renderCoachDrawer();
+        });
+      });
+
+      const content = document.getElementById("coachTabContent");
+      if (state.coachTab === "display") renderDisplayTab(content);
+      else if (state.coachTab === "sets") renderSetsTab(content);
+      else renderPromptTab(content);
+    }
+
+    /* ---------------- TAB 1: DISPLAY & MODE ---------------- */
+    function renderDisplayTab(container) {
+      container.innerHTML = `
+        <div class="config-card">
+          <div class="field-group">
+            <label class="field-label">Theme</label>
+            <div class="seg-control">
+              <button class="seg-btn ${state.prefs.theme === "light" ? "active" : ""}" data-c-theme="light">Light Parchment</button>
+              <button class="seg-btn ${state.prefs.theme === "dark" ? "active" : ""}" data-c-theme="dark">Dark Walnut</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Presentation Font Size</label>
+            <div class="seg-control">
+              <button class="seg-btn ${state.prefs.scale === "normal" ? "active" : ""}" data-c-scale="normal">Normal</button>
+              <button class="seg-btn ${state.prefs.scale === "large" ? "active" : ""}" data-c-scale="large">Large</button>
+              <button class="seg-btn ${state.prefs.scale === "xl" ? "active" : ""}" data-c-scale="xl">XL Projector</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Word Cloud Layout</label>
+            <div class="seg-control">
+              <button class="seg-btn ${state.prefs.cloudPosition === "right" ? "active" : ""}" data-c-cloud="right">Right Side</button>
+              <button class="seg-btn ${state.prefs.cloudPosition === "bottom" ? "active" : ""}" data-c-cloud="bottom">Bottom</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Word Cloud Animation</label>
+            <div class="seg-control">
+              <button class="seg-btn ${state.prefs.cloudAnimation ? "active" : ""}" data-c-anim="on">Floating</button>
+              <button class="seg-btn ${!state.prefs.cloudAnimation ? "active" : ""}" data-c-anim="off">Still</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Feedback Timing</label>
+            <div class="seg-control">
+              <button class="seg-btn ${state.prefs.feedbackMode === "check" ? "active" : ""}" data-c-fb="check">Check on Submit</button>
+              <button class="seg-btn ${state.prefs.feedbackMode === "instant" ? "active" : ""}" data-c-fb="instant">Instant Feedback</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Usage Tips in Cloze</label>
+            <div class="seg-control">
+              <button class="seg-btn ${state.prefs.showTips ? "active" : ""}" data-c-tips="on">Show by Default</button>
+              <button class="seg-btn ${!state.prefs.showTips ? "active" : ""}" data-c-tips="off">Hide by Default</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-card">
+          <label class="field-label">Keyboard Shortcuts</label>
+          <p style="margin:0; font-size:0.84rem; color:var(--text-secondary); line-height:1.5;">
+            <strong>← / →</strong> Switch to Previous / Next question set<br />
+            <strong>Esc</strong> Close Coach Config sidebar
+          </p>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-c-theme]").forEach(b => b.addEventListener("click", () => {
+        state.prefs.theme = b.dataset.cTheme; savePrefs(); renderAll();
+      }));
+      container.querySelectorAll("[data-c-scale]").forEach(b => b.addEventListener("click", () => {
+        state.prefs.scale = b.dataset.cScale; savePrefs(); renderAll();
+      }));
+      container.querySelectorAll("[data-c-cloud]").forEach(b => b.addEventListener("click", () => {
+        state.prefs.cloudPosition = b.dataset.cCloud; savePrefs(); renderAll();
+      }));
+      container.querySelectorAll("[data-c-anim]").forEach(b => b.addEventListener("click", () => {
+        state.prefs.cloudAnimation = b.dataset.cAnim === "on"; savePrefs(); renderAll();
+      }));
+      container.querySelectorAll("[data-c-fb]").forEach(b => b.addEventListener("click", () => {
+        state.prefs.feedbackMode = b.dataset.cFb; savePrefs(); renderAll();
+      }));
+      container.querySelectorAll("[data-c-tips]").forEach(b => b.addEventListener("click", () => {
+        state.prefs.showTips = b.dataset.cTips === "on"; savePrefs(); renderAll();
+      }));
+    }
+
+    /* ---------------- TAB 2: QUESTION SETS (JSON) ---------------- */
+    function renderSetsTab(container) {
+      const current = getCurrentSet();
+
+      container.innerHTML = `
+        <div class="config-card">
+          <label class="field-label">Export Question Sets</label>
+          <div class="row-2">
+            <button class="btn" id="dlCurrentBtn" ${!current ? "disabled" : ""}>Download Current</button>
+            <button class="btn btn-primary" id="dlAllBtn">Download All (${state.library.length})</button>
+          </div>
+        </div>
+
+        <div class="config-card">
+          <label class="field-label">Upload Question Sets (.json)</label>
+          <div class="seg-control">
+            <button class="seg-btn ${state.uploadMode === "merge" ? "active" : ""}" data-umode="merge">Merge into Library</button>
+            <button class="seg-btn ${state.uploadMode === "replace" ? "active" : ""}" data-umode="replace">Replace Custom Sets</button>
+          </div>
+          <div class="dropzone-upload" id="uploadDropzone">
+            <div style="font-size:0.88rem; font-weight:700; margin-bottom:0.2rem;">Drop .json file here or click to browse</div>
+            <div style="font-size:0.76rem; color:var(--text-muted);">Supports a single set object or an array of sets</div>
+            <input type="file" id="uploadJsonInput" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+
+        <div class="config-card">
+          <label class="field-label">Loaded Library (${state.library.length} sets)</label>
+          <div class="set-list">
+            ${state.library.map(s => `
+              <div class="set-list-item ${current && current.id === s.id ? "current" : ""}">
+                <div class="set-list-meta">
+                  <div class="set-list-title">${escapeHtml(s.title)}</div>
+                  <div class="set-list-sub">${escapeHtml(s.type)} · ${escapeHtml(s.topic)} · ${escapeHtml(s.level)}</div>
+                </div>
+                <div style="display:flex; gap:0.25rem;">
+                  <button class="btn" style="padding:0.28rem 0.55rem; font-size:0.76rem;" data-load-id="${escapeHtml(s.id)}">Load</button>
+                  <button class="btn" style="padding:0.28rem 0.5rem; font-size:0.76rem;" data-exp-id="${escapeHtml(s.id)}" title="Export JSON">↓</button>
+                  ${!s._builtin ? `<button class="btn btn-danger-outline" style="padding:0.28rem 0.5rem; font-size:0.76rem;" data-del-id="${escapeHtml(s.id)}" title="Delete Custom Set">✕</button>` : ""}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="config-card">
+          ${!state.confirmResetDefaults
+            ? `<button class="btn btn-danger-outline" id="resetDefaultsBtn">Reset to Built-in Library</button>`
+            : `<div class="row-2">
+                 <button class="btn btn-danger-outline" id="confirmResetBtn" style="background:var(--error); color:#fffaf0;">Confirm Reset</button>
+                 <button class="btn" id="cancelResetBtn">Cancel</button>
+               </div>`
+          }
+        </div>
+      `;
+
+      container.querySelectorAll("[data-umode]").forEach(b => b.addEventListener("click", () => {
+        state.uploadMode = b.dataset.umode;
+        renderCoachDrawer();
+      }));
+
+      document.getElementById("dlCurrentBtn").addEventListener("click", () => {
+        if (!current) return;
+        const { _builtin, ...clean } = current;
+        downloadFile(`${clean.id}.json`, JSON.stringify(clean, null, 2), "application/json");
+        showToast("Downloaded current set", "success");
+      });
+
+      document.getElementById("dlAllBtn").addEventListener("click", () => {
+        const cleanAll = state.library.map(({ _builtin, ...rest }) => rest);
+        downloadFile("everyday-english-studio-library.json", JSON.stringify(cleanAll, null, 2), "application/json");
+        showToast(`Downloaded ${cleanAll.length} sets`, "success");
+      });
+
+      const dz = document.getElementById("uploadDropzone");
+      const fileInput = document.getElementById("uploadJsonInput");
+      dz.addEventListener("click", () => fileInput.click());
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag-over"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
+      dz.addEventListener("drop", e => {
+        e.preventDefault();
+        dz.classList.remove("drag-over");
+        if (e.dataTransfer.files[0]) handleJsonUpload(e.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener("change", e => {
+        if (e.target.files[0]) handleJsonUpload(e.target.files[0]);
+        fileInput.value = "";
+      });
+
+      container.querySelectorAll("[data-load-id]").forEach(b => b.addEventListener("click", () => {
+        selectSetById(b.dataset.loadId);
+        closeDrawer();
+      }));
+
+      container.querySelectorAll("[data-exp-id]").forEach(b => b.addEventListener("click", () => {
+        const target = state.library.find(s => s.id === b.dataset.expId);
+        if (!target) return;
+        const { _builtin, ...clean } = target;
+        downloadFile(`${clean.id}.json`, JSON.stringify(clean, null, 2), "application/json");
+        showToast("Exported set JSON", "success");
+      }));
+
+      container.querySelectorAll("[data-del-id]").forEach(b => b.addEventListener("click", () => {
+        const custom = getCustomSets().filter(s => s.id !== b.dataset.delId);
+        saveCustomSets(custom);
+        rebuildLibrary();
+        ensureValidSelection();
+        initActivityState(getCurrentSet());
+        renderAll();
+        showToast("Deleted custom set");
+      }));
+
+      const resetBtn = document.getElementById("resetDefaultsBtn");
+      if (resetBtn) resetBtn.addEventListener("click", () => { state.confirmResetDefaults = true; renderCoachDrawer(); });
+      const cancelBtn = document.getElementById("cancelResetBtn");
+      if (cancelBtn) cancelBtn.addEventListener("click", () => { state.confirmResetDefaults = false; renderCoachDrawer(); });
+      const confirmBtn = document.getElementById("confirmResetBtn");
+      if (confirmBtn) {
+        confirmBtn.addEventListener("click", () => {
+          localStorage.removeItem(STORAGE_KEYS.CUSTOM_SETS);
+          rebuildLibrary();
+          state.prefs.topicFilter = "All";
+          state.prefs.levelFilter = "All";
+          state.confirmResetDefaults = false;
+          ensureValidSelection();
+          initActivityState(getCurrentSet());
+          savePrefs();
+          renderAll();
+          showToast("Restored 20 built-in sets", "success");
+        });
+      }
+    }
+
+    function handleJsonUpload(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = Array.isArray(parsed) ? parsed : [parsed];
+          const valid = incoming.filter(validateSetSchema);
+          if (valid.length === 0) {
+            showToast("No valid sets found in JSON.", "error");
+            return;
+          }
+          let nextCustom = [];
+          if (state.uploadMode === "replace") {
+            nextCustom = valid;
+          } else {
+            const map = new Map();
+            getCustomSets().forEach(s => map.set(s.id, s));
+            valid.forEach(s => map.set(s.id, s));
+            nextCustom = Array.from(map.values());
+          }
+          saveCustomSets(nextCustom);
+          rebuildLibrary();
+          selectSetById(valid[0].id);
+          showToast(`Imported ${valid.length} set(s)!`, "success");
+        } catch (e) {
+          showToast("Invalid JSON file.", "error");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function validateSetSchema(s) {
+      if (!s || typeof s !== "object") return false;
+      if (!s.id || !s.title || !s.topic || !s.level || !s.type) return false;
+      if (s.type === "word-cloud-sort") {
+        return Array.isArray(s.categories) && s.categories.length >= 2 && s.categories.length <= 5 &&
+               Array.isArray(s.items) && s.items.length > 0;
+      }
+      if (s.type === "collocation-snap") return Array.isArray(s.pairs) && s.pairs.length >= 2;
+      if (s.type === "context-cloze") return Array.isArray(s.questions) && s.questions.length >= 1;
+      return false;
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    /* ---------------- TAB 3: PROMPT GENERATOR ---------------- */
+    function buildGeneratorPrompt() {
+      const c = state.promptCfg;
+
+      let schema = "";
+      if (c.type === "word-cloud-sort") {
+        schema = `[
+  {
+    "id": "unique-kebab-case-id",
+    "type": "word-cloud-sort",
+    "topic": "${c.topic}",
+    "level": "${c.level}",
+    "title": "Short Presentation Title",
+    "instruction": "One clear sentence for learners.",
+    "explanation": "Brief wrap-up usage tip.",
+    "categories": [
+      { "id": "cat1", "label": "Category 1", "hint": "Optional short cue" }
+    ],
+    "items": [
+      { "id": "i1", "text": "word or phrase", "categoryId": "cat1" }
+    ]
+  }
+]
+RULES:
+- Exactly ${c.countParam} categories (between 2 and 5).
+- STRICTLY 10 items total, each with a valid matching categoryId.`;
+      } else if (c.type === "collocation-snap") {
+        schema = `[
+  {
+    "id": "unique-kebab-case-id",
+    "type": "collocation-snap",
+    "topic": "${c.topic}",
+    "level": "${c.level}",
+    "title": "Short Presentation Title",
+    "instruction": "One clear sentence for learners.",
+    "pairs": [
+      { "id": "p1", "left": "starter/verb", "right": "partner/ending", "example": "Natural sentence with **bold collocation**." }
+    ]
+  }
+]
+RULES:
+- Include ${c.countParam} pairs. Wrap the target collocation in **double asterisks** inside each example sentence.`;
+      } else {
+        schema = `[
+  {
+    "id": "unique-kebab-case-id",
+    "type": "context-cloze",
+    "topic": "${c.topic}",
+    "level": "${c.level}",
+    "title": "Short Presentation Title",
+    "instruction": "One clear sentence for learners.",
+    "questions": [
+      {
+        "lines": ["Sentence or two-line dialogue containing ___ for the blank."],
+        "answer": "exact correct option",
+        "options": ["exact correct option", "distractor 1", "distractor 2", "distractor 3"],
+        "tip": "Concise grammar and usage tip."
+      }
+    ]
+  }
+]
+RULES:
+- Include ${c.countParam} questions. Every question must have "___" in one line and 4 options.`;
+      }
+
+      return `You are an expert adult ESL curriculum designer.
+Generate a ready-to-import JSON question set for Everyday English Studio.
+
+ACTIVITY TYPE: ${c.type}
+TOPIC: ${c.topic}
+CEFR LEVEL: ${c.level} (Adult Learner)
+SPECIFIC FOCUS: ${c.focus}
+
+OUTPUT FORMAT:
+Return ONLY valid JSON (no markdown code fences, no extra commentary) matching this exact schema:
+
+${schema}`;
+    }
+
+    function renderPromptTab(container) {
+      const c = state.promptCfg;
+      const isT1 = c.type === "word-cloud-sort";
+      const countLabel = isT1 ? "Number of Categories (2–5)" : (c.type === "collocation-snap" ? "Number of Pairs" : "Number of Questions");
+      const countChoices = isT1 ? [2, 3, 4, 5] : (c.type === "collocation-snap" ? [5, 6, 7, 8] : [4, 5, 6, 8]);
+
+      container.innerHTML = `
+        <div class="row-2">
+          <div class="field-group">
+            <label class="field-label">Activity Type</label>
+            <select class="select" id="pType">
+              <option value="word-cloud-sort" ${c.type === "word-cloud-sort" ? "selected" : ""}>Word Cloud Sort</option>
+              <option value="collocation-snap" ${c.type === "collocation-snap" ? "selected" : ""}>Collocation Snap</option>
+              <option value="context-cloze" ${c.type === "context-cloze" ? "selected" : ""}>Context Cloze</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">CEFR Level</label>
+            <select class="select" id="pLevel">
+              ${["A1", "A2"].map(l => `<option value="${l}" ${c.level === l ? "selected" : ""}>${l}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Topic</label>
+          <select class="select" id="pTopic">
+            ${getTopics().map(t => `<option value="${escapeHtml(t)}" ${c.topic === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">${countLabel}</label>
+          <div class="seg-control">
+            ${countChoices.map(n => `<button class="seg-btn ${c.countParam === n ? "active" : ""}" data-pcount="${n}">${n}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Custom Topic Focus</label>
+          <input class="input" id="pFocus" value="${escapeHtml(c.focus)}" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Live Prompt Preview</label>
+          <textarea class="textarea" id="pPreview" readonly>${escapeHtml(buildGeneratorPrompt())}</textarea>
+        </div>
+
+        <div class="row-2">
+          <button class="btn" id="copyPromptBtn">Copy Prompt</button>
+          <button class="btn btn-primary" id="dlPromptBtn">Download Prompt (.txt)</button>
+        </div>
+      `;
+
+      const refreshPreview = () => {
+        const ta = document.getElementById("pPreview");
+        if (ta) ta.value = buildGeneratorPrompt();
+      };
+
+      document.getElementById("pType").addEventListener("change", e => {
+        state.promptCfg.type = e.target.value;
+        state.promptCfg.countParam = e.target.value === "word-cloud-sort" ? 4 : (e.target.value === "collocation-snap" ? 6 : 5);
+        renderCoachDrawer();
+      });
+
+      document.getElementById("pLevel").addEventListener("change", e => {
+        state.promptCfg.level = e.target.value;
+        refreshPreview();
+      });
+
+      document.getElementById("pTopic").addEventListener("change", e => {
+        state.promptCfg.topic = e.target.value;
+        refreshPreview();
+      });
+
+      container.querySelectorAll("[data-pcount]").forEach(b => b.addEventListener("click", () => {
+        state.promptCfg.countParam = Number(b.dataset.pcount);
+        renderCoachDrawer();
+      }));
+
+      document.getElementById("pFocus").addEventListener("input", e => {
+        state.promptCfg.focus = e.target.value;
+        refreshPreview();
+      });
+
+      const copyBtn = document.getElementById("copyPromptBtn");
+      copyBtn.addEventListener("click", () => {
+        const ta = document.getElementById("pPreview");
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try { document.execCommand("copy"); } catch (e) {}
+        copyBtn.textContent = "Copied!";
+        showToast("Prompt copied to clipboard!", "success");
+        setTimeout(() => { copyBtn.textContent = "Copy Prompt"; }, 1800);
+      });
+
+      document.getElementById("dlPromptBtn").addEventListener("click", () => {
+        downloadFile(`english-prompt-${state.promptCfg.type}-${state.promptCfg.level}.txt`, buildGeneratorPrompt(), "text/plain");
+        showToast("Downloaded prompt (.txt)", "success");
+      });
+    }
+
+    /* ==========================================================================
+       GLOBAL EVENT LISTENERS & KEYBOARD SHORTCUTS
+       ========================================================================== */
+    document.querySelectorAll(".type-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        state.prefs.activityType = tab.dataset.type;
+        ensureValidSelection();
+        initActivityState(getCurrentSet());
+        savePrefs();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".scale-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.prefs.scale = btn.dataset.scale;
+        savePrefs();
+        renderAll();
+      });
+    });
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      state.prefs.theme = state.prefs.theme === "light" ? "dark" : "light";
+      savePrefs();
+      renderAll();
+    });
+
+    document.getElementById("focusModeBtn").addEventListener("click", () => {
+      state.prefs.focusMode = !state.prefs.focusMode;
+      savePrefs();
+      applyPresentationPrefs();
+    });
+
+    document.getElementById("prevSetBtn").addEventListener("click", () => stepSet(-1));
+    document.getElementById("nextSetBtn").addEventListener("click", () => stepSet(1));
+
+    document.getElementById("setSelect").addEventListener("change", e => {
+      if (e.target.value) {
+        state.prefs.currentSetId = e.target.value;
+        initActivityState(getCurrentSet());
+        savePrefs();
+        renderAll();
+      }
+    });
+
+    window.addEventListener("keydown", e => {
+      const tag = (e.target && e.target.tagName) || "";
+      if (e.key === "Escape") {
+        closeDrawer();
+        return;
+      }
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowLeft") stepSet(-1);
+      else if (e.key === "ArrowRight") stepSet(1);
+    });
+
+    /* ==========================================================================
+       BOOTSTRAP
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadInitialData();
+      initActivityState(getCurrentSet());
+      renderAll();
+    });
+  </script>
+</body>
+</html>
