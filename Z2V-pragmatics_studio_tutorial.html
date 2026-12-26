@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-scale="standard">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pragmatics Studio — Tutorial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — WARM PARCHMENT (LIGHT) & MATTE OBSIDIAN (DARK)
+       ========================================================================== */
+    :root {
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      /* Text Scale Factor (Standard = 1, Large = 1.14, XL = 1.28) */
+      --scale: 1;
+
+      /* Light Mode: Warm Parchment */
+      --bg: #F2DFB6;
+      --surface: #FCF5E5;
+      --surface-subtle: #EAD5A8;
+      --surface-hover: #E3CB97;
+      --border: #D8BE8B;
+      --border-strong: #C2A46B;
+
+      --ink: #1D1812;
+      --ink-muted: #5C5142;
+      --ink-faint: #847662;
+
+      --accent: #BD462C;
+      --accent-soft: rgba(189, 70, 44, 0.11);
+      --accent-border: rgba(189, 70, 44, 0.38);
+
+      --success: #1E6652;
+      --success-soft: rgba(30, 102, 82, 0.12);
+      --success-border: rgba(30, 102, 82, 0.38);
+
+      --amber: #A66510;
+      --amber-soft: rgba(166, 101, 16, 0.12);
+      --amber-border: rgba(166, 101, 16, 0.35);
+
+      --shadow-sm: 0 3px 12px rgba(45, 32, 12, 0.06);
+      --shadow-md: 0 10px 28px rgba(45, 32, 12, 0.10);
+      --shadow-float: 0 16px 40px rgba(45, 32, 12, 0.16);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+
+      /* Classroom Display Typography */
+      --stage-max: 1140px;
+      --fs-hero: calc(clamp(1.85rem, 3.5vw, 3.15rem) * var(--scale));
+      --fs-quote: calc(clamp(1.45rem, 2.5vw, 2.35rem) * var(--scale));
+      --fs-body: calc(clamp(1.15rem, 1.8vw, 1.55rem) * var(--scale));
+      --fs-choice: calc(clamp(1.12rem, 1.75vw, 1.5rem) * var(--scale));
+      --fs-small: calc(clamp(0.95rem, 1.25vw, 1.15rem) * var(--scale));
+      --fs-micro: 0.85rem;
+      --pad-x: clamp(18px, 3.6vw, 44px);
+    }
+
+    [data-scale="large"] { --scale: 1.14; }
+    [data-scale="xl"]    { --scale: 1.28; }
+
+    [data-theme="dark"] {
+      /* Dark Mode: Matte Obsidian */
+      --bg: #111211;
+      --surface: #1A1B19;
+      --surface-subtle: #222421;
+      --surface-hover: #2B2E2A;
+      --border: #2A2C29;
+      --border-strong: #3F423E;
+
+      --ink: #F2F0EA;
+      --ink-muted: #9A9890;
+      --ink-faint: #6D6B64;
+
+      --accent: #E07A5F;
+      --accent-soft: rgba(224, 122, 95, 0.14);
+      --accent-border: rgba(224, 122, 95, 0.44);
+
+      --success: #5CA489;
+      --success-soft: rgba(92, 164, 137, 0.14);
+      --success-border: rgba(92, 164, 137, 0.42);
+
+      --amber: #E2A03F;
+      --amber-soft: rgba(226, 160, 63, 0.13);
+      --amber-border: rgba(226, 160, 63, 0.38);
+
+      --shadow-sm: 0 3px 12px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.42);
+      --shadow-float: 0 18px 46px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE SHELL
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* Subtle Warm Parchment paper grain in Light Mode (pure CSS, zero external images) */
+    [data-theme="light"] body {
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(255, 248, 228, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 82% 85%, rgba(212, 178, 114, 0.32) 0%, transparent 52%),
+        repeating-linear-gradient(0deg, rgba(160, 125, 65, 0.025) 0px, rgba(160, 125, 65, 0.025) 1px, transparent 1px, transparent 4px);
+      background-attachment: fixed;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--stage-max);
+      padding-left: var(--pad-x);
+      padding-right: var(--pad-x);
+    }
+
+    /* ==========================================================================
+       3. TOP BAR
+       ========================================================================== */
+    .topbar {
+      width: 100%;
+      padding-top: 16px;
+      padding-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 30;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Prominent CEFR Level Segmented Toggle */
+    .cefr-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cefr-btn {
+      padding: 7px 20px;
+      border-radius: var(--radius-full);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      transition: all 0.16s ease;
+    }
+
+    .cefr-btn:hover {
+      color: var(--ink);
+    }
+
+    .cefr-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      height: 40px;
+      min-width: 40px;
+      padding: 0 11px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover, .icon-btn.active {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .popover-wrap {
+      position: relative;
+    }
+
+    .shortcuts-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 280px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      padding: 16px;
+      display: none;
+      z-index: 50;
+      animation: fadeDown 0.15s ease;
+    }
+
+    .shortcuts-popover.open {
+      display: block;
+    }
+
+    .pop-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      margin-bottom: 10px;
+    }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 12px;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    kbd {
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      text-align: center;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .shake { animation: gentleShake 0.28s ease; }
+
+    /* ==========================================================================
+       4. MAIN STAGE & MODULE HEADER
+       ========================================================================== */
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 20px;
+    }
+
+    .stage-inner {
+      width: 100%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .module-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      font-size: var(--fs-micro);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-title {
+      font-size: var(--fs-hero);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .concept-lead {
+      font-size: var(--fs-body);
+      color: var(--ink-muted);
+      line-height: 1.45;
+      margin-bottom: 22px;
+      max-width: 52ch;
+    }
+
+    /* Phase Switcher Tabs */
+    .phase-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .phase-tab {
+      padding: 8px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .phase-tab:hover {
+      color: var(--ink);
+    }
+
+    .phase-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       5. SHARED EDITORIAL CARDS, BUTTONS & FEEDBACK
+       ========================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 2.8vw, 32px);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+    }
+
+    .card.good {
+      border-color: var(--success);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    .card.bad {
+      border-color: var(--accent-border);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .tag.good { background: var(--success-soft); color: var(--success); }
+    .tag.bad  { background: var(--accent-soft); color: var(--accent); }
+    .tag.neutral { background: var(--surface-subtle); color: var(--ink-muted); }
+
+    .quote-text {
+      font-size: var(--fs-quote);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .card-desc {
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      font-size: var(--fs-small);
+      font-weight: 600;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.15s ease;
+      min-height: 44px;
+    }
+
+    .pill-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--ink-muted);
+    }
+
+    .pill-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .pill-btn.primary:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    .pill-btn.accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .pill-btn.accent:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .pill-btn.success {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* Interactive Choice Cards */
+    .choice-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: clamp(18px, 2.2vw, 26px);
+      font-size: var(--fs-choice);
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .choice-card.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--ink);
+    }
+
+    .choice-card.wrong {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      opacity: 0.78;
+    }
+
+    .choice-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-card.correct .choice-badge { background: var(--success); color: #fff; }
+    .choice-card.wrong .choice-badge { background: var(--accent); color: #fff; }
+
+    /* Why? Explanation Box & Gentle Nudge */
+    .nudge-box {
+      margin-top: 16px;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent);
+      font-size: var(--fs-small);
+      font-weight: 600;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .why-box {
+      margin-top: 18px;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background: var(--success-soft);
+      border: 1.5px solid var(--success-border);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .why-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--success);
+      margin-bottom: 6px;
+    }
+
+    .why-text {
+      font-size: var(--fs-small);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Vietnamese Hint Banner */
+    .vi-banner {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      font-size: var(--fs-small);
+      color: var(--ink);
+      line-height: 1.5;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .vi-banner strong {
+      color: var(--amber);
+      margin-right: 6px;
+    }
+
+    /* ==========================================================================
+       6. MODULE-SPECIFIC INTERACTIVE WIDGETS
+       ========================================================================== */
+    /* Module 2: Person Cards */
+    .person-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      text-align: left;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .person-card:hover {
+      border-color: var(--ink-muted);
+      transform: translateY(-2px);
+    }
+
+    .person-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .person-card.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .person-card.wrong {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      opacity: 0.72;
+    }
+
+    .person-icon {
+      font-size: 1.75rem;
+      line-height: 1;
+    }
+
+    .person-role {
+      font-size: var(--fs-choice);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .person-ctx {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Module 3: Magic Soft Words Highlight & Chip Builder */
+    .soft-hl {
+      display: inline-block;
+      padding: 1px 10px;
+      border-radius: 10px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1.5px solid var(--success-border);
+      font-weight: 700;
+      margin: 2px 2px;
+    }
+
+    .build-tray {
+      min-height: 82px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 2px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .build-tray.has-items {
+      border-style: solid;
+      border-color: var(--ink);
+    }
+
+    .chip-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .word-chip {
+      padding: 12px 20px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: var(--fs-choice);
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.14s ease;
+    }
+
+    .word-chip:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .word-chip.placed {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .word-chip.used {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* Module 4: 3-Tone Meter */
+    .tone-meter {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .tone-meter { grid-template-columns: 1fr; }
+    }
+
+    .tone-btn {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: var(--fs-small);
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tone-btn:hover {
+      border-color: var(--ink-muted);
+      color: var(--ink);
+    }
+
+    .tone-btn.active.blunt { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .tone-btn.active.stiff { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+    .tone-btn.active.right { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+
+    /* Module 5: Thought Bubble */
+    .thought-bubble {
+      margin-top: 16px;
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      background: var(--surface-subtle);
+      border: 2px dashed var(--amber-border);
+      animation: fadeIn 0.22s ease;
+    }
+
+    .thought-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .thought-text {
+      font-size: var(--fs-body);
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    /* Module 6: Golden Rules */
+    .rule-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rule-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .rule-title {
+      font-size: var(--fs-choice);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .rule-desc {
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       7. BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .bottombar {
+      width: 100%;
+      padding-top: 12px;
+      padding-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vi-toggle {
+      padding: 7px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+
+    .vi-toggle:hover {
+      border-color: var(--ink-muted);
+      color: var(--ink);
+    }
+
+    .vi-toggle.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .stepper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      transition: all 0.16s ease;
+    }
+
+    .step-dot:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .step-dot.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+      transform: scale(1.1);
+    }
+
+    .step-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .circle-nav {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .circle-nav:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .circle-nav:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 640px) {
+      .brand-sub { display: none; }
+      .step-label { display: none; }
+      .step-dot { width: 26px; height: 26px; font-size: 0.74rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         TOP BAR
+         ====================================================================== -->
+    <header class="topbar container">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Pragmatics Studio <span class="brand-sub">· Tutorial</span></span>
+      </div>
+
+      <!-- Selectable CEFR Level Toggle -->
+      <div class="cefr-toggle" role="group" aria-label="Select CEFR Level">
+        <button class="cefr-btn active" id="btnLevelA1" data-level="A1">A1</button>
+        <button class="cefr-btn" id="btnLevelA2" data-level="A2">A2</button>
+      </div>
+
+      <!-- Right Controls: Text Scale, Theme, Fullscreen, Shortcuts -->
+      <div class="top-actions">
+        <button class="icon-btn" id="btnScale" title="Change Text Size (Standard / Large / XL)">A</button>
+        <button class="icon-btn" id="btnTheme" title="Toggle Light / Dark Theme (T)"></button>
+        <button class="icon-btn" id="btnFullscreen" title="Toggle Fullscreen">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        <div class="popover-wrap">
+          <button class="icon-btn" id="btnShortcuts" title="Keyboard Shortcuts" aria-expanded="false">?</button>
+          <div class="shortcuts-popover" id="popoverShortcuts">
+            <div class="pop-title">Classroom Shortcuts</div>
+            <div class="kbd-grid">
+              <kbd>← / →</kbd><span>Previous / Next slide</span>
+              <kbd>Space</kbd><span>Play sample audio</span>
+              <kbd>H</kbd><span>Toggle VI hint</span>
+              <kbd>T</kbd><span>Light / Dark theme</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN EDITORIAL STAGE
+         ====================================================================== -->
+    <main class="stage container" id="mainStage"></main>
+
+    <!-- ======================================================================
+         BOTTOM NAVIGATION BAR
+         ====================================================================== -->
+    <footer class="bottombar container">
+      <button class="vi-toggle" id="btnViToggle" title="Toggle Vietnamese Hint (H)">VI</button>
+
+      <div class="stepper">
+        <div class="step-dots" id="stepDots" role="navigation" aria-label="Tutorial Modules"></div>
+        <div class="step-label" id="stepLabel"></div>
+      </div>
+
+      <div class="nav-arrows">
+        <button class="circle-nav" id="btnPrev" title="Previous Slide (←)" aria-label="Previous Slide">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="circle-nav" id="btnNext" title="Next Slide (→)" aria-label="Next Slide">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. TUTORIAL CONTENT DATA (TRUE A1 & TRUE A2 ACROSS ALL 6 MODULES)
+       ======================================================================== */
+    const MODULE_TITLES = [
+      "What Is Pragmatics?",
+      "Who Are You Talking To?",
+      "Magic Soft Words",
+      "Check the Tone!",
+      "Hidden Meanings",
+      "Lightning Check & Rules"
+    ];
+
+    const CONTENT = {
+      A1: {
+        m1: {
+          concept: "Good grammar is not enough! Pragmatics means choosing KIND and SMART words for the moment.",
+          viHint: "Ngữ pháp đúng thôi chưa đủ! Thực dụng (Pragmatics) là chọn lời nói lịch sự, thân thiện và hợp hoàn cảnh.",
+          demoScenario: "At a milk tea shop",
+          bad: {
+            quote: "Give me milk tea.",
+            note: "Correct grammar — but it sounds bossy!"
+          },
+          good: {
+            quote: "Hi! Can I have a milk tea, please?",
+            note: "Warm, friendly, and polite!"
+          },
+          guess: {
+            scenario: "You want to walk past a stranger in a small bookstore.",
+            options: [
+              { text: "Move!", correct: false, nudge: "Whoa! 'Move!' sounds angry or bossy to a stranger. Try the kinder one!" },
+              { text: "Excuse me, can I get past, please?", correct: true }
+            ],
+            why: "'Excuse me' + 'please' shows respect and helps people happily step aside for you."
+          }
+        },
+        m2: {
+          concept: "We change our words for different people: Best Friend, New Classmate, or Teacher.",
+          viHint: "Ta đổi cách nói tùy người nghe: bạn thân nói ngắn gọn, bạn mới và thầy cô cần thêm lời mở đầu lịch sự.",
+          demoGoal: "Goal: Borrowing a pen",
+          people: [
+            { icon: "😊", role: "Best Friend", ctx: "Sitting next to you", quote: "Hey, can I borrow your blue pen?", why: "Short, casual, and friendly." },
+            { icon: "👋", role: "New Classmate", ctx: "One desk away", quote: "Hi, sorry—do you have an extra pen?", why: "Polite and smiling with a little distance." },
+            { icon: "👩‍🏫", role: "Teacher", ctx: "During class", quote: "Excuse me, Ms. Lan. Can I borrow a pen, please?", why: "Uses 'Excuse me', the teacher's name, and 'please'." }
+          ],
+          rounds: [
+            {
+              quote: "Good morning, Mr. Minh!",
+              correctIdx: 2,
+              choices: [
+                { icon: "😊", role: "Best Friend", ctx: "At the school gate" },
+                { icon: "👋", role: "New Classmate", ctx: "In your group" },
+                { icon: "👨‍🏫", role: "Older Teacher", ctx: "In the school hallway" }
+              ],
+              why: "'Good morning' + 'Mr. Minh' is clear and respectful for an older teacher."
+            },
+            {
+              quote: "Hey Nam! Ready for English class?",
+              correctIdx: 0,
+              choices: [
+                { icon: "😊", role: "Best Friend", ctx: "At the school gate" },
+                { icon: "👩‍🏫", role: "English Teacher", ctx: "In class" },
+                { icon: "🏠", role: "Friend's Mom", ctx: "At their house" }
+              ],
+              why: "'Hey!' and using a first name is bright and natural with a close friend."
+            }
+          ]
+        },
+        m3: {
+          concept: "Small magic words like 'Excuse me', 'sorry', 'a little', and 'please' make requests soft and friendly.",
+          viHint: "Những từ nhỏ như 'Excuse me', 'sorry', 'a little', 'please' giúp lời nhờ nghe nhẹ nhàng và dễ mến hơn hẳn.",
+          demoScenario: "Asking your teacher to slow down",
+          blunt: "Speak slower!",
+          softPlain: "Excuse me, Ms. Mai, can you speak a little slower, please?",
+          softHtml: `<span class="soft-hl">Excuse me, Ms. Mai,</span> can you speak <span class="soft-hl">a little</span> slower, <span class="soft-hl">please</span>?`,
+          build: {
+            prompt: "You are at a milk tea shop. Order politely! (Watch out for 1 bossy trap!)",
+            correctChunks: ["Hi! Can I have", "a milk tea,", "less ice,", "please?"],
+            trapChunk: "Give me now!",
+            why: "'Hi! Can I have..., please?' is the #1 magic phrase for ordering food and drinks in English."
+          }
+        },
+        m4: {
+          concept: "Words have a feeling! A sentence can be Too Blunt (sharp), Too Stiff (like a robot), or Just Right.",
+          viHint: "Lời nói có 'nhiệt độ' riêng: quá cụt nghe gắt, quá trang trọng nghe như rô-bốt — hãy chọn mức vừa vặn!",
+          demoScenario: "Asking your best friend for your eraser",
+          tones: {
+            blunt: { label: "Too Blunt 🌵", quote: "Give me my eraser now!", reason: "Sounds bossy and sharp, even for a best friend." },
+            stiff: { label: "Too Stiff 🤖", quote: "Dear friend, may I please request your eraser?", reason: "Way too formal — sounds like a robot!" },
+            right: { label: "Just Right ✨", quote: "Hey, can you pass my eraser? Thanks!", reason: "Relaxed, friendly, and natural for a classmate." }
+          },
+          guess: {
+            scenario: "A friendly visitor says: 'Wow, your English is very good!'",
+            original: "No, no! My English is very bad!",
+            diagnosis: "Pushes away praise",
+            diagOptions: ["Too loud", "Pushes away praise", "Too bossy"],
+            upgrades: [
+              { text: "Yes, I am the best student in Vietnam.", correct: false, nudge: "A little too boastful!" },
+              { text: "Thank you! I practice English a lot!", correct: true },
+              { text: "No, you are wrong about my English.", correct: false, nudge: "Still argues with a nice compliment." }
+            ],
+            why: "In English, smile and say 'Thank you!' first. Mentioning your hard work keeps you humble and warm."
+          }
+        },
+        m5: {
+          concept: "Sometimes people give a polite HINT instead of saying 'no' or 'hurry up'. Look at the situation!",
+          viHint: "Đôi khi người nói không nói thẳng 'không' hay 'nhanh lên' mà gợi ý khéo. Hãy nhìn hoàn cảnh để hiểu ý thật!",
+          demo: {
+            speaker: "Your friend after class (packing bag & checking clock)",
+            speech: "Oh, it's 5:30 already... my mom is waiting at the gate.",
+            thought: "I need to go home right now, but I don't want to cut you off!"
+          },
+          guess: {
+            speaker: "Your classmate before a quiz (looking into an empty pencil case)",
+            speech: "Oh no... I think I left my pencil case at home.",
+            hint: "They need a pen or pencil for the quiz and hope someone can lend them one.",
+            options: [
+              { text: "You should check your bag at night!", correct: false, nudge: "That sounds like a lecture right before a quiz." },
+              { text: "I have an extra pencil! Here, you can use it.", correct: true },
+              { text: "Oh, too bad! Good luck!", correct: false, nudge: "A bit cold when they clearly need help." }
+            ],
+            why: "Noticing the hint and offering an extra pencil makes you a thoughtful, kind classmate."
+          }
+        },
+        m6: {
+          viHint: "Kiểm tra nhanh 3 câu rồi xem lại 4 Quy Tắc Vàng trước khi bước vào Pragmatics Studio nhé!",
+          quiz: [
+            {
+              q: "1. You are at a canteen. Which order sounds polite and natural?",
+              options: [
+                { text: "Give me noodles.", correct: false, nudge: "Sounds a bit too bossy!" },
+                { text: "Just rice and chicken, please.", correct: true },
+                { text: "Dear madam, I request chicken.", correct: false, nudge: "Way too stiff for a school canteen!" }
+              ],
+              why: "Short, clear, and polite with 'please' is perfect for a busy canteen."
+            },
+            {
+              q: "2. Your friend texts 'Want to play?' while you are eating dinner. Best reply?",
+              options: [
+                { text: "Busy. Don't text.", correct: false, nudge: "Too cold — your friend might think you are mad!" },
+                { text: "Eating dinner now! I'll text you in 20 minutes!", correct: true },
+                { text: "Go away.", correct: false, nudge: "Too harsh for a friend." }
+              ],
+              why: "Giving a quick reason + when you'll be free keeps short texts warm."
+            },
+            {
+              q: "3. A new student smiles at your card game and says: 'Whoa, that looks fun!' What do they mean?",
+              options: [
+                { text: "They want to be invited to play with you!", correct: true },
+                { text: "They only want to stand and watch.", correct: false, nudge: "Look at the big smile — they're hoping you'll invite them!" },
+                { text: "They think the game is too hard.", correct: false, nudge: "Nope! They said it looks fun!" }
+              ],
+              why: "Complimenting a game is often a friendly hint that someone wants to join in."
+            }
+          ],
+          rules: [
+            { num: "Skill 1 · Match & Speak", title: "Look at WHO you talk to", desc: "Use casual words with best friends, and add 'Excuse me' + 'please' for teachers and adults." },
+            { num: "Skill 2 · Build the Line", title: "Add Magic Soft Words", desc: "Small words like 'sorry', 'a little', and 'Can I have...' make every request friendly." },
+            { num: "Skill 3 · Tone Shift", title: "Check the Feeling", desc: "Not too sharp (blunt), not too robotic (stiff) — aim for warm and Just Right!" },
+            { num: "Skill 4 · Between the Lines", title: "Catch Polite Hints", desc: "Watch the clock, faces, and situation to hear what people really mean." }
+          ]
+        }
+      },
+
+      A2: {
+        m1: {
+          concept: "Two sentences can both have correct grammar—but they feel totally different! Pragmatics is knowing HOW to say things so people feel good.",
+          viHint: "Hai câu đều đúng ngữ pháp nhưng tạo cảm giác hoàn toàn khác nhau. Thực dụng giúp bạn nói sao cho người nghe thấy thoải mái và được tôn trọng.",
+          demoScenario: "Your teacher asks if you're ready to present (you need 30 seconds)",
+          bad: {
+            quote: "Wait a bit, teacher.",
+            note: "Direct translation of 'Chờ xíu cô' — sounds too short in English!"
+          },
+          good: {
+            quote: "Could I have just one more minute, please?",
+            note: "Respectful, calm, and completely natural!"
+          },
+          guess: {
+            scenario: "Your friend asks what you think of a drawing they spent hours on (it's not your style).",
+            options: [
+              { text: "It looks kind of messy, honestly.", correct: false, nudge: "Too blunt! That hurts after they worked for hours." },
+              { text: "Whoa, I can tell you spent ages on the details!", correct: true }
+            ],
+            why: "You don't have to lie — praising their genuine effort or a real detail is both honest and kind."
+          }
+        },
+        m2: {
+          concept: "Social distance changes how much 'cushion' we add before we speak—casual with close friends, warmer and more respectful with adults.",
+          viHint: "Khoảng cách xã hội quyết định mức độ 'đệm' lịch sự: bạn thân thì thoải mái, còn phụ huynh hay nhân viên thì cần cách nói phù hợp.",
+          demoGoal: "Goal: Turning down food politely",
+          people: [
+            { icon: "😊", role: "Best Friend", ctx: "Offering snacks at break", quote: "I'm good for now, thanks—maybe later!", why: "Light, upbeat, and casual." },
+            { icon: "🍲", role: "Friend's Mom", ctx: "Offering more rice at dinner", quote: "It's really good, Auntie, I'm just completely full!", why: "Praises the food first to protect warmth and hospitality." },
+            { icon: "🍜", role: "Canteen Staff", ctx: "Busy lunch line", quote: "Just the noodles today, please—no extra soup.", why: "Clear, brief, and courteous in a busy line." }
+          ],
+          rounds: [
+            {
+              quote: "Thank you for the reminder, Mr. Nam! Have a nice evening.",
+              correctIdx: 1,
+              choices: [
+                { icon: "🎮", role: "Gaming Squad", ctx: "On voice chat" },
+                { icon: "💬", role: "Class Zalo Group", ctx: "With your teacher" },
+                { icon: "📱", role: "Close Friend", ctx: "1-on-1 DM" }
+              ],
+              why: "Even in a group chat, messaging with a teacher calls for polite closure and respect."
+            },
+            {
+              quote: "Battery's at 2%, talk to you later!",
+              correctIdx: 2,
+              choices: [
+                { icon: "👩‍🏫", role: "Subject Teacher", ctx: "Evening email" },
+                { icon: "🏠", role: "Friend's Parent", ctx: "Texting about dinner" },
+                { icon: "📱", role: "Close Friend", ctx: "1-on-1 chat" }
+              ],
+              why: "Quick, relaxed, and gives a simple reason — completely natural with a close friend."
+            }
+          ]
+        },
+        m3: {
+          concept: "Adding 'softeners' ('Hey', 'could you', 'just a bit', 'first thing tomorrow') keeps requests friendly so nobody feels bossed around.",
+          viHint: "Thêm từ làm mềm như 'Hey', 'could you', 'just a bit' giúp lời nhờ nhẹ nhàng để người nghe không thấy bị ra lệnh.",
+          demoScenario: "Asking a noisy classmate to lower their voice during a quiz",
+          blunt: "Stop talking right now!",
+          softPlain: "Hey, could you keep it down just a bit?",
+          softHtml: `<span class="soft-hl">Hey,</span> <span class="soft-hl">could you</span> keep it down <span class="soft-hl">just a bit</span>?`,
+          build: {
+            prompt: "You left your homework at home. Tell your teacher honestly and offer a fix! (Avoid the 1 careless trap!)",
+            correctChunks: ["I'm really sorry —", "I left it at home,", "can I bring it", "tomorrow?"],
+            trapChunk: "I forgot, whatever,",
+            why: "Owning the mistake immediately and offering a clear fix ('tomorrow') shows maturity and respect."
+          }
+        },
+        m4: {
+          concept: "Being overly formal with a close friend can sound robotic or sarcastic—great speakers match the warmth of the moment.",
+          viHint: "Quá cứng nhắc với bạn thân đôi khi nghe như rô-bốt hoặc mỉa mai — người nói khéo sẽ giữ đúng sự ấm áp của tình huống.",
+          demoScenario: "Your friend texts asking for math notes while you're having family dinner",
+          tones: {
+            blunt: { label: "Too Blunt 🌵", quote: "Busy. Later.", reason: "Super short texts can make friends think you're annoyed." },
+            stiff: { label: "Too Stiff 🤖", quote: "I am currently unavailable to assist your request.", reason: "Way too corporate and robotic for a friend!" },
+            right: { label: "Just Right ✨", quote: "Eating dinner right now — I'll snap a pic in 20 mins!", reason: "Warm, clear, and tells them exactly when you'll help." }
+          },
+          guess: {
+            scenario: "You show up 5 minutes late to meet your friend.",
+            original: "Traffic was bad, not my fault.",
+            diagnosis: "Sounds defensive",
+            diagOptions: ["Too stiff", "Sounds defensive", "Too shy"],
+            upgrades: [
+              { text: "Please accept my sincerest apologies for my tardiness.", correct: false, nudge: "Way too formal for a friend!" },
+              { text: "So sorry I'm late! Thanks for waiting for me.", correct: true },
+              { text: "Relax, it's only five minutes.", correct: false, nudge: "Dismisses their time." }
+            ],
+            why: "Thanking someone for waiting shifts the vibe from making excuses to showing appreciation."
+          }
+        },
+        m5: {
+          concept: "Speakers often use indirect hints to save face and stay polite. Great listeners hear the hidden message behind the words.",
+          viHint: "Người nói thường dùng gợi ý gián tiếp để giữ thể diện cho cả hai bên. Người nghe tinh tế sẽ đọc được ý ẩn sau lời nói.",
+          demo: {
+            speaker: "Your classmate during group pairing",
+            speech: "Hmm, I might already be teaming up with Minh... I'll let you know.",
+            thought: "I'm probably teaming up with someone else, and I'm saying 'no' gently so it isn't awkward."
+          },
+          guess: {
+            speaker: "Three friends in group chat (after you suggested 7 AM on Sunday)",
+            speech: "Haha wow, 7 AM on Sunday...",
+            hint: "It's a lighthearted way of saying 7 AM is way too early without rejecting your plan outright.",
+            options: [
+              { text: "Glad you like it! See everyone at 7 sharp!", correct: false, nudge: "Misses the gentle humor that 7 AM is too early!" },
+              { text: "Okay fair, too early! How about 9:30 instead?", correct: true },
+              { text: "Why are you all so lazy?", correct: false, nudge: "Turns a playful moment tense." }
+            ],
+            why: "Laughing along and suggesting a later time keeps the group chat fun and easygoing."
+          }
+        },
+        m6: {
+          viHint: "Thử sức nhanh với 3 câu tổng hợp rồi xem lại 4 Quy Tắc Vàng trước khi vào Pragmatics Studio nhé!",
+          quiz: [
+            {
+              q: "1. Your friend's mom offers you more rice, and you are full. Best response?",
+              options: [
+                { text: "No, I don't want more.", correct: false, nudge: "A bit too blunt for hospitality!" },
+                { text: "It's really good, Auntie, I'm just completely full!", correct: true },
+                { text: "I must decline additional rice.", correct: false, nudge: "Way too stiff and robotic!" }
+              ],
+              why: "Praising the food first keeps the warm, grateful feeling at the table."
+            },
+            {
+              q: "2. You want to ask your desk-mate to pass your water bottle. Which tone is Just Right?",
+              options: [
+                { text: "Would you be so kind as to hand me my bottle?", correct: false, nudge: "Too stiff — sounds sarcastic with a close classmate!" },
+                { text: "Hey, could you pass my bottle?", correct: true },
+                { text: "Give me my bottle.", correct: false, nudge: "Sounds a little bossy." }
+              ],
+              why: "Short, warm, and polite with 'could you' fits a peer perfectly."
+            },
+            {
+              q: "3. After school, your friend packs their bag and says: 'Oh man, my mom's gonna wonder where I am...'",
+              options: [
+                { text: "They are politely signaling they need to leave soon.", correct: true },
+                { text: "They want to tell you a long story about their mom.", correct: false, nudge: "Notice they are packing their bag — it's a polite exit cue!" },
+                { text: "They are inviting you to stay longer.", correct: false, nudge: "Actually the opposite — they need to head home." }
+              ],
+              why: "Letting them go gracefully ('Don't let me keep you — I'll text you later!') shows great social awareness."
+            }
+          ],
+          rules: [
+            { num: "Skill 1 · Match & Speak", title: "Adjust Your Social Cushion", desc: "Match your words to the relationship — casual with close peers, respectful with teachers and adults." },
+            { num: "Skill 2 · Build the Line", title: "Use Softeners", desc: "Phrases like 'could you', 'just a bit', and offering a fix keep requests collaborative." },
+            { num: "Skill 3 · Tone Shift", title: "Match the Warmth", desc: "Avoid sounding blunt, defensive, or overly robotic — aim for natural warmth." },
+            { num: "Skill 4 · Between the Lines", title: "Read the Subtext", desc: "Listen for face-saving hints, polite exits, and gentle humor behind the literal words." }
+          ]
+        }
+      }
+    };
+
+    /* ========================================================================
+       2. APPLICATION STATE
+       ======================================================================== */
+    const STORAGE_THEME = "ps_tut_theme";
+    const STORAGE_SCALE = "ps_tut_scale";
+
+    const state = {
+      level: "A1",        // "A1" | "A2"
+      moduleIdx: 0,       // 0 .. 5
+      phase: 1,           // 1 ("See & Hear") | 2 ("Class Guess!")
+      viOpen: false,
+      scaleIdx: 0,        // 0=standard, 1=large, 2=xl
+
+      // Per-module interactive state
+      m1: { picked: null },
+      m2: { demoIdx: 0, roundIdx: 0, picked: null },
+      m3: { showSoft: false, placed: [], bank: [], solved: false, nudge: "" },
+      m4: { demoTone: "blunt", step: 1, pickedDiag: null, pickedUp: null, nudge: "" },
+      m5: { thoughtOpen: false, hintOpen: false, picked: null },
+      m6: { qIdx: 0, picked: null, score: 0, answered: {} }
+    };
+
+    const SCALES = [
+      { key: "standard", label: "A" },
+      { key: "large",    label: "A+" },
+      { key: "xl",       label: "A++" }
+    ];
+
+    function getData() {
+      return CONTENT[state.level];
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function resetSlideState(modIdx = state.moduleIdx) {
+      const d = getData();
+      if (modIdx === 0) state.m1 = { picked: null };
+      if (modIdx === 1) state.m2 = { demoIdx: 0, roundIdx: 0, picked: null };
+      if (modIdx === 2) {
+        const chunks = [...d.m3.build.correctChunks, d.m3.build.trapChunk];
+        state.m3 = { showSoft: false, placed: [], bank: shuffle(chunks), solved: false, nudge: "" };
+      }
+      if (modIdx === 3) state.m4 = { demoTone: "blunt", step: 1, pickedDiag: null, pickedUp: null, nudge: "" };
+      if (modIdx === 4) state.m5 = { thoughtOpen: false, hintOpen: false, picked: null };
+      if (modIdx === 5) state.m6 = { qIdx: 0, picked: null, score: 0, answered: {} };
+    }
+
+    /* ========================================================================
+       3. WEB SPEECH API TTS HELPER
+       ======================================================================== */
+    function speak(text, slow = false) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = slow ? 0.76 : 0.98;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    const PLAY_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+
+    function audioBtns(text, idPrefix) {
+      return `
+        <button class="pill-btn" data-speak="${esc(text)}" data-slow="0" id="${idPrefix || ""}">${PLAY_SVG} Listen</button>
+        <button class="pill-btn" data-speak="${esc(text)}" data-slow="1">Slow</button>`;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ========================================================================
+       4. THEME, TEXT SCALE & CHROME RENDERING
+       ======================================================================== */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_THEME, theme);
+      const btn = document.getElementById("btnTheme");
+      btn.innerHTML = theme === "dark"
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    }
+
+    function applyScale(idx) {
+      state.scaleIdx = idx % SCALES.length;
+      const sc = SCALES[state.scaleIdx];
+      document.documentElement.setAttribute("data-scale", sc.key);
+      localStorage.setItem(STORAGE_SCALE, String(state.scaleIdx));
+      document.getElementById("btnScale").textContent = sc.label;
+    }
+
+    function renderChrome() {
+      // Level buttons
+      document.getElementById("btnLevelA1").classList.toggle("active", state.level === "A1");
+      document.getElementById("btnLevelA2").classList.toggle("active", state.level === "A2");
+
+      // VI toggle
+      document.getElementById("btnViToggle").classList.toggle("active", state.viOpen);
+
+      // Stepper dots
+      const dotsEl = document.getElementById("stepDots");
+      dotsEl.innerHTML = MODULE_TITLES.map((t, i) => `
+        <button class="step-dot ${i === state.moduleIdx ? "active" : ""}" data-step="${i}" title="${esc(t)}" aria-label="Module ${i + 1}: ${esc(t)}">${i + 1}</button>
+      `).join("");
+
+      dotsEl.querySelectorAll("[data-step]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.moduleIdx = Number(btn.dataset.step);
+          state.phase = 1;
+          resetSlideState(state.moduleIdx);
+          renderAll();
+        });
+      });
+
+      document.getElementById("stepLabel").textContent = `${state.moduleIdx + 1} / 6 · ${MODULE_TITLES[state.moduleIdx]}`;
+      document.getElementById("btnPrev").disabled = state.moduleIdx === 0;
+      document.getElementById("btnNext").disabled = state.moduleIdx === MODULE_TITLES.length - 1;
+    }
+
+    /* ========================================================================
+       5. MODULE RENDERERS
+       ======================================================================== */
+    function renderModuleHeader(num, title, concept, phase1Label = "1. See & Hear", phase2Label = "2. Class Guess!") {
+      return `
+        <div class="module-header">
+          <div>
+            <div class="eyebrow">Module ${num} of 6 · Level ${state.level}</div>
+            <h1 class="hero-title">${esc(title)}</h1>
+          </div>
+          <div class="phase-tabs" role="tablist">
+            <button class="phase-tab ${state.phase === 1 ? "active" : ""}" data-phase="1" role="tab">${phase1Label}</button>
+            <button class="phase-tab ${state.phase === 2 ? "active" : ""}" data-phase="2" role="tab">${phase2Label}</button>
+          </div>
+        </div>
+        ${concept ? `<p class="concept-lead">${esc(concept)}</p>` : ""}`;
+    }
+
+    function renderViBanner(text) {
+      if (!state.viOpen || !text) return "";
+      return `<div class="vi-banner"><strong>VI:</strong>${esc(text)}</div>`;
+    }
+
+    /* --- MODULE 1: WHAT IS PRAGMATICS? --- */
+    function renderM1() {
+      const m = getData().m1;
+      let body = "";
+
+      if (state.phase === 1) {
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:12px;">Situation: ${esc(m.demoScenario)}</div>
+          <div class="grid-2">
+            <div class="card bad">
+              <span class="tag bad">Correct Grammar, Wrong Feel</span>
+              <div class="quote-text">“${esc(m.bad.quote)}”</div>
+              <p class="card-desc">${esc(m.bad.note)}</p>
+              <div class="btn-row">${audioBtns(m.bad.quote)}</div>
+            </div>
+            <div class="card good">
+              <span class="tag good">Warm &amp; Smart Pragmatics</span>
+              <div class="quote-text">“${esc(m.good.quote)}”</div>
+              <p class="card-desc">${esc(m.good.note)}</p>
+              <div class="btn-row">${audioBtns(m.good.quote, "primaryAudio")}</div>
+            </div>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;margin-top:20px;">
+            <button class="pill-btn primary" data-phase="2">Try Class Guess! →</button>
+          </div>`;
+      } else {
+        const g = m.guess;
+        const pickedOpt = state.m1.picked !== null ? g.options[state.m1.picked] : null;
+        const solved = pickedOpt && pickedOpt.correct;
+        body = `
+          <div class="card" style="margin-bottom:18px;">
+            <span class="tag neutral">Class Vote</span>
+            <div class="quote-text" style="margin-bottom:0;">${esc(g.scenario)}</div>
+          </div>
+          <div class="grid-2">
+            ${g.options.map((opt, idx) => {
+              let cls = "";
+              if (state.m1.picked === idx) cls = opt.correct ? "correct" : "wrong";
+              else if (solved && opt.correct) cls = "correct";
+              return `
+                <button class="choice-card ${cls}" data-m1-opt="${idx}">
+                  <span>“${esc(opt.text)}”</span>
+                  <span class="choice-badge">${idx === 0 ? "A" : "B"}</span>
+                </button>`;
+            }).join("")}
+          </div>
+          ${pickedOpt && !pickedOpt.correct ? `<div class="nudge-box">${esc(pickedOpt.nudge)}</div>` : ""}
+          ${solved ? `
+            <div class="why-box">
+              <div class="why-title">Why this works ✓</div>
+              <div class="why-text">${esc(g.why)}</div>
+              <div class="btn-row">${audioBtns(g.options.find(o => o.correct).text, "primaryAudio")}</div>
+            </div>` : ""}`;
+      }
+
+      return renderModuleHeader(1, MODULE_TITLES[0], m.concept) + body + renderViBanner(m.viHint);
+    }
+
+    /* --- MODULE 2: WHO ARE YOU TALKING TO? --- */
+    function renderM2() {
+      const m = getData().m2;
+      let body = "";
+
+      if (state.phase === 1) {
+        const activeP = m.people[state.m2.demoIdx];
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:12px;">${esc(m.demoGoal)} — Click each person!</div>
+          <div class="grid-3" style="margin-bottom:18px;">
+            ${m.people.map((p, i) => `
+              <button class="person-card ${i === state.m2.demoIdx ? "active" : ""}" data-m2-person="${i}">
+                <span class="person-icon">${p.icon}</span>
+                <span class="person-role">${esc(p.role)}</span>
+                <span class="person-ctx">${esc(p.ctx)}</span>
+              </button>`).join("")}
+          </div>
+          <div class="card good">
+            <span class="tag good">${activeP.icon} Talking to: ${esc(activeP.role)}</span>
+            <div class="quote-text">“${esc(activeP.quote)}”</div>
+            <p class="card-desc">${esc(activeP.why)}</p>
+            <div class="btn-row" style="justify-content:space-between;">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">${audioBtns(activeP.quote, "primaryAudio")}</div>
+              <button class="pill-btn primary" data-phase="2">Try Class Guess! →</button>
+            </div>
+          </div>`;
+      } else {
+        const r = m.rounds[state.m2.roundIdx];
+        const solved = state.m2.picked === r.correctIdx;
+        const wrong = state.m2.picked !== null && !solved;
+        body = `
+          <div class="card" style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <span class="tag neutral" style="margin-bottom:0;">Round ${state.m2.roundIdx + 1} of 2 · Who do you say this to?</span>
+              <div style="display:flex;gap:8px;">
+                <button class="pill-btn" style="min-height:36px;padding:6px 14px;" data-m2-round="0" ${state.m2.roundIdx === 0 ? "disabled" : ""}>Round 1</button>
+                <button class="pill-btn" style="min-height:36px;padding:6px 14px;" data-m2-round="1" ${state.m2.roundIdx === 1 ? "disabled" : ""}>Round 2</button>
+              </div>
+            </div>
+            <div class="quote-text">“${esc(r.quote)}”</div>
+            <div class="btn-row">${audioBtns(r.quote, "primaryAudio")}</div>
+          </div>
+          <div class="grid-3">
+            ${r.choices.map((c, i) => {
+              let cls = "";
+              if (state.m2.picked === i) cls = i === r.correctIdx ? "correct" : "wrong";
+              return `
+                <button class="person-card ${cls}" data-m2-guess="${i}">
+                  <span class="person-icon">${c.icon}</span>
+                  <span class="person-role">${esc(c.role)}</span>
+                  <span class="person-ctx">${esc(c.ctx)}</span>
+                </button>`;
+            }).join("")}
+          </div>
+          ${wrong ? `<div class="nudge-box">Not quite! Listen to how casual or formal the words sound and try again.</div>` : ""}
+          ${solved ? `
+            <div class="why-box">
+              <div class="why-title">Spot on! Say it together ✓</div>
+              <div class="why-text">${esc(r.why)}</div>
+              <div class="btn-row">
+                ${audioBtns(r.quote)}
+                ${state.m2.roundIdx === 0 ? `<button class="pill-btn primary" data-m2-round="1">Next Round →</button>` : ""}
+              </div>
+            </div>` : ""}`;
+      }
+
+      return renderModuleHeader(2, MODULE_TITLES[1], m.concept) + body + renderViBanner(m.viHint);
+    }
+
+    /* --- MODULE 3: MAGIC SOFT WORDS --- */
+    function renderM3() {
+      const m = getData().m3;
+      let body = "";
+
+      if (state.phase === 1) {
+        const isSoft = state.m3.showSoft;
+        body = `
+          <div class="card ${isSoft ? "good" : "bad"}">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <span class="tag ${isSoft ? "good" : "bad"}" style="margin-bottom:0;">
+                ${isSoft ? "✨ Soft & Friendly Version" : "🌵 Blunt Version"} · ${esc(m.demoScenario)}
+              </span>
+              <button class="pill-btn ${isSoft ? "" : "accent"}" id="btnMagicToggle">
+                ${isSoft ? "See Blunt Version" : "Add Magic Soft Words ✨"}
+              </button>
+            </div>
+            <div class="quote-text" style="line-height:1.4;">
+              ${isSoft ? `“${m.softHtml}”` : `“${esc(m.blunt)}”`}
+            </div>
+            <div class="btn-row" style="justify-content:space-between;">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                ${audioBtns(isSoft ? m.softPlain : m.blunt, "primaryAudio")}
+              </div>
+              <button class="pill-btn primary" data-phase="2">Try Mini Build! →</button>
+            </div>
+          </div>`;
+      } else {
+        const b = m.build;
+        const trayHtml = state.m3.placed.length
+          ? state.m3.placed.map((bankIdx, pos) => `<button class="word-chip placed" data-m3-rm="${pos}">${esc(state.m3.bank[bankIdx])}</button>`).join("")
+          : `<span style="font-size:var(--fs-small);color:var(--ink-faint);">Tap phrase chips below in order to build the polite line…</span>`;
+
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:10px;">${esc(b.prompt)}</div>
+          <div class="build-tray ${state.m3.placed.length ? "has-items" : ""}" id="m3Tray">${trayHtml}</div>
+          ${!state.m3.solved ? `
+            <div class="chip-bank">
+              ${state.m3.bank.map((txt, idx) => `
+                <button class="word-chip ${state.m3.placed.includes(idx) ? "used" : ""}" data-m3-add="${idx}">${esc(txt)}</button>
+              `).join("")}
+            </div>
+            <div class="btn-row">
+              <button class="pill-btn primary" id="btnM3Check" ${state.m3.placed.length ? "" : "disabled"}>Check Line</button>
+              ${state.m3.placed.length ? `<button class="pill-btn" id="btnM3Reset">Reset</button>` : ""}
+            </div>
+            ${state.m3.nudge ? `<div class="nudge-box">${esc(state.m3.nudge)}</div>` : ""}
+          ` : `
+            <div class="why-box">
+              <div class="why-title">Awesome! Polite line built ✓</div>
+              <div class="why-text">${esc(b.why)}</div>
+              <div class="btn-row">
+                ${audioBtns(b.correctChunks.join(" "), "primaryAudio")}
+                <button class="pill-btn" id="btnM3Reset">Build Again</button>
+              </div>
+            </div>`}`;
+      }
+
+      return renderModuleHeader(3, MODULE_TITLES[2], m.concept) + body + renderViBanner(m.viHint);
+    }
+
+    /* --- MODULE 4: CHECK THE TONE! --- */
+    function renderM4() {
+      const m = getData().m4;
+      let body = "";
+
+      if (state.phase === 1) {
+        const active = m.tones[state.m4.demoTone];
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:12px;">Situation: ${esc(m.demoScenario)}</div>
+          <div class="tone-meter">
+            ${["blunt", "stiff", "right"].map(k => `
+              <button class="tone-btn ${k} ${state.m4.demoTone === k ? "active" : ""}" data-m4-tone="${k}">
+                ${esc(m.tones[k].label)}
+              </button>`).join("")}
+          </div>
+          <div class="card ${state.m4.demoTone === "right" ? "good" : ""}">
+            <div class="quote-text">“${esc(active.quote)}”</div>
+            <p class="card-desc">${esc(active.reason)}</p>
+            <div class="btn-row" style="justify-content:space-between;">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">${audioBtns(active.quote, "primaryAudio")}</div>
+              <button class="pill-btn primary" data-phase="2">Try Tone Fix! →</button>
+            </div>
+          </div>`;
+      } else {
+        const g = m.guess;
+        const best = g.upgrades.find(u => u.correct);
+        if (state.m4.step === 3) {
+          body = `
+            <div class="grid-2" style="margin-bottom:16px;">
+              <div class="card bad">
+                <span class="tag bad">Before</span>
+                <div class="quote-text" style="font-size:var(--fs-body);">“${esc(g.original)}”</div>
+                <div class="btn-row">${audioBtns(g.original)}</div>
+              </div>
+              <div class="card good">
+                <span class="tag good">After · Just Right ✨</span>
+                <div class="quote-text" style="font-size:var(--fs-body);">“${esc(best.text)}”</div>
+                <div class="btn-row">${audioBtns(best.text, "primaryAudio")}</div>
+              </div>
+            </div>
+            <div class="why-box">
+              <div class="why-title">Great Tone Shift! ✓</div>
+              <div class="why-text">${esc(g.why)}</div>
+            </div>`;
+        } else {
+          body = `
+            <div class="card" style="margin-bottom:18px;">
+              <span class="tag neutral">${esc(g.scenario)}</span>
+              <div class="quote-text">“${esc(g.original)}”</div>
+              <div class="btn-row">${audioBtns(g.original, "primaryAudio")}</div>
+            </div>
+            <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:10px;">Step 1: What feels wrong with this line?</div>
+            <div class="grid-3" style="margin-bottom:16px;">
+              ${g.diagOptions.map(opt => {
+                let cls = "";
+                if (state.m4.pickedDiag === opt) cls = opt === g.diagnosis ? "correct" : "wrong";
+                return `<button class="choice-card ${cls}" style="justify-content:center;text-align:center;" data-m4-diag="${esc(opt)}" ${state.m4.step > 1 ? "disabled" : ""}>${esc(opt)}</button>`;
+              }).join("")}
+            </div>
+            ${state.m4.step === 2 ? `
+              <div class="eyebrow" style="color:var(--success);margin-bottom:10px;">Step 2: Pick the "Just Right" upgrade!</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${g.upgrades.map((u, i) => {
+                  let cls = state.m4.pickedUp === i ? (u.correct ? "correct" : "wrong") : "";
+                  return `<button class="choice-card ${cls}" data-m4-up="${i}"><span>“${esc(u.text)}”</span><span class="choice-badge">${String.fromCharCode(65 + i)}</span></button>`;
+                }).join("")}
+              </div>` : ""}
+            ${state.m4.nudge ? `<div class="nudge-box">${esc(state.m4.nudge)}</div>` : ""}`;
+        }
+      }
+
+      return renderModuleHeader(4, MODULE_TITLES[3], m.concept) + body + renderViBanner(m.viHint);
+    }
+
+    /* --- MODULE 5: HIDDEN MEANINGS --- */
+    function renderM5() {
+      const m = getData().m5;
+      let body = "";
+
+      if (state.phase === 1) {
+        const d = m.demo;
+        body = `
+          <div class="card">
+            <span class="tag neutral">${esc(d.speaker)}</span>
+            <div class="quote-text">“${esc(d.speech)}”</div>
+            <div class="btn-row" style="justify-content:space-between;">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                ${audioBtns(d.speech, "primaryAudio")}
+                <button class="pill-btn accent" id="btnPeekThought">
+                  ${state.m5.thoughtOpen ? "Hide Thought 💭" : "Peek Inside Their Mind 💭"}
+                </button>
+              </div>
+              <button class="pill-btn primary" data-phase="2">Try Class Guess! →</button>
+            </div>
+            ${state.m5.thoughtOpen ? `
+              <div class="thought-bubble">
+                <div class="thought-label">💭 What They Really Mean</div>
+                <div class="thought-text">“${esc(d.thought)}”</div>
+              </div>` : ""}
+          </div>`;
+      } else {
+        const g = m.guess;
+        const pickedOpt = state.m5.picked !== null ? g.options[state.m5.picked] : null;
+        const solved = pickedOpt && pickedOpt.correct;
+        body = `
+          <div class="card" style="margin-bottom:16px;">
+            <span class="tag neutral">${esc(g.speaker)}</span>
+            <div class="quote-text">“${esc(g.speech)}”</div>
+            <div class="btn-row">
+              ${audioBtns(g.speech, "primaryAudio")}
+              <button class="pill-btn" id="btnM5Hint">${state.m5.hintOpen ? "Hide Hint" : "Show Hint 💭"}</button>
+            </div>
+            ${state.m5.hintOpen ? `<div class="thought-bubble" style="margin-top:12px;padding:14px 18px;"><div class="thought-text" style="font-size:var(--fs-small);">${esc(g.hint)}</div></div>` : ""}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${g.options.map((o, i) => {
+              let cls = "";
+              if (state.m5.picked === i) cls = o.correct ? "correct" : "wrong";
+              else if (solved && o.correct) cls = "correct";
+              return `<button class="choice-card ${cls}" data-m5-opt="${i}"><span>“${esc(o.text)}”</span><span class="choice-badge">${String.fromCharCode(65 + i)}</span></button>`;
+            }).join("")}
+          </div>
+          ${pickedOpt && !pickedOpt.correct ? `<div class="nudge-box">${esc(pickedOpt.nudge)}</div>` : ""}
+          ${solved ? `
+            <div class="why-box">
+              <div class="why-title">You caught the hidden meaning! ✓</div>
+              <div class="why-text">${esc(g.why)}</div>
+              <div class="btn-row">${audioBtns(g.options.find(o => o.correct).text)}</div>
+            </div>` : ""}`;
+      }
+
+      return renderModuleHeader(5, MODULE_TITLES[4], m.concept) + body + renderViBanner(m.viHint);
+    }
+
+    /* --- MODULE 6: LIGHTNING CHECK & GOLDEN RULES --- */
+    function renderM6() {
+      const m = getData().m6;
+      let body = "";
+
+      if (state.phase === 1) {
+        const q = m.quiz[state.m6.qIdx];
+        const pickedOpt = state.m6.picked !== null ? q.options[state.m6.picked] : null;
+        const solved = pickedOpt && pickedOpt.correct;
+        body = `
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <span class="tag neutral" style="margin-bottom:0;">Question ${state.m6.qIdx + 1} of 3</span>
+              <span class="tag good" style="margin-bottom:0;">Class Score: ${state.m6.score} / 3</span>
+            </div>
+            <div class="quote-text" style="font-size:var(--fs-body);margin-bottom:0;">${esc(q.q)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${q.options.map((o, i) => {
+              let cls = "";
+              if (state.m6.picked === i) cls = o.correct ? "correct" : "wrong";
+              else if (solved && o.correct) cls = "correct";
+              return `<button class="choice-card ${cls}" data-m6-opt="${i}"><span>${esc(o.text)}</span><span class="choice-badge">${String.fromCharCode(65 + i)}</span></button>`;
+            }).join("")}
+          </div>
+          ${pickedOpt && !pickedOpt.correct ? `<div class="nudge-box">${esc(pickedOpt.nudge)}</div>` : ""}
+          ${solved ? `
+            <div class="why-box">
+              <div class="why-title">Nice job! ✓</div>
+              <div class="why-text">${esc(q.why)}</div>
+              <div class="btn-row">
+                ${state.m6.qIdx < 2
+                  ? `<button class="pill-btn primary" id="btnM6NextQ">Next Question →</button>`
+                  : `<button class="pill-btn success" data-phase="2">See the 4 Golden Rules! ✨</button>`}
+              </div>
+            </div>` : ""}`;
+      } else {
+        const otherLevel = state.level === "A1" ? "A2" : "A1";
+        body = `
+          <div class="grid-2" style="margin-bottom:20px;">
+            ${m.rules.map(r => `
+              <div class="rule-card">
+                <div class="rule-num">${esc(r.num)}</div>
+                <div class="rule-title">${esc(r.title)}</div>
+                <div class="rule-desc">${esc(r.desc)}</div>
+              </div>`).join("")}
+          </div>
+          <div class="btn-row" style="justify-content:center;">
+            <button class="pill-btn" id="btnRestart">Practice Again (Module 1)</button>
+            <button class="pill-btn primary" id="btnSwitchOther">Try ${otherLevel} Level →</button>
+          </div>`;
+      }
+
+      return renderModuleHeader(6, MODULE_TITLES[5], "", "1. Lightning Check", "2. 4 Golden Rules") + body + renderViBanner(m.viHint);
+    }
+
+    /* ========================================================================
+       6. STAGE RENDER & EVENT BINDING
+       ======================================================================== */
+    function renderStage() {
+      const stage = document.getElementById("mainStage");
+      let html = "";
+      if (state.moduleIdx === 0) html = renderM1();
+      else if (state.moduleIdx === 1) html = renderM2();
+      else if (state.moduleIdx === 2) html = renderM3();
+      else if (state.moduleIdx === 3) html = renderM4();
+      else if (state.moduleIdx === 4) html = renderM5();
+      else html = renderM6();
+
+      stage.innerHTML = `<div class="stage-inner">${html}</div>`;
+      bindStageEvents();
+    }
+
+    function bindStageEvents() {
+      // Phase switches
+      document.querySelectorAll("[data-phase]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.phase = Number(btn.dataset.phase);
+          renderStage();
+        });
+      });
+
+      // Audio buttons
+      document.querySelectorAll("[data-speak]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          speak(btn.dataset.speak, btn.dataset.slow === "1");
+        });
+      });
+
+      // Module 1
+      document.querySelectorAll("[data-m1-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m1.picked = Number(btn.dataset.m1Opt);
+          renderStage();
+        });
+      });
+
+      // Module 2
+      document.querySelectorAll("[data-m2-person]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m2.demoIdx = Number(btn.dataset.m2Person);
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m2-round]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m2.roundIdx = Number(btn.dataset.m2Round);
+          state.m2.picked = null;
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m2-guess]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m2.picked = Number(btn.dataset.m2Guess);
+          renderStage();
+        });
+      });
+
+      // Module 3
+      const bMagic = document.getElementById("btnMagicToggle");
+      if (bMagic) bMagic.addEventListener("click", () => {
+        state.m3.showSoft = !state.m3.showSoft;
+        renderStage();
+      });
+      document.querySelectorAll("[data-m3-add]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m3.placed.push(Number(btn.dataset.m3Add));
+          state.m3.nudge = "";
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m3-rm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m3.placed.splice(Number(btn.dataset.m3Rm), 1);
+          state.m3.nudge = "";
+          renderStage();
+        });
+      });
+      const bM3Reset = document.getElementById("btnM3Reset");
+      if (bM3Reset) bM3Reset.addEventListener("click", () => {
+        state.m3.placed = [];
+        state.m3.solved = false;
+        state.m3.nudge = "";
+        renderStage();
+      });
+      const bM3Check = document.getElementById("btnM3Check");
+      if (bM3Check) bM3Check.addEventListener("click", () => {
+        const built = state.m3.placed.map(i => state.m3.bank[i]).join(" ").trim();
+        const target = getData().m3.build.correctChunks.join(" ").trim();
+        if (built === target) {
+          state.m3.solved = true;
+          state.m3.nudge = "";
+          renderStage();
+        } else {
+          state.m3.nudge = "Almost! Check the order — and make sure you didn't pick the bossy trap chip!";
+          const tray = document.getElementById("m3Tray");
+          if (tray) { tray.classList.add("shake"); setTimeout(() => tray.classList.remove("shake"), 280); }
+          renderStage();
+        }
+      });
+
+      // Module 4
+      document.querySelectorAll("[data-m4-tone]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m4.demoTone = btn.dataset.m4Tone;
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m4-diag]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.m4Diag;
+          state.m4.pickedDiag = val;
+          if (val === getData().m4.guess.diagnosis) {
+            state.m4.step = 2;
+            state.m4.nudge = "";
+          } else {
+            state.m4.nudge = "Listen again — how does that sentence make the other person feel?";
+          }
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m4-up]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.m4Up);
+          const opt = getData().m4.guess.upgrades[idx];
+          state.m4.pickedUp = idx;
+          if (opt.correct) {
+            state.m4.step = 3;
+            state.m4.nudge = "";
+          } else {
+            state.m4.nudge = opt.nudge || "Close, but the tone is still slightly off!";
+          }
+          renderStage();
+        });
+      });
+
+      // Module 5
+      const bPeek = document.getElementById("btnPeekThought");
+      if (bPeek) bPeek.addEventListener("click", () => {
+        state.m5.thoughtOpen = !state.m5.thoughtOpen;
+        renderStage();
+      });
+      const bM5Hint = document.getElementById("btnM5Hint");
+      if (bM5Hint) bM5Hint.addEventListener("click", () => {
+        state.m5.hintOpen = !state.m5.hintOpen;
+        renderStage();
+      });
+      document.querySelectorAll("[data-m5-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m5.picked = Number(btn.dataset.m5Opt);
+          renderStage();
+        });
+      });
+
+      // Module 6
+      document.querySelectorAll("[data-m6-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.m6Opt);
+          const q = getData().m6.quiz[state.m6.qIdx];
+          state.m6.picked = idx;
+          if (q.options[idx].correct && !state.m6.answered[state.m6.qIdx]) {
+            state.m6.answered[state.m6.qIdx] = true;
+            state.m6.score++;
+          }
+          renderStage();
+        });
+      });
+      const bM6Next = document.getElementById("btnM6NextQ");
+      if (bM6Next) bM6Next.addEventListener("click", () => {
+        state.m6.qIdx++;
+        state.m6.picked = null;
+        renderStage();
+      });
+      const bRestart = document.getElementById("btnRestart");
+      if (bRestart) bRestart.addEventListener("click", () => {
+        state.moduleIdx = 0;
+        state.phase = 1;
+        resetSlideState(0);
+        renderAll();
+      });
+      const bSwitchOther = document.getElementById("btnSwitchOther");
+      if (bSwitchOther) bSwitchOther.addEventListener("click", () => {
+        state.level = state.level === "A1" ? "A2" : "A1";
+        state.moduleIdx = 0;
+        state.phase = 1;
+        resetSlideState(0);
+        renderAll();
+      });
+    }
+
+    function renderAll() {
+      renderChrome();
+      renderStage();
+    }
+
+    /* ========================================================================
+       7. GLOBAL CONTROLS & KEYBOARD SHORTCUTS
+       ======================================================================== */
+    ["btnLevelA1", "btnLevelA2"].forEach(id => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        const nextLevel = e.currentTarget.dataset.level;
+        if (state.level === nextLevel) return;
+        state.level = nextLevel;
+        resetSlideState(state.moduleIdx);
+        renderAll();
+      });
+    });
+
+    document.getElementById("btnScale").addEventListener("click", () => {
+      applyScale(state.scaleIdx + 1);
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-theme");
+      applyTheme(curr === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    const btnShort = document.getElementById("btnShortcuts");
+    const popShort = document.getElementById("popoverShortcuts");
+    btnShort.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = popShort.classList.toggle("open");
+      btnShort.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".popover-wrap")) {
+        popShort.classList.remove("open");
+        btnShort.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.getElementById("btnViToggle").addEventListener("click", () => {
+      state.viOpen = !state.viOpen;
+      renderAll();
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (state.moduleIdx > 0) {
+        state.moduleIdx--;
+        state.phase = 1;
+        resetSlideState(state.moduleIdx);
+        renderAll();
+      }
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (state.moduleIdx < MODULE_TITLES.length - 1) {
+        state.moduleIdx++;
+        state.phase = 1;
+        resetSlideState(state.moduleIdx);
+        renderAll();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        const b = document.getElementById("btnNext");
+        if (b && !b.disabled) b.click();
+      } else if (e.key === "ArrowLeft") {
+        const b = document.getElementById("btnPrev");
+        if (b && !b.disabled) b.click();
+      } else if (e.code === "Space") {
+        const primary = document.getElementById("primaryAudio") || document.querySelector("[data-speak]");
+        if (primary) {
+          e.preventDefault();
+          primary.click();
+        }
+      } else if (e.key.toLowerCase() === "h") {
+        state.viOpen = !state.viOpen;
+        renderAll();
+      } else if (e.key.toLowerCase() === "t") {
+        const curr = document.documentElement.getAttribute("data-theme");
+        applyTheme(curr === "dark" ? "light" : "dark");
+      } else if (e.key === "Escape") {
+        popShort.classList.remove("open");
+        btnShort.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    /* ========================================================================
+       8. BOOT
+       ======================================================================== */
+    window.onload = function () {
+      applyTheme(localStorage.getItem(STORAGE_THEME) || "light");
+      applyScale(Number(localStorage.getItem(STORAGE_SCALE) || 0));
+      resetSlideState(0);
+      renderAll();
+    };
+  </script>
+</body>
+</html>
