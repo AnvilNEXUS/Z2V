@@ -1,0 +1,3096 @@
+<!DOCTYPE html>
+<html lang="en" class="light" data-palette="jade">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GLITCH LAB — EFL Error-Hunting Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* =====================================================================
+       1. WARM PARCHMENT (LIGHT) & MIDNIGHT ALCHEMIST (DARK) + 3 PALETTES
+       ===================================================================== */
+    :root {
+      --bg-canvas: #F4E0B9;
+      --bg-card: #FBF2DE;
+      --bg-elevated: #FFF9EC;
+      --bg-muted: #EFE0BE;
+      --border-warm: #DFC89B;
+      --shadow-warm: rgba(92, 60, 22, 0.14);
+      --text-ink: #2B1D14;
+      --text-muted: #6E5641;
+
+      /* Default Palette: Imperial Jade */
+      --accent-primary: #1B6B56;
+      --accent-gold: #C97A16;
+      --accent-bug: #B83227;
+      --accent-patch: #1B6B56;
+      --accent-soft: rgba(27, 107, 86, 0.12);
+      --bug-soft: rgba(184, 50, 39, 0.14);
+      --patch-soft: rgba(27, 107, 86, 0.15);
+      --gold-soft: rgba(201, 122, 22, 0.16);
+
+      --font-scale: 1;
+    }
+
+    html[data-palette="ink-wax"] {
+      --accent-primary: #9E2A2B;
+      --accent-gold: #B8860B;
+      --accent-bug: #9E2A2B;
+      --accent-patch: #2D6A4F;
+      --accent-soft: rgba(158, 42, 43, 0.12);
+      --bug-soft: rgba(158, 42, 43, 0.14);
+      --patch-soft: rgba(45, 106, 79, 0.15);
+      --gold-soft: rgba(184, 134, 11, 0.16);
+    }
+
+    html[data-palette="terracotta"] {
+      --accent-primary: #1D6F6E;
+      --accent-gold: #D48A1E;
+      --accent-bug: #C24D2C;
+      --accent-patch: #1D6F6E;
+      --accent-soft: rgba(29, 111, 110, 0.13);
+      --bug-soft: rgba(194, 77, 44, 0.15);
+      --patch-soft: rgba(29, 111, 110, 0.15);
+      --gold-soft: rgba(212, 138, 30, 0.16);
+    }
+
+    /* Dark Mode: Midnight Alchemist */
+    html.dark {
+      --bg-canvas: #15120F;
+      --bg-card: #1F1A15;
+      --bg-elevated: #28211B;
+      --bg-muted: #1A1511;
+      --border-warm: #362C22;
+      --shadow-warm: rgba(0, 0, 0, 0.52);
+      --text-ink: #F3E7D3;
+      --text-muted: #B09B7F;
+
+      --accent-primary: #2EB894;
+      --accent-gold: #E89D38;
+      --accent-bug: #F0544F;
+      --accent-patch: #2EB894;
+      --accent-soft: rgba(46, 184, 148, 0.16);
+      --bug-soft: rgba(240, 84, 79, 0.18);
+      --patch-soft: rgba(46, 184, 148, 0.18);
+      --gold-soft: rgba(232, 157, 56, 0.18);
+    }
+
+    html.dark[data-palette="ink-wax"] {
+      --accent-primary: #E05A5B;
+      --accent-gold: #E5B94C;
+      --accent-bug: #F0544F;
+      --accent-patch: #47B881;
+      --accent-soft: rgba(224, 90, 91, 0.16);
+    }
+
+    html.dark[data-palette="terracotta"] {
+      --accent-primary: #34B3B1;
+      --accent-gold: #F0A83B;
+      --accent-bug: #EE6C4D;
+      --accent-patch: #34B3B1;
+      --accent-soft: rgba(52, 179, 177, 0.16);
+    }
+
+    /* Tactile Parchment Canvas + Radial Vignette */
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-ink);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 250, 236, 0.48) 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 100%, rgba(168, 126, 62, 0.22) 0%, transparent 60%);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.dark body {
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(232, 157, 56, 0.06) 0%, transparent 52%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.45) 0%, transparent 65%);
+    }
+
+    /* Subtle Inline SVG Paper-Grain Overlay (opacity: 0.045) */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.045;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      box-shadow: 0 8px 24px -10px var(--shadow-warm), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    html.dark .surface-card {
+      box-shadow: 0 10px 28px -10px var(--shadow-warm), inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+    .surface-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-warm);
+    }
+    .surface-muted {
+      background-color: var(--bg-muted);
+      border: 1px solid var(--border-warm);
+    }
+    .text-ink { color: var(--text-ink); }
+    .text-ink-muted { color: var(--text-muted); }
+
+    .btn-primary { background-color: var(--accent-primary); color: #FFF; }
+    html.dark .btn-primary { color: #12100E; }
+    .btn-bug { background-color: var(--accent-bug); color: #FFF; }
+    .btn-patch { background-color: var(--accent-patch); color: #FFF; }
+    html.dark .btn-patch { color: #12100E; }
+    .btn-gold { background-color: var(--accent-gold); color: #FFF; }
+    html.dark .btn-gold { color: #15120F; }
+
+    /* =====================================================================
+       2. CLASSROOM vs MOBILE TYPOGRAPHY + FONT SCALE
+       ===================================================================== */
+    .mode-classroom .reading-passage {
+      font-size: calc(clamp(1.45rem, 2.4vw, 2.2rem) * var(--font-scale));
+      line-height: 1.72;
+    }
+    .mode-classroom .spotlight-sentence {
+      font-size: calc(clamp(1.65rem, 2.85vw, 2.5rem) * var(--font-scale));
+      line-height: 1.58;
+    }
+    .mode-mobile .reading-passage {
+      font-size: calc(1.12rem * var(--font-scale));
+      line-height: 1.85;
+    }
+    .mode-mobile .spotlight-sentence {
+      font-size: calc(1.28rem * var(--font-scale));
+      line-height: 1.62;
+    }
+
+    /* Interactive Word Tokens */
+    .word-token {
+      display: inline-block;
+      position: relative;
+      padding: 0.06em 0.24em;
+      margin: 0.04em 0.03em;
+      border-radius: 0.45rem;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+      user-select: none;
+    }
+    .word-token:hover { background-color: var(--accent-soft); }
+    .word-token:active { transform: scale(0.95); }
+
+    .token-bug-found {
+      background-color: var(--bug-soft) !important;
+      color: var(--accent-bug) !important;
+      font-weight: 700;
+      box-shadow: inset 0 -2.5px 0 var(--accent-bug);
+    }
+    .token-patched {
+      background-color: var(--patch-soft) !important;
+      color: var(--accent-patch) !important;
+      font-weight: 700;
+      box-shadow: inset 0 -2.5px 0 var(--accent-patch);
+    }
+    .token-ejected {
+      text-decoration: line-through;
+      opacity: 0.48;
+      background-color: var(--bug-soft);
+      color: var(--accent-bug);
+    }
+    .token-wrong-flash {
+      background-color: var(--bug-soft) !important;
+      color: var(--accent-bug) !important;
+      animation: cleanWiggle 0.36s ease;
+    }
+
+    /* Pulsing START Button */
+    .btn-pulse-start {
+      animation: pulseStart 1.75s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes pulseStart {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(201, 122, 22, 0.55), 0 6px 18px -6px rgba(201, 122, 22, 0.45);
+      }
+      50% {
+        transform: scale(1.045);
+        box-shadow: 0 0 0 12px rgba(201, 122, 22, 0), 0 10px 24px -6px rgba(201, 122, 22, 0.55);
+      }
+    }
+
+    /* Optional Blur Scrim (ONLY used when Keep Conceal Blur OFF is disabled) */
+    .blurred-stage {
+      filter: blur(12px);
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.58;
+    }
+
+    /* Animations */
+    .sentence-hint-pulse { animation: hintPulse 1.3s ease-in-out 2; border-radius: 0.5rem; }
+    @keyframes hintPulse {
+      0%, 100% { background-color: transparent; }
+      50% { background-color: var(--gold-soft); }
+    }
+    @keyframes cleanWiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .card-shake { animation: microShake 0.28s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    @keyframes microShake {
+      0%, 100% { transform: translate3d(0,0,0); }
+      25% { transform: translate3d(-4px, 2px, 0); }
+      50% { transform: translate3d(4px, -2px, 0); }
+      75% { transform: translate3d(-2px, 1px, 0); }
+    }
+
+    /* Animated SVG Stamp Overlays */
+    .stamp-overlay {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+    }
+    .anim-ink-slam { animation: inkSlam 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes inkSlam {
+      0% { transform: translate(-50%, -50%) scale(2.3) rotate(-20deg); opacity: 0; }
+      26% { transform: translate(-50%, -50%) scale(0.92) rotate(-8deg); opacity: 1; }
+      82% { transform: translate(-50%, -50%) scale(1) rotate(-9deg); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(1.08) rotate(-9deg); opacity: 0; }
+    }
+    .anim-bug-squash { animation: bugSquash 0.78s ease-out forwards; }
+    @keyframes bugSquash {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      22% { transform: translate(-50%, -50%) scale(1.25) rotate(10deg); opacity: 1; }
+      48% { transform: translate(-50%, -50%) scale(1.4, 0.45) rotate(-6deg); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+    }
+    .anim-glitch-zap { animation: glitchZap 0.65s steps(4, end) forwards; }
+    @keyframes glitchZap {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+      30% { transform: translate(-48%, -52%) scale(1.22); opacity: 1; }
+      65% { transform: translate(-52%, -48%) scale(1.06); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; }
+    }
+
+    /* Floating Penalty / Score Badge */
+    .score-float {
+      position: fixed;
+      left: 50%;
+      top: 28%;
+      transform: translate(-50%, -50%);
+      z-index: 9998;
+      pointer-events: none;
+      animation: floatUp 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.86); }
+      15% { opacity: 1; transform: translate(-50%, -8px) scale(1.04); }
+      80% { opacity: 1; transform: translate(-50%, -32px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -54px) scale(0.96); }
+    }
+
+    /* Animated Beetle Emblem */
+    @keyframes beetleWiggle {
+      0%, 92%, 100% { transform: rotate(0deg); }
+      95% { transform: rotate(-8deg); }
+      98% { transform: rotate(8deg); }
+    }
+    .beetle-emblem { animation: beetleWiggle 4.5s ease-in-out infinite; }
+
+    /* =====================================================================
+       DIAGNOSTIC OPTICAL SCANNER VIEWPORT (GLITCH SCANNER)
+       ===================================================================== */
+    .scanner-viewport {
+      position: relative;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      border: 1.5px solid var(--border-warm);
+      background-color: var(--bg-elevated);
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--accent-primary) 8%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--accent-primary) 8%, transparent) 1px, transparent 1px),
+        repeating-linear-gradient(0deg, transparent, transparent 3px, color-mix(in srgb, var(--text-ink) 3.5%, transparent) 3px, color-mix(in srgb, var(--text-ink) 3.5%, transparent) 4px);
+      background-size: 26px 26px, 26px 26px, 100% 4px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .scanner-viewport.state-locate {
+      border-color: var(--accent-gold);
+      box-shadow: inset 0 0 32px color-mix(in srgb, var(--accent-gold) 18%, transparent), 0 0 0 2.5px color-mix(in srgb, var(--accent-gold) 28%, transparent);
+    }
+    .scanner-viewport.state-clean {
+      border-color: var(--accent-patch);
+      box-shadow: inset 0 0 36px color-mix(in srgb, var(--accent-patch) 22%, transparent);
+    }
+    .scanner-viewport.state-error {
+      border-color: var(--accent-bug);
+      box-shadow: inset 0 0 36px color-mix(in srgb, var(--accent-bug) 26%, transparent);
+      animation: scannerGlitchJitter 0.42s steps(2, end);
+    }
+
+    @keyframes scannerGlitchJitter {
+      0%, 100% { transform: translate(0, 0) skewX(0deg); filter: hue-rotate(0deg); }
+      20% { transform: translate(-6px, 2px) skewX(-2deg); filter: hue-rotate(-14deg); }
+      40% { transform: translate(6px, -2px) skewX(2deg); }
+      60% { transform: translate(-4px, 1px) skewX(-1deg); }
+      80% { transform: translate(4px, -1px) skewX(1deg); }
+    }
+
+    /* Animated Corner Targeting Reticles */
+    .scanner-reticle {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+      z-index: 4;
+      border-color: var(--accent-primary);
+      opacity: 0.78;
+      transition: all 0.25s ease;
+      animation: reticleBreathe 2.4s ease-in-out infinite;
+    }
+    .state-locate .scanner-reticle {
+      border-color: var(--accent-gold);
+      opacity: 1;
+      width: 24px;
+      height: 24px;
+      animation: reticleTighten 1.1s ease-in-out infinite;
+    }
+    .state-clean .scanner-reticle { border-color: var(--accent-patch); }
+    .state-error .scanner-reticle { border-color: var(--accent-bug); }
+
+    .reticle-tl { top: 10px; left: 10px; border-top: 2.5px solid; border-left: 2.5px solid; border-top-left-radius: 4px; }
+    .reticle-tr { top: 10px; right: 10px; border-top: 2.5px solid; border-right: 2.5px solid; border-top-right-radius: 4px; }
+    .reticle-bl { bottom: 10px; left: 10px; border-bottom: 2.5px solid; border-left: 2.5px solid; border-bottom-left-radius: 4px; }
+    .reticle-br { bottom: 10px; right: 10px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-bottom-right-radius: 4px; }
+
+    @keyframes reticleBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes reticleTighten {
+      0%, 100% { transform: scale(1.12); opacity: 0.85; }
+      50% { transform: scale(0.92); opacity: 1; }
+    }
+
+    /* Continuous Animated Laser Scan Beam with Luminous Trail */
+    .scanner-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      pointer-events: none;
+      z-index: 3;
+      background: linear-gradient(90deg, transparent 0%, var(--accent-primary) 15%, var(--accent-primary) 85%, transparent 100%);
+      box-shadow: 0 0 18px 4px color-mix(in srgb, var(--accent-primary) 55%, transparent);
+      animation: scannerBeamSweep 3.1s ease-in-out infinite;
+    }
+    .scanner-beam::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -38px;
+      height: 38px;
+      background: linear-gradient(to top, color-mix(in srgb, var(--accent-primary) 24%, transparent), transparent);
+    }
+    .state-locate .scanner-beam {
+      background: linear-gradient(90deg, transparent 0%, var(--accent-gold) 12%, var(--accent-bug) 50%, var(--accent-gold) 88%, transparent 100%);
+      box-shadow: 0 0 20px 5px color-mix(in srgb, var(--accent-bug) 55%, transparent);
+      animation-duration: 1.55s;
+    }
+    .state-locate .scanner-beam::after {
+      background: linear-gradient(to top, color-mix(in srgb, var(--accent-gold) 28%, transparent), transparent);
+    }
+    .state-clean .scanner-beam {
+      background: linear-gradient(90deg, transparent 0%, var(--accent-patch) 18%, var(--accent-patch) 82%, transparent 100%);
+      box-shadow: 0 0 22px 5px color-mix(in srgb, var(--accent-patch) 60%, transparent);
+      animation-duration: 2.2s;
+    }
+    .state-clean .scanner-beam::after {
+      background: linear-gradient(to top, color-mix(in srgb, var(--accent-patch) 26%, transparent), transparent);
+    }
+    .state-error .scanner-beam {
+      background: linear-gradient(90deg, transparent 0%, var(--accent-bug) 18%, var(--accent-bug) 82%, transparent 100%);
+      box-shadow: 0 0 22px 5px color-mix(in srgb, var(--accent-bug) 65%, transparent);
+      animation-duration: 1.2s;
+    }
+
+    @keyframes scannerBeamSweep {
+      0% { top: 6%; opacity: 0.3; }
+      12% { opacity: 1; }
+      50% { top: 94%; opacity: 1; }
+      88% { opacity: 1; }
+      100% { top: 6%; opacity: 0.3; }
+    }
+
+    /* Live Animated SVG Telemetry Frequency Bars */
+    .telemetry-bar {
+      transform-origin: bottom;
+      animation: telemetryPulse 1.1s ease-in-out infinite alternate;
+    }
+    .state-locate .telemetry-bar { animation-duration: 0.55s; }
+    @keyframes telemetryPulse {
+      0% { transform: scaleY(0.25); opacity: 0.55; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* Animated Emerald Shield Pop */
+    .shield-pop {
+      animation: shieldPopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shieldPopIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      65% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* High-Speed Horizontal Diagnostic Pulse Sweep */
+    .scanner-fast-pulse {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 36%;
+      left: -40%;
+      pointer-events: none;
+      z-index: 5;
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-primary) 26%, transparent), transparent);
+    }
+    .scanner-fast-pulse.pulse-active {
+      animation: fastSweepX 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .scanner-fast-pulse.pulse-warn {
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-gold) 34%, transparent), transparent);
+    }
+    .scanner-fast-pulse.pulse-clean {
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-patch) 34%, transparent), transparent);
+    }
+    .scanner-fast-pulse.pulse-error {
+      background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-bug) 38%, transparent), transparent);
+    }
+    @keyframes fastSweepX {
+      0% { left: -40%; opacity: 0.95; }
+      100% { left: 110%; opacity: 0; }
+    }
+
+    /* Animated Inline SVG Radar Dish */
+    .radar-sweep-arm {
+      transform-origin: 16px 16px;
+      animation: radarSpin 2.4s linear infinite;
+    }
+    .state-locate .radar-sweep-arm { animation-duration: 1.15s; }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-blip { animation: radarBlip 1.4s ease-in-out infinite; }
+    @keyframes radarBlip {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+
+    /* Isolate Mode Crosshair Targeting on Words */
+    .scanner-locate-mode .word-token {
+      cursor: crosshair;
+    }
+    .scanner-locate-mode .word-token:hover {
+      background-color: var(--gold-soft);
+      box-shadow: 0 0 0 1.5px var(--accent-gold);
+    }
+
+    /* Parchment Keycaps (for Coach Config -> Display & Shortcuts) */
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.5rem;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-warm);
+      box-shadow: 0 2px 0 var(--border-warm);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-ink);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="font-sans antialiased mode-classroom relative">
+
+  <!-- Inline SVG Paper-Grain Noise Overlay (opacity: 0.045) -->
+  <svg class="paper-grain" width="100%" height="100%" aria-hidden="true">
+    <filter id="parchment-noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#parchment-noise)" />
+  </svg>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- ===================================================================
+         ULTRA-MINIMALISTIC TOP HEADER (ONLY TOPICS / PACK ON MAIN SCREEN)
+         =================================================================== -->
+    <header class="sticky top-0 z-30 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-card) 90%, transparent); border-color: var(--border-warm);">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Left: Logo + Topic Dropdown + Compact Pack Selector -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-xs border" style="background-color: var(--accent-primary); border-color: var(--border-warm);">
+              <svg viewBox="0 0 48 48" class="w-6 h-6 beetle-emblem" fill="none">
+                <path d="M18 14L12 7M30 14L36 7" stroke="#F5C26B" stroke-width="2.8" stroke-linecap="round"/>
+                <rect x="13" y="15" width="22" height="21" rx="9" fill="#1F1A15" stroke="#FBF2DE" stroke-width="2"/>
+                <circle cx="20" cy="24" r="2.6" fill="#2EB894"/>
+                <circle cx="28" cy="24" r="2.6" fill="#F0544F"/>
+                <path d="M19 30.5H29" stroke="#FBF2DE" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="font-display font-extrabold text-base tracking-tight text-ink hidden sm:inline">GLITCH LAB</span>
+          </div>
+
+          <!-- Topic Dropdown -->
+          <select id="topic-select" onchange="onTopicChange(this.value)" title="Filter by Topic"
+            class="h-9 px-2.5 rounded-xl text-xs font-bold surface-elevated text-ink focus:outline-none max-w-[155px] sm:max-w-[180px] truncate">
+          </select>
+
+          <!-- Compact Pack Selector + Prev/Next Arrows -->
+          <div class="flex items-center gap-1 min-w-0">
+            <button onclick="stepPack(-1)" title="Previous Pack" class="h-9 w-8 rounded-xl surface-elevated text-xs font-bold flex items-center justify-center hover:opacity-80">◀</button>
+            <select id="pack-select" onchange="selectPack(this.value)" title="Select Question Pack"
+              class="h-9 px-2.5 rounded-xl text-xs font-bold surface-elevated text-ink focus:outline-none max-w-[165px] sm:max-w-[235px] truncate">
+            </select>
+            <button onclick="stepPack(1)" title="Next Pack" class="h-9 w-8 rounded-xl surface-elevated text-xs font-bold flex items-center justify-center hover:opacity-80">▶</button>
+          </div>
+        </div>
+
+        <!-- Right: Minimal Status Pill + Display + Theme + Sound + Podium + Coach Config -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Clickable Status Pill -> opens Coach Config -> Deck & Mode -->
+          <button id="status-pill" onclick="openCoachConfig('deck')" title="Change Activity Mode, CEFR, or Audience"
+            class="hidden lg:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl surface-elevated text-xs font-bold text-ink hover:opacity-85 transition">
+            <span id="status-pill-text">Glitch Scanner · All · All</span>
+            <span class="text-ink-muted text-[10px]">▾</span>
+          </button>
+
+          <button onclick="toggleDisplayMode()" title="Big Screen / Mobile Mode"
+            class="h-9 px-2.5 rounded-xl surface-elevated text-xs font-bold flex items-center gap-1 hover:opacity-85 transition">
+            <span id="display-icon">🖥️</span>
+            <span id="display-label" class="hidden xl:inline">Big Screen</span>
+          </button>
+
+          <button onclick="toggleTheme()" title="Warm Parchment / Midnight Alchemist"
+            class="w-9 h-9 rounded-xl surface-elevated flex items-center justify-center text-sm hover:opacity-85 transition">
+            <span id="theme-icon">🌙</span>
+          </button>
+
+          <button onclick="toggleSound()" title="Toggle Sound Effects"
+            class="w-9 h-9 rounded-xl surface-elevated flex items-center justify-center text-sm hover:opacity-85 transition">
+            <span id="sound-icon">🔊</span>
+          </button>
+
+          <button id="btn-podium" onclick="openPodiumModal()" title="Class Podium & Stats"
+            class="w-9 h-9 rounded-xl surface-elevated flex items-center justify-center text-sm hover:opacity-85 transition">
+            🏆
+          </button>
+
+          <button onclick="openCoachConfig('deck')"
+            class="h-9 px-3 rounded-xl btn-primary text-xs font-extrabold flex items-center gap-1.5 shadow-xs hover:opacity-95 transition">
+            <span>⚙</span>
+            <span class="hidden sm:inline">Coach Config</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         OPTIONAL GAMIFICATION SCOREBOARD STRIP (2–8 PLAYERS, LOWEST WINS)
+         =================================================================== -->
+    <div id="gamify-scoreboard-bar" class="border-b" style="background-color: color-mix(in srgb, var(--bg-card) 85%, transparent); border-color: var(--border-warm);">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-3">
+        <div id="roster-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1 py-0.5"></div>
+        <span class="hidden md:inline font-mono text-[11px] font-bold text-ink-muted shrink-0">Lowest time wins</span>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         CLEAN CLASSROOM MAIN STAGE
+         =================================================================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 flex flex-col gap-4">
+
+      <!-- Live Stopwatch & Control Strip (Shown when Gamification is ON) -->
+      <div id="stopwatch-bar" class="surface-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl surface-elevated">
+            <span id="sw-avatar" class="text-xl">🥖</span>
+            <div class="leading-tight">
+              <div class="text-[10px] font-mono uppercase text-ink-muted">Active Turn</div>
+              <div id="sw-name" class="text-xs sm:text-sm font-extrabold text-ink">Bánh Mì Bandit</div>
+            </div>
+          </div>
+          <div id="sw-clock" class="px-3.5 py-1.5 rounded-xl surface-muted font-mono font-extrabold text-xl sm:text-2xl tabular-nums" style="color: var(--accent-primary);">
+            0.0s
+          </div>
+          <span id="sw-pill" class="hidden sm:inline-block font-mono text-[11px] font-bold uppercase px-2.5 py-1 rounded-lg surface-elevated text-ink-muted">STANDBY</span>
+        </div>
+
+        <div id="sw-actions" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <!-- =================================================================
+           ACTIVITY STAGE CARD (WITH STANDBY COVER OR OPTIONAL BLUR SCRIM)
+           ================================================================= -->
+      <section class="relative">
+        <div id="activity-card" class="surface-card rounded-3xl p-6 sm:p-9 transition-all relative overflow-hidden min-h-[290px] flex flex-col justify-between">
+          <!-- Dynamic Content -->
+        </div>
+
+        <!-- Optional Blur Scrim (ONLY rendered when Keep Conceal Blur OFF is disabled) -->
+        <div id="blur-scrim" class="hidden absolute inset-0 z-20 rounded-3xl flex flex-col items-center justify-center p-6 text-center backdrop-blur-xs" style="background-color: color-mix(in srgb, var(--bg-card) 72%, transparent);">
+          <div class="surface-elevated rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-xl space-y-4">
+            <div id="blur-turn-pill" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full surface-muted text-xs font-bold"></div>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-ink">Question Concealed</h2>
+            <p class="text-xs sm:text-sm text-ink-muted">Click below to reveal the question and start the stopwatch.</p>
+            <button onclick="startOrReveal()" class="w-full py-3.5 px-6 rounded-2xl btn-gold font-display font-extrabold text-base shadow-md btn-pulse-start">
+              ▶ START / REVEAL
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clean Bottom Navigation Bar (Pulsing ▶ START -> NEXT →) -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <div class="flex items-center gap-2">
+          <button onclick="prevQuestion()" class="h-11 px-4 rounded-2xl surface-card hover:opacity-85 text-xs sm:text-sm font-bold text-ink transition">
+            ← Prev
+          </button>
+          <span id="item-counter" class="font-mono text-xs font-bold text-ink-muted px-2">Q 1 / 8</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-radar-hint" onclick="triggerRadarHint()" class="hidden h-11 px-4 rounded-2xl surface-card hover:opacity-85 text-xs sm:text-sm font-bold text-ink transition">
+            📡 Hint
+          </button>
+          <button id="btn-main-nav" onclick="handleMainNavClick()"
+            class="h-12 px-7 rounded-2xl font-display font-extrabold text-sm sm:text-base shadow-md transition flex items-center gap-2 btn-gold btn-pulse-start">
+            ▶ START
+          </button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       🏆 PODIUM & STATS MODAL
+       ===================================================================== -->
+  <div id="podium-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs">
+    <div class="surface-card rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-extrabold text-xl text-ink">🏆 Class Podium &amp; Stats</h2>
+        <button onclick="closePodiumModal()" class="w-8 h-8 rounded-xl surface-elevated font-bold text-sm">✕</button>
+      </div>
+      <div id="podium-body" class="space-y-4"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--border-warm);">
+        <div class="flex gap-2">
+          <button onclick="resetAllScores(); renderPodium();" class="px-3.5 py-2 rounded-xl surface-elevated text-xs font-bold" style="color: var(--accent-bug);">Reset Scores</button>
+          <button onclick="exportResultsJson()" class="px-3.5 py-2 rounded-xl surface-elevated text-xs font-bold text-ink">⬇ Export Results</button>
+        </div>
+        <button onclick="closePodiumModal()" class="px-5 py-2 rounded-xl btn-primary text-xs font-bold">Back to Class</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       📦 JSON IMPORT MODE MODAL (MERGE vs. REPLACE)
+       ===================================================================== -->
+  <div id="import-mode-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+    <div class="surface-card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-extrabold text-lg text-ink">📦 Load JSON Question Sets</h2>
+        <button onclick="closeImportModal()" class="w-8 h-8 rounded-xl surface-elevated font-bold text-sm">✕</button>
+      </div>
+      <div id="import-mode-summary" class="p-3.5 rounded-2xl surface-elevated space-y-2 text-xs text-ink"></div>
+      <div class="space-y-2.5">
+        <button onclick="applyPendingImport('merge')" class="w-full p-3.5 rounded-2xl btn-primary text-left transition hover:opacity-95 shadow-xs">
+          <div class="text-sm font-extrabold">➕ Merge with Current Sets</div>
+          <div class="text-[11px] opacity-90 mt-0.5">Add &amp; load all imported packs alongside your active library.</div>
+        </button>
+        <button onclick="applyPendingImport('replace')" class="w-full p-3.5 rounded-2xl btn-gold text-left transition hover:opacity-95 shadow-xs">
+          <div class="text-sm font-extrabold">🔄 Replace Current Sets</div>
+          <div class="text-[11px] opacity-90 mt-0.5">Show only these imported packs right now. Default sets remain safely restorable anytime.</div>
+        </button>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t text-[11px] text-ink-muted" style="border-color: var(--border-warm);">
+        <span>Built-in defaults can always be restored.</span>
+        <button onclick="closeImportModal()" class="px-3 py-1.5 rounded-xl surface-elevated font-bold text-ink">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ⚙ COACH CONFIG SLIDE-OVER PANEL (STAYS OPEN UNTIL EXPLICITLY DISMISSED)
+       ===================================================================== -->
+  <div id="coach-backdrop" class="hidden fixed inset-0 bg-black/35 backdrop-blur-[1px] z-40"></div>
+  <aside id="coach-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl surface-card z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl border-l">
+    <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color: var(--border-warm);">
+      <div>
+        <h2 class="font-display font-extrabold text-lg text-ink">⚙ Coach Config</h2>
+        <p class="text-xs text-ink-muted">Stays open until you click Done / Dismiss or press Esc</p>
+      </div>
+      <button onclick="closeCoachConfig()" title="Dismiss Coach Config" class="h-9 px-3 rounded-xl surface-elevated font-bold text-xs flex items-center gap-1.5 hover:opacity-85">
+        <span>✕</span><span class="hidden sm:inline">Dismiss</span>
+      </button>
+    </div>
+
+    <!-- 4 Drawer Tabs -->
+    <div class="px-4 pt-3 border-b flex gap-1.5 overflow-x-auto no-scrollbar" style="border-color: var(--border-warm);">
+      <button onclick="setConfigTab('deck')" id="ctab-deck" class="cfg-tab shrink-0 pb-2.5 px-2.5 text-xs font-bold border-b-2 transition">Deck &amp; Mode</button>
+      <button onclick="setConfigTab('gamification')" id="ctab-gamification" class="cfg-tab shrink-0 pb-2.5 px-2.5 text-xs font-bold border-b-2 transition">Gamification</button>
+      <button onclick="setConfigTab('packs')" id="ctab-packs" class="cfg-tab shrink-0 pb-2.5 px-2.5 text-xs font-bold border-b-2 transition">Packs &amp; Studio</button>
+      <button onclick="setConfigTab('display')" id="ctab-display" class="cfg-tab shrink-0 pb-2.5 px-2.5 text-xs font-bold border-b-2 transition">Display &amp; Shortcuts</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+      <!-- ==================== TAB 1: DECK & MODE ==================== -->
+      <div id="cpanel-deck" class="space-y-4">
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Activity Mode</div>
+          <div class="grid grid-cols-2 gap-2" id="cfg-activity-grid"></div>
+        </div>
+
+        <div class="p-4 rounded-2xl surface-elevated space-y-3">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase text-ink-muted mb-1.5">CEFR Level Filter</div>
+            <div class="flex flex-wrap gap-1.5" id="cfg-cefr-pills"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-extrabold uppercase text-ink-muted mb-1.5">Audience Filter</div>
+            <div class="flex flex-wrap gap-1.5" id="cfg-audience-pills"></div>
+          </div>
+        </div>
+
+        <!-- Question Card Jump Grid -->
+        <div class="p-4 rounded-2xl surface-elevated space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Question Card Jump Grid</div>
+            <button onclick="resetPackSession()" class="text-[11px] font-bold underline" style="color: var(--accent-primary);">Reset to Standby</button>
+          </div>
+          <div id="cfg-jump-grid" class="grid grid-cols-6 gap-2"></div>
+        </div>
+
+        <!-- Activity Behavior Toggles -->
+        <div class="p-4 rounded-2xl surface-elevated space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-ink-muted mb-1">Patch Input Mode</label>
+              <select id="cfg-typingMode" onchange="updateConfig('typingMode', this.value === 'true')" class="w-full h-9 px-2 rounded-xl text-xs font-semibold surface-muted text-ink">
+                <option value="false">Choice Chips</option>
+                <option value="true">Type Answer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-ink-muted mb-1">SVG Stamp Style</label>
+              <select id="cfg-stampStyle" onchange="updateConfig('stampStyle', this.value)" class="w-full h-9 px-2 rounded-xl text-xs font-semibold surface-muted text-ink">
+                <option value="ink">Red Ink Stamp</option>
+                <option value="squash">Bug Squash</option>
+                <option value="zap">Glitch Zap</option>
+              </select>
+            </div>
+          </div>
+          <label class="flex items-center justify-between pt-1 text-xs font-bold text-ink cursor-pointer">
+            <span>Vietnamese L1 Micro-Hints</span>
+            <input type="checkbox" id="cfg-showViHint" onchange="updateConfig('showViHint', this.checked)" class="w-4 h-4 accent-emerald-700">
+          </label>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: GAMIFICATION ==================== -->
+      <div id="cpanel-gamification" class="hidden space-y-4">
+        <label class="flex items-center justify-between p-4 rounded-2xl surface-elevated cursor-pointer">
+          <div>
+            <div class="text-sm font-extrabold text-ink">Master Gamification</div>
+            <div class="text-xs text-ink-muted">Stopwatch, golf-style low-time scoring &amp; 2–8 player roster</div>
+          </div>
+          <input type="checkbox" id="cfg-gamifyEnabled" onchange="updateConfig('gamifyEnabled', this.checked)" class="w-5 h-5 accent-emerald-700">
+        </label>
+
+        <!-- Keep Conceal Blur OFF Toggle -->
+        <label class="flex items-center justify-between p-4 rounded-2xl surface-elevated cursor-pointer border-l-4" style="border-left-color: var(--accent-gold);">
+          <div>
+            <div class="text-sm font-extrabold text-ink">Keep Conceal Blur OFF</div>
+            <div class="text-xs text-ink-muted">When ON: zero blur — shows clean Standby Cover Card until START</div>
+          </div>
+          <input type="checkbox" id="cfg-keepBlurOff" onchange="updateConfig('keepBlurOff', this.checked)" class="w-5 h-5 accent-amber-600">
+        </label>
+
+        <!-- Reveal Flow & Penalty Settings -->
+        <div class="p-4 rounded-2xl surface-elevated space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-ink-muted mb-1">Reveal Flow</label>
+            <select id="cfg-revealFlow" onchange="updateConfig('revealFlow', this.value)" class="w-full h-9 px-2.5 rounded-xl text-xs font-semibold surface-muted text-ink">
+              <option value="start-then-auto">START Gate on Q1, Auto-Reveal on NEXT</option>
+              <option value="manual-every">Manual Reveal Gate on Every Question</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-ink-muted mb-1">Penalty Mult</label>
+              <select id="cfg-penaltyMult" onchange="updateConfig('penaltyMult', Number(this.value))" class="w-full h-9 px-2 rounded-xl text-xs font-semibold surface-muted text-ink">
+                <option value="1.5">1.5×</option><option value="2">2×</option><option value="2.5">2.5×</option>
+                <option value="3">3×</option><option value="4">4×</option><option value="5">5×</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-ink-muted mb-1">Formula</label>
+              <select id="cfg-penaltyFormula" onchange="updateConfig('penaltyFormula', this.value)" class="w-full h-9 px-2 rounded-xl text-xs font-semibold surface-muted text-ink">
+                <option value="multiply">T × M</option>
+                <option value="add-extra">T + T×M</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-ink-muted mb-1">Min Floor</label>
+              <select id="cfg-minFloor" onchange="updateConfig('minFloor', Number(this.value))" class="w-full h-9 px-2 rounded-xl text-xs font-semibold surface-muted text-ink">
+                <option value="2">2s</option><option value="3">3s</option><option value="5">5s</option>
+                <option value="8">8s</option><option value="10">10s</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <label class="flex items-center justify-between text-xs font-semibold text-ink cursor-pointer">
+              <span>Auto-Rotate Turn After Turn Complete</span>
+              <input type="checkbox" id="cfg-autoRotate" onchange="updateConfig('autoRotate', this.checked)" class="w-4 h-4 accent-emerald-700">
+            </label>
+            <label class="flex items-center justify-between text-xs font-semibold text-ink cursor-pointer">
+              <span>Show Coach Manual ✓ / ✗ Override Buttons</span>
+              <input type="checkbox" id="cfg-coachManual" onchange="updateConfig('coachManual', this.checked)" class="w-4 h-4 accent-emerald-700">
+            </label>
+          </div>
+          <div id="penalty-preview" class="p-2.5 rounded-xl surface-muted font-mono text-[11px] text-ink"></div>
+        </div>
+
+        <!-- 2–8 Player Roster -->
+        <div class="p-4 rounded-2xl surface-elevated space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase text-ink">Student Roster (2–8)</span>
+            <div class="flex items-center gap-2">
+              <select id="cfg-playerCount" onchange="setPlayerCount(Number(this.value))" class="h-8 px-2 rounded-lg text-xs font-bold surface-muted text-ink">
+                <option value="2">2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option>
+                <option value="5">5 Players</option><option value="6">6 Players</option><option value="7">7 Players</option><option value="8">8 Players</option>
+              </select>
+              <button onclick="randomizePseudonyms()" class="h-8 px-2.5 rounded-lg btn-gold text-xs font-bold">🎲 Randomize</button>
+            </div>
+          </div>
+          <div id="cfg-roster-list" class="space-y-2"></div>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="openPodiumModal()" class="flex-1 h-10 rounded-xl btn-primary text-xs font-bold">🏆 Open Podium</button>
+          <button onclick="resetAllScores()" class="h-10 px-4 rounded-xl surface-elevated text-xs font-bold" style="color: var(--accent-bug);">Reset Scores</button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: PACKS & STUDIO ==================== -->
+      <div id="cpanel-packs" class="hidden space-y-4">
+        <!-- Quick Passage Builder -->
+        <div class="p-4 rounded-2xl surface-elevated space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-ink">✨ Quick Passage Builder</h3>
+            <span class="font-mono text-[10px] text-ink-muted">[wrong -> right | Rule | VN Tip]</span>
+          </div>
+          <input id="qb-title" type="text" placeholder="Pack Title (e.g., Sunday Phở in Hanoi)" class="w-full h-9 px-3 rounded-xl text-xs surface-muted text-ink">
+          <div class="grid grid-cols-3 gap-2">
+            <input id="qb-theme" type="text" value="Custom Pack" placeholder="Topic/Theme" class="h-9 px-2.5 rounded-xl text-xs surface-muted text-ink">
+            <select id="qb-audience" class="h-9 px-2 rounded-xl text-xs surface-muted text-ink">
+              <option value="Almost-Teens">Almost-Teens</option><option value="Teens">Teens</option><option value="Adults">Adults</option>
+            </select>
+            <select id="qb-cefr" class="h-9 px-2 rounded-xl text-xs surface-muted text-ink">
+              <option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option>
+            </select>
+          </div>
+          <textarea id="qb-text" rows="3" placeholder="Yesterday I [goed -> went | Past Simple | Quá khứ của go là went.] to District 1. We [was -> were | Past Be | Số nhiều dùng were.] very happy." class="w-full p-2.5 rounded-xl text-xs font-mono surface-muted text-ink"></textarea>
+          <button onclick="compileQuickBuilder()" class="w-full h-9 rounded-xl btn-primary text-xs font-bold">Compile &amp; Add Pack</button>
+        </div>
+
+        <!-- Import / Export JSON -->
+        <div class="p-4 rounded-2xl surface-elevated space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold uppercase text-ink">JSON Import / Export</h3>
+            <span class="font-mono text-[10px] text-ink-muted">Loads all packs immediately</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportActivePack()" class="px-3 py-1.5 rounded-xl surface-muted text-xs font-bold">⬇ Export Active</button>
+            <button onclick="exportFullLibrary()" class="px-3 py-1.5 rounded-xl surface-muted text-xs font-bold">⬇ Export All</button>
+            <button onclick="copyPromptTemplate()" class="px-3 py-1.5 rounded-xl surface-muted text-xs font-bold">📋 Copy JSON Template</button>
+          </div>
+          <label class="block p-3 rounded-xl border-2 border-dashed surface-muted cursor-pointer text-center hover:opacity-90 transition" style="border-color: var(--border-warm);">
+            <span class="block text-xs font-bold text-ink">📂 Upload JSON Pack File(s)</span>
+            <span class="block text-[10px] text-ink-muted mt-0.5">Select one or multiple .json sets — prompts Merge or Replace</span>
+            <input id="json-file-input" type="file" accept=".json" multiple onchange="importJsonFile(event)" class="hidden">
+          </label>
+          <textarea id="json-paste-area" rows="2" placeholder="Or paste a single pack or array of packs JSON..." class="w-full p-2 rounded-xl text-[11px] font-mono surface-muted text-ink"></textarea>
+          <button onclick="importPastedJson()" class="w-full h-9 rounded-xl btn-primary text-xs font-bold">Load Pasted JSON (Merge / Replace)</button>
+        </div>
+
+        <!-- Nano Banana AI Studio -->
+        <div class="p-4 rounded-2xl surface-elevated space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-ink">🍌 Nano Banana AI Studio</h3>
+            <span class="font-mono text-[10px] text-ink-muted">Gemini API</span>
+          </div>
+          <button id="btn-nb-scene" onclick="generateNanoBananaScene()" class="w-full h-9 rounded-xl btn-gold text-xs font-bold">🎨 Illustrate Active Pack Scene</button>
+          <div class="flex gap-2">
+            <input id="ai-topic" type="text" placeholder="New AI Pack Topic (e.g., Hội An Boats)" class="flex-1 h-9 px-2.5 rounded-xl text-xs surface-muted text-ink">
+            <button id="btn-ai-pack" onclick="generateAiPack()" class="px-3.5 h-9 rounded-xl btn-primary text-xs font-bold shrink-0">🤖 Generate Pack</button>
+          </div>
+        </div>
+
+        <!-- Default Library Recovery & Active Pack Library -->
+        <div class="p-3.5 rounded-2xl surface-elevated space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold uppercase text-ink">Loaded Library (<span id="cfg-pack-count">29</span> Packs)</div>
+              <div id="cfg-lib-status" class="text-[10px] font-mono text-ink-muted">Default + Custom Library</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="restoreDefaultPacks('merge')" title="Bring back any missing built-in packs while keeping your imported packs"
+                class="px-2.5 py-1.5 rounded-lg surface-muted text-[11px] font-bold text-ink hover:opacity-85">♻ Merge Defaults</button>
+              <button onclick="restoreDefaultPacks('reset')" title="Restore the complete built-in Vietnam EFL default library"
+                class="px-2.5 py-1.5 rounded-lg btn-gold text-[11px] font-bold hover:opacity-95">↺ Restore Default Set</button>
+            </div>
+          </div>
+          <div id="cfg-pack-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: DISPLAY & SHORTCUTS ==================== -->
+      <div id="cpanel-display" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl surface-elevated">
+            <label class="block text-[11px] font-bold text-ink-muted mb-1">Theme</label>
+            <select id="cfg-theme" onchange="updateConfig('theme', this.value)" class="w-full h-9 px-2 rounded-xl text-xs font-semibold surface-muted text-ink">
+              <option value="light">Warm Parchment (Light)</option>
+              <option value="dark">Midnight Alchemist (Dark)</option>
+            </select>
+          </div>
+          <div class="p-3.5 rounded-2xl surface-elevated">
+            <label class="block text-[11px] font-bold text-ink-muted mb-1">Accent Palette</label>
+            <select id="cfg-palette" onchange="updateConfig('palette', this.value)" class="w-full h-9 px-2 rounded-xl text-xs font-semibold surface-muted text-ink">
+              <option value="jade">Imperial Jade</option>
+              <option value="ink-wax">Ink &amp; Wax</option>
+              <option value="terracotta">Saigon Terracotta</option>
+            </select>
+          </div>
+          <div class="p-3.5 rounded-2xl surface-elevated">
+            <label class="block text-[11px] font-bold text-ink-muted mb-1">Display Mode</label>
+            <select id="cfg-displayMode" onchange="updateConfig('displayMode', this.value)" class="w-full h-9 px-2 rounded-xl text-xs font-semibold surface-muted text-ink">
+              <option value="classroom">Classroom Big Screen</option>
+              <option value="mobile">Mobile Compact</option>
+            </select>
+          </div>
+          <div class="p-3.5 rounded-2xl surface-elevated flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">Sound SFX</span>
+            <input type="checkbox" id="cfg-sound" onchange="updateConfig('sound', this.checked)" class="w-5 h-5 accent-emerald-700">
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl surface-elevated space-y-2">
+          <div class="flex justify-between text-xs font-bold">
+            <span>Classroom Font Scale</span>
+            <span id="font-scale-val" class="font-mono">100%</span>
+          </div>
+          <input type="range" id="cfg-fontScale" min="85" max="140" step="5" oninput="updateConfig('fontScale', Number(this.value))" class="w-full accent-emerald-700">
+        </div>
+
+        <!-- Keyboard Shortcuts Guide (Moved off Main Stage) -->
+        <div class="p-4 rounded-2xl surface-elevated space-y-2.5">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Keyboard Shortcuts</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-ink">
+            <div class="flex items-center justify-between p-2 rounded-xl surface-muted"><span>Start / Reveal / Got It!</span><span class="keycap">Space</span></div>
+            <div class="flex items-center justify-between p-2 rounded-xl surface-muted"><span>Freeze Clock (Got It!)</span><span class="keycap">G</span></div>
+            <div class="flex items-center justify-between p-2 rounded-xl surface-muted"><span>Radar Hint</span><span class="keycap">H</span></div>
+            <div class="flex items-center justify-between p-2 rounded-xl surface-muted"><span>Start / Next</span><span class="keycap">N</span></div>
+            <div class="flex items-center justify-between p-2 rounded-xl surface-muted"><span>Previous</span><span class="keycap">P</span></div>
+            <div class="flex items-center justify-between p-2 rounded-xl surface-muted"><span>Switch Activity</span><span class="keycap">1–4</span></div>
+            <div class="flex items-center justify-between p-2 rounded-xl surface-muted"><span>Coach ✓ / ✗</span><span class="flex gap-1"><span class="keycap">C</span><span class="keycap">X</span></span></div>
+            <div class="flex items-center justify-between p-2 rounded-xl surface-muted"><span>Close Panels</span><span class="keycap">Esc</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sticky Drawer Footer for Intentional Dismissal -->
+    <div class="px-5 py-3 border-t flex items-center justify-between gap-3" style="border-color: var(--border-warm); background-color: var(--bg-elevated);">
+      <span class="font-mono text-[11px] text-ink-muted">Changes apply live</span>
+      <button onclick="closeCoachConfig()" class="h-9 px-5 rounded-xl btn-primary text-xs font-extrabold shadow-xs hover:opacity-95 transition">
+        ✓ Done — Return to Class
+      </button>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+       ===================================================================== -->
+  <script>
+    /* =========================================================================
+       1. AUTO-LOADED VIETNAM-LOCALIZED PACKS (A2-96 + A1-96 + ADULT/B1 PACKS)
+       ========================================================================= */
+    const DEFAULT_PACKS = [
+      // ==================== CEFR A2: ALMOST-TEENS (48 QUESTIONS) ====================
+      {
+        id: "vn-a2-at-01", cefr: "A2", audience: "Almost-Teens", theme: "Weekend Adventures",
+        title: "Water Park & Bike Trails",
+        items: [
+          { t: "Last Saturday, my cousins and I {{0}} to the new water park in District 9.", w: "goed", r: "went", d: ["go", "going", "was go"], rule: "'Go' is an irregular verb; its Past Simple form is 'went' (never 'goed').", vn: "Quá khứ bất quy tắc của 'go' là 'went'." },
+          { t: "The blue twisty slide was {{0}} than the yellow slide next to it.", w: "more fast", r: "faster", d: ["fastest", "fastly", "more faster"], rule: "Short one-syllable adjectives add '-er' for comparatives ('faster', not 'more fast').", vn: "Tính từ ngắn 'fast' dùng so sánh hơn là 'faster'." },
+          { t: "While we {{0}} along the river path, a sudden rain shower started.", w: "cycled", r: "were cycling", d: ["was cycling", "are cycling", "cycle"], rule: "Use Past Continuous ('were cycling') for the longer background action interrupted by Past Simple.", vn: "Hành động đang diễn ra thì bị cắt ngang dùng quá khứ tiếp diễn (were cycling)." },
+          { t: "My dad packed cold water bottles and fresh oranges for our bike ride.", isClean: true, rule: "Clean! Past Simple 'packed' and plural nouns are completely accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "Did you {{0}} your swim goggles before we left the locker room?", w: "brought", r: "bring", d: ["bringing", "brings", "to bring"], rule: "In Past Simple questions ('Did you...'), always return the main verb to its base form ('bring').", vn: "Trong câu hỏi quá khứ với 'Did', động từ trở về nguyên mẫu (bring)." },
+          { t: "We were very {{0}} after swimming in the wave pool for two hours.", w: "tiring", r: "tired", d: ["tire", "tiredly", "more tiring"], rule: "Use '-ed' adjectives ('tired') to describe how people feel.", vn: "Miêu tả cảm giác của người dùng tính từ đuôi '-ed' (tired)." },
+          { t: "My little brother didn't {{0}} to go on the giant wave slide because it looked too steep.", w: "wanted", r: "want", d: ["wants", "wanting", "was want"], rule: "After 'didn't', always use the base verb ('want').", vn: "Sau 'didn't' luôn dùng động từ nguyên mẫu." },
+          { t: "We took a group photo by the fountain before riding home at sunset.", isClean: true, rule: "Clean! Irregular past 'took' and 'before + V-ing' are both accurate.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-at-02", cefr: "A2", audience: "Almost-Teens", theme: "School Projects & Clubs",
+        title: "Science Fair & Art Mural",
+        items: [
+          { t: "Our group is going {{0}} a solar-powered fan for the school science fair.", w: "build", r: "to build", d: ["building", "builds", "built"], rule: "Use 'be going to + base verb' ('is going to build') for future plans.", vn: "Cấu trúc dự định tương lai là 'be going to + động từ nguyên mẫu'." },
+          { t: "You should {{0}} the glass volcano model very carefully so it doesn't crack.", w: "to carry", r: "carry", d: ["carrying", "carries", "carried"], rule: "After modal verbs like 'should', always use the bare infinitive ('carry', without 'to').", vn: "Sau 'should' dùng động từ nguyên mẫu không 'to'." },
+          { t: "Linh painted the colorful lotus flowers {{0}} on the classroom wall.", w: "neat", r: "neatly", d: ["more neat", "neatness", "neatest"], rule: "Use an adverb of manner ('neatly') to describe how an action ('painted') was done.", vn: "Bổ nghĩa cho động từ 'painted' phải dùng trạng từ 'neatly'." },
+          { t: "The robotics club members tested their little robot twice before the judges arrived.", isClean: true, rule: "Clean! Both Past Simple verbs ('tested', 'arrived') fit smoothly.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "We don't have {{0}} glue left to finish the giant cardboard poster.", w: "many", r: "much", d: ["a few", "several", "a"], rule: "'Glue' is uncountable, so use 'much' (not 'many') in negative sentences.", vn: "'Glue' là danh từ không đếm được nên dùng 'much' trong câu phủ định." },
+          { t: "This cardboard bridge is {{0}} strongest model in our entire grade.", w: "a", r: "the", d: ["more", "most", "very"], rule: "Always use 'the' before superlative adjectives ('the strongest').", vn: "Trước tính từ so sánh nhất luôn có mạo từ 'the'." },
+          { t: "Everyone promised {{0}} up the art room as soon as the bell rang.", w: "cleaning", r: "to clean", d: ["clean", "cleaned", "cleans"], rule: "The verb 'promise' is followed by 'to + base verb' ('promised to clean').", vn: "Cấu trúc đúng là 'promise to + động từ nguyên mẫu'." },
+          { t: "Our science teacher gave us helpful feedback after watching our experiment.", isClean: true, rule: "Clean! 'Gave us helpful feedback' and 'after watching' are both accurate.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-at-03", cefr: "A2", audience: "Almost-Teens", theme: "Food & Cooking",
+        title: "Making Spring Rolls at Home",
+        items: [
+          { t: "Mom bought {{0}} fresh herbs and rice paper at the morning market.", w: "any", r: "some", d: ["much", "a", "an"], rule: "Use 'some' (not 'any') in positive statements.", vn: "Trong câu khẳng định, dùng 'some' thay vì 'any'." },
+          { t: "Don't put {{0}} fish sauce into the dipping bowl, or it will be too salty.", w: "too many", r: "too much", d: ["many", "a few", "enough"], rule: "'Fish sauce' is uncountable, so use 'too much' (not 'too many').", vn: "'Fish sauce' không đếm được nên dùng 'too much'." },
+          { t: "My soup wasn't {{0}} to eat yet, so I waited three minutes.", w: "enough cool", r: "cool enough", d: ["too cool", "cooler enough", "coolest enough"], rule: "Put 'enough' AFTER adjectives ('cool enough', never 'enough cool').", vn: "'Enough' đứng SAU tính từ: 'cool enough'." },
+          { t: "First, dip the round rice paper briefly into warm water so it becomes soft.", isClean: true, rule: "Clean! Imperative 'dip' and present simple 'becomes' are both right.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "Yesterday evening, my sister {{0}} delicious mango sticky rice for dessert.", w: "maked", r: "made", d: ["make", "making", "was make"], rule: "The irregular Past Simple of 'make' is 'made' (never 'maked').", vn: "Quá khứ bất quy tắc của 'make' là 'made'." },
+          { t: "Could you pass me a {{0}} lime wedges for my noodle soup?", w: "little", r: "few", d: ["much", "any", "lot"], rule: "Use 'a few' before countable plural nouns ('lime wedges'); 'a little' is for uncountable nouns.", vn: "'Lime wedges' đếm được số nhiều nên dùng 'a few'." },
+          { t: "I finished {{0}} all the carrots before Grandma heated the pan.", w: "to chop", r: "chopping", d: ["chop", "chopped", "chops"], rule: "The verb 'finish' is always followed by verb-ing ('finished chopping').", vn: "Sau động từ 'finish' luôn dùng V-ing (chopping)." },
+          { t: "Everyone laughed when my first spring roll came out shaped like a triangle.", isClean: true, rule: "Clean! Past Simple 'laughed' and 'came out' fit naturally.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-at-04", cefr: "A2", audience: "Almost-Teens", theme: "Trips & Nature",
+        title: "Vũng Tàu Beach & Củ Chi Trip",
+        items: [
+          { t: "We {{0}} a huge lighthouse at the top of the hill in Vũng Tàu.", w: "seed", r: "saw", d: ["see", "seen", "was see"], rule: "The irregular Past Simple of 'see' is 'saw' (never 'seed').", vn: "Quá khứ bất quy tắc của 'see' là 'saw'." },
+          { t: "Walking up the stone stairs was the {{0}} part of our whole trip!", w: "excitingest", r: "most exciting", d: ["more exciting", "most excited", "exciting"], rule: "Long adjectives like 'exciting' form the superlative with 'the most' ('the most exciting').", vn: "Tính từ dài dùng 'the most + tính từ': 'most exciting'." },
+          { t: "My little cousin was building a sandcastle when a big wave {{0}} over it.", w: "was crashing", r: "crashed", d: ["crashes", "crash", "is crashing"], rule: "Use Past Simple ('crashed') for the short sudden action that interrupts Past Continuous.", vn: "Hành động bất ngờ cắt ngang dùng quá khứ đơn (crashed)." },
+          { t: "Our class bus left Ho Chi Minh City early in the morning to avoid heavy traffic.", isClean: true, rule: "Clean! Irregular past 'left' and purpose infinitive 'to avoid' are accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "The sea breeze in Vũng Tàu felt much {{0}} than the hot city streets.", w: "gooder", r: "better", d: ["more good", "best", "well"], rule: "The irregular comparative of 'good' is 'better' (never 'gooder' or 'more good').", vn: "So sánh hơn bất quy tắc của 'good' là 'better'." },
+          { t: "We walked {{0}} a narrow wooden bridge to see the green mangrove forest.", w: "into", r: "across", d: ["between", "under", "at"], rule: "Use 'across' to describe moving from one side of a bridge to the other.", vn: "Đi qua cầu từ bên này sang bên kia dùng 'across'." },
+          { t: "Our tour guide told us not {{0}} any wild monkeys in the park.", w: "feed", r: "to feed", d: ["feeding", "fed", "feeds"], rule: "Use 'tell someone (not) to + base verb' ('told us not to feed').", vn: "Cấu trúc 'tell someone not to + V' (nhắc ai không làm gì)." },
+          { t: "After eating grilled seafood by the beach, we slept peacefully on the bus ride back.", isClean: true, rule: "Clean! 'After eating', 'slept', and adverb 'peacefully' are all right.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-at-05", cefr: "A2", audience: "Almost-Teens", theme: "Festivals & Holidays",
+        title: "Mid-Autumn Lanterns & Tết Eve",
+        items: [
+          { t: "Have you ever {{0}} a lion dance right in front of your house?", w: "watch", r: "watched", d: ["watching", "watches", "was watch"], rule: "Present Perfect questions use 'Have + subject + past participle' ('Have you ever watched...').", vn: "Thì hiện tại hoàn thành dùng 'Have + S + V3/V-ed' (watched)." },
+          { t: "My older sister has never {{0}} sticky rice cake by herself before.", w: "cook", r: "cooked", d: ["cooking", "cooks", "was cook"], rule: "After 'has never', use the past participle ('cooked').", vn: "Sau 'has never' dùng quá khứ phân từ (cooked)." },
+          { t: "I think the fireworks over the river {{0}} look amazing tonight.", w: "are", r: "will", d: ["going to", "were", "did"], rule: "After 'I think' for a prediction, use 'will + base verb' ('will look').", vn: "Sau 'I think' dự đoán tương lai dùng 'will + động từ nguyên mẫu'." },
+          { t: "Our neighborhood decorated the whole street with glowing red lanterns for the festival.", isClean: true, rule: "Clean! Past Simple 'decorated' and adjective 'glowing' are both accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "This handmade rabbit lantern is {{0}}, not my brother's.", w: "my", r: "mine", d: ["me", "I", "myself"], rule: "When no noun follows, use the possessive pronoun 'mine' (not 'my').", vn: "Khi không có danh từ theo sau, dùng đại từ sở hữu 'mine'." },
+          { t: "The flower street was {{0}} crowded than we expected on Tết Eve.", w: "much", r: "more", d: ["most", "very", "many"], rule: "Use 'more + long adjective + than' ('more crowded than').", vn: "So sánh hơn với tính từ dài và 'than' dùng 'more'." },
+          { t: "We stayed awake until midnight {{0}} we wanted to watch the countdown.", w: "so", r: "because", d: ["but", "or", "although"], rule: "Use 'because' to give a reason; 'so' introduces a result.", vn: "Đưa ra lý do dùng 'because' (bởi vì)." },
+          { t: "My aunt gave every child a crisp red envelope and wished us good health.", isClean: true, rule: "Clean! Past Simple 'gave' and 'wished' match smoothly.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-at-06", cefr: "A2", audience: "Almost-Teens", theme: "Hobbies & Tech",
+        title: "Comic Books, Coding & Pets",
+        items: [
+          { t: "On Sundays, we don't {{0}} wake up at six o'clock for school.", w: "must", r: "have to", d: ["has to", "having to", "must to"], rule: "Use 'don't have to' to say something is not necessary (never 'don't must').", vn: "Diễn tả việc không bắt buộc làm dùng 'don't have to'." },
+          { t: "When Nam was seven years old, he {{0}} already solve a Rubik's cube.", w: "can", r: "could", d: ["will", "should", "must"], rule: "Use 'could' (the past of 'can') for past abilities ('When Nam was seven...').", vn: "Nói về khả năng trong quá khứ dùng 'could'." },
+          { t: "I decided {{0}} a Scratch game about a flying bánh mì for my coding club.", w: "making", r: "to make", d: ["make", "made", "makes"], rule: "The verb 'decide' is always followed by 'to + base verb' ('decided to make').", vn: "Sau 'decide' luôn dùng 'to + động từ nguyên mẫu'." },
+          { t: "My hamster runs quietly on its plastic wheel every night after dinner.", isClean: true, rule: "Clean! 3rd-person singular 'runs' and adverb 'quietly' are completely accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "You {{0}} forget to save your digital drawing before closing the tablet app.", w: "don't have to", r: "mustn't", d: ["doesn't", "can", "aren't"], rule: "Use 'mustn't' for strong advice or prohibition ('mustn't forget').", vn: "Nhắc nhở quan trọng 'không được quên' dùng 'mustn't'." },
+          { t: "This manga series is as {{0}} as the animated movie.", w: "funnier", r: "funny", d: ["funniest", "more funny", "funnily"], rule: "Inside 'as ... as', always use the base adjective ('as funny as').", vn: "So sánh bằng 'as + tính từ gốc + as' (không thêm -er)." },
+          { t: "That is the quiet bookstore {{0}} I bought all my English comic books.", w: "which", r: "where", d: ["who", "when", "whose"], rule: "Use 'where' to refer to a place where an action happens ('bookstore where I bought...').", vn: "Chỉ nơi chốn xảy ra hành động dùng đại từ quan hệ 'where'." },
+          { t: "My cousin spends an hour every weekend teaching his puppy new tricks.", isClean: true, rule: "Clean! 'Spends time + V-ing' ('teaching') is used accurately.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      // ==================== CEFR A2: TEENS (48 QUESTIONS) ====================
+      {
+        id: "vn-a2-tn-01", cefr: "A2", audience: "Teens", theme: "Social Media & Tech",
+        title: "Short Reels, Chats & Study Apps",
+        items: [
+          { t: "I have {{0}} finished editing our class vlog, so I will upload it tonight.", w: "yet", r: "already", d: ["ever", "since", "ago"], rule: "Use 'already' (not 'yet') in positive Present Perfect sentences before the past participle.", vn: "Trong câu khẳng định hiện tại hoàn thành dùng 'already', không dùng 'yet'." },
+          { t: "Has Vy sent the study slides to the class Zalo group {{0}}?", w: "already", r: "yet", d: ["just", "never", "ever"], rule: "Use 'yet' at the end of Present Perfect questions and negative sentences.", vn: "Cuối câu hỏi hiện tại hoàn thành dùng 'yet' (chưa?)." },
+          { t: "While Khoa {{0}} his English flashcards on the bus, he almost missed his stop.", w: "reviewed", r: "was reviewing", d: ["were reviewing", "is reviewing", "reviews"], rule: "Use Past Continuous ('was reviewing') after 'While' for an ongoing past action.", vn: "Sau 'While' diễn tả hành động đang diễn ra trong quá khứ dùng 'was reviewing'." },
+          { t: "I turned off all phone notifications so I could focus on my essay.", isClean: true, rule: "Clean! Past Simple 'turned off' and 'so I could focus' are completely accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "That grammar quiz app is much {{0}} useful than the old textbook list.", w: "most", r: "more", d: ["very", "many", "as"], rule: "With 'than' and a long adjective ('useful'), use 'more' (never 'most').", vn: "So sánh hơn với 'than' dùng 'more useful'." },
+          { t: "He forgot {{0}} his power bank, so his phone died during the field trip.", w: "bringing", r: "to bring", d: ["bring", "brought", "brings"], rule: "Use 'forget to + base verb' when someone fails to remember to do something.", vn: "Quên phải làm việc gì dùng 'forget to + V' (to bring)." },
+          { t: "We have used this shared note app {{0}} three months for our group project.", w: "since", r: "for", d: ["from", "in", "during"], rule: "Use 'for' with a duration of time ('for three months'); use 'since' with a starting point.", vn: "Trước khoảng thời gian (three months) dùng 'for', không dùng 'since'." },
+          { t: "My friend created a simple template that helps everyone organize their homework.", isClean: true, rule: "Clean! Relative clause 'that helps' and 'organize' are completely right.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-tn-02", cefr: "A2", audience: "Teens", theme: "Travel & Road Trips",
+        title: "Đà Lạt Bus & Nha Trang Coast",
+        items: [
+          { t: "Have you ever {{0}} the overnight sleeper bus from Saigon to Đà Lạt?", w: "took", r: "taken", d: ["take", "taking", "taked"], rule: "Present Perfect uses the past participle 'taken' (not Past Simple 'took').", vn: "Quá khứ phân từ (V3) của 'take' là 'taken'." },
+          { t: "Our family has visited Nha Trang every summer {{0}} 2021.", w: "for", r: "since", d: ["in", "at", "ago"], rule: "Use 'since' before a specific starting year or point in time ('since 2021').", vn: "Trước mốc thời gian cụ thể (2021) dùng 'since'." },
+          { t: "The sunrise over the pine hills was the {{0}} view of our whole vacation.", w: "goodest", r: "best", d: ["better", "most good", "well"], rule: "The irregular superlative of 'good' is 'the best'.", vn: "So sánh nhất bất quy tắc của 'good' là 'best'." },
+          { t: "We are staying at a small wooden homestay near Xuân Hương Lake next weekend.", isClean: true, rule: "Clean! Present Continuous ('are staying') is great for fixed future arrangements.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "Don't worry about the rain — I {{0}} share my umbrella with you.", w: "am", r: "will", d: ["going to", "did", "was"], rule: "Use 'will + base verb' for spontaneous offers and promises made in the moment.", vn: "Lời đề nghị giúp đỡ ngay lúc nói dùng 'will + V'." },
+          { t: "The fog on the mountain pass was {{0}} thick to see the road signs clearly.", w: "enough", r: "too", d: ["very", "much", "many"], rule: "Use 'too + adjective + to-infinitive' ('too thick to see') to show an excess that prevents something.", vn: "Cấu trúc 'quá... đến nỗi không thể...' dùng 'too + tính từ + to V'." },
+          { t: "Last July, we {{0}} fresh grilled corn and warm soy milk at the night market.", w: "have eaten", r: "ate", d: ["eat", "eaten", "eating"], rule: "With a finished past time expression ('Last July'), use Past Simple ('ate'), not Present Perfect.", vn: "Có mốc thời gian đã kết thúc 'Last July' phải dùng quá khứ đơn 'ate'." },
+          { t: "My older brother drove slowly along the coastal highway so we could take photos.", isClean: true, rule: "Clean! Irregular past 'drove' and adverb 'slowly' are both accurate.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-tn-03", cefr: "A2", audience: "Teens", theme: "Cafes & Street Life",
+        title: "Hidden Cafes & Night Markets",
+        items: [
+          { t: "There were {{0}} people inside the tiny rooftop café, so we couldn't find a table.", w: "too much", r: "too many", d: ["much", "a little", "enough"], rule: "'People' is countable plural, so use 'too many' (never 'too much').", vn: "'People' đếm được số nhiều nên dùng 'too many'." },
+          { t: "The barista {{0}} made our salted cream coffee also draws cute cats on the cups.", w: "which", r: "who", d: ["where", "what", "whose"], rule: "Use the relative pronoun 'who' (not 'which') when referring to a person ('the barista').", vn: "Đại từ quan hệ thay thế cho người (barista) dùng 'who'." },
+          { t: "This quiet alley café is {{0}} than the busy coffee chain on the main road.", w: "more cozy", r: "cozier", d: ["coziest", "cozy", "most cozy"], rule: "Two-syllable adjectives ending in '-y' change to '-ier' ('cozier').", vn: "Tính từ 2 âm tiết tận cùng bằng '-y' đổi thành '-ier' (cozier)." },
+          { t: "We ordered two glasses of kumquat iced tea and shared a plate of crispy fries.", isClean: true, rule: "Clean! Past Simple 'ordered' and 'shared' are completely accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "My friend didn't bring {{0}} money to buy the vintage denim jacket.", w: "money enough", r: "enough", d: ["too", "many", "few"], rule: "Put 'enough' BEFORE a noun ('enough money', never 'money enough').", vn: "'Enough' đứng TRƯỚC danh từ: 'enough money'." },
+          { t: "Do you mind {{0}} by the window so I can charge my laptop?", w: "to sit", r: "sitting", d: ["sit", "sat", "sits"], rule: "'Do you mind' is always followed by verb-ing ('Do you mind sitting...').", vn: "Sau 'Do you mind' luôn dùng V-ing (sitting)." },
+          { t: "We looked everywhere for a parking spot, {{0}} the night market was packed.", w: "so", r: "but", d: ["or", "because", "then"], rule: "Use 'but' to connect two contrasting ideas.", vn: "Nối hai vế tương phản dùng liên từ 'but' (nhưng)." },
+          { t: "That second-hand bookshop sells English novels that are still in great condition.", isClean: true, rule: "Clean! Relative pronoun 'that' and plural 'are' match 'English novels'.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-tn-04", cefr: "A2", audience: "Teens", theme: "Health & Sports",
+        title: "Badminton League & Sleep Habits",
+        items: [
+          { t: "If you stay up past midnight, you {{0}} feel sleepy during morning chemistry.", w: "would", r: "will", d: ["did", "are", "were"], rule: "First Conditional for real future results uses 'If + Present Simple, ... will + base verb'.", vn: "Câu điều kiện loại 1 (kết quả có thật ở tương lai) dùng 'will + V'." },
+          { t: "Our badminton captain plays really {{0}}, even when the gym is super humid.", w: "good", r: "well", d: ["goodly", "better", "best"], rule: "Use the irregular adverb 'well' (not adjective 'good') to describe how someone plays.", vn: "Trạng từ của 'good' để bổ nghĩa cho 'plays' là 'well'." },
+          { t: "Students {{0}} wear non-marking court shoes inside the school sports hall.", w: "has to", r: "have to", d: ["having to", "must to", "should to"], rule: "Plural subject 'Students' takes 'have to' (not 'has to').", vn: "Chủ ngữ số nhiều 'Students' dùng 'have to'." },
+          { t: "Drinking water regularly during practice helps prevent headaches and cramps.", isClean: true, rule: "Clean! Gerund subject 'Drinking water' takes singular 'helps'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "You shouldn't {{0}} heavy energy drinks right before going to bed.", w: "to drink", r: "drink", d: ["drinking", "drank", "drinks"], rule: "After 'shouldn't', always use the base verb without 'to' ('drink').", vn: "Sau 'shouldn't' luôn dùng động từ nguyên mẫu không 'to'." },
+          { t: "My knee felt {{0}} yesterday than it did after Monday's match.", w: "badder", r: "worse", d: ["worst", "more bad", "badly"], rule: "The irregular comparative of 'bad' is 'worse' (never 'badder' or 'more bad').", vn: "So sánh hơn bất quy tắc của 'bad' là 'worse'." },
+          { t: "He kept {{0}} his jump smash until his accuracy improved.", w: "to practice", r: "practicing", d: ["practice", "practiced", "practices"], rule: "'Keep' (meaning continue) is always followed by verb-ing ('kept practicing').", vn: "Sau 'keep' (tiếp tục làm gì) luôn dùng V-ing." },
+          { t: "We warmed up for ten minutes before our doubles match started.", isClean: true, rule: "Clean! Phrasal verb 'warmed up' and 'for ten minutes' are accurate.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-tn-05", cefr: "A2", audience: "Teens", theme: "School & Future Plans",
+        title: "Midterm Prep & Career Day",
+        items: [
+          { t: "I hope {{0}} graphic design at a university in Ho Chi Minh City one day.", w: "studying", r: "to study", d: ["study", "studied", "studies"], rule: "The verb 'hope' is followed by 'to + base verb' ('hope to study').", vn: "Cấu trúc đúng là 'hope to + động từ nguyên mẫu'." },
+          { t: "Next Friday, our grade {{0}} going to visit a real software studio in District 7.", w: "are", r: "is", d: ["am", "be", "will"], rule: "Singular subject 'our grade' takes 'is going to'.", vn: "'Our grade' là chủ ngữ số ít nên dùng 'is going to'." },
+          { t: "If we review two chapters every evening, we {{0}} pass the midterm easily.", w: "passing", r: "will", d: ["did", "were", "are"], rule: "First Conditional result clause uses 'will + base verb' ('will pass').", vn: "Mệnh đề chính câu điều kiện loại 1 dùng 'will + V'." },
+          { t: "The guest architect showed us sketches of eco-friendly buildings across Vietnam.", isClean: true, rule: "Clean! Past Simple 'showed' and vocabulary are completely accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "History class was really {{0}} today because we acted out a debate.", w: "interested", r: "interesting", d: ["interest", "interestingly", "more interested"], rule: "Use '-ing' adjectives ('interesting') to describe things, lessons, or events.", vn: "Miêu tả tính chất của bài học/sự vật dùng đuôi '-ing' (interesting)." },
+          { t: "Minh works {{0}} than anyone else in our English speaking club.", w: "more hard", r: "harder", d: ["hardly", "hardest", "more harder"], rule: "The comparative of the adverb 'hard' is 'harder' (never 'more hard' or 'hardly').", vn: "So sánh hơn của trạng từ 'hard' là 'harder'." },
+          { t: "Would you like {{0}} our study group at the library after fourth period?", w: "joining", r: "to join", d: ["join", "joined", "joins"], rule: "Always use 'Would you like to + base verb' ('Would you like to join...').", vn: "Cấu trúc lời mời lịch sự là 'Would you like to + V'." },
+          { t: "Although the math paper looked tricky at first, most of us finished before the bell.", isClean: true, rule: "Clean! 'Although' without a redundant 'but' is completely accurate.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a2-tn-06", cefr: "A2", audience: "Teens", theme: "Music, Film & Events",
+        title: "Indie Gigs & Cinema Nights",
+        items: [
+          { t: "We {{0}} that new Vietnamese comedy movie at the mall last Sunday.", w: "have seen", r: "saw", d: ["seen", "see", "were see"], rule: "Use Past Simple ('saw') when a finished past time ('last Sunday') is mentioned.", vn: "Có thời gian xác định trong quá khứ (last Sunday) dùng quá khứ đơn 'saw'." },
+          { t: "The lead singer has {{0}} three acoustic songs on stage tonight.", w: "sang", r: "sung", d: ["sing", "singing", "singed"], rule: "Present Perfect uses the past participle 'sung' (sing – sang – sung).", vn: "Quá khứ phân từ (V3) của 'sing' là 'sung'." },
+          { t: "The cinema was completely full, {{0}} we booked tickets for the 8:30 PM show instead.", w: "because", r: "so", d: ["although", "or", "if"], rule: "Use 'so' to introduce the result of a situation.", vn: "Chỉ kết quả dùng 'so' (vì vậy)." },
+          { t: "The soundtrack of that animated film made almost everyone in our row smile.", isClean: true, rule: "Clean! 'Made + object + base verb' ('made everyone smile') is accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "I was so {{0}} during the long advertisements before the movie started.", w: "boring", r: "bored", d: ["bore", "boredly", "more boring"], rule: "Use '-ed' ('bored') to describe how a person feels; '-ing' describes the cause.", vn: "Cảm giác buồn chán của bản thân dùng 'bored'." },
+          { t: "This acoustic guitar is the {{0}} expensive instrument in the music shop.", w: "more", r: "most", d: ["very", "much", "many"], rule: "After 'the', use superlative 'most' ('the most expensive').", vn: "Có 'the' dùng so sánh nhất 'the most expensive'." },
+          { t: "She bought two front-row tickets for {{0}} and her best friend.", w: "she", r: "herself", d: ["hers", "her own", "self"], rule: "When the subject and object are the same person, use the reflexive pronoun 'herself'.", vn: "Khi chủ ngữ và tân ngữ là cùng một người dùng đại từ phản thân 'herself'." },
+          { t: "After the indie band played their final encore, the crowd cheered loudly.", isClean: true, rule: "Clean! Past Simple verbs and adverb 'loudly' fit smoothly.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      // ==================== CEFR A1: ALMOST-TEENS (48 QUESTIONS) ====================
+      {
+        id: "vn-a1-at-01", cefr: "A1", audience: "Almost-Teens", theme: "School & Classroom",
+        title: "Morning Bell & Pencil Cases",
+        items: [
+          { t: "My best friend Nam {{0}} twelve years old today.", w: "are", r: "is", d: ["am", "be", "have"], rule: "Use 'is' with a singular subject ('My best friend Nam').", vn: "Chủ ngữ số ít (Nam) dùng 'is'." },
+          { t: "There {{0}} twenty-five desks in our bright classroom.", w: "is", r: "are", d: ["am", "be", "has"], rule: "Use 'There are' before plural nouns ('twenty-five desks').", vn: "Dùng 'There are' trước danh từ số nhiều." },
+          { t: "I have {{0}} orange eraser inside my blue pencil case.", w: "a", r: "an", d: ["two", "some", "these"], rule: "Use 'an' before words starting with a vowel sound ('orange').", vn: "Dùng 'an' trước từ bắt đầu bằng nguyên âm (orange)." },
+          { t: "Our English teacher writes the new words on the whiteboard.", isClean: true, rule: "Clean! Singular subject 'Our English teacher' matches 'writes'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "Lan {{0}} her red backpack to school every morning.", w: "carry", r: "carries", d: ["carrying", "is carry", "carrys"], rule: "For he/she/Lan, verbs ending in consonant + 'y' change to '-ies' ('carries').", vn: "Ngôi thứ 3 số ít, phụ âm + y đổi thành '-ies'." },
+          { t: "We {{0}} have art class on Tuesday morning.", w: "doesn't", r: "don't", d: ["isn't", "aren't", "no"], rule: "Use 'don't' (not 'doesn't') with 'we'.", vn: "Với chủ ngữ 'We', dùng 'don't' thay vì 'doesn't'." },
+          { t: "Our first lesson starts {{0}} 7:30 AM every Monday.", w: "in", r: "at", d: ["on", "to", "under"], rule: "Use 'at' before exact clock times ('at 7:30 AM').", vn: "Dùng giới từ 'at' trước giờ cụ thể." },
+          { t: "The students open their notebooks and listen quietly.", isClean: true, rule: "Clean! Plural subject 'The students' takes 'open' and 'listen'.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a1-at-02", cefr: "A1", audience: "Almost-Teens", theme: "Saigon Street Food",
+        title: "After-School Snacks & Smoothies",
+        items: [
+          { t: "Every Friday, I {{0}} a cold mango smoothie after class.", w: "drinks", r: "drink", d: ["drinking", "am drink", "drank"], rule: "Use the base verb 'drink' (no '-s') with 'I'.", vn: "Với chủ ngữ 'I', động từ giữ nguyên mẫu." },
+          { t: "My little brother {{0}} sweet rice paper snacks very much.", w: "like", r: "likes", d: ["liking", "is like", "to like"], rule: "Add '-s' to the verb for singular third-person ('My little brother likes').", vn: "Chủ ngữ số ít (brother) thêm '-s': likes." },
+          { t: "How {{0}} spring rolls are on that green plate?", w: "much", r: "many", d: ["any", "a", "some"], rule: "Use 'How many' with countable plural nouns ('spring rolls').", vn: "'Spring rolls' đếm được số nhiều nên dùng 'How many'." },
+          { t: "The warm bánh mì smells delicious in the cool evening.", isClean: true, rule: "Clean! Singular 'bánh mì' matches 'smells' and adjective 'delicious'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "There isn't {{0}} ice left in my coconut water cup.", w: "some", r: "any", d: ["many", "a", "an"], rule: "Use 'any' (not 'some') in negative sentences ('isn't any').", vn: "Trong câu phủ định, dùng 'any' thay vì 'some'." },
+          { t: "She doesn't {{0}} spicy chili sauce on her noodles.", w: "wants", r: "want", d: ["wanting", "is want", "to want"], rule: "Always use the base verb ('want') after 'doesn't'.", vn: "Sau 'doesn't', động từ luôn ở dạng nguyên mẫu." },
+          { t: "Look! The juice vendor {{0}} fresh orange juice right now.", w: "make", r: "is making", d: ["makes", "are making", "making"], rule: "Use Present Continuous ('is making') for an action happening right now.", vn: "Có 'Look!' và 'right now' dùng hiện tại tiếp diễn." },
+          { t: "We sit on small plastic stools and share two bowls of chè.", isClean: true, rule: "Clean! Plural 'We' matches 'sit' and 'share'.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a1-at-03", cefr: "A1", audience: "Almost-Teens", theme: "Pets & Animals",
+        title: "Corgi Puppies & Zoo Trip",
+        items: [
+          { t: "Our new puppy {{0}} very short legs and big ears.", w: "have", r: "has", d: ["is", "are", "having"], rule: "Use 'has' (not 'have') with a singular subject ('Our new puppy').", vn: "Chủ ngữ số ít (puppy) dùng 'has'." },
+          { t: "Those fluffy kittens {{0}} sleeping on the sunny balcony.", w: "is", r: "are", d: ["am", "be", "have"], rule: "Use 'are' with plural nouns ('Those fluffy kittens').", vn: "Danh từ số nhiều (kittens) đi với 'are'." },
+          { t: "My pet parrot can {{0}} hello to everyone in the morning.", w: "says", r: "say", d: ["saying", "to say", "is say"], rule: "After 'can', always use the base verb ('can say').", vn: "Sau 'can' luôn dùng động từ nguyên mẫu." },
+          { t: "The tall giraffes eat green leaves from the high trees.", isClean: true, rule: "Clean! Plural 'giraffes' matches 'eat' and 'leaves'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "Look at {{0}} two tiny turtles swimming in the pond!", w: "this", r: "these", d: ["that", "a", "an"], rule: "Use 'these' (not 'this') before plural nouns ('two tiny turtles').", vn: "Trước danh từ số nhiều (turtles) dùng 'these'." },
+          { t: "My cat hides {{0}} the wooden bed during thunderstorms.", w: "at", r: "under", d: ["between", "into", "from"], rule: "Use 'under' to show position below an object ('under the bed').", vn: "Dùng 'under' (ở dưới) để chỉ vị trí dưới giường." },
+          { t: "Do your neighbor's dogs {{0}} loudly at night?", w: "barks", r: "bark", d: ["barking", "is bark", "to bark"], rule: "In 'Do + subject + verb' questions, use the base verb ('bark').", vn: "Trong câu hỏi với 'Do', động từ giữ nguyên mẫu." },
+          { t: "We visit Saigon Zoo on Sunday mornings with our cousins.", isClean: true, rule: "Clean! 'On Sunday mornings' and 'visit' are both accurate.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a1-at-04", cefr: "A1", audience: "Almost-Teens", theme: "Sports & Hobbies",
+        title: "Badminton, Swimming & Drawing",
+        items: [
+          { t: "Linh loves {{0}} comic book heroes in her sketchbook.", w: "draw", r: "drawing", d: ["draws", "drew", "is draw"], rule: "After 'love' for hobbies, use verb-ing ('loves drawing').", vn: "Sau 'love' chỉ sở thích dùng V-ing (drawing)." },
+          { t: "Can you {{0}} across the big swimming pool without stopping?", w: "swimming", r: "swim", d: ["swims", "to swim", "swam"], rule: "Use the base verb ('swim') after 'Can you'.", vn: "Sau 'Can you' dùng động từ nguyên mẫu." },
+          { t: "My older brother {{0}} badminton in the park every evening.", w: "play", r: "plays", d: ["playing", "is play", "to play"], rule: "Add '-s' for singular third-person ('My older brother plays').", vn: "Ngôi thứ 3 số ít thêm '-s': plays." },
+          { t: "Our football coach brings six bright cones to the field.", isClean: true, rule: "Clean! Singular 'coach' matches 'brings'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "I {{0}} very good at riding my bicycle up small hills.", w: "is", r: "am", d: ["are", "be", "have"], rule: "Always use 'am' with the subject 'I'.", vn: "Chủ ngữ 'I' luôn đi với 'am'." },
+          { t: "They {{0}} chess in the library right now.", w: "play", r: "are playing", d: ["is playing", "plays", "playing"], rule: "Use Present Continuous ('are playing') with 'right now'.", vn: "Có 'right now' dùng hiện tại tiếp diễn: are playing." },
+          { t: "We have our karate lesson {{0}} Saturday afternoons.", w: "in", r: "on", d: ["at", "to", "under"], rule: "Use 'on' before days of the week ('on Saturday afternoons').", vn: "Dùng giới từ 'on' trước các thứ trong tuần." },
+          { t: "Minh can't skate yet, so he practices slowly with his dad.", isClean: true, rule: "Clean! 'Can't + base verb' and 'practices' are completely right.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a1-at-05", cefr: "A1", audience: "Almost-Teens", theme: "Family & Home",
+        title: "Sunday Lunch at Grandma's House",
+        items: [
+          { t: "My grandmother {{0}} sweet soup in the kitchen right now.", w: "cook", r: "is cooking", d: ["are cooking", "cooks", "cooking"], rule: "Use Present Continuous ('is cooking') for actions happening right now.", vn: "Có 'right now' dùng 'is cooking'." },
+          { t: "Those are my uncle's shoes. Please put {{0}} by the door.", w: "it", r: "them", d: ["him", "they", "their"], rule: "Use plural object pronoun 'them' to refer to 'shoes'.", vn: "'Shoes' là số nhiều nên dùng đại từ tân ngữ 'them'." },
+          { t: "There {{0}} a big yellow lamp next to my bed.", w: "are", r: "is", d: ["am", "have", "be"], rule: "Use 'There is' before a singular noun ('a big yellow lamp').", vn: "Dùng 'There is' trước danh từ số ít." },
+          { t: "My parents drink hot lotus tea after lunch.", isClean: true, rule: "Clean! Plural subject 'My parents' matches 'drink'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "My sister and I clean {{0}} bedroom every Sunday morning.", w: "my", r: "our", d: ["us", "we", "their"], rule: "Use possessive adjective 'our' for 'My sister and I'.", vn: "'My sister and I' tương đương 'we', nên dùng 'our'." },
+          { t: "Four happy {{0}} are playing hide-and-seek in the garden.", w: "childs", r: "children", d: ["child", "childrens", "a child"], rule: "The irregular plural of 'child' is 'children' (never 'childs').", vn: "Số nhiều bất quy tắc của 'child' là 'children'." },
+          { t: "Does your father {{0}} in District 7 or Thu Duc City?", w: "works", r: "work", d: ["working", "is work", "to work"], rule: "After 'Does + subject', use the base verb ('work').", vn: "Trong câu hỏi với 'Does', động từ trở về nguyên mẫu." },
+          { t: "Our family eats dinner together at seven o'clock.", isClean: true, rule: "Clean! Singular 'Our family' takes 'eats' and 'at seven o'clock'.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a1-at-06", cefr: "A1", audience: "Almost-Teens", theme: "Weather & Outings",
+        title: "Rainy Season & Park Picnic",
+        items: [
+          { t: "Today the sky {{0}} very dark, so take your raincoat.", w: "are", r: "is", d: ["am", "have", "be"], rule: "Singular noun 'the sky' takes 'is'.", vn: "'The sky' là số ít nên dùng 'is'." },
+          { t: "It often rains heavily {{0}} July in Ho Chi Minh City.", w: "on", r: "in", d: ["at", "to", "under"], rule: "Use 'in' before months of the year ('in July').", vn: "Dùng giới từ 'in' trước các tháng trong năm." },
+          { t: "Please bring {{0}} umbrella when you walk to the park.", w: "a", r: "an", d: ["some", "two", "these"], rule: "Use 'an' before the vowel sound in 'umbrella'.", vn: "Dùng 'an' trước từ bắt đầu bằng nguyên âm (umbrella)." },
+          { t: "The cool wind blows gently through the tall green trees.", isClean: true, rule: "Clean! Singular 'The cool wind' matches 'blows'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "We always {{0}} our colorful kites on windy afternoons.", w: "flies", r: "fly", d: ["flying", "are fly", "flew"], rule: "Plural subject 'We' takes the base verb 'fly'.", vn: "Chủ ngữ 'We' dùng động từ nguyên mẫu 'fly'." },
+          { t: "My wet {{0}} are cold after walking through the puddles.", w: "foots", r: "feet", d: ["foot", "feets", "a foot"], rule: "The irregular plural of 'foot' is 'feet' (never 'foots').", vn: "Số nhiều bất quy tắc của 'foot' là 'feet'." },
+          { t: "Huy is {{0}} a bright yellow raincoat right now.", w: "wear", r: "wearing", d: ["wears", "wore", "to wear"], rule: "After 'is', use verb-ing ('is wearing') for Present Continuous.", vn: "Sau 'is' trong thì hiện tại tiếp diễn dùng V-ing." },
+          { t: "Don't forget your water bottle before we leave the house!", isClean: true, rule: "Clean! Negative imperative 'Don't forget' is completely right.", vn: "Câu mệnh lệnh phủ định hoàn toàn chính xác!" }
+        ]
+      },
+      // ==================== CEFR A1: TEENS (48 QUESTIONS) ====================
+      {
+        id: "vn-a1-tn-01", cefr: "A1", audience: "Teens", theme: "School & Exams",
+        title: "Study Group & Club Sign-Up",
+        items: [
+          { t: "Our science club {{0}} every Thursday afternoon in Room 204.", w: "meet", r: "meets", d: ["meeting", "is meet", "are meet"], rule: "Singular noun 'Our science club' takes '-s' ('meets').", vn: "'Our science club' là số ít nên động từ thêm '-s'." },
+          { t: "Do you {{0}} a spare calculator for the math quiz?", w: "has", r: "have", d: ["having", "is have", "had"], rule: "After 'Do you', always use the base verb 'have'.", vn: "Sau 'Do you' luôn dùng động từ nguyên mẫu 'have'." },
+          { t: "There {{0}} only ten minutes left before the English test.", w: "is", r: "are", d: ["am", "be", "have"], rule: "Use 'There are' before plural 'ten minutes'.", vn: "'Ten minutes' là số nhiều nên dùng 'There are'." },
+          { t: "My classmates usually review flashcards together in the library.", isClean: true, rule: "Clean! Frequency adverb 'usually' comes before the main verb 'review'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "Khoa {{0}} very nervous before his first speaking exam.", w: "feel", r: "is", d: ["are", "am", "have"], rule: "Use 'is' (not bare 'feel') with singular subject 'Khoa'.", vn: "Trước tính từ 'nervous' với chủ ngữ số ít dùng 'is'." },
+          { t: "She doesn't {{0}} to join the drama club this semester.", w: "wants", r: "want", d: ["wanting", "is want", "wanted"], rule: "Use the base verb 'want' after 'doesn't'.", vn: "Sau 'doesn't', động từ luôn nguyên mẫu." },
+          { t: "The final exam is {{0}} December 18th at 8:00 AM.", w: "in", r: "on", d: ["at", "to", "by"], rule: "Use 'on' before specific calendar dates ('on December 18th').", vn: "Dùng 'on' trước ngày cụ thể (December 18th)." },
+          { t: "We take clear notes and help each other after class.", isClean: true, rule: "Clean! Both present simple verbs ('take', 'help') match 'We'.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a1-tn-02", cefr: "A1", audience: "Teens", theme: "Gaming & Tech",
+        title: "Mobile Squad & Wi-Fi Night",
+        items: [
+          { t: "My phone battery {{0}} only five percent right now.", w: "are", r: "is", d: ["am", "have", "be"], rule: "Singular subject 'My phone battery' takes 'is'.", vn: "'My phone battery' là số ít nên dùng 'is'." },
+          { t: "Tuan and Duc {{0}} a new co-op game online right now.", w: "is playing", r: "are playing", d: ["plays", "playing", "play"], rule: "Two people ('Tuan and Duc') take plural 'are playing'.", vn: "Hai người (Tuan and Duc) là số nhiều nên dùng 'are playing'." },
+          { t: "He can't {{0}} the voice chat because his mic is muted.", w: "joins", r: "join", d: ["joining", "to join", "joined"], rule: "Always use the base verb ('join') after 'can't'.", vn: "Sau 'can't' luôn dùng động từ nguyên mẫu." },
+          { t: "Our gaming team practices together on Friday nights.", isClean: true, rule: "Clean! Singular 'Our gaming team' matches 'practices'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "Does your laptop {{0}} a fast Wi-Fi connection?", w: "has", r: "have", d: ["having", "is have", "had"], rule: "Use base verb 'have' after 'Does + subject'.", vn: "Trong câu hỏi với 'Does', dùng 'have' chứ không dùng 'has'." },
+          { t: "I need {{0}} extra charger for my tablet.", w: "a", r: "an", d: ["some", "these", "two"], rule: "Use 'an' before the vowel sound in 'extra'.", vn: "Dùng 'an' trước nguyên âm (extra)." },
+          { t: "My sister {{0}} not like loud shooter games.", w: "do", r: "does", d: ["is", "are", "has"], rule: "Use 'does not' with singular third-person ('My sister').", vn: "Chủ ngữ số ít (My sister) dùng 'does not'." },
+          { t: "Please turn off your screen and rest your eyes for ten minutes.", isClean: true, rule: "Clean! Imperative verbs 'turn off' and 'rest' are accurate.", vn: "Câu mệnh lệnh hoàn toàn chính xác!" }
+        ]
+      },
+      {
+        id: "vn-a1-tn-03", cefr: "A1", audience: "Teens", theme: "Music & Social Media",
+        title: "Playlists, Reels & Concert Posters",
+        items: [
+          { t: "Mai {{0}} to indie Vietnamese music while she studies.", w: "listen", r: "listens", d: ["listening", "is listen", "are listen"], rule: "Add '-s' for he/she/Mai in Present Simple ('listens').", vn: "Ngôi thứ 3 số ít (Mai) thêm '-s': listens." },
+          { t: "There aren't {{0}} tickets left for the Saturday concert.", w: "some", r: "any", d: ["a", "an", "much"], rule: "Use 'any' in negative sentences ('aren't any tickets').", vn: "Trong câu phủ định, dùng 'any' thay vì 'some'." },
+          { t: "Look at {{0}} cool posters on Vy's bedroom wall!", w: "that", r: "those", d: ["this", "a", "an"], rule: "Use plural 'those' before plural nouns ('cool posters').", vn: "Danh từ số nhiều (posters) dùng 'those' thay vì 'that'." },
+          { t: "That singer plays the acoustic guitar and writes her own songs.", isClean: true, rule: "Clean! Both 'plays' and 'writes' match singular 'That singer'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "I really enjoy {{0}} short travel videos on weekends.", w: "edit", r: "editing", d: ["edits", "to edit", "edited"], rule: "'Enjoy' is always followed by verb-ing ('enjoy editing').", vn: "Sau 'enjoy' luôn dùng V-ing." },
+          { t: "Who {{0}} your favorite pop singer in Vietnam?", w: "are", r: "is", d: ["am", "do", "be"], rule: "'Your favorite pop singer' is singular, so use 'is'.", vn: "'Favorite pop singer' là số ít nên dùng 'is'." },
+          { t: "He posts funny photos on {{0}} profile every Sunday.", w: "he", r: "his", d: ["him", "her", "their"], rule: "Use possessive adjective 'his' before a noun ('his profile').", vn: "Trước danh từ 'profile' dùng tính từ sở hữu 'his'." },
+          { t: "We share our study playlists in the class group chat.", isClean: true, rule: "Clean! Plural 'We' matches 'share' and 'our'.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a1-tn-04", cefr: "A1", audience: "Teens", theme: "Cafes & Hangouts",
+        title: "Milk Tea & Mall Weekend",
+        items: [
+          { t: "How {{0}} is a large brown sugar milk tea here?", w: "many", r: "much", d: ["some", "any", "cost"], rule: "Use 'How much' to ask about price ('How much is...?').", vn: "Hỏi giá tiền luôn dùng 'How much'." },
+          { t: "My friends {{0}} waiting for me outside the cinema right now.", w: "is", r: "are", d: ["am", "be", "do"], rule: "Plural subject 'My friends' takes 'are' ('are waiting').", vn: "'My friends' là số nhiều nên dùng 'are'." },
+          { t: "I want {{0}} a new canvas tote bag at the weekend market.", w: "buy", r: "to buy", d: ["buying", "buys", "bought"], rule: "Use 'want to + base verb' ('want to buy').", vn: "Cấu trúc đúng là 'want to + động từ nguyên mẫu'." },
+          { t: "The cozy café on the second floor has free Wi-Fi.", isClean: true, rule: "Clean! 'On the second floor' and singular 'has' are both right.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "The food court is {{0}} the fourth floor of the mall.", w: "in", r: "on", d: ["at", "to", "under"], rule: "Use 'on' with building floors ('on the fourth floor').", vn: "Dùng giới từ 'on' cho các tầng lầu." },
+          { t: "A lot of {{0}} visit Nguyen Hue Walking Street on Saturday nights.", w: "peoples", r: "people", d: ["person", "a people", "persons"], rule: "'People' is already plural and does not take '-s'.", vn: "'People' đã là số nhiều, không thêm '-s'." },
+          { t: "They don't {{0}} enough cash, so they scan the QR code.", w: "has", r: "have", d: ["having", "are have", "had"], rule: "Use the base verb 'have' after 'don't'.", vn: "Sau 'don't' luôn dùng 'have'." },
+          { t: "Let's meet near the bookstore at four o'clock!", isClean: true, rule: "Clean! 'Let's + base verb' and 'at four o'clock' are accurate.", vn: "Câu đề nghị hoàn toàn chính xác!" }
+        ]
+      },
+      {
+        id: "vn-a1-tn-05", cefr: "A1", audience: "Teens", theme: "City & Transport",
+        title: "Bus Routes, Bikes & Book Street",
+        items: [
+          { t: "Bus number 19 {{0}} right in front of our high school.", w: "stop", r: "stops", d: ["stopping", "is stop", "are stop"], rule: "Singular subject 'Bus number 19' takes '-s' ('stops').", vn: "Chủ ngữ số ít (Bus number 19) thêm '-s': stops." },
+          { t: "I usually go to Book Street {{0}} bus with my cousin.", w: "on", r: "by", d: ["in", "with", "at"], rule: "Use 'by + transport' without an article ('by bus', 'by bike').", vn: "Đi bằng phương tiện gì dùng 'by' (by bus)." },
+          { t: "Is there {{0}} metro station near your neighborhood?", w: "an", r: "a", d: ["some", "many", "these"], rule: "Use 'a' before consonant sounds like 'metro'.", vn: "Dùng 'a' trước phụ âm (metro)." },
+          { t: "Always wear your helmet when you ride an electric bike.", isClean: true, rule: "Clean! Imperative 'wear' and 'an electric bike' are both right.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "The coffee shop is {{0}} the bakery and the pharmacy.", w: "next", r: "between", d: ["under", "in", "at"], rule: "Use 'between' when something is in the middle of two places.", vn: "Ở giữa hai địa điểm dùng 'between ... and ...'." },
+          { t: "How do you {{0}} from your house to the city center?", w: "gets", r: "get", d: ["getting", "to get", "got"], rule: "Use the base verb 'get' after 'How do you'.", vn: "Trong câu hỏi 'How do you...', động từ giữ nguyên mẫu." },
+          { t: "Look! The green traffic light {{0}} now, so we can cross.", w: "shine", r: "is shining", d: ["shines", "are shining", "shining"], rule: "Use Present Continuous ('is shining') for an action happening right now.", vn: "Có 'Look!' và 'now' dùng hiện tại tiếp diễn." },
+          { t: "My older sister rides her motorbike carefully in heavy traffic.", isClean: true, rule: "Clean! Singular 'sister' matches 'rides' and adverb 'carefully'.", vn: "Câu đúng ngữ pháp!" }
+        ]
+      },
+      {
+        id: "vn-a1-tn-06", cefr: "A1", audience: "Teens", theme: "Daily Routines & Goals",
+        title: "Morning Alarm & Weekend Plans",
+        items: [
+          { t: "My alarm clock rings {{0}} 6:00 AM every school day.", w: "on", r: "at", d: ["in", "to", "by"], rule: "Use 'at' for exact clock times ('at 6:00 AM').", vn: "Dùng giới từ 'at' trước giờ cụ thể." },
+          { t: "Phong brushes his {{0}} and washes his face right after waking up.", w: "tooths", r: "teeth", d: ["tooth", "teeths", "a tooth"], rule: "The irregular plural of 'tooth' is 'teeth' (never 'tooths').", vn: "Số nhiều bất quy tắc của 'tooth' là 'teeth'." },
+          { t: "I {{0}} never late for our Monday morning flag ceremony.", w: "is", r: "am", d: ["are", "be", "do"], rule: "Always use 'am' with the subject 'I' ('I am never late').", vn: "Chủ ngữ 'I' luôn đi với 'am'." },
+          { t: "She drinks a tall glass of water before breakfast every day.", isClean: true, rule: "Clean! Singular 'She' matches 'drinks' and natural word order.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "My brother {{0}} his homework before he watches YouTube.", w: "do", r: "does", d: ["doing", "is do", "did"], rule: "For he/she/brother, 'do' becomes 'does' in Present Simple.", vn: "Ngôi thứ 3 số ít của 'do' là 'does'." },
+          { t: "What time {{0}} your family usually eat dinner?", w: "do", r: "does", d: ["is", "are", "has"], rule: "'Your family' is singular here, so use 'does' in the question.", vn: "'Your family' là chủ ngữ số ít nên dùng trợ động từ 'does'." },
+          { t: "We like {{0}} cycling around the lake on Sunday mornings.", w: "go", r: "going", d: ["goes", "went", "are go"], rule: "After 'like' for hobbies, use verb-ing ('like going cycling').", vn: "Sau 'like' chỉ sở thích dùng V-ing (going)." },
+          { t: "I pack my school bag at night so I feel calm in the morning.", isClean: true, rule: "Clean! Natural A1 present simple routine sentence.", vn: "Câu hoàn toàn chính xác!" }
+        ]
+      },
+      // ==================== BONUS ADULTS & B1 PACKS ====================
+      {
+        id: "vn-03", cefr: "A1", audience: "Adults", theme: "Traffic & Grab",
+        title: "First Week in District 1",
+        items: [
+          { t: "Right now, I {{0}} for my Grab car outside Ben Thanh Market.", w: "wait", r: "am waiting", d: ["waiting", "waits", "is waiting"], rule: "Use Present Continuous ('am waiting') for actions happening right now.", vn: "Có 'Right now' dùng hiện tại tiếp diễn." },
+          { t: "My new apartment is {{0}} the tenth floor near Nguyen Hue Street.", w: "in", r: "on", d: ["at", "to", "by"], rule: "Use 'on' with building floors ('on the tenth floor').", vn: "Dùng giới từ 'on' cho tầng lầu." },
+          { t: "The Grab driver parks safely in front of the glass hotel.", isClean: true, rule: "Clean! 'In front of' and 'parks' are used accurately.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "The traffic at 5 PM is {{0}} busy, so I walk to the bookstore.", w: "too much", r: "very", d: ["many", "much", "lot of"], rule: "Use 'very' before an adjective ('busy'), not 'too much'.", vn: "Trước tính từ dùng 'very', không dùng 'too much'." },
+          { t: "Do you {{0}} near the Saigon River or in District 3?", w: "living", r: "live", d: ["lives", "lived", "are live"], rule: "After 'Do you', use the base verb ('live').", vn: "Sau 'Do you' dùng động từ nguyên mẫu." }
+        ]
+      },
+      {
+        id: "vn-07", cefr: "A2", audience: "Adults", theme: "Cafe & Tech",
+        title: "Saigon Coffee & Co-Working",
+        items: [
+          { t: "I {{0}} tried egg coffee in three different cafés this month.", w: "am", r: "have", d: ["did", "was", "has"], rule: "Use Present Perfect ('have tried') for experiences up to now.", vn: "Diễn tả trải nghiệm dùng 'have tried'." },
+          { t: "The barista made our drinks {{0}} than yesterday morning.", w: "more fast", r: "faster", d: ["fastest", "fastly", "more faster"], rule: "Comparative of 'fast' is 'faster' (never 'more fast').", vn: "So sánh hơn của 'fast' là 'faster'." },
+          { t: "Could you give me some {{0}} about the co-working space nearby?", w: "informations", r: "information", d: ["an information", "many information", "informationes"], rule: "'Information' is uncountable and never takes '-s'.", vn: "'Information' không đếm được, không thêm '-s'." },
+          { t: "We decided to return to the quiet café for our afternoon call.", isClean: true, rule: "Clean! 'Return' without redundant 'back' is great.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "We went {{0}} right after the workshop because it started raining.", w: "to home", r: "home", d: ["at home", "in home", "for home"], rule: "Never use 'to' before 'home' with 'go' — say 'went home'.", vn: "Không dùng 'to' trước 'home'." }
+        ]
+      },
+      {
+        id: "vn-09", cefr: "B1", audience: "Almost-Teens", theme: "Da Lat & Travel",
+        title: "Weekend Escape to Đà Lạt",
+        items: [
+          { t: "Our family {{0}} to Đà Lạt every summer since 2022.", w: "travelled", r: "has travelled", d: ["travels", "is travelling", "had travel"], rule: "Use Present Perfect ('has travelled') with 'since + year'.", vn: "Có 'since 2022' dùng hiện tại hoàn thành." },
+          { t: "If it rains in the pine hills, we {{0}} hot soy milk indoors.", w: "would drink", r: "will drink", d: ["drank", "drinking", "drink"], rule: "First Conditional: If + present simple, ... will + base verb.", vn: "Câu điều kiện loại 1 dùng 'will + V'." },
+          { t: "Everyone {{0}} wear a warm jacket at the Đà Lạt night market.", w: "must to", r: "must", d: ["musting", "has must", "should to"], rule: "Modal verbs like 'must' never take 'to' before the verb.", vn: "Sau 'must' không dùng 'to'." },
+          { t: "We discussed the best route to Vũng Tàu beach before leaving.", isClean: true, rule: "Clean! 'Discuss' is used directly without 'about'.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "The pine forest was so {{0}} that we stayed until sunset.", w: "peacefully", r: "peaceful", d: ["peace", "peacefulness", "more peaceful"], rule: "After 'was so', use an adjective ('peaceful'), not an adverb.", vn: "Sau 'was so' dùng tính từ 'peaceful'." }
+        ]
+      },
+      {
+        id: "vn-10", cefr: "B1", audience: "Teens", theme: "Study & Exams",
+        title: "IELTS Prep & Debate Club",
+        items: [
+          { t: "If I {{0}} more time, I would join both the robotics and debate clubs.", w: "have", r: "had", d: ["will have", "has", "having"], rule: "Second Conditional uses 'If + past simple' ('had').", vn: "Câu điều kiện loại 2 dùng quá khứ đơn 'had'." },
+          { t: "The mentor {{0}} coached our debate team won a national award.", w: "which", r: "who", d: ["what", "where", "whose"], rule: "Use 'who' (not 'which') for people.", vn: "Dùng đại từ quan hệ 'who' cho người." },
+          { t: "My tutor suggested {{0}} a 20-minute speaking drill every evening.", w: "to practice", r: "practicing", d: ["practice", "practiced", "for practice"], rule: "Use 'suggest + verb-ing' ('practicing'), never 'suggest to do'.", vn: "Sau 'suggest' dùng V-ing." },
+          { t: "After the mock IELTS test, we felt satisfied with our band scores.", isClean: true, rule: "Clean! '-ed' adjective 'satisfied' correctly describes feelings.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "He is interested {{0}} learning how to design mobile apps.", w: "on", r: "in", d: ["at", "for", "with"], rule: "The correct collocation is 'interested in'.", vn: "Cụm từ đúng là 'interested in'." }
+        ]
+      },
+      {
+        id: "vn-11", cefr: "B1", audience: "Adults", theme: "HCMC Office & Work",
+        title: "Metro Line 1 & Startup Pitch",
+        items: [
+          { t: "Although Metro Line 1 is busy at 8 AM, {{0}} it saves me half an hour.", w: "but", r: "", d: ["however", "so", "and"], rule: "Never use both 'although' and 'but' together — remove 'but'.", vn: "Đã có 'Although' thì không dùng 'but'.", del: true },
+          { t: "Our pitch deck {{0}} reviewed by the Singapore investors yesterday.", w: "were", r: "was", d: ["is been", "has", "be"], rule: "Singular subject ('Our pitch deck') takes 'was reviewed'.", vn: "Chủ ngữ số ít đi với 'was reviewed'." },
+          { t: "The launch timeline depends on thorough testing rather than luck.", isClean: true, rule: "Clean! 'Depends on' is accurate.", vn: "Câu hoàn toàn chính xác!" },
+          { t: "I'm looking forward to {{0}} your feedback on the Q3 roadmap.", w: "receive", r: "receiving", d: ["received", "receives", "to receive"], rule: "'Look forward to' is followed by a gerund ('receiving').", vn: "Sau 'look forward to' luôn dùng V-ing." },
+          { t: "The client explained {{0}} why the deadline moved to Friday.", w: "me", r: "to me", d: ["for me", "at me", "with me"], rule: "Say 'explain to me', never 'explain me'.", vn: "Cấu trúc đúng là 'explain to someone'." }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. HUMOROUS VIETNAM / EFL PSEUDONYMS
+       ========================================================================= */
+    const PSEUDONYMS = [
+      { name: "Phở-nomenal Phil", avatar: "🍜" },
+      { name: "Bánh Mì Bandit", avatar: "🥖" },
+      { name: "Sài Gòn Syntax", avatar: "🛵" },
+      { name: "Captain Comma", avatar: "🧐" },
+      { name: "Cà Phê Clause", avatar: "☕" },
+      { name: "Noodle Ninja", avatar: "🥷" },
+      { name: "Grab-Bike Grammar", avatar: "⚡" },
+      { name: "Tết Tense Tiger", avatar: "🐯" },
+      { name: "Agent Article", avatar: "🕵️" },
+      { name: "Mekong Modifier", avatar: "🛶" },
+      { name: "Bún Bò Bug-Hunter", avatar: "🍲" },
+      { name: "Áo Dài Adverb", avatar: "✨" },
+      { name: "Boba Boss", avatar: "🧋" },
+      { name: "Sir Typo-a-Lot", avatar: "🛡️" },
+      { name: "Dr. Glitch", avatar: "👾" },
+      { name: "Nón Lá Maverick", avatar: "👒" },
+      { name: "Trà Đá Titan", avatar: "🧊" },
+      { name: "Đà Lạt Dragon", avatar: "🐉" },
+      { name: "Pronoun Phoenix", avatar: "🔥" },
+      { name: "Past-Tense Panda", avatar: "🐼" },
+      { name: "Cơm Tấm Commander", avatar: "🍛" },
+      { name: "Silent-K Knight", avatar: "♞" }
+    ];
+    const AVATARS = ["🍜","🥖","🛵","🧐","☕","🥷","⚡","🐯","🕵️","🛶","🍲","✨","🧋","🛡️","👾","👒","🧊","🐉","🔥","🐼","🍛","♞"];
+
+    /* =========================================================================
+       3. STATE & PERSISTENCE
+       ========================================================================= */
+    const STORE = { CFG: 'gl_v4_cfg', PACKS: 'gl_v4_packs', ROSTER: 'gl_v4_roster', LIB_MODE: 'gl_v4_lib_mode' };
+
+    const DEFAULT_CFG = {
+      theme: 'light',
+      palette: 'jade',
+      displayMode: 'classroom',
+      fontScale: 100,
+      sound: true,
+      stampStyle: 'ink',
+      showViHint: true,
+      typingMode: false,
+      // Gamification
+      gamifyEnabled: true,
+      keepBlurOff: true,              // DEFAULT ON: zero CSS blur, clean Standby Cover Card
+      revealFlow: 'start-then-auto',  // 'start-then-auto' | 'manual-every'
+      penaltyMult: 2,
+      penaltyFormula: 'multiply',     // 'multiply' | 'add-extra'
+      minFloor: 2,
+      autoRotate: true,
+      coachManual: true,
+      playerCount: 4
+    };
+
+    const ACTIVITIES = [
+      { id: 'scanner', name: 'Glitch Scanner', icon: '📡', desc: '2-Step Triage & Locate' },
+      { id: 'stamp',   name: 'Bug Stamp',      icon: '🔖', desc: 'Click & Stamp Errors' },
+      { id: 'patch',   name: 'Patch Terminal', icon: '🛠️', desc: 'Spot First, Then Fix' },
+      { id: 'decoder', name: 'Signal Decoder', icon: '⚡', desc: 'Eject to Bug Bin' }
+    ];
+
+    let config = { ...DEFAULT_CFG };
+    let packs = [];
+    let roster = [];
+    let activePlayerIdx = 0;
+
+    // Navigation & Filter State
+    let filters = { topic: 'All', cefr: 'All', audience: 'All' };
+    let activePackId = 'vn-a2-at-01';
+    let activeActivity = 'scanner';
+    let itemIdx = 0;
+
+    // Gate & Stopwatch State
+    let sessionStarted = false; // Mandatory Q1 Standby Gate -> pulsing ▶ START
+    let swState = 'standby';    // 'standby' | 'running' | 'locked' | 'done'
+    let swStartMs = 0;
+    let swElapsed = 0;
+    let swRaf = null;
+    let lastWholeSec = -1;
+
+    // Per-Item Activity Runtime State
+    let itemState = {};
+    let solvedMap = {};
+    let sceneCache = {};
+    let scannerCombo = 0;
+    let audioCtx = null;
+    let libraryMode = 'default'; // 'default' | 'replaced'
+    let pendingImportPacks = [];
+
+    /* =========================================================================
+       4. WEB AUDIO SYNTHESIZED SFX
+       ========================================================================= */
+    function playSfx(type) {
+      if (!config.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const tone = (f1, f2, dur, wave = 'sine', gainVal = 0.14, delay = 0) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(f1, now + delay);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + delay + dur);
+          g.gain.setValueAtTime(0.001, now + delay);
+          g.gain.linearRampToValueAtTime(gainVal, now + delay + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur + 0.02);
+        };
+
+        if (type === 'start') { tone(440, 660, 0.14, 'triangle', 0.14, 0); }
+        else if (type === 'tick') { tone(880, 820, 0.04, 'sine', 0.04, 0); }
+        else if (type === 'lock') { tone(660, 990, 0.12, 'triangle', 0.15, 0); }
+        else if (type === 'stamp') { tone(160, 58, 0.13, 'square', 0.16, 0); }
+        else if (type === 'correct') { tone(523, 523, 0.16, 'sine', 0.16, 0); tone(659, 659, 0.18, 'sine', 0.16, 0.06); tone(784, 784, 0.24, 'sine', 0.16, 0.12); }
+        else if (type === 'penalty') { tone(185, 115, 0.2, 'sawtooth', 0.18, 0); tone(135, 90, 0.22, 'sawtooth', 0.16, 0.1); }
+        else if (type === 'radar') { tone(520, 780, 0.14, 'sine', 0.14); }
+        else if (type === 'lockon') { tone(620, 930, 0.09, 'triangle', 0.16, 0); tone(930, 1240, 0.11, 'triangle', 0.14, 0.07); }
+        else if (type === 'fanfare') { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.25, 'triangle', 0.14, i * 0.08)); }
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       5. STOPWATCH, STANDBY GATE & PENALTY ENGINE
+       ========================================================================= */
+    function fmtSec(sec) {
+      return `${(Math.round((Number(sec) || 0) * 10) / 10).toFixed(1)}s`;
+    }
+
+    function calcPenalty(sec) {
+      const base = Math.max(Number(config.minFloor) || 2, Number(sec) || 0);
+      const mult = Number(config.penaltyMult) || 2;
+      const total = config.penaltyFormula === 'add-extra'
+        ? base + (base * mult)
+        : base * mult;
+      return { base, mult, total: Math.round(total * 10) / 10 };
+    }
+
+    function startClock() {
+      stopClock();
+      swState = 'running';
+      swStartMs = performance.now() - swElapsed * 1000;
+      lastWholeSec = Math.floor(swElapsed);
+
+      const tick = () => {
+        if (swState !== 'running') return;
+        swElapsed = (performance.now() - swStartMs) / 1000;
+        const clockEl = document.getElementById('sw-clock');
+        if (clockEl) clockEl.textContent = fmtSec(swElapsed);
+        const whole = Math.floor(swElapsed);
+        if (whole > lastWholeSec) {
+          lastWholeSec = whole;
+          if (whole > 0 && whole % 5 === 0) playSfx('tick');
+        }
+        swRaf = requestAnimationFrame(tick);
+      };
+      swRaf = requestAnimationFrame(tick);
+      updateStopwatchUI();
+    }
+
+    function stopClock() {
+      if (swRaf) {
+        cancelAnimationFrame(swRaf);
+        swRaf = null;
+      }
+      if (swState === 'running') {
+        swElapsed = (performance.now() - swStartMs) / 1000;
+      }
+    }
+
+    function lockGotIt() {
+      if (!config.gamifyEnabled || swState !== 'running') return;
+      stopClock();
+      swState = 'locked';
+      playSfx('lock');
+      updateStopwatchUI();
+      showToast(`✋ Clock frozen at ${fmtSec(swElapsed)} — give your answer!`, 'info');
+    }
+
+    function resumeClock() {
+      if (!config.gamifyEnabled || swState !== 'locked') return;
+      startClock();
+    }
+
+    function selectPlayer(idx) {
+      if (idx < 0 || idx >= roster.length) return;
+      activePlayerIdx = idx;
+      renderRosterStrip();
+      updateStopwatchUI();
+    }
+
+    function startOrReveal() {
+      sessionStarted = true;
+      playSfx('start');
+      if (config.gamifyEnabled) {
+        startClock();
+      } else {
+        swState = 'running';
+      }
+      renderMainStage();
+    }
+
+    function handleMainNavClick() {
+      if (!sessionStarted || swState === 'standby') {
+        startOrReveal();
+      } else {
+        nextQuestion();
+      }
+    }
+
+    function showScoreFloat(text, tone = 'patch') {
+      const el = document.createElement('div');
+      el.className = 'score-float px-5 py-2.5 rounded-2xl font-mono font-extrabold text-sm sm:text-base text-white shadow-xl';
+      el.style.backgroundColor = tone === 'bug' ? 'var(--accent-bug)' : 'var(--accent-patch)';
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1850);
+    }
+
+    function applyCorrectScore() {
+      playSfx('correct');
+      if (config.gamifyEnabled && roster[activePlayerIdx]) {
+        stopClock();
+        const added = Math.max(0.1, Math.round(swElapsed * 10) / 10);
+        const p = roster[activePlayerIdx];
+        p.score = Math.round((p.score + added) * 10) / 10;
+        p.correct += 1;
+        p.turns += 1;
+        swState = 'done';
+        showScoreFloat(`✓ ${p.name}: +${fmtSec(added)}`, 'patch');
+        if (config.autoRotate && roster.length > 1) {
+          activePlayerIdx = (activePlayerIdx + 1) % roster.length;
+        }
+        saveRoster();
+        renderRosterStrip();
+        renderConfigRoster();
+        updateStopwatchUI();
+      } else {
+        swState = 'done';
+        updateStopwatchUI();
+      }
+    }
+
+    function applyPenaltyScore(keepOpen = false) {
+      playSfx('penalty');
+      const card = document.getElementById('activity-card');
+      if (card) {
+        card.classList.remove('card-shake');
+        void card.offsetWidth;
+        card.classList.add('card-shake');
+      }
+
+      if (config.gamifyEnabled && roster[activePlayerIdx]) {
+        const currentSec = swState === 'running' ? (performance.now() - swStartMs) / 1000 : swElapsed;
+        const pen = calcPenalty(currentSec);
+        const p = roster[activePlayerIdx];
+        p.score = Math.round((p.score + pen.total) * 10) / 10;
+        p.penalties += 1;
+        if (!keepOpen) p.turns += 1;
+
+        showScoreFloat(`✗ ${p.name}: +${fmtSec(pen.total)} (${pen.mult}× Penalty)`, 'bug');
+
+        if (!keepOpen) {
+          stopClock();
+          swState = 'done';
+          if (config.autoRotate && roster.length > 1) {
+            activePlayerIdx = (activePlayerIdx + 1) % roster.length;
+          }
+        }
+        saveRoster();
+        renderRosterStrip();
+        renderConfigRoster();
+        updateStopwatchUI();
+      } else if (!keepOpen) {
+        swState = 'done';
+        updateStopwatchUI();
+      }
+    }
+
+    function updateStopwatchUI() {
+      const bar = document.getElementById('stopwatch-bar');
+      if (!bar) return;
+      bar.classList.toggle('hidden', !config.gamifyEnabled);
+      if (!config.gamifyEnabled) return;
+
+      const p = roster[activePlayerIdx] || { avatar: '🥖', name: 'Student' };
+      document.getElementById('sw-avatar').textContent = p.avatar;
+      document.getElementById('sw-name').textContent = p.name;
+      document.getElementById('sw-clock').textContent = fmtSec(swElapsed);
+
+      const pill = document.getElementById('sw-pill');
+      const actions = document.getElementById('sw-actions');
+
+      if (!sessionStarted || swState === 'standby') {
+        pill.textContent = 'STANDBY';
+        pill.style.color = 'var(--text-muted)';
+        actions.innerHTML = `
+          <button onclick="startOrReveal()" class="h-10 px-4 rounded-xl btn-gold text-xs font-extrabold shadow-xs">
+            ${!sessionStarted ? '▶ START' : '▶ REVEAL'}
+          </button>`;
+      } else if (swState === 'running') {
+        pill.textContent = 'LIVE CLOCK';
+        pill.style.color = 'var(--accent-primary)';
+        actions.innerHTML = `
+          <button onclick="lockGotIt()" class="h-10 px-5 rounded-xl btn-gold text-xs sm:text-sm font-extrabold shadow-xs hover:opacity-95 transition">
+            ✋ GOT IT!
+          </button>`;
+      } else if (swState === 'locked') {
+        pill.textContent = 'LOCKED';
+        pill.style.color = 'var(--accent-gold)';
+        actions.innerHTML = `
+          ${config.coachManual ? `
+            <button onclick="applyCorrectScore(); renderMainStage();" class="h-9 px-3.5 rounded-xl btn-patch text-xs font-extrabold">✓ Correct</button>
+            <button onclick="applyPenaltyScore(false); renderMainStage();" class="h-9 px-3.5 rounded-xl btn-bug text-xs font-extrabold">✗ Wrong</button>
+          ` : ''}
+          <button onclick="resumeClock()" class="h-9 px-3 rounded-xl surface-elevated text-xs font-bold text-ink">▶ Resume</button>
+        `;
+      } else {
+        pill.textContent = 'TURN DONE';
+        pill.style.color = 'var(--accent-patch)';
+        actions.innerHTML = `
+          <button onclick="handleMainNavClick()" class="h-10 px-4 rounded-xl btn-primary text-xs font-extrabold">
+            NEXT →
+          </button>`;
+      }
+    }
+
+    /* =========================================================================
+       6. SVG STAMP OVERLAYS & UTILITIES
+       ========================================================================= */
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escJs(str) {
+      return String(str ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function triggerStamp(e, label = 'BUG!') {
+      playSfx('stamp');
+      const rect = e && e.target && e.target.getBoundingClientRect
+        ? e.target.getBoundingClientRect()
+        : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+      const x = (e && e.clientX) || (rect.left + rect.width / 2);
+      const y = (e && e.clientY) || (rect.top + rect.height / 2);
+
+      const overlay = document.createElement('div');
+      const style = config.stampStyle || 'ink';
+      overlay.className = `stamp-overlay ${style === 'squash' ? 'anim-bug-squash' : style === 'zap' ? 'anim-glitch-zap' : 'anim-ink-slam'}`;
+      overlay.style.left = `${x}px`;
+      overlay.style.top = `${y}px`;
+
+      if (style === 'squash') {
+        overlay.innerHTML = `
+          <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+            <circle cx="55" cy="55" r="42" fill="rgba(184,50,39,0.18)" stroke="#B83227" stroke-width="4" stroke-dasharray="7 5"/>
+            <ellipse cx="55" cy="57" rx="22" ry="18" fill="#B83227"/>
+            <path d="M32 45L20 35M78 45L90 35M30 62L16 65M80 62L94 65M38 74L28 86M72 74L82 86" stroke="#B83227" stroke-width="4" stroke-linecap="round"/>
+            <text x="55" y="62" text-anchor="middle" fill="#FFF" font-family="JetBrains Mono, monospace" font-weight="800" font-size="13">${esc(label)}</text>
+          </svg>`;
+      } else if (style === 'zap') {
+        overlay.innerHTML = `
+          <svg width="120" height="110" viewBox="0 0 120 110" fill="none">
+            <path d="M68 8L28 58H56L48 102L92 48H62L68 8Z" fill="#E89D38" stroke="#B83227" stroke-width="4" stroke-linejoin="round"/>
+            <text x="60" y="60" text-anchor="middle" fill="#2B1D14" font-family="JetBrains Mono, monospace" font-weight="800" font-size="13">${esc(label)}</text>
+          </svg>`;
+      } else {
+        overlay.innerHTML = `
+          <svg width="150" height="72" viewBox="0 0 150 72" fill="none">
+            <rect x="4" y="6" width="142" height="60" rx="12" fill="rgba(251,242,222,0.92)" stroke="#B83227" stroke-width="4.5"/>
+            <rect x="11" y="13" width="128" height="46" rx="7" stroke="#B83227" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="75" y="43" text-anchor="middle" fill="#B83227" font-family="JetBrains Mono, monospace" font-weight="800" font-size="20" letter-spacing="1.5">${esc(label)}</text>
+          </svg>`;
+      }
+      document.body.appendChild(overlay);
+      setTimeout(() => overlay.remove(), 820);
+    }
+
+    /* =========================================================================
+       7. STAGE RENDERER, STANDBY COVER CARD & WORD TOKEN ENGINE
+       ========================================================================= */
+    function getPlayableItems(pack) {
+      if (!pack || !Array.isArray(pack.items)) return [];
+      if (activeActivity === 'scanner') return pack.items;
+      const glitched = pack.items.filter(i => !i.isClean);
+      return glitched.length ? glitched : pack.items;
+    }
+
+    function wrapCleanSegment(text, clickable, onClean) {
+      return text.split(/(\s+)/).map(part => {
+        if (!part || /^\s+$/.test(part)) return part;
+        const clickAttr = clickable ? `onclick="${onClean}(event, this)"` : '';
+        return `<span class="word-token" ${clickAttr}>${esc(part)}</span>`;
+      }).join('');
+    }
+
+    function renderWordTokens(item, opts = {}) {
+      const { clickable = false, bugRevealed = false, patched = false, onBug = 'noop', onClean = 'noop' } = opts;
+      if (item.isClean || !item.t.includes('{{0}}')) {
+        return wrapCleanSegment(item.t, clickable, onClean);
+      }
+
+      const [before, after] = item.t.split('{{0}}');
+      let tokenText = item.w;
+      let tokenClass = 'word-token';
+
+      if (patched) {
+        if (item.del || item.r === '') {
+          tokenText = item.w;
+          tokenClass = 'word-token token-ejected';
+        } else {
+          tokenText = item.r;
+          tokenClass = 'word-token token-patched';
+        }
+      } else if (bugRevealed) {
+        tokenText = item.w;
+        tokenClass = activeActivity === 'decoder' && itemState.ejected
+          ? 'word-token token-ejected'
+          : 'word-token token-bug-found';
+      }
+
+      const bugClickAttr = clickable ? `onclick="${onBug}(event, this)"` : '';
+      return `${wrapCleanSegment(before, clickable, onClean)}<span class="${tokenClass}" ${bugClickAttr}>${esc(tokenText)}</span>${wrapCleanSegment(after || '', clickable, onClean)}`;
+    }
+
+    function renderStandbyCard(pack, items) {
+      const act = ACTIVITIES.find(a => a.id === activeActivity) || ACTIVITIES[0];
+      const p = roster[activePlayerIdx] || { avatar: '🥖', name: 'Student' };
+      const img = sceneCache[pack.id];
+
+      document.getElementById('activity-card').innerHTML = `
+        <div class="flex-1 flex flex-col items-center justify-center text-center py-6 sm:py-10 space-y-5">
+          ${img
+            ? `<img src="${img}" alt="${esc(pack.title)}" class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover shadow-md border-2" style="border-color: var(--border-warm);">`
+            : `<div class="w-20 h-20 rounded-3xl surface-elevated flex items-center justify-center text-4xl shadow-xs">${act.icon}</div>`}
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg surface-muted font-mono text-xs font-extrabold text-ink">${esc(pack.cefr)}</span>
+            <span class="px-2.5 py-1 rounded-lg surface-muted text-xs font-bold text-ink-muted">${esc(pack.audience)}</span>
+            <span class="px-2.5 py-1 rounded-lg surface-muted text-xs font-bold text-ink-muted">${esc(pack.theme)}</span>
+          </div>
+
+          <div class="space-y-1.5 max-w-lg">
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-ink">${esc(pack.title)}</h1>
+            <p class="text-xs sm:text-sm text-ink-muted">
+              ${act.name} · Question ${itemIdx + 1} of ${items.length}
+              ${config.gamifyEnabled ? ` · Up Next: <strong>${p.avatar} ${esc(p.name)}</strong>` : ''}
+            </p>
+          </div>
+
+          <button onclick="startOrReveal()" class="h-13 py-3.5 px-8 rounded-2xl btn-gold font-display font-extrabold text-base sm:text-lg shadow-md btn-pulse-start">
+            ${!sessionStarted ? '▶ START ACTIVITY' : '▶ REVEAL QUESTION'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderMainStage() {
+      const pack = getActivePack();
+      const items = getPlayableItems(pack);
+      if (!items.length) return;
+      if (itemIdx >= items.length) itemIdx = 0;
+      const item = items[itemIdx];
+
+      // Update counters & bottom buttons
+      document.getElementById('item-counter').textContent = `Q ${itemIdx + 1} / ${items.length}`;
+      const hintBtn = document.getElementById('btn-radar-hint');
+      hintBtn.classList.toggle('hidden', !(activeActivity === 'stamp' && sessionStarted && swState !== 'standby'));
+
+      const mainNav = document.getElementById('btn-main-nav');
+      const isStandby = !sessionStarted || swState === 'standby';
+      if (isStandby) {
+        mainNav.textContent = !sessionStarted ? '▶ START' : '▶ REVEAL';
+        mainNav.className = 'h-12 px-7 rounded-2xl font-display font-extrabold text-sm sm:text-base shadow-md transition flex items-center gap-2 btn-gold btn-pulse-start';
+      } else {
+        const isLast = itemIdx === items.length - 1;
+        mainNav.textContent = isLast && config.gamifyEnabled ? '🏆 PODIUM' : 'NEXT →';
+        mainNav.className = 'h-12 px-7 rounded-2xl font-display font-extrabold text-sm sm:text-base shadow-md transition flex items-center gap-2 btn-primary hover:opacity-95';
+      }
+
+      const card = document.getElementById('activity-card');
+      const blurScrim = document.getElementById('blur-scrim');
+
+      // Standby Cover Card (Keep Conceal Blur OFF = true) vs Optional Blur Scrim (false)
+      if (isStandby && config.keepBlurOff) {
+        card.classList.remove('blurred-stage');
+        blurScrim.classList.add('hidden');
+        renderStandbyCard(pack, items);
+        updateStopwatchUI();
+        return;
+      }
+
+      // Render active mechanic
+      if (activeActivity === 'scanner') renderScanner(item);
+      else if (activeActivity === 'stamp') renderStamp(item);
+      else if (activeActivity === 'patch') renderPatch(item);
+      else renderDecoder(item);
+
+      if (isStandby && !config.keepBlurOff) {
+        card.classList.add('blurred-stage');
+        blurScrim.classList.remove('hidden');
+        const p = roster[activePlayerIdx] || { avatar: '🥖', name: 'Student' };
+        document.getElementById('blur-turn-pill').textContent = config.gamifyEnabled
+          ? `${p.avatar} ${p.name}'s Turn`
+          : `Question ${itemIdx + 1} of ${items.length}`;
+      } else {
+        card.classList.remove('blurred-stage');
+        blurScrim.classList.add('hidden');
+      }
+
+      updateStopwatchUI();
+    }
+
+    /* --- MECHANIC 1: GLITCH SCANNER (ELEVATED OPTICAL SCANNER + STRICT 2-STEP) --- */
+    function renderScanner(item) {
+      // itemState.step: 'triage' | 'locate' | 'done'
+      const step = itemState.step || 'triage';
+      const clickable = step === 'locate';
+      const sentenceHtml = renderWordTokens(item, {
+        clickable,
+        bugRevealed: step === 'done' && !item.isClean && !itemState.fixed,
+        patched: step === 'done' && !item.isClean && itemState.fixed,
+        onBug: 'handleScannerBugClick',
+        onClean: 'handleScannerCleanClick'
+      });
+
+      // Determine scanner visual state & telemetry readout
+      let viewportState = 'state-idle';
+      let ledColor = 'var(--accent-primary)';
+      let telemetryText = '● FIREWALL SCANNING...';
+
+      if (step === 'locate') {
+        viewportState = itemState.breach ? 'state-error' : 'state-locate';
+        ledColor = itemState.breach ? 'var(--accent-bug)' : 'var(--accent-gold)';
+        telemetryText = itemState.breach
+          ? '✕ MISSED GLITCH — PENALTY APPLIED · PINPOINT THE CORRUPTED WORD'
+          : '⚠ GLITCH DETECTED — PINPOINT & CLICK THE CORRUPTED WORD';
+      } else if (step === 'done') {
+        viewportState = itemState.success ? 'state-clean' : 'state-error';
+        ledColor = itemState.success ? 'var(--accent-patch)' : 'var(--accent-bug)';
+        telemetryText = itemState.success
+          ? (item.isClean ? '✓ FIREWALL CLEAR — 0 GLITCHES' : '✓ THREAT ISOLATED & PATCHED')
+          : '✕ FALSE ALARM — PENALTY APPLIED';
+      }
+
+      const pulseClass = itemState.pulseTone ? `pulse-active pulse-${itemState.pulseTone}` : '';
+      itemState.pulseTone = null;
+
+      let bottomHtml = '';
+      if (step === 'triage') {
+        bottomHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto mt-6">
+            <button onclick="handleScannerTriage(false)" class="min-h-[58px] rounded-2xl btn-patch font-display font-extrabold text-sm sm:text-base shadow-sm hover:opacity-95 transition">
+              ✓ CLEAN SIGNAL
+            </button>
+            <button onclick="handleScannerTriage(true)" class="min-h-[58px] rounded-2xl btn-bug font-display font-extrabold text-sm sm:text-base shadow-sm hover:opacity-95 transition">
+              ⚠ GLITCH DETECTED
+            </button>
+          </div>
+        `;
+      } else if (step === 'locate') {
+        bottomHtml = `
+          <div class="mt-5 p-4 rounded-2xl border-2 text-center space-y-1.5" style="background-color:var(--gold-soft); border-color:var(--accent-gold);">
+            <div class="font-display font-extrabold text-sm sm:text-base" style="color:var(--accent-gold);">
+              ${itemState.breach ? '⚠ MISSED GLITCH — Now pinpoint & click the corrupted word!' : '🎯 TARGET LOCK — Pinpoint & click the exact corrupted word inside the scanner!'}
+            </div>
+            <div class="text-xs text-ink-muted">Clicking a clean word triggers a red alert and applies the penalty multiplier.</div>
+          </div>
+        `;
+      } else {
+        const cleanShield = (item.isClean && itemState.success) ? `
+          <div class="shield-pop mb-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl font-mono text-xs font-extrabold" style="background-color:var(--patch-soft); color:var(--accent-patch);">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <span>FIREWALL CLEAR — 0 GLITCHES</span>
+          </div>
+        ` : '';
+
+        bottomHtml = `
+          <div class="mt-5 p-4 rounded-2xl surface-elevated space-y-2 border-l-4" style="border-left-color:${itemState.success ? 'var(--accent-patch)' : 'var(--accent-bug)'};">
+            ${cleanShield}
+            <div class="flex flex-wrap items-center gap-2 font-mono text-xs font-extrabold">
+              <span style="color:${itemState.success ? 'var(--accent-patch)' : 'var(--accent-bug)'};">
+                ${itemState.success ? (item.isClean ? '✓ CLEAN VERIFIED' : '✓ THREAT ISOLATED & PATCHED') : '✗ SCAN MISMATCH'}
+              </span>
+              ${!item.isClean ? `<span class="px-2 py-0.5 rounded" style="background-color:var(--bug-soft);color:var(--accent-bug);">"${esc(item.w)}" → "${esc(item.del ? '[REMOVE]' : item.r)}"</span>` : `<span class="px-2 py-0.5 rounded" style="background-color:var(--patch-soft);color:var(--accent-patch);">100% CLEAN</span>`}
+            </div>
+            <p class="text-sm text-ink">${esc(item.rule)}</p>
+            ${config.showViHint && item.vn ? `<p class="text-xs font-semibold" style="color:var(--accent-primary);">🇻🇳 ${esc(item.vn)}</p>` : ''}
+          </div>
+        `;
+      }
+
+      document.getElementById('activity-card').innerHTML = `
+        <div class="scanner-viewport ${viewportState} ${step === 'locate' ? 'scanner-locate-mode' : ''}">
+          <!-- Corner Targeting Reticles -->
+          <span class="scanner-reticle reticle-tl"></span>
+          <span class="scanner-reticle reticle-tr"></span>
+          <span class="scanner-reticle reticle-bl"></span>
+          <span class="scanner-reticle reticle-br"></span>
+
+          <!-- Continuous Animated Laser Scan Beam -->
+          <div class="scanner-beam"></div>
+
+          <!-- High-Speed Diagnostic Pulse Overlay -->
+          <div class="scanner-fast-pulse ${pulseClass}"></div>
+
+          <!-- Top Diagnostic Telemetry Bar -->
+          <div class="relative z-10 px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-warm); background-color: color-mix(in srgb, var(--bg-card) 84%, transparent);">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <!-- Animated Inline SVG Radar / Sonar Sweep Dish -->
+              <svg viewBox="0 0 32 32" class="w-7 h-7 shrink-0" fill="none" aria-hidden="true">
+                <circle cx="16" cy="16" r="13" stroke="${ledColor}" stroke-width="1.5" opacity="0.35"/>
+                <circle cx="16" cy="16" r="8" stroke="${ledColor}" stroke-width="1.2" opacity="0.4"/>
+                <line x1="16" y1="3" x2="16" y2="29" stroke="${ledColor}" stroke-width="0.9" opacity="0.25"/>
+                <line x1="3" y1="16" x2="29" y2="16" stroke="${ledColor}" stroke-width="0.9" opacity="0.25"/>
+                <g class="radar-sweep-arm">
+                  <path d="M16 16 L16 3 A13 13 0 0 1 27.2 9.5 Z" fill="${ledColor}" opacity="0.3"/>
+                  <line x1="16" y1="16" x2="16" y2="3" stroke="${ledColor}" stroke-width="2" stroke-linecap="round"/>
+                </g>
+                <circle cx="21" cy="11" r="2.2" fill="${ledColor}" class="radar-blip"/>
+                <circle cx="16" cy="16" r="2" fill="${ledColor}"/>
+              </svg>
+              <span class="font-mono text-[11px] sm:text-xs font-extrabold tracking-wide truncate" style="color:${ledColor};">${telemetryText}</span>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <!-- Live Animated SVG Telemetry Frequency Bar -->
+              <svg viewBox="0 0 36 18" class="w-9 h-4 hidden sm:block" aria-hidden="true">
+                <rect x="2"  y="4" width="3.5" height="14" rx="1.5" fill="${ledColor}" class="telemetry-bar" style="animation-delay:0.0s"/>
+                <rect x="8"  y="2" width="3.5" height="16" rx="1.5" fill="${ledColor}" class="telemetry-bar" style="animation-delay:0.18s"/>
+                <rect x="14" y="5" width="3.5" height="13" rx="1.5" fill="${ledColor}" class="telemetry-bar" style="animation-delay:0.35s"/>
+                <rect x="20" y="1" width="3.5" height="17" rx="1.5" fill="${ledColor}" class="telemetry-bar" style="animation-delay:0.12s"/>
+                <rect x="26" y="4" width="3.5" height="14" rx="1.5" fill="${ledColor}" class="telemetry-bar" style="animation-delay:0.28s"/>
+                <rect x="32" y="6" width="3.5" height="12" rx="1.5" fill="${ledColor}" class="telemetry-bar" style="animation-delay:0.42s"/>
+              </svg>
+              ${scannerCombo >= 2 ? `<span class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg" style="background-color:var(--gold-soft);color:var(--accent-gold);">🔥 2× COMBO (${scannerCombo})</span>` : (scannerCombo === 1 ? `<span class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-lg" style="background-color:var(--gold-soft);color:var(--accent-gold);">🔥 1 STREAK</span>` : '')}
+              ${step === 'locate' ? `<button onclick="revealScannerAnswer()" class="font-mono text-[11px] font-bold underline" style="color:var(--accent-primary);">Coach Reveal</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Optical Chamber Sentence Stage -->
+          <div class="relative z-10 px-6 sm:px-10 py-8 sm:py-10">
+            <div class="spotlight-sentence font-medium text-ink text-center">${sentenceHtml}</div>
+          </div>
+        </div>
+        ${bottomHtml}
+      `;
+    }
+
+    function handleScannerTriage(choseGlitch) {
+      const item = getPlayableItems(getActivePack())[itemIdx];
+      if (item.isClean) {
+        if (!choseGlitch) {
+          scannerCombo += 1;
+          itemState = { step: 'done', success: true, pulseTone: 'clean' };
+          solvedMap[`${activePackId}-scanner-${itemIdx}`] = true;
+          applyCorrectScore();
+        } else {
+          scannerCombo = 0;
+          itemState = { step: 'done', success: false, pulseTone: 'error' };
+          applyPenaltyScore(false);
+        }
+      } else {
+        if (!choseGlitch) {
+          // Missed Glitch: penalize AND enter Pinpoint Hunt WITHOUT disclosing the error!
+          scannerCombo = 0;
+          itemState = { step: 'locate', breach: true, pulseTone: 'error' };
+          applyPenaltyScore(true);
+        } else {
+          // STRICT 2-STEP: DO NOT auto-disclose! Fire lock-on sweep & enter Pinpoint Hunt
+          itemState = { step: 'locate', breach: false, pulseTone: 'warn' };
+          playSfx('lockon');
+        }
+      }
+      renderMainStage();
+    }
+
+    function handleScannerCleanClick(e, el) {
+      scannerCombo = 0;
+      el.classList.remove('token-wrong-flash'); void el.offsetWidth; el.classList.add('token-wrong-flash');
+      const vp = document.querySelector('.scanner-viewport');
+      if (vp) {
+        vp.classList.remove('state-error'); void vp.offsetWidth; vp.classList.add('state-error');
+        setTimeout(() => { if (vp) vp.classList.remove('state-error'); }, 450);
+      }
+      showToast('✕ WRONG TARGET! Keep hunting for the glitch.', 'warn');
+      applyPenaltyScore(true); // Keep sentence open so student must still find the glitch!
+    }
+
+    function handleScannerBugClick(e) {
+      triggerStamp(e, 'ISOLATED!');
+      scannerCombo += 1;
+      itemState = { step: 'done', success: true, fixed: true, pulseTone: 'clean' };
+      solvedMap[`${activePackId}-scanner-${itemIdx}`] = true;
+      applyCorrectScore();
+      renderMainStage();
+    }
+
+    function revealScannerAnswer() {
+      scannerCombo = 0;
+      itemState = { step: 'done', success: false, fixed: true, pulseTone: 'error' };
+      stopClock(); swState = 'done';
+      renderMainStage();
+    }
+
+    /* --- MECHANIC 2: BUG STAMP --- */
+    function renderStamp(item) {
+      const found = !!itemState.found;
+      const html = renderWordTokens(item, {
+        clickable: !found, patched: found,
+        onBug: 'handleStampBug', onClean: 'handleStampClean'
+      });
+
+      document.getElementById('activity-card').innerHTML = `
+        <div class="text-xs font-mono font-bold text-ink-muted mb-4">🔖 BUG STAMP • Click the erroneous word to stamp it</div>
+        <div id="stamp-sent-box" class="reading-passage font-medium text-ink py-4">${html}</div>
+        ${found ? `
+          <div class="mt-6 p-4 rounded-2xl surface-elevated space-y-2 border-l-4" style="border-left-color:var(--accent-patch);">
+            <div class="flex flex-wrap gap-2 font-mono text-xs font-extrabold">
+              <span class="px-2 py-0.5 rounded" style="background-color:var(--bug-soft);color:var(--accent-bug);">BUG: "${esc(item.w)}"</span>
+              <span class="px-2 py-0.5 rounded" style="background-color:var(--patch-soft);color:var(--accent-patch);">FIX: "${esc(item.del ? '[REMOVE]' : item.r)}"</span>
+            </div>
+            <p class="text-sm text-ink">${esc(item.rule)}</p>
+            ${config.showViHint && item.vn ? `<p class="text-xs font-semibold" style="color:var(--accent-primary);">🇻🇳 ${esc(item.vn)}</p>` : ''}
+          </div>
+        ` : `<div class="mt-4 text-xs text-ink-muted">Click a word in the sentence above. Wrong clicks apply the penalty multiplier!</div>`}
+      `;
+    }
+
+    function handleStampClean(e, el) {
+      el.classList.remove('token-wrong-flash'); void el.offsetWidth; el.classList.add('token-wrong-flash');
+      applyPenaltyScore(true);
+    }
+
+    function handleStampBug(e) {
+      triggerStamp(e, 'BUG!');
+      itemState.found = true;
+      solvedMap[`${activePackId}-stamp-${itemIdx}`] = true;
+      applyCorrectScore();
+      renderMainStage();
+    }
+
+    function triggerRadarHint() {
+      const box = document.getElementById('stamp-sent-box');
+      if (box) { box.classList.remove('sentence-hint-pulse'); void box.offsetWidth; box.classList.add('sentence-hint-pulse'); }
+      playSfx('radar');
+      showToast('📡 Radar Hint: Check verb forms, prepositions, or articles!', 'info');
+    }
+
+    /* --- MECHANIC 3: PATCH TERMINAL (NEVER PRE-HIGHLIGHTED! STEP 1 SPOT -> STEP 2 FIX) --- */
+    function renderPatch(item) {
+      const step = itemState.step || 'spot'; // 'spot' | 'fix' | 'done'
+      const expected = item.del || item.r === '' ? '[Remove Word]' : item.r;
+      if (!itemState.choices) itemState.choices = shuffle([expected, ...(item.d || []).slice(0, 3)]);
+
+      const html = renderWordTokens(item, {
+        clickable: step === 'spot',
+        bugRevealed: step === 'fix',
+        patched: step === 'done',
+        onBug: 'handlePatchSpot',
+        onClean: 'handlePatchClean'
+      });
+
+      document.getElementById('activity-card').innerHTML = `
+        <div class="text-xs font-mono font-bold text-ink-muted mb-4">
+          🛠️ PATCH TERMINAL • ${step === 'spot' ? 'STEP 1: CLICK THE BUGGY WORD' : step === 'fix' ? 'STEP 2: DEPLOY FIX' : 'PATCH VERIFIED'}
+        </div>
+        <div class="spotlight-sentence font-medium text-ink py-4">${html}</div>
+
+        ${step === 'spot' ? `
+          <div class="mt-4 text-xs text-ink-muted">Locate and click the exact error first (no hints!).</div>
+        ` : step === 'fix' ? `
+          <div class="mt-5 p-4 rounded-2xl surface-elevated space-y-3">
+            <div class="font-mono text-xs font-extrabold uppercase" style="color:var(--accent-primary);">Select or type the patch for "${esc(item.w)}":</div>
+            ${config.typingMode ? `
+              <div class="flex gap-2">
+                <input id="patch-input" type="text" placeholder="Type exact fix..." onkeydown="if(event.key==='Enter') submitPatchFix(this.value)" class="flex-1 h-11 px-3 rounded-xl text-sm surface-muted text-ink font-semibold">
+                <button onclick="submitPatchFix(document.getElementById('patch-input').value)" class="px-5 h-11 rounded-xl btn-patch text-xs font-extrabold">Deploy</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${itemState.choices.map((c, i) => `
+                  <button onclick="submitPatchFix('${escJs(c)}')" class="min-h-[48px] px-4 py-2.5 rounded-xl surface-muted hover:opacity-90 text-left text-sm font-bold text-ink flex items-center gap-2.5 transition">
+                    <span class="w-6 h-6 rounded-lg surface-card font-mono text-xs flex items-center justify-center">${i+1}</span>
+                    <span>${esc(c)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        ` : `
+          <div class="mt-5 p-4 rounded-2xl surface-elevated space-y-2 border-l-4" style="border-left-color:var(--accent-patch);">
+            <div class="font-mono text-xs font-extrabold" style="color:var(--accent-patch);">✓ VERIFIED PATCH</div>
+            <p class="text-sm text-ink">${esc(item.rule)}</p>
+            ${config.showViHint && item.vn ? `<p class="text-xs font-semibold" style="color:var(--accent-primary);">🇻🇳 ${esc(item.vn)}</p>` : ''}
+          </div>
+        `}
+      `;
+    }
+
+    function handlePatchClean(e, el) {
+      el.classList.remove('token-wrong-flash'); void el.offsetWidth; el.classList.add('token-wrong-flash');
+      applyPenaltyScore(true);
+    }
+
+    function handlePatchSpot(e) {
+      triggerStamp(e, 'SPOTTED!');
+      itemState.step = 'fix';
+      renderMainStage();
+    }
+
+    function submitPatchFix(chosen) {
+      const item = getPlayableItems(getActivePack())[itemIdx];
+      const expected = item.del || item.r === '' ? '[Remove Word]' : item.r;
+      if (chosen.trim().toLowerCase() === expected.toLowerCase()) {
+        itemState.step = 'done';
+        solvedMap[`${activePackId}-patch-${itemIdx}`] = true;
+        applyCorrectScore();
+        renderMainStage();
+      } else {
+        applyPenaltyScore(true);
+      }
+    }
+
+    /* --- MECHANIC 4: SIGNAL DECODER (WAVEFORM + BUG BIN) --- */
+    function renderDecoder(item) {
+      const ejected = !!itemState.ejected;
+      const repaired = !!itemState.repaired;
+      const expected = item.del || item.r === '' ? '[Keep Ejected ✓]' : item.r;
+      if (!itemState.tiles) itemState.tiles = shuffle([expected, ...(item.d || []).slice(0, 2)]);
+
+      const wavePath = repaired
+        ? 'M0 24 Q 25 6, 50 24 T 100 24 T 150 24 T 200 24 T 250 24 T 300 24'
+        : 'M0 24 L 18 7 L 34 41 L 52 10 L 70 38 L 92 6 L 114 42 L 138 12 L 160 38 L 184 8 L 208 40 L 232 10 L 256 38 L 280 14 L 300 24';
+      const waveColor = repaired ? 'var(--accent-patch)' : 'var(--accent-bug)';
+
+      const html = renderWordTokens(item, {
+        clickable: !ejected,
+        bugRevealed: ejected && !repaired,
+        patched: repaired,
+        onBug: 'handleDecoderEject',
+        onClean: 'handleDecoderClean'
+      });
+
+      document.getElementById('activity-card').innerHTML = `
+        <div class="p-3.5 rounded-2xl surface-muted mb-4">
+          <div class="font-mono text-xs font-extrabold mb-1" style="color:${waveColor};">
+            ${repaired ? '● SIGNAL 100% CLEAN' : '▲ CORRUPTED SIGNAL DETECTED'}
+          </div>
+          <svg viewBox="0 0 300 48" class="w-full h-11" preserveAspectRatio="none">
+            <path d="${wavePath}" fill="none" stroke="${waveColor}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="spotlight-sentence font-medium text-ink py-2">${html}</div>
+
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl border-2 border-dashed surface-elevated" style="border-color:${ejected ? 'var(--accent-bug)' : 'var(--border-warm)'};">
+            <div class="font-mono text-[11px] font-bold uppercase text-ink-muted mb-2">🗑️ Bug Bin</div>
+            ${ejected
+              ? `<span class="inline-block font-mono text-xs font-extrabold px-3 py-1.5 rounded-lg btn-bug">${esc(item.w)}</span>`
+              : `<p class="text-xs text-ink-muted">Click the corrupted word to eject it here.</p>`}
+          </div>
+          <div class="p-4 rounded-2xl surface-elevated">
+            <div class="font-mono text-[11px] font-bold uppercase text-ink-muted mb-2">⚡ Signal Repair Tray</div>
+            ${!ejected
+              ? `<p class="text-xs text-ink-muted">Eject the corrupted token first.</p>`
+              : (repaired
+                ? `<div class="text-xs font-extrabold" style="color:var(--accent-patch);">✓ Restored! ${esc(item.rule)}</div>`
+                : `<div class="flex flex-wrap gap-2">${itemState.tiles.map(t => `<button onclick="applyDecoderTile('${escJs(t)}')" class="px-3.5 py-2 rounded-xl surface-muted hover:opacity-85 text-xs font-bold text-ink">${esc(t)}</button>`).join('')}</div>`)}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleDecoderClean(e, el) {
+      el.classList.remove('token-wrong-flash'); void el.offsetWidth; el.classList.add('token-wrong-flash');
+      applyPenaltyScore(true);
+    }
+    function handleDecoderEject(e) {
+      triggerStamp(e, 'EJECTED!');
+      itemState.ejected = true;
+      renderMainStage();
+    }
+    function applyDecoderTile(chosen) {
+      const item = getPlayableItems(getActivePack())[itemIdx];
+      const expected = item.del || item.r === '' ? '[Keep Ejected ✓]' : item.r;
+      if (chosen === expected) {
+        itemState.repaired = true;
+        solvedMap[`${activePackId}-decoder-${itemIdx}`] = true;
+        applyCorrectScore();
+        renderMainStage();
+      } else {
+        applyPenaltyScore(true);
+      }
+    }
+
+    function noop() {}
+
+    /* =========================================================================
+       8. PACK & QUESTION NAVIGATION
+       ========================================================================= */
+    function getFilteredPacks() {
+      return packs.filter(p =>
+        (filters.topic === 'All' || p.theme === filters.topic) &&
+        (filters.cefr === 'All' || p.cefr === filters.cefr) &&
+        (filters.audience === 'All' || p.audience === filters.audience)
+      );
+    }
+    function getActivePack() { return packs.find(p => p.id === activePackId) || packs[0]; }
+
+    function renderHeaderSelectors() {
+      const topics = ['All', ...new Set(packs.map(p => p.theme))];
+      document.getElementById('topic-select').innerHTML = topics.map(t =>
+        `<option value="${esc(t)}" ${filters.topic === t ? 'selected' : ''}>${t === 'All' ? 'All Themes' : esc(t)}</option>`
+      ).join('');
+
+      const filtered = getFilteredPacks();
+      const pSel = document.getElementById('pack-select');
+      if (!filtered.length) {
+        pSel.innerHTML = `<option value="">No packs match</option>`;
+      } else {
+        pSel.innerHTML = filtered.map(p => {
+          const audTag = p.audience === 'Almost-Teens' ? 'Almost-Teen' : p.audience;
+          return `<option value="${esc(p.id)}">[${esc(p.cefr)} · ${esc(audTag)}] ${esc(p.title)} (${p.items.length}Q)</option>`;
+        }).join('');
+        if (filtered.some(p => p.id === activePackId)) pSel.value = activePackId;
+        else { activePackId = filtered[0].id; pSel.value = activePackId; }
+      }
+
+      const actName = ACTIVITIES.find(a => a.id === activeActivity)?.name || 'Glitch Scanner';
+      document.getElementById('status-pill-text').textContent = `${actName} · ${filters.audience} · ${filters.cefr}`;
+    }
+
+    function onTopicChange(val) {
+      filters.topic = val;
+      renderHeaderSelectors();
+      resetPackSession();
+    }
+
+    function stepPack(dir) {
+      const f = getFilteredPacks();
+      if (!f.length) return;
+      const idx = f.findIndex(p => p.id === activePackId);
+      selectPack(f[(idx + dir + f.length) % f.length].id);
+    }
+
+    function selectPack(id) {
+      if (!id) return;
+      activePackId = id;
+      renderHeaderSelectors();
+      renderConfigPackList();
+      resetPackSession();
+    }
+
+    function resetPackSession() {
+      stopClock();
+      itemIdx = 0;
+      itemState = {};
+      sessionStarted = false;
+      swState = 'standby';
+      swElapsed = 0;
+      renderConfigDeckTab();
+      renderMainStage();
+    }
+
+    function jumpToQuestion(idx, autoStart = false) {
+      const items = getPlayableItems(getActivePack());
+      itemIdx = Math.max(0, Math.min(idx, items.length - 1));
+      itemState = {};
+      stopClock();
+      swElapsed = 0;
+
+      if (autoStart && sessionStarted && config.revealFlow === 'start-then-auto') {
+        if (config.gamifyEnabled) startClock();
+        else swState = 'running';
+      } else {
+        swState = 'standby';
+      }
+      renderConfigDeckTab();
+      renderMainStage();
+    }
+
+    function nextQuestion() {
+      const items = getPlayableItems(getActivePack());
+      if (itemIdx < items.length - 1) {
+        jumpToQuestion(itemIdx + 1, true);
+      } else {
+        if (config.gamifyEnabled) { playSfx('fanfare'); openPodiumModal(); }
+        else { showToast('Pack complete! Moving to next pack.', 'success'); stepPack(1); }
+      }
+    }
+
+    function prevQuestion() {
+      if (itemIdx > 0) jumpToQuestion(itemIdx - 1, true);
+    }
+
+    function setActivity(id) {
+      activeActivity = id;
+      renderHeaderSelectors();
+      resetPackSession();
+    }
+
+    /* =========================================================================
+       9. ROSTER & PODIUM MODAL
+       ========================================================================= */
+    function initRoster(count = 4) {
+      roster = PSEUDONYMS.slice(0, count).map((p, i) => ({
+        id: 'p-' + i, name: p.name, avatar: p.avatar, score: 0, correct: 0, penalties: 0, turns: 0
+      }));
+      saveRoster();
+    }
+
+    function setPlayerCount(count) {
+      config.playerCount = count;
+      while (roster.length < count) {
+        const pick = PSEUDONYMS[roster.length % PSEUDONYMS.length];
+        roster.push({ id: 'p-' + Date.now() + roster.length, name: pick.name, avatar: pick.avatar, score: 0, correct: 0, penalties: 0, turns: 0 });
+      }
+      if (roster.length > count) roster = roster.slice(0, count);
+      if (activePlayerIdx >= roster.length) activePlayerIdx = 0;
+      saveConfig(); saveRoster();
+      renderConfigRoster(); renderRosterStrip(); updateStopwatchUI();
+    }
+
+    function randomizePseudonyms() {
+      const pool = shuffle(PSEUDONYMS);
+      roster.forEach((p, i) => { p.name = pool[i % pool.length].name; p.avatar = pool[i % pool.length].avatar; });
+      saveRoster(); renderConfigRoster(); renderRosterStrip(); updateStopwatchUI();
+      showToast('🎲 Randomized humorous pseudonyms!', 'success');
+    }
+
+    function resetAllScores() {
+      roster.forEach(p => { p.score = 0; p.correct = 0; p.penalties = 0; p.turns = 0; });
+      saveRoster(); renderRosterStrip(); renderConfigRoster();
+      showToast('Scores reset to 0.0s', 'info');
+    }
+
+    function renderRosterStrip() {
+      const bar = document.getElementById('gamify-scoreboard-bar');
+      bar.classList.toggle('hidden', !config.gamifyEnabled);
+      if (!config.gamifyEnabled) return;
+
+      const sorted = [...roster].sort((a, b) => a.score - b.score);
+      const crowns = { 0: '👑', 1: '🥈', 2: '🥉' };
+
+      document.getElementById('roster-strip').innerHTML = roster.map((p, idx) => {
+        const active = idx === activePlayerIdx;
+        const rk = sorted.findIndex(x => x.id === p.id);
+        return `
+          <button onclick="selectPlayer(${idx})" class="shrink-0 px-3 py-1.5 rounded-xl flex items-center gap-2 border text-left transition ${active ? 'btn-primary shadow-xs' : 'surface-elevated text-ink'}">
+            <span class="text-base">${p.avatar}</span>
+            <div class="leading-tight">
+              <div class="text-[11px] font-extrabold flex items-center gap-1">
+                <span>${esc(p.name)}</span>
+                ${p.turns > 0 && crowns[rk] ? `<span>${crowns[rk]}</span>` : ''}
+              </div>
+              <div class="font-mono text-[11px] font-bold opacity-85">${fmtSec(p.score)} · ✓${p.correct}</div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function openPodiumModal() { renderPodium(); document.getElementById('podium-modal').classList.remove('hidden'); }
+    function closePodiumModal() { document.getElementById('podium-modal').classList.add('hidden'); }
+
+    function renderPodium() {
+      if (!roster.length) return;
+      const sorted = [...roster].sort((a, b) => a.score - b.score);
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('podium-body').innerHTML = `
+        <div class="text-center p-4 rounded-2xl surface-elevated space-y-1">
+          <div class="text-4xl">🏆</div>
+          <div class="font-mono text-[11px] uppercase text-ink-muted">Lowest Total Time Champion</div>
+          <div class="font-display font-extrabold text-xl text-ink">${sorted[0].avatar} ${esc(sorted[0].name)}</div>
+          <div class="font-mono text-sm font-bold" style="color:var(--accent-patch);">${fmtSec(sorted[0].score)}</div>
+        </div>
+        <div class="space-y-2">
+          ${sorted.map((p, i) => {
+            const acc = p.turns ? Math.round((p.correct / p.turns) * 100) : 100;
+            return `
+              <div class="p-3 rounded-xl surface-elevated flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-mono font-extrabold text-sm w-6">${medals[i] || (i+1)+'.'}</span>
+                  <span class="text-lg">${p.avatar}</span>
+                  <div>
+                    <div class="text-xs font-extrabold text-ink">${esc(p.name)}</div>
+                    <div class="text-[10px] font-mono text-ink-muted">Acc ${acc}% · Penalties ${p.penalties}</div>
+                  </div>
+                </div>
+                <div class="font-mono font-extrabold text-sm" style="color:var(--accent-primary);">${fmtSec(p.score)}</div>
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function exportResultsJson() {
+      downloadJson({ exportedAt: new Date().toISOString(), pack: getActivePack().title, roster }, 'glitch-lab-results.json');
+    }
+
+    /* =========================================================================
+       10. COACH CONFIG DRAWER, QUICK BUILDER, JSON MERGE/REPLACE & NANO BANANA
+       ========================================================================= */
+    const apiKey = "";
+
+    function openCoachConfig(tab = 'deck') {
+      document.getElementById('coach-backdrop').classList.remove('hidden');
+      document.getElementById('coach-drawer').classList.remove('translate-x-full');
+      setConfigTab(tab);
+      syncConfigInputs();
+      renderConfigDeckTab();
+      renderConfigRoster();
+      renderConfigPackList();
+    }
+
+    function closeCoachConfig() {
+      document.getElementById('coach-backdrop').classList.add('hidden');
+      document.getElementById('coach-drawer').classList.add('translate-x-full');
+    }
+
+    function setConfigTab(tab) {
+      ['deck', 'gamification', 'packs', 'display'].forEach(t => {
+        document.getElementById(`cpanel-${t}`).classList.toggle('hidden', t !== tab);
+        const b = document.getElementById(`ctab-${t}`);
+        if (t === tab) { b.style.borderColor = 'var(--accent-primary)'; b.style.color = 'var(--accent-primary)'; }
+        else { b.style.borderColor = 'transparent'; b.style.color = 'var(--text-muted)'; }
+      });
+    }
+
+    function renderConfigDeckTab() {
+      document.getElementById('cfg-activity-grid').innerHTML = ACTIVITIES.map(a => `
+        <button onclick="setActivity('${a.id}')" class="p-3 rounded-2xl border text-left transition ${activeActivity === a.id ? 'btn-primary shadow-xs' : 'surface-elevated text-ink'}">
+          <div class="text-xs font-extrabold">${a.icon} ${a.name}</div>
+          <div class="text-[10px] opacity-80 mt-0.5">${a.desc}</div>
+        </button>
+      `).join('');
+
+      const cefrs = ['All', ...new Set(['A1', 'A2', 'B1', ...packs.map(p => p.cefr).filter(Boolean)])];
+      document.getElementById('cfg-cefr-pills').innerHTML = cefrs.map(c => `
+        <button onclick="filters.cefr='${escJs(c)}'; renderHeaderSelectors(); renderConfigDeckTab(); resetPackSession();"
+          class="h-8 px-3 rounded-xl font-mono text-xs font-bold transition ${filters.cefr === c ? 'btn-primary' : 'surface-muted text-ink'}">${esc(c)}</button>
+      `).join('');
+
+      const auds = ['All', ...new Set(['Almost-Teens', 'Teens', 'Adults', ...packs.map(p => p.audience).filter(Boolean)])];
+      document.getElementById('cfg-audience-pills').innerHTML = auds.map(a => `
+        <button onclick="filters.audience='${escJs(a)}'; renderHeaderSelectors(); renderConfigDeckTab(); resetPackSession();"
+          class="h-8 px-3 rounded-xl text-xs font-bold transition ${filters.audience === a ? 'btn-primary' : 'surface-muted text-ink'}">${esc(a)}</button>
+      `).join('');
+
+      const items = getPlayableItems(getActivePack());
+      document.getElementById('cfg-jump-grid').innerHTML = items.map((_, i) => {
+        const solved = solvedMap[`${activePackId}-${activeActivity}-${i}`];
+        const cur = i === itemIdx;
+        return `<button onclick="jumpToQuestion(${i}, false);"
+          class="h-9 rounded-xl font-mono text-xs font-extrabold transition ${cur ? 'btn-primary' : solved ? 'btn-patch' : 'surface-muted text-ink'}">${i+1}${solved ? '✓' : ''}</button>`;
+      }).join('');
+    }
+
+    function renderConfigRoster() {
+      document.getElementById('cfg-roster-list').innerHTML = roster.map((p, i) => `
+        <div class="flex items-center gap-2">
+          <select onchange="roster[${i}].avatar=this.value; saveRoster(); renderRosterStrip(); updateStopwatchUI();" class="h-8 px-1 rounded-lg surface-muted text-sm">
+            ${AVATARS.map(a => `<option value="${a}" ${p.avatar===a?'selected':''}>${a}</option>`).join('')}
+          </select>
+          <input type="text" value="${esc(p.name)}" oninput="roster[${i}].name=this.value; saveRoster(); renderRosterStrip(); updateStopwatchUI();" class="flex-1 h-8 px-2.5 rounded-lg text-xs font-semibold surface-muted text-ink">
+          <span class="font-mono text-[11px] font-bold text-ink-muted w-12 text-right">${fmtSec(p.score)}</span>
+        </div>
+      `).join('');
+    }
+
+    function updateConfig(key, val) {
+      config[key] = val;
+      saveConfig();
+      applyConfig();
+      if (['gamifyEnabled', 'keepBlurOff', 'typingMode', 'showViHint', 'coachManual'].includes(key)) {
+        renderMainStage();
+      }
+    }
+
+    function applyConfig() {
+      document.documentElement.classList.toggle('dark', config.theme === 'dark');
+      document.documentElement.setAttribute('data-palette', config.palette);
+      document.documentElement.style.setProperty('--font-scale', (config.fontScale / 100).toString());
+      document.body.classList.toggle('mode-classroom', config.displayMode === 'classroom');
+      document.body.classList.toggle('mode-mobile', config.displayMode === 'mobile');
+
+      document.getElementById('theme-icon').textContent = config.theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('sound-icon').textContent = config.sound ? '🔊' : '🔇';
+      document.getElementById('display-icon').textContent = config.displayMode === 'classroom' ? '🖥️' : '📱';
+      document.getElementById('display-label').textContent = config.displayMode === 'classroom' ? 'Big Screen' : 'Mobile';
+      document.getElementById('btn-podium').classList.toggle('hidden', !config.gamifyEnabled);
+      document.getElementById('font-scale-val').textContent = config.fontScale + '%';
+
+      const ex = calcPenalty(5.2);
+      document.getElementById('penalty-preview').textContent =
+        `Example (5.2s): Correct = +5.2s | Wrong = +${fmtSec(ex.total)} (${ex.mult}× Penalty)`;
+
+      renderRosterStrip();
+      updateStopwatchUI();
+    }
+
+    function syncConfigInputs() {
+      const sv = (id, v) => { const e = document.getElementById(id); if (e) e.value = String(v); };
+      const sc = (id, v) => { const e = document.getElementById(id); if (e) e.checked = !!v; };
+      sv('cfg-typingMode', config.typingMode);
+      sv('cfg-stampStyle', config.stampStyle);
+      sc('cfg-showViHint', config.showViHint);
+      sc('cfg-gamifyEnabled', config.gamifyEnabled);
+      sc('cfg-keepBlurOff', config.keepBlurOff);
+      sv('cfg-revealFlow', config.revealFlow);
+      sv('cfg-penaltyMult', config.penaltyMult);
+      sv('cfg-penaltyFormula', config.penaltyFormula);
+      sv('cfg-minFloor', config.minFloor);
+      sc('cfg-autoRotate', config.autoRotate);
+      sc('cfg-coachManual', config.coachManual);
+      sv('cfg-playerCount', config.playerCount);
+      sv('cfg-theme', config.theme);
+      sv('cfg-palette', config.palette);
+      sv('cfg-displayMode', config.displayMode);
+      sv('cfg-fontScale', config.fontScale);
+      sc('cfg-sound', config.sound);
+    }
+
+    function toggleTheme() { updateConfig('theme', config.theme === 'light' ? 'dark' : 'light'); }
+    function toggleSound() { updateConfig('sound', !config.sound); }
+    function toggleDisplayMode() { updateConfig('displayMode', config.displayMode === 'classroom' ? 'mobile' : 'classroom'); }
+
+    /* Quick Passage Builder & JSON */
+    function compileQuickBuilder() {
+      const title = document.getElementById('qb-title').value.trim();
+      const theme = document.getElementById('qb-theme').value.trim() || 'Custom Pack';
+      const audience = document.getElementById('qb-audience').value;
+      const cefr = document.getElementById('qb-cefr').value;
+      const raw = document.getElementById('qb-text').value.trim();
+      if (!title || !raw) { showToast('Enter a title and passage!', 'warn'); return; }
+
+      const sentences = raw.match(/[^.!?]+[.!?]*/g) || [raw];
+      const rx = /\[([^\]|]+?)\s*->\s*([^\]|]*?)(?:\s*\|\s*([^\]|]*?))?(?:\s*\|\s*([^\]]*?))?\]/;
+      const items = [];
+      sentences.forEach(s => {
+        const m = s.trim().match(rx);
+        if (m) {
+          const w = m[1].trim(), r = (m[2]||'').trim();
+          items.push({ t: s.trim().replace(rx, '{{0}}'), w, r, d: [w+'s', 'is '+w, 'was '+w], rule: (m[3] || `Replace "${w}" with "${r}".`).trim(), vn: (m[4] || '').trim(), del: r === '' });
+        } else if (s.trim().length > 8) {
+          items.push({ t: s.trim(), isClean: true, rule: 'Clean sentence!', vn: 'Câu đúng ngữ pháp!' });
+        }
+      });
+      if (!items.length) { showToast('Use [wrong -> right | Rule | VN Tip] syntax!', 'warn'); return; }
+      const np = { id: 'custom-' + Date.now(), cefr, audience, theme, title, isCustom: true, items };
+      packs.unshift(np);
+      savePacks();
+      selectPack(np.id);
+      document.getElementById('qb-title').value = '';
+      document.getElementById('qb-text').value = '';
+      showToast(`✨ Added "${title}"!`, 'success');
+    }
+
+    function exportActivePack() { downloadJson(getActivePack(), `${getActivePack().id}.json`); }
+    function exportFullLibrary() { downloadJson(packs, 'glitch-lab-packs.json'); }
+    function downloadJson(obj, name) {
+      const b = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const u = URL.createObjectURL(b); const a = document.createElement('a');
+      a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u);
+    }
+
+    function copyPromptTemplate() {
+      const txt = `{"id":"custom-1","cefr":"A2","audience":"Teens","theme":"Saigon Street Food","title":"My Pack","items":[{"t":"Yesterday I {{0}} phở.","w":"eated","r":"ate","d":["eat","eaten","eating"],"rule":"Past simple of eat is ate.","vn":"Quá khứ của eat là ate."},{"t":"She enjoys iced coffee every morning.","isClean":true,"rule":"Clean!","vn":"Câu đúng!"}]}`;
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      showToast('📋 Copied JSON Template!', 'success');
+    }
+
+    function importJsonFile(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      Promise.all(files.map(f => new Promise((resolve) => {
+        const r = new FileReader();
+        r.onload = ev => resolve({ name: f.name, text: ev.target.result });
+        r.onerror = () => resolve({ name: f.name, text: '' });
+        r.readAsText(f);
+      }))).then(results => {
+        const collected = [];
+        results.forEach(res => {
+          try {
+            collected.push(...extractValidPacks(JSON.parse(res.text)));
+          } catch (err) {}
+        });
+        if (!collected.length) {
+          showToast('No valid GLITCH LAB question sets found in file(s).', 'warn');
+          return;
+        }
+        openImportModal(collected);
+      });
+    }
+
+    function importPastedJson() {
+      const raw = document.getElementById('json-paste-area').value.trim();
+      if (!raw) { showToast('Paste JSON question set(s) first.', 'warn'); return; }
+      try {
+        const valid = extractValidPacks(JSON.parse(raw));
+        if (!valid.length) throw new Error();
+        openImportModal(valid);
+      } catch (e) {
+        showToast('Invalid JSON format. Check your brackets and commas.', 'warn');
+      }
+    }
+
+    function extractValidPacks(parsed) {
+      let arr = [];
+      if (Array.isArray(parsed)) arr = parsed;
+      else if (parsed && Array.isArray(parsed.packs)) arr = parsed.packs;
+      else if (parsed && typeof parsed === 'object') arr = [parsed];
+
+      const out = [];
+      const stamp = Date.now();
+      arr.forEach((p, idx) => {
+        if (!p || !p.title || !Array.isArray(p.items) || !p.items.length) return;
+        const cleanItems = p.items.filter(it => it && typeof it.t === 'string' && it.t.trim().length > 0);
+        if (!cleanItems.length) return;
+        out.push({
+          ...p,
+          id: p.id || (`imp-${stamp}-${idx}`),
+          cefr: p.cefr || 'A2',
+          audience: p.audience || 'Teens',
+          theme: p.theme || 'Imported Set',
+          isCustom: true,
+          items: cleanItems
+        });
+      });
+      return out;
+    }
+
+    function openImportModal(validPacks) {
+      pendingImportPacks = validPacks;
+      const totalQ = validPacks.reduce((sum, p) => sum + p.items.length, 0);
+      const cefrs = [...new Set(validPacks.map(p => p.cefr))].join(', ');
+      const auds = [...new Set(validPacks.map(p => p.audience))].join(', ');
+      document.getElementById('import-mode-summary').innerHTML = `
+        <div class="font-display font-extrabold text-sm text-ink">Ready to load ${validPacks.length} pack(s) · ${totalQ} questions</div>
+        <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+          <span class="px-2 py-0.5 rounded-lg surface-muted">CEFR: ${esc(cefrs)}</span>
+          <span class="px-2 py-0.5 rounded-lg surface-muted">Audience: ${esc(auds)}</span>
+        </div>
+        <div class="text-[11px] text-ink-muted">Choose whether to merge with your current sets or replace them for this session:</div>
+      `;
+      document.getElementById('import-mode-modal').classList.remove('hidden');
+    }
+
+    function closeImportModal() {
+      pendingImportPacks = [];
+      document.getElementById('import-mode-modal').classList.add('hidden');
+    }
+
+    function applyPendingImport(mode) {
+      if (!pendingImportPacks.length) { closeImportModal(); return; }
+      const incoming = pendingImportPacks;
+      const totalQ = incoming.reduce((sum, p) => sum + p.items.length, 0);
+
+      if (mode === 'replace') {
+        packs = incoming.map(p => ({ ...p }));
+        libraryMode = 'replaced';
+      } else {
+        const incomingIds = new Set(incoming.map(p => p.id));
+        packs = [...incoming.map(p => ({ ...p })), ...packs.filter(p => !incomingIds.has(p.id))];
+      }
+
+      // Reset filters so all newly loaded sets are immediately visible & playable
+      filters = { topic: 'All', cefr: 'All', audience: 'All' };
+      activePackId = packs[0].id;
+      savePacks();
+      document.getElementById('json-paste-area').value = '';
+      closeImportModal();
+      renderHeaderSelectors();
+      renderConfigPackList();
+      resetPackSession();
+      showToast(
+        mode === 'replace'
+          ? `🔄 Replaced library with ${incoming.length} pack(s) (${totalQ}Q) — all loaded!`
+          : `➕ Merged ${incoming.length} pack(s) (${totalQ}Q) — all loaded!`,
+        'success'
+      );
+    }
+
+    function restoreDefaultPacks(mode = 'reset') {
+      const defaultsCopy = DEFAULT_PACKS.map(p => ({ ...p, items: p.items.map(it => ({ ...it })) }));
+      if (mode === 'merge') {
+        const existingIds = new Set(packs.map(p => p.id));
+        const missing = defaultsCopy.filter(p => !existingIds.has(p.id));
+        packs = [...packs, ...missing];
+        libraryMode = 'default';
+        savePacks();
+        filters = { topic: 'All', cefr: 'All', audience: 'All' };
+        renderHeaderSelectors();
+        renderConfigPackList();
+        renderConfigDeckTab();
+        showToast(
+          missing.length
+            ? `♻ Restored ${missing.length} missing default pack(s)!`
+            : '✓ All built-in default packs are already loaded.',
+          'success'
+        );
+      } else {
+        packs = defaultsCopy;
+        libraryMode = 'default';
+        activePackId = packs[0].id;
+        filters = { topic: 'All', cefr: 'All', audience: 'All' };
+        savePacks();
+        renderHeaderSelectors();
+        renderConfigPackList();
+        resetPackSession();
+        showToast(`↺ Restored all ${packs.length} built-in Vietnam EFL default packs!`, 'success');
+      }
+    }
+
+    function removePackById(id) {
+      if (packs.length <= 1) {
+        showToast('Keep at least 1 pack loaded (or restore defaults).', 'warn');
+        return;
+      }
+      packs = packs.filter(x => x.id !== id);
+      if (activePackId === id) activePackId = packs[0].id;
+      savePacks();
+      renderHeaderSelectors();
+      renderConfigPackList();
+      resetPackSession();
+    }
+
+    function renderConfigPackList() {
+      const totalQ = packs.reduce((sum, p) => sum + (p.items ? p.items.length : 0), 0);
+      const defaultIds = new Set(DEFAULT_PACKS.map(d => d.id));
+      const hasAllDefaults = DEFAULT_PACKS.every(d => packs.some(p => p.id === d.id));
+
+      document.getElementById('cfg-pack-count').textContent = packs.length;
+      const statusEl = document.getElementById('cfg-lib-status');
+      if (statusEl) {
+        statusEl.textContent = libraryMode === 'replaced'
+          ? `Replaced Mode · ${totalQ}Q loaded (Defaults restorable)`
+          : hasAllDefaults
+            ? `All Defaults Loaded · ${totalQ}Q total`
+            : `Custom Library · ${totalQ}Q total (Defaults restorable)`;
+      }
+
+      document.getElementById('cfg-pack-list').innerHTML = packs.map(p => {
+        const isCurrent = p.id === activePackId;
+        const isDef = defaultIds.has(p.id) && !p.isCustom;
+        return `
+          <div class="p-2.5 rounded-xl surface-muted flex items-center justify-between gap-2 ${isCurrent ? 'ring-2' : ''}" style="${isCurrent ? 'border-color: var(--accent-primary);' : ''}">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-ink truncate">${p.isCustom ? '★ ' : ''}${esc(p.title)}</div>
+              <div class="text-[10px] font-mono text-ink-muted">${esc(p.cefr)} · ${esc(p.audience)} · ${esc(p.theme)} · ${p.items.length}Q</div>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="selectPack('${escJs(p.id)}');" class="px-2.5 py-1 rounded-lg ${isCurrent ? 'btn-patch' : 'btn-primary'} text-[11px] font-bold">${isCurrent ? '✓ Active' : 'Select'}</button>
+              ${(!isDef || libraryMode === 'replaced') ? `<button onclick="removePackById('${escJs(p.id)}')" title="Remove pack" class="px-2 py-1 rounded-lg btn-bug text-[11px] font-bold">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* Nano Banana AI Studio */
+    async function callGemini(url, payload) {
+      for (let i = 0; i < 3; i++) {
+        try {
+          const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (res.ok) return await res.json();
+        } catch (e) {}
+        await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+      }
+      throw new Error('API offline');
+    }
+
+    async function generateNanoBananaScene() {
+      const pack = getActivePack();
+      const btn = document.getElementById('btn-nb-scene');
+      btn.disabled = true; btn.textContent = 'Painting...';
+      try {
+        const data = await callGemini(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`, {
+          contents: [{ role: 'user', parts: [{ text: `Warm antique parchment ink and watercolor illustration of ${pack.title} in Vietnam, ${pack.theme}, crisp editorial art, no text` }] }],
+          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } }
+        });
+        const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (!part) throw new Error();
+        sceneCache[pack.id] = `data:${part.inlineData.mimeType || 'image/png'};base64,${part.inlineData.data}`;
+        renderMainStage();
+        showToast('🍌 Nano Banana scene illustrated!', 'success');
+      } catch (e) { showToast('Nano Banana API unavailable (using clean SVG).', 'info'); }
+      finally { btn.disabled = false; btn.textContent = '🎨 Illustrate Active Pack Scene'; }
+    }
+
+    async function generateAiPack() {
+      const topic = document.getElementById('ai-topic').value.trim();
+      if (!topic) { showToast('Enter a topic first!', 'warn'); return; }
+      const btn = document.getElementById('btn-ai-pack');
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        const data = await callGemini(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          contents: [{ parts: [{ text: `Create a Vietnam EFL error-hunting JSON pack about "${topic}" (A2, Teens) with 4 glitched items and 1 clean item. Return ONLY JSON: {"title":"...","theme":"${topic}","items":[{"t":"Sentence with {{0}}.","w":"wrong","r":"right","d":["d1","d2","d3"],"rule":"Rule","vn":"VN hint"},{"t":"Clean sentence.","isClean":true,"rule":"Clean!","vn":"Đúng!"}]}` }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        });
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        if (!parsed.items?.length) throw new Error();
+        const np = { id: 'ai-' + Date.now(), cefr: 'A2', audience: 'Teens', theme: parsed.theme || topic, title: parsed.title || topic, isCustom: true, items: parsed.items };
+        packs.unshift(np);
+        savePacks();
+        selectPack(np.id);
+        showToast(`🤖 Created "${np.title}"!`, 'success');
+      } catch (e) { showToast('Gemini API unavailable right now.', 'warn'); }
+      finally { btn.disabled = false; btn.textContent = '🤖 Generate Pack'; }
+    }
+
+    /* =========================================================================
+       11. TOASTS, STORAGE, KEYBOARD SHORTCUTS & BOOT
+       ========================================================================= */
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2 rounded-2xl text-xs font-bold text-white shadow-lg transition-all duration-300';
+      el.style.backgroundColor = type === 'success' ? 'var(--accent-patch)' : type === 'warn' ? 'var(--accent-bug)' : 'var(--accent-primary)';
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2100);
+    }
+
+    function saveConfig() { localStorage.setItem(STORE.CFG, JSON.stringify(config)); }
+    function savePacks() {
+      localStorage.setItem(STORE.PACKS, JSON.stringify(packs));
+      localStorage.setItem(STORE.LIB_MODE, libraryMode);
+    }
+    function saveRoster() { localStorage.setItem(STORE.ROSTER, JSON.stringify(roster)); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const impModal = document.getElementById('import-mode-modal');
+        if (impModal && !impModal.classList.contains('hidden')) { closeImportModal(); return; }
+        closeCoachConfig();
+        closePodiumModal();
+        return;
+      }
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === ' ') {
+        e.preventDefault();
+        if (!sessionStarted || swState === 'standby') startOrReveal();
+        else if (config.gamifyEnabled && swState === 'running') lockGotIt();
+      } else if (e.key === 'g' || e.key === 'G') {
+        if (config.gamifyEnabled && swState === 'running') lockGotIt();
+      } else if (e.key === 'n' || e.key === 'N') {
+        handleMainNavClick();
+      } else if (e.key === 'p' || e.key === 'P') {
+        prevQuestion();
+      } else if (e.key === 'h' || e.key === 'H') {
+        if (activeActivity === 'stamp') triggerRadarHint();
+      } else if (e.key === 'c' || e.key === 'C') {
+        if (config.gamifyEnabled && swState === 'locked') { applyCorrectScore(); renderMainStage(); }
+      } else if (e.key === 'x' || e.key === 'X') {
+        if (config.gamifyEnabled && swState === 'locked') { applyPenaltyScore(false); renderMainStage(); }
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        const order = ['stamp', 'patch', 'scanner', 'decoder'];
+        setActivity(order[Number(e.key) - 1]);
+      }
+    });
+
+    window.onload = function () {
+      try {
+        const sc = localStorage.getItem(STORE.CFG);
+        if (sc) config = { ...DEFAULT_CFG, ...JSON.parse(sc) };
+
+        const savedMode = localStorage.getItem(STORE.LIB_MODE);
+        libraryMode = savedMode === 'replaced' ? 'replaced' : 'default';
+
+        const sp = localStorage.getItem(STORE.PACKS);
+        const savedPacks = sp ? JSON.parse(sp) : [];
+        if (libraryMode === 'replaced' && Array.isArray(savedPacks) && savedPacks.length) {
+          packs = savedPacks;
+        } else {
+          // Auto-load all built-in A2-96, A1-96 & bonus packs while preserving any Coach custom/imported packs
+          const customPacks = Array.isArray(savedPacks) ? savedPacks.filter(p => p && p.isCustom) : [];
+          const customIds = new Set(customPacks.map(p => p.id));
+          packs = [...customPacks, ...DEFAULT_PACKS.filter(p => !customIds.has(p.id))];
+          libraryMode = 'default';
+          savePacks();
+        }
+
+        const sr = localStorage.getItem(STORE.ROSTER);
+        if (sr) roster = JSON.parse(sr);
+        else initRoster(config.playerCount);
+      } catch (e) {
+        packs = DEFAULT_PACKS;
+        libraryMode = 'default';
+        initRoster(4);
+      }
+
+      if (!packs.some(p => p.id === activePackId) && packs.length) {
+        activePackId = packs[0].id;
+      }
+
+      if (!localStorage.getItem(STORE.CFG) && window.innerWidth < 768) {
+        config.displayMode = 'mobile';
+      }
+
+      applyConfig();
+      renderHeaderSelectors();
+      resetPackSession();
+    };
+  </script>
+</body>
+</html>
