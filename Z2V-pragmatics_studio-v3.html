@@ -1,0 +1,3905 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-display="class">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pragmatics Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — WARM PAPER (LIGHT) & MATTE OBSIDIAN (DARK)
+       ========================================================================== */
+    :root {
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      /* Light Mode: Warm Paper */
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-subtle: #F0EFE9;
+      --surface-hover: #EAE8E0;
+      --border: #E6E4DD;
+      --border-strong: #D3D0C7;
+
+      --ink: #171715;
+      --ink-muted: #6E6D66;
+      --ink-faint: #9E9C94;
+
+      --accent: #C8553D;
+      --accent-soft: rgba(200, 85, 61, 0.09);
+      --accent-border: rgba(200, 85, 61, 0.35);
+
+      --success: #2E6F5E;
+      --success-soft: rgba(46, 111, 94, 0.09);
+      --success-border: rgba(46, 111, 94, 0.32);
+
+      --shadow-sm: 0 2px 8px rgba(23, 23, 21, 0.04);
+      --shadow-float: 0 12px 32px rgba(23, 23, 21, 0.09);
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+
+      /* Class Display Scale (Default >= 768px) */
+      --stage-max: 1120px;
+      --fs-prompt: clamp(2rem, 3.4vw, 3.25rem);
+      --fs-line: clamp(1.25rem, 1.9vw, 1.75rem);
+      --fs-body: clamp(1rem, 1.25vw, 1.2rem);
+      --fs-small: 0.92rem;
+      --fs-micro: 0.8rem;
+      --pad-stage-x: clamp(20px, 4vw, 48px);
+      --gap-main: 24px;
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode: Matte Obsidian */
+      --bg: #111211;
+      --surface: #1A1B19;
+      --surface-subtle: #222421;
+      --surface-hover: #2A2C29;
+      --border: #2A2C29;
+      --border-strong: #3C3F3B;
+
+      --ink: #F2F0EA;
+      --ink-muted: #8E8D86;
+      --ink-faint: #64635D;
+
+      --accent: #E07A5F;
+      --accent-soft: rgba(224, 122, 95, 0.13);
+      --accent-border: rgba(224, 122, 95, 0.4);
+
+      --success: #5CA489;
+      --success-soft: rgba(92, 164, 137, 0.13);
+      --success-border: rgba(92, 164, 137, 0.38);
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Mobile Mode Scaling */
+    [data-display="mobile"] {
+      --stage-max: 440px;
+      --fs-prompt: 1.45rem;
+      --fs-line: 1.05rem;
+      --fs-body: 0.94rem;
+      --fs-small: 0.84rem;
+      --fs-micro: 0.75rem;
+      --pad-stage-x: 16px;
+      --gap-main: 14px;
+    }
+
+    /* ==========================================================================
+       2. RESET & SHELL LAYOUT
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .shell-container {
+      width: 100%;
+      max-width: var(--stage-max);
+      padding-left: var(--pad-stage-x);
+      padding-right: var(--pad-stage-x);
+      transition: max-width 0.25s ease;
+    }
+
+    /* Desktop Mobile-Preview Framing */
+    @media (min-width: 768px) {
+      [data-display="mobile"] .app-shell {
+        padding: 16px 0;
+      }
+      [data-display="mobile"] .shell-frame {
+        width: 100%;
+        max-width: 440px;
+        min-height: calc(100vh - 32px);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        box-shadow: var(--shadow-float);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+    }
+
+    .shell-frame {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       3. SLIM TOP BAR & FLOATING SWITCHER MENUS
+       ========================================================================== */
+    .topbar {
+      width: 100%;
+      padding-top: 20px;
+      padding-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 30;
+    }
+
+    [data-display="mobile"] .topbar {
+      padding-top: 14px;
+      padding-bottom: 10px;
+    }
+
+    .nav-crumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .crumb-sep {
+      color: var(--ink-faint);
+      font-weight: 400;
+      user-select: none;
+      font-size: var(--fs-small);
+    }
+
+    .crumb-wrap {
+      position: relative;
+    }
+
+    .crumb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-small);
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      transition: background-color 0.15s ease;
+      max-width: 100%;
+    }
+
+    .crumb-btn:hover, .crumb-btn[aria-expanded="true"] {
+      background: var(--surface-subtle);
+    }
+
+    .crumb-btn.secondary {
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .crumb-btn.secondary:hover, .crumb-btn.secondary[aria-expanded="true"] {
+      color: var(--ink);
+    }
+
+    .crumb-caret {
+      opacity: 0.55;
+      flex-shrink: 0;
+    }
+
+    /* Subtle CEFR Level Selector */
+    .cefr-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .cefr-btn {
+      padding: 4px 9px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+      transition: all 0.14s ease;
+    }
+
+    .cefr-btn:hover {
+      color: var(--ink);
+    }
+
+    .cefr-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cefr-pill-subtle {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+
+    [data-display="mobile"] .topbar {
+      flex-wrap: wrap;
+      row-gap: 8px;
+    }
+
+    [data-display="mobile"] .cefr-seg {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    [data-display="mobile"] .cefr-btn {
+      flex: 1;
+      text-align: center;
+      padding: 5px 4px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-ghost {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+      position: relative;
+    }
+
+    .icon-ghost:hover, .icon-ghost.active {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .icon-ghost .dot-indicator {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+
+    .icon-ghost.has-note .dot-indicator {
+      display: block;
+    }
+
+    /* Floating Menus & Subtle Info Popover */
+    .float-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 260px;
+      max-width: min(340px, 90vw);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      padding: 6px;
+      display: none;
+      z-index: 50;
+      animation: fadeDown 0.14s ease;
+    }
+
+    .float-menu.right {
+      left: auto;
+      right: 0;
+    }
+
+    .float-menu.open {
+      display: block;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color 0.12s ease;
+    }
+
+    .menu-item:hover {
+      background: var(--surface-subtle);
+    }
+
+    .menu-item.active {
+      background: var(--accent-soft);
+    }
+
+    .menu-item-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .menu-item.active .menu-item-title {
+      color: var(--accent);
+    }
+
+    .menu-item-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Info Popover Content */
+    .info-popover {
+      padding: 16px;
+      min-width: 290px;
+      max-width: min(380px, 92vw);
+    }
+
+    .info-section {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .info-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-text {
+      font-size: 0.88rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .info-muted {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      align-items: center;
+    }
+
+    kbd {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       4. MAIN EDITORIAL STAGE
+       ========================================================================== */
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 12px;
+      padding-bottom: 24px;
+    }
+
+    .stage-inner {
+      width: 100%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .prompt-hero {
+      font-size: var(--fs-prompt);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.24;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+
+    [data-display="mobile"] .prompt-hero {
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      font-size: var(--fs-micro);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Subtle Whisper Feedback & VI Hint */
+    .whisper-nudge {
+      margin-top: 16px;
+      font-size: var(--fs-small);
+      color: var(--accent);
+      min-height: 22px;
+      transition: opacity 0.2s ease;
+    }
+
+    .vi-whisper {
+      margin-top: 20px;
+      font-size: var(--fs-small);
+      font-style: italic;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      padding-left: 12px;
+      border-left: 2px solid var(--border-strong);
+      animation: fadeIn 0.18s ease;
+    }
+
+    /* Shared Minimal Buttons */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      font-size: var(--fs-small);
+      font-weight: 500;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.15s ease;
+      min-height: 40px;
+    }
+
+    .pill-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--ink-muted);
+    }
+
+    .pill-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .pill-btn.primary:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    .pill-btn.success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .pill-btn.recording {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      animation: pulseSoft 1.2s infinite;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200, 85, 61, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(200, 85, 61, 0); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: gentleShake 0.26s ease;
+    }
+
+    /* Speaking Focus Card */
+    .speak-focus {
+      margin-top: 24px;
+      padding: 26px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      animation: fadeIn 0.22s ease;
+    }
+
+    [data-display="mobile"] .speak-focus {
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .speak-line-giant {
+      font-size: var(--fs-prompt);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .speak-cue {
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .speak-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mic-feedback {
+      margin-top: 10px;
+      font-size: var(--fs-micro);
+      color: var(--ink-muted);
+      min-height: 18px;
+    }
+
+    /* ==========================================================================
+       5. ACTIVITY 1: MATCH & SPEAK
+       ========================================================================== */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-main);
+      align-items: start;
+    }
+
+    [data-display="mobile"] .match-grid {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 767px) {
+      .match-grid { grid-template-columns: 1fr; }
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .target-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+
+    [data-display="mobile"] .target-card {
+      padding: 14px 16px;
+    }
+
+    .target-card:hover:not(.matched) {
+      border-color: var(--border-strong);
+    }
+
+    .target-card.ready, .target-card.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .target-card.matched {
+      border-color: var(--success-border);
+      background: var(--surface);
+    }
+
+    .target-card.active-speak {
+      border-color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .target-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .target-card.matched .monogram {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .target-role {
+      font-size: var(--fs-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .target-ctx {
+      font-size: var(--fs-micro);
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .target-matched-line {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: var(--fs-body);
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .sentence-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      font-size: var(--fs-line);
+      font-weight: 500;
+      line-height: 1.38;
+      color: var(--ink);
+      cursor: grab;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+
+    [data-display="mobile"] .sentence-tile {
+      padding: 15px 16px;
+    }
+
+    .sentence-tile:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .sentence-tile.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .sentence-tile.dragging {
+      opacity: 0.4;
+    }
+
+    .speak-pair-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .pair-pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: var(--fs-micro);
+      font-weight: 600;
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      transition: all 0.14s ease;
+    }
+
+    .pair-pill.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .pair-pill.done:not(.active) {
+      color: var(--success);
+      border-color: var(--success-border);
+      background: var(--success-soft);
+    }
+
+    /* ==========================================================================
+       6. ACTIVITY 2: BUILD THE LINE
+       ========================================================================== */
+    .response-tray {
+      min-height: 88px;
+      padding: 18px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1.5px solid var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      transition: border-color 0.18s ease;
+    }
+
+    .response-tray.has-chunks {
+      border-bottom-color: var(--ink);
+    }
+
+    .tray-placeholder {
+      font-size: var(--fs-line);
+      color: var(--ink-faint);
+      font-weight: 400;
+    }
+
+    .chunk-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .chunk-btn {
+      padding: 11px 18px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: var(--fs-line);
+      font-weight: 500;
+      color: var(--ink);
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    [data-display="mobile"] .chunk-btn {
+      padding: 9px 14px;
+    }
+
+    .chunk-btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .chunk-btn.placed {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .chunk-btn.used {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       7. ACTIVITY 3: TONE SHIFT & ACTIVITY 4: BETWEEN THE LINES
+       ========================================================================== */
+    .quote-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .quote-play-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .quote-play-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .inline-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 24px;
+    }
+
+    .chip-choice {
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: var(--fs-body);
+      font-weight: 500;
+      color: var(--ink);
+      transition: all 0.14s ease;
+    }
+
+    .chip-choice:hover:not(:disabled) {
+      border-color: var(--ink);
+    }
+
+    .chip-choice.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .chip-choice.wrong {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .option-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-row {
+      width: 100%;
+      text-align: left;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: var(--fs-line);
+      font-weight: 500;
+      line-height: 1.38;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: all 0.15s ease;
+    }
+
+    [data-display="mobile"] .option-row {
+      padding: 14px 16px;
+    }
+
+    .option-row:hover:not(:disabled) {
+      border-color: var(--ink-muted);
+      background: var(--surface-subtle);
+    }
+
+    .option-row.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .option-row.wrong {
+      border-color: var(--accent-border);
+      opacity: 0.65;
+    }
+
+    .compare-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    [data-display="mobile"] .compare-strip {
+      grid-template-columns: 1fr;
+    }
+
+    .compare-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subtext-reveal {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+      line-height: 1.5;
+      animation: fadeIn 0.18s ease;
+    }
+
+    /* ==========================================================================
+       8. MINIMAL BOTTOM BAR
+       ========================================================================== */
+    .bottombar {
+      width: 100%;
+      padding-top: 14px;
+      padding-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    [data-display="mobile"] .bottombar {
+      padding-bottom: 16px;
+    }
+
+    .vi-toggle {
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink-faint);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .vi-toggle:hover {
+      color: var(--ink-muted);
+      background: var(--surface-subtle);
+    }
+
+    .vi-toggle.active {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .vi-toggle.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .dot-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: all 0.18s ease;
+      padding: 0;
+    }
+
+    .dot-btn:hover {
+      background: var(--ink-muted);
+      transform: scale(1.25);
+    }
+
+    .dot-btn.active {
+      background: var(--ink);
+      transform: scale(1.3);
+    }
+
+    .dot-btn.done:not(.active) {
+      background: var(--success);
+    }
+
+    .nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .circle-nav {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .circle-nav:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .circle-nav:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       9. COACH CONFIG SLIDE-OVER DRAWER
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 18, 17, 0.42);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      animation: slideLeft 0.2s ease;
+    }
+
+    @keyframes slideLeft {
+      from { transform: translateX(24px); opacity: 0.7; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .drawer-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 20px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-tab {
+      padding: 12px 0;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .drawer-tab.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--ink);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 36px;
+    }
+
+    .cfg-group {
+      margin-bottom: 26px;
+    }
+
+    .cfg-heading {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      margin-bottom: 12px;
+    }
+
+    .cfg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .cfg-row:last-child {
+      border-bottom: none;
+    }
+
+    .cfg-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.18s;
+    }
+
+    .switch input:checked + .slider { background: var(--ink); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      background: var(--bg);
+    }
+
+    .list-row.active-pack {
+      border-color: var(--ink);
+    }
+
+    .list-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-xs {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-xs:hover { background: var(--surface-subtle); }
+    .btn-xs.danger { color: var(--accent); border-color: var(--accent-border); }
+    .btn-xs.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 9px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="shell-frame">
+      <!-- ====================================================================
+           SLIM TOP BAR
+           ==================================================================== -->
+      <header class="topbar shell-container">
+        <div class="nav-crumbs">
+          <div class="crumb-wrap">
+            <button class="crumb-btn" id="btnSetSwitcher" aria-expanded="false" aria-haspopup="menu">
+              <span id="activeSetLabel">Everyday Friction</span>
+              <svg class="crumb-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="float-menu" id="menuSets" role="menu"></div>
+          </div>
+
+          <span class="crumb-sep">/</span>
+
+          <div class="crumb-wrap">
+            <button class="crumb-btn secondary" id="btnActSwitcher" aria-expanded="false" aria-haspopup="menu">
+              <span id="activeActLabel">Match &amp; Speak</span>
+              <svg class="crumb-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="float-menu" id="menuActs" role="menu"></div>
+          </div>
+        </div>
+
+        <div class="cefr-seg" id="cefrSelector" role="group" aria-label="Filter by CEFR level"></div>
+
+        <div class="topbar-actions">
+          <!-- Subtle Info / Pragmatic Note Popover -->
+          <div class="crumb-wrap">
+            <button class="icon-ghost" id="btnInfo" title="Notes & Shortcuts (I)" aria-expanded="false">
+              <span class="dot-indicator"></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </button>
+            <div class="float-menu right info-popover" id="popoverInfo"></div>
+          </div>
+
+          <!-- View Mode Toggle (Class Display vs Mobile) -->
+          <button class="icon-ghost" id="btnViewMode" title="Switch Class Display / Mobile Mode"></button>
+
+          <!-- Theme Toggle (Warm Paper vs Matte Obsidian) -->
+          <button class="icon-ghost" id="btnTheme" title="Switch Light / Dark Theme"></button>
+
+          <!-- Coach Config Drawer -->
+          <button class="icon-ghost" id="btnConfig" title="Coach Config">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ====================================================================
+           MAIN EDITORIAL STAGE
+           ==================================================================== -->
+      <main class="stage shell-container" id="mainStage"></main>
+
+      <!-- ====================================================================
+           MINIMAL BOTTOM BAR
+           ==================================================================== -->
+      <footer class="bottombar shell-container">
+        <button class="vi-toggle" id="btnViToggle" title="Toggle Vietnamese Hint (H)">VI</button>
+        <div class="dot-nav" id="dotNav" aria-label="Item progress"></div>
+        <div class="nav-arrows">
+          <button class="circle-nav" id="btnPrev" title="Previous (←)" aria-label="Previous">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button class="circle-nav" id="btnNext" title="Next (→)" aria-label="Next">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       COACH CONFIG SLIDE-OVER DRAWER
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="configDrawer" role="dialog" aria-modal="true" aria-label="Coach Config">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2>Coach Config</h2>
+        <button class="icon-ghost" id="btnCloseDrawer" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-tabs" role="tablist">
+        <button class="drawer-tab active" data-tab="sets" role="tab">Sets &amp; JSON</button>
+        <button class="drawer-tab" data-tab="items" role="tab">Edit Items</button>
+        <button class="drawer-tab" data-tab="settings" role="tab">Settings</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       1. BUILT-IN TOPICAL QUESTION SETS (3 COMPLETE, NUANCED SETS)
+       ======================================================================== */
+    const DEFAULT_SETTINGS = {
+      enabledActivities: { match: true, build: true, tone: true, subtext: true },
+      defaultDisplayMode: "auto", // "auto" | "class" | "mobile"
+      ttsVoiceURI: "",
+      ttsRateNormal: 1.0,
+      ttsRateSlow: 0.76,
+      showViButton: true,
+      showCefrOnCards: false,
+      shuffleItems: false,
+      autoReadCorrect: false,
+      requireSpeaking: false
+    };
+
+    const CEFR_LEVELS = ["A1", "A2", "B1", "B2"];
+    const PACK_CEFR_OPTIONS = ["", "A1", "A2", "B1", "B2", "A1–A2", "A2–B1", "B1–B2", "A1–B2", "Mixed"];
+
+    const BUILTIN_PACKS = [
+      /* ----------------------------------------------------------------------
+         SET 1: EVERYDAY FRICTION
+         ---------------------------------------------------------------------- */
+      {
+        id: "everyday-friction",
+        title: "Everyday Friction",
+        subtitle: "School, home & neighborhood",
+        cefr: "A1–B2",
+        activities: {
+          match: [
+            {
+              id: "ef-m1",
+              cefr: "A2",
+              title: "Borrowing something",
+              viHint: "So sánh cách mượn đồ giữa bạn thân, bạn chưa thân và cô giáo.",
+              note: "Social distance shapes how much 'cushion' we add before a request — from zero cushion with close friends to an opener + modal with teachers.",
+              pairs: [
+                {
+                  id: "ef-m1-1",
+                  code: "CF",
+                  role: "Close friend",
+                  context: "Sitting right next to you",
+                  sentence: "Hey, you using your black pen right now?",
+                  toneCue: "Casual & easygoing",
+                  viHint: "Hỏi bạn thân tự nhiên, không khách sáo"
+                },
+                {
+                  id: "ef-m1-2",
+                  code: "CL",
+                  role: "Classmate you barely know",
+                  context: "One row over",
+                  sentence: "Sorry to bother you — do you happen to have a spare pen?",
+                  toneCue: "Polite with friendly distance",
+                  viHint: "Giữ khoảng cách lịch sự với bạn chưa thân"
+                },
+                {
+                  id: "ef-m1-3",
+                  code: "MS",
+                  role: "Subject teacher",
+                  context: "During group work",
+                  sentence: "Excuse me, Ms. Lan — could I borrow a board marker for a second?",
+                  toneCue: "Respectful & brief",
+                  viHint: "Thưa cô lễ phép, có giới hạn thời gian"
+                }
+              ]
+            },
+            {
+              id: "ef-m2",
+              cefr: "B1",
+              title: "Turning down food",
+              viHint: "Từ chối đồ ăn sao cho tự nhiên với bạn bè, người lớn và cô căn-tin.",
+              note: "Refusing food gracefully depends on hospitality: with a friend's parent, praising the food first protects warmth.",
+              pairs: [
+                {
+                  id: "ef-m2-1",
+                  code: "FR",
+                  role: "Friend offering snacks",
+                  context: "Break time",
+                  sentence: "I'm good for now, thanks — maybe later!",
+                  toneCue: "Light & upbeat",
+                  viHint: "Từ chối bạn bè thoải mái, vẫn vui vẻ"
+                },
+                {
+                  id: "ef-m2-2",
+                  code: "AU",
+                  role: "Friend's mom offering more rice",
+                  context: "Dinner at their house",
+                  sentence: "It's really good, Auntie, I'm just completely full!",
+                  toneCue: "Warm & appreciative",
+                  viHint: "Khen đồ ăn ngon trước để cô vui lòng"
+                },
+                {
+                  id: "ef-m2-3",
+                  code: "CS",
+                  role: "School canteen staff",
+                  context: "Busy lunch line",
+                  sentence: "Just the noodles today, please — no extra soup.",
+                  toneCue: "Clear & courteous",
+                  viHint: "Gọi món gọn gàng, lịch sự ở căng-tin"
+                }
+              ]
+            }
+          ],
+          build: [
+            {
+              id: "ef-b1",
+              cefr: "A2",
+              prompt: "Your classmate is chatting loudly while you're finishing a listening quiz. Ask them to lower their voice without starting drama.",
+              correctChunks: ["Hey,", "could you", "keep it down", "just a bit?"],
+              altOrders: [["Could you", "keep it down", "just a bit?"]],
+              distractors: ["stop talking", "right now.", "be silent"],
+              note: "'Just a bit' softens the request so your classmate doesn't feel bossed around.",
+              viHint: "Thêm 'just a bit' giúp lời nhắc nhẹ nhàng hơn, tránh gây khó chịu."
+            },
+            {
+              id: "ef-b2",
+              cefr: "B1",
+              prompt: "You accidentally left your homework on your desk at home. Tell your teacher honestly without sounding careless.",
+              correctChunks: ["I'm really sorry —", "I left it at home,", "can I bring it", "first thing tomorrow?"],
+              altOrders: [],
+              distractors: ["I forgot whatever,", "wait until", "next week maybe?"],
+              note: "Owning the mistake immediately and offering a clear fix shows responsibility.",
+              viHint: "Nhận lỗi thẳng thắn và chủ động hẹn thời gian nộp bù."
+            },
+            {
+              id: "ef-b3",
+              cefr: "A1",
+              prompt: "You accidentally bumped an older student's shoulder in a crowded hallway.",
+              correctChunks: ["Oh, my bad!", "Are you okay?", "I didn't see", "you there."],
+              altOrders: [],
+              distractors: ["You stood", "in my way.", "Please pardon my error,"],
+              note: "Quick, warm, and checks on the other person without sounding robotic.",
+              viHint: "Xin lỗi nhanh, hỏi thăm tự nhiên thay vì dùng văn phong quá trang trọng."
+            }
+          ],
+          tone: [
+            {
+              id: "ef-t1",
+              cefr: "A2",
+              context: "Your teacher asks if you're ready to present, and you need 30 more seconds.",
+              original: "Wait a bit, teacher.",
+              diagnosis: "A bit curt",
+              diagnosisOptions: ["A bit curt", "Too stiff", "Too vague"],
+              upgrades: [
+                { text: "Could I have just one more minute, please?", correct: true },
+                { text: "Please hold on for a short moment, madam.", correct: false, nudge: "A bit too stiff for a student in class." },
+                { text: "Not ready yet, wait.", correct: false, nudge: "Still sounds too abrupt." }
+              ],
+              note: "Direct translation of 'Chờ xíu cô' sounds abrupt in English; framing it as a quick question ('Could I have...') sounds respectful.",
+              viHint: "Dịch sát 'Chờ xíu cô' sang 'Wait a bit' nghe hơi cụt lủn trong tiếng Anh."
+            },
+            {
+              id: "ef-t2",
+              cefr: "B1",
+              context: "A friend asks what you think of a drawing they spent hours on, but it isn't your style.",
+              original: "It looks kind of messy, honestly.",
+              diagnosis: "Too blunt",
+              diagnosisOptions: ["Too blunt", "Too formal", "Too shy"],
+              upgrades: [
+                { text: "Whoa, I can tell you spent ages on the details!", correct: true },
+                { text: "It is an extraordinary masterpiece of art.", correct: false, nudge: "Sounds a little fake or sarcastic." },
+                { text: "I don't really like it, sorry.", correct: false, nudge: "Unnecessarily harsh after they worked hard." }
+              ],
+              note: "You don't have to lie — praising genuine effort or a real detail is kind and honest.",
+              viHint: "Không cần nói dối — hãy khen công sức hoặc một chi tiết thật sự nổi bật."
+            },
+            {
+              id: "ef-t3",
+              cefr: "B2",
+              context: "Asking your desk-mate to pass your water bottle.",
+              original: "Would you be so kind as to hand me my water bottle?",
+              diagnosis: "Too stiff",
+              diagnosisOptions: ["Too stiff", "Too blunt", "Too unclear"],
+              upgrades: [
+                { text: "Hey, could you pass my bottle?", correct: true },
+                { text: "Give me my bottle.", correct: false, nudge: "A little bossy, even for a friend." },
+                { text: "I require my water bottle now.", correct: false, nudge: "Sounds robotic." }
+              ],
+              note: "Over-politeness with a close peer can actually sound distant or sarcastic.",
+              viHint: "Quá trang trọng với bạn cùng bàn đôi khi nghe xa cách hoặc như đang trêu chọc."
+            }
+          ],
+          subtext: [
+            {
+              id: "ef-s1",
+              cefr: "A2",
+              speaker: "Friend after school (packing their bag)",
+              quote: "Oh man, my mom's gonna wonder where I am...",
+              subtext: "They are politely signaling they need to leave soon without cutting you off.",
+              viHint: "Bạn ấy đang khéo léo báo hiệu cần phải về rồi.",
+              options: [
+                { text: "Oh! Don't let me keep you — I'll text you the rest later.", correct: true },
+                { text: "Just tell her you're at school, anyway listen to part two...", correct: false, nudge: "Misses the hint that they need to head home." },
+                { text: "Why does your mom always check on you?", correct: false, nudge: "Puts them on the spot instead of letting them go." }
+              ]
+            },
+            {
+              id: "ef-s2",
+              cefr: "B1",
+              speaker: "Classmate during group pairing",
+              quote: "Hmm, I might already be teaming up with Minh... I'll let you know.",
+              subtext: "A soft, face-saving 'probably not' so things don't get awkward.",
+              viHint: "Cách từ chối khéo để không làm bạn mất mặt.",
+              options: [
+                { text: "No worries at all! Just let me know if it changes.", correct: true },
+                { text: "Wait, did you ask Minh yet? Let's go ask him right now.", correct: false, nudge: "Pressures them when they were trying to say no gently." },
+                { text: "Okay, so you don't want to work with me?", correct: false, nudge: "Makes a small moment feel confrontational." }
+              ]
+            },
+            {
+              id: "ef-s3",
+              cefr: "B2",
+              speaker: "Group partner glancing at the clock",
+              quote: "Wait — do we have five minutes left or ten?",
+              subtext: "They aren't testing your clock reading — they're hinting it's time to wrap up.",
+              viHint: "Bạn ấy đang nhắc khéo cả nhóm cần tăng tốc cho kịp giờ.",
+              options: [
+                { text: "Only five! Let's finish the last slide right now.", correct: true },
+                { text: "Actually it's six minutes and twenty seconds.", correct: false, nudge: "Too literal — misses the urgency." },
+                { text: "I don't wear a watch.", correct: false, nudge: "Doesn't help the group move forward." }
+              ]
+            }
+          ]
+        }
+      },
+
+      /* ----------------------------------------------------------------------
+         SET 2: GROUP CHAT & GAMING
+         ---------------------------------------------------------------------- */
+      {
+        id: "group-chat-gaming",
+        title: "Group Chat & Gaming",
+        subtitle: "Digital life, voice chat & online teamwork",
+        cefr: "A1–B2",
+        activities: {
+          match: [
+            {
+              id: "gc-m1",
+              cefr: "A1",
+              title: "Signing off",
+              viHint: "Cách chào tạm biệt phù hợp giữa voice chat game, nhóm lớp và bạn thân.",
+              note: "Digital spaces have different registers too — a class Zalo group with teachers still calls for polite closure.",
+              pairs: [
+                {
+                  id: "gc-m1-1",
+                  code: "SQ",
+                  role: "Gaming squad on voice chat",
+                  context: "End of a match",
+                  sentence: "Gotta hop off — good games today, catch you tomorrow!",
+                  toneCue: "Energetic & friendly",
+                  viHint: "Chào team game gọn, vui vẻ"
+                },
+                {
+                  id: "gc-m1-2",
+                  code: "ZL",
+                  role: "Class Zalo group with teacher",
+                  context: "Evening announcement",
+                  sentence: "Thank you for the reminder, Mr. Nam! Have a nice evening.",
+                  toneCue: "Respectful & clear",
+                  viHint: "Nhắn trong nhóm lớp có thầy cô"
+                },
+                {
+                  id: "gc-m1-3",
+                  code: "DM",
+                  role: "Close friend in 1-on-1 chat",
+                  context: "Phone almost dead",
+                  sentence: "Battery's at 2%, talk to you later!",
+                  toneCue: "Quick & relaxed",
+                  viHint: "Nhắn bạn thân ngắn gọn, tự nhiên"
+                }
+              ]
+            },
+            {
+              id: "gc-m2",
+              cefr: "B1",
+              title: "Disagreeing with a plan",
+              viHint: "Cách đưa ra ý kiến khác trong nhóm học, khi chọn game và với anh/chị CLB.",
+              note: "Validating the other person's idea first ('I see what you mean', 'That sounds cool') makes disagreement feel collaborative.",
+              pairs: [
+                {
+                  id: "gc-m2-1",
+                  code: "GP",
+                  role: "Group project team",
+                  context: "Choosing a topic",
+                  sentence: "I see what you mean — what if we combine both ideas?",
+                  toneCue: "Collaborative",
+                  viHint: "Góp ý xây dựng trong nhóm học"
+                },
+                {
+                  id: "gc-m2-2",
+                  code: "BF",
+                  role: "Best friend picking a game",
+                  context: "Friday afternoon",
+                  sentence: "We played that all week — can we switch it up?",
+                  toneCue: "Playful & direct",
+                  viHint: "Đổi gió với bạn thân mà không cáu gắt"
+                },
+                {
+                  id: "gc-m2-3",
+                  code: "CL",
+                  role: "Club leader (older student)",
+                  context: "Planning practice time",
+                  sentence: "That sounds cool — would it work if we started ten minutes later?",
+                  toneCue: "Respectful suggestion",
+                  viHint: "Đề xuất khéo với anh/chị trưởng câu lạc bộ"
+                }
+              ]
+            }
+          ],
+          build: [
+            {
+              id: "gc-b1",
+              cefr: "B1",
+              prompt: "Your teammate keeps rushing ahead alone in a co-op game. Give advice without sounding toxic.",
+              correctChunks: ["No rush —", "let's stick together", "this round,", "we've got", "a better shot."],
+              altOrders: [],
+              distractors: ["you're so bad,", "stop rushing", "listen to me now."],
+              note: "Using 'we' and 'let's' keeps teamwork positive instead of blaming one player.",
+              viHint: "Dùng 'we/let's' giúp đồng đội thấy được cổ vũ thay vì bị đổ lỗi."
+            },
+            {
+              id: "gc-b2",
+              cefr: "A2",
+              prompt: "You forgot to reply to a friend's message for two days.",
+              correctChunks: ["So sorry", "for the late reply!", "Things got", "super busy", "this week."],
+              altOrders: [],
+              distractors: ["I saw it", "and ignored it.", "Stop texting so much."],
+              note: "Brief apology + simple reason restores warmth immediately.",
+              viHint: "Xin lỗi ngắn gọn + lý do đơn giản giúp cuộc trò chuyện vui vẻ lại ngay."
+            },
+            {
+              id: "gc-b3",
+              cefr: "A1",
+              prompt: "A classmate asks a question in the group chat that was already answered earlier. Help without sounding annoyed.",
+              correctChunks: ["No problem —", "it's due", "on Thursday,", "page 42", "if you need it."],
+              altOrders: [],
+              distractors: ["Scroll up", "and read yourself.", "Why didn't you check?"],
+              note: "'No problem' + the direct answer saves time and builds goodwill.",
+              viHint: "Trả lời thẳng và thân thiện thay vì cằn nhằn 'tự kéo lên đọc đi'."
+            }
+          ],
+          tone: [
+            {
+              id: "gc-t1",
+              cefr: "A2",
+              context: "Your friend texts asking for math notes while you're having family dinner.",
+              original: "Busy. Later.",
+              diagnosis: "Sounds a bit cold",
+              diagnosisOptions: ["Sounds a bit cold", "Too stiff", "Too apologetic"],
+              upgrades: [
+                { text: "Eating dinner right now — I'll snap a pic in 20 mins!", correct: true },
+                { text: "I am currently unavailable to assist your request.", correct: false, nudge: "Way too corporate for a friend." },
+                { text: "Don't text me during dinner.", correct: false, nudge: "Sounds annoyed." }
+              ],
+              note: "Adding a quick reason and when you'll reply keeps short texts warm.",
+              viHint: "Tin nhắn quá cụt dễ làm bạn tưởng mình đang bực; thêm mốc thời gian sẽ thân thiện hơn."
+            },
+            {
+              id: "gc-t2",
+              cefr: "B1",
+              context: "Checking if a classmate finished their slides for tomorrow's presentation.",
+              original: "Did you finish yet? You're taking forever.",
+              diagnosis: "Too pushy",
+              diagnosisOptions: ["Too pushy", "Too formal", "Too vague"],
+              upgrades: [
+                { text: "Hey! How are your slides coming along? Need a hand?", correct: true },
+                { text: "I kindly inquire about the status of your slides.", correct: false, nudge: "Sounds like a robot email." },
+                { text: "Just finish your slides today.", correct: false, nudge: "Still sounds commanding." }
+              ],
+              note: "Asking how it's going + offering a hand nudges action without putting them on the defensive.",
+              viHint: "Hỏi thăm tiến độ kèm lời đề nghị giúp đỡ khiến bạn ấy tự giác hơn là giục giã."
+            },
+            {
+              id: "gc-t3",
+              cefr: "B2",
+              context: "Thanking a friend who sent you a super helpful study link.",
+              original: "Your assistance is deeply appreciated.",
+              diagnosis: "Too stiff",
+              diagnosisOptions: ["Too stiff", "Too blunt", "Too defensive"],
+              upgrades: [
+                { text: "Lifesaver! Thanks so much for sending this.", correct: true },
+                { text: "Ok.", correct: false, nudge: "A bit too dry when someone helped you out." },
+                { text: "Thank you kindly for this educational resource.", correct: false, nudge: "Still sounds overly formal." }
+              ],
+              note: "Matching your friend's warmth feels way more genuine than corporate phrasing.",
+              viHint: "Cảm ơn tự nhiên, hào hứng sẽ thật lòng hơn kiểu câu văn quá trịnh trọng."
+            }
+          ],
+          subtext: [
+            {
+              id: "gc-s1",
+              cefr: "A2",
+              speaker: "Friend in chat (no details given yet)",
+              quote: "Hey, are you free after English class?",
+              subtext: "They probably have a favor or hangout in mind — stay friendly without committing blindly.",
+              viHint: "Bạn ấy sắp nhờ việc hoặc rủ đi đâu đó — nên hỏi khéo trước khi nhận lời.",
+              options: [
+                { text: "Maybe! What's up?", correct: true },
+                { text: "Yes, I have zero plans at all!", correct: false, nudge: "Locks you in before you even know what they need." },
+                { text: "Why do you want to know?", correct: false, nudge: "Sounds a little guarded or suspicious." }
+              ]
+            },
+            {
+              id: "gc-s2",
+              cefr: "B1",
+              speaker: "Three friends in group chat (after you suggested 7 AM)",
+              quote: "Haha wow, 7 AM on Sunday...",
+              subtext: "A lighthearted way of saying 7 AM is way too early without rejecting your plan outright.",
+              viHint: "Các bạn đang cười trừ vì 7 giờ sáng Chủ nhật quá sớm.",
+              options: [
+                { text: "Okay fair, too early! How about 9:30 instead?", correct: true },
+                { text: "Glad you like it! See everyone at 7 sharp!", correct: false, nudge: "Misses the gentle humor." },
+                { text: "Why are you all so lazy?", correct: false, nudge: "Turns a playful moment tense." }
+              ]
+            },
+            {
+              id: "gc-s3",
+              cefr: "B2",
+              speaker: "Friend on a voice call (after a long pause)",
+              quote: "So... yeah, I guess I should probably go study.",
+              subtext: "They're gently wrapping up the call.",
+              viHint: "Bạn ấy đang tìm cách kết thúc cuộc gọi một cách nhẹ nhàng.",
+              options: [
+                { text: "Same here! Good luck — talk tomorrow.", correct: true },
+                { text: "Wait, don't hang up yet, tell me one more thing!", correct: false, nudge: "Holds them when they're ready to go." },
+                { text: "Fine, bye.", correct: false, nudge: "Sounds slightly hurt or abrupt." }
+              ]
+            }
+          ]
+        }
+      },
+
+      /* ----------------------------------------------------------------------
+         SET 3: SAVING FACE (SPECIAL SET)
+         ---------------------------------------------------------------------- */
+      {
+        id: "saving-face",
+        title: "Saving Face",
+        subtitle: "Awkward favors, gentle honesty & polite exits",
+        cefr: "A2–B2",
+        activities: {
+          match: [
+            {
+              id: "sf-m1",
+              cefr: "B1",
+              title: "Saying 'No' gently",
+              viHint: "Từ chối khéo léo mà vẫn giữ trọn tình cảm và sự tôn trọng.",
+              note: "A good 'no' often includes warmth, a boundary, and an alternative or future rain check.",
+              pairs: [
+                {
+                  id: "sf-m1-1",
+                  code: "FR",
+                  role: "Friend inviting you out",
+                  context: "You're exhausted today",
+                  sentence: "I'd love to, I'm just wiped out today — rain check for the weekend?",
+                  toneCue: "Warm & reassuring",
+                  viHint: "Từ chối vì mệt nhưng hẹn dịp khác để giữ tình cảm"
+                },
+                {
+                  id: "sf-m1-2",
+                  code: "HW",
+                  role: "Classmate asking to copy homework",
+                  context: "Before class starts",
+                  sentence: "I'd rather not share the answers, but I can show you how I did #3.",
+                  toneCue: "Firm yet helpful",
+                  viHint: "Giữ nguyên tắc mà vẫn sẵn lòng chỉ bài"
+                },
+                {
+                  id: "sf-m1-3",
+                  code: "FM",
+                  role: "Relative asking you to sing",
+                  context: "Family dinner karaoke",
+                  sentence: "Haha, I'll cheer from the audience this time — maybe next year!",
+                  toneCue: "Playful & respectful",
+                  viHint: "Né khéo vui vẻ trước người lớn"
+                }
+              ]
+            },
+            {
+              id: "sf-m2",
+              cefr: "B2",
+              title: "Correcting a mistake politely",
+              viHint: "Cách nhắc khéo khi người khác nhầm mà không làm họ ngại.",
+              note: "Framing a correction as a quick check ('Did you mean...') or blaming English spelling protects the other person's pride.",
+              pairs: [
+                {
+                  id: "sf-m2-1",
+                  code: "TC",
+                  role: "Teacher wrote wrong date",
+                  context: "On the whiteboard",
+                  sentence: "Um, Ms. Hoa — did you mean Friday the 14th or Thursday?",
+                  toneCue: "Respectful double-check",
+                  viHint: "Hỏi xác nhận lại thay vì nói thẳng cô viết sai"
+                },
+                {
+                  id: "sf-m2-2",
+                  code: "PR",
+                  role: "Friend mispronounced a word",
+                  context: "Practicing a presentation",
+                  sentence: "Wait, I think it's 'island' without the 's' — English spelling is so weird!",
+                  toneCue: "Blame the language, not the friend",
+                  viHint: "Đổ lỗi cho tiếng Anh khó để bạn không ngại"
+                },
+                {
+                  id: "sf-m2-3",
+                  code: "SK",
+                  role: "Shopkeeper gave extra change",
+                  context: "At the counter",
+                  sentence: "Excuse me, I think you accidentally gave me an extra 10,000.",
+                  toneCue: "Honest & calm",
+                  viHint: "Nhắc khéo cô/chú bán hàng một cách lịch sự"
+                }
+              ]
+            }
+          ],
+          build: [
+            {
+              id: "sf-b1",
+              cefr: "B1",
+              prompt: "A friend asks to borrow your brand-new headphones, and you're worried they might break.",
+              correctChunks: ["Sorry, I'm", "super careful", "with these —", "you can use", "my old pair though!"],
+              altOrders: [],
+              distractors: ["you always break stuff,", "no way,", "don't touch them."],
+              note: "Making it about your own habit ('I'm super careful') + offering an alternative protects the friendship.",
+              viHint: "Nói do mình giữ đồ kỹ và gợi ý phương án thay thế giúp bạn không tự ái."
+            },
+            {
+              id: "sf-b2",
+              cefr: "A2",
+              prompt: "You didn't catch what your English teacher just explained.",
+              correctChunks: ["Sorry,", "I missed", "that last part —", "could you", "say it one more time?"],
+              altOrders: [],
+              distractors: ["You talk too fast,", "I don't get anything.", "Repeat it now."],
+              note: "'I missed that last part' takes gentle ownership rather than blaming the speaker.",
+              viHint: "Nói 'em nghe chưa kịp đoạn cuối' lịch sự hơn là bảo thầy/cô nói nhanh quá."
+            },
+            {
+              id: "sf-b3",
+              cefr: "B2",
+              prompt: "Two friends can't agree on which movie to watch. Help them compromise.",
+              correctChunks: ["Both sound good —", "why don't we", "watch one today", "and the other", "next weekend?"],
+              altOrders: [],
+              distractors: ["Stop arguing,", "my pick is better", "let's cancel both"],
+              note: "Validating both sides first lowers tension immediately.",
+              viHint: "Công nhận cả hai lựa chọn đều hay trước khi đưa ra giải pháp dung hòa."
+            }
+          ],
+          tone: [
+            {
+              id: "sf-t1",
+              cefr: "B1",
+              context: "Your friend gets a super short haircut and asks what you think. You're still getting used to it.",
+              original: "Whoa, it's way too short.",
+              diagnosis: "Too blunt",
+              diagnosisOptions: ["Too blunt", "Too formal", "Too unclear"],
+              upgrades: [
+                { text: "Oh, big change! It looks super fresh for summer.", correct: true },
+                { text: "Your old hair was much better.", correct: false, nudge: "Stings when they can't undo a haircut." },
+                { text: "That hairstyle suits your head adequately.", correct: false, nudge: "Sounds like a robot." }
+              ],
+              note: "Focus on a genuine upside (fresh, neat, bold) rather than a blunt negative reaction.",
+              viHint: "Tìm một điểm tích cực thật sự (mát mẻ, gọn gàng) thay vì chê thẳng."
+            },
+            {
+              id: "sf-t2",
+              cefr: "A2",
+              context: "You show up 5 minutes late to meet your friend.",
+              original: "Traffic was bad, not my fault.",
+              diagnosis: "Sounds defensive",
+              diagnosisOptions: ["Sounds defensive", "Too stiff", "Too shy"],
+              upgrades: [
+                { text: "So sorry I'm late! Thanks for waiting for me.", correct: true },
+                { text: "Please accept my sincerest apologies for my tardiness.", correct: false, nudge: "Way too formal for a friend." },
+                { text: "Relax, it's only five minutes.", correct: false, nudge: "Dismisses their time." }
+              ],
+              note: "Thanking someone for waiting shifts the vibe from excuses to appreciation.",
+              viHint: "Cảm ơn bạn vì đã chờ tạo thiện cảm hơn nhiều so với việc đổ lỗi cho kẹt xe."
+            },
+            {
+              id: "sf-t3",
+              cefr: "B2",
+              context: "A visitor compliments your English pronunciation.",
+              original: "No, no, my English is very bad.",
+              diagnosis: "Dismisses the compliment",
+              diagnosisOptions: ["Dismisses the compliment", "Too boastful", "Too abrupt"],
+              upgrades: [
+                { text: "Aw, thanks! I've been practicing a lot lately.", correct: true },
+                { text: "I know, I'm basically fluent.", correct: false, nudge: "A bit too boastful." },
+                { text: "You are mistaken about my speaking level.", correct: false, nudge: "Stiff and awkward." }
+              ],
+              note: "In English, flatly rejecting a compliment can feel awkward; a warm 'Thanks!' + mentioning effort stays humble and friendly.",
+              viHint: "Trong tiếng Anh, nhận lời khen nhẹ nhàng rồi nhắc đến sự cố gắng sẽ tự nhiên và khiêm tốn."
+            }
+          ],
+          subtext: [
+            {
+              id: "sf-s1",
+              cefr: "B1",
+              speaker: "Friend after listening to your favorite song",
+              quote: "Interesting beat... definitely different!",
+              subtext: "They're trying not to hurt your feelings — it's just not their music taste.",
+              viHint: "Bạn ấy khen khéo vì gu nhạc không hợp lắm.",
+              options: [
+                { text: "Haha, not your vibe? No worries, you pick the next one!", correct: true },
+                { text: "Awesome! I'll put the whole album on repeat!", correct: false, nudge: "Misses the polite hint." },
+                { text: "Just admit you hate it!", correct: false, nudge: "Puts them in an awkward spot." }
+              ]
+            },
+            {
+              id: "sf-s2",
+              cefr: "B2",
+              speaker: "Friend's parent after dinner",
+              quote: "Oh, don't worry about the dishes — you're a guest!",
+              subtext: "Polite hospitality — accept gracefully while making one small helpful gesture.",
+              viHint: "Phụ huynh lịch sự với khách; nên cảm ơn và phụ một việc nhỏ nhẹ nhàng.",
+              options: [
+                { text: "Thank you so much — at least let me bring my bowl to the sink!", correct: true },
+                { text: "Okay, cool! (sits right back down on the sofa)", correct: false, nudge: "Feels a bit too quick to leave all the work." },
+                { text: "No, I insist on washing every single pot right now.", correct: false, nudge: "Turns hospitality into a tug-of-war." }
+              ]
+            },
+            {
+              id: "sf-s3",
+              cefr: "B1",
+              speaker: "Stressed classmate who dropped their pencil case",
+              quote: "Ugh, I got it, I got it...",
+              subtext: "They're embarrassed and don't want a big fuss — quiet help beats spotlighting them.",
+              viHint: "Bạn ấy hơi ngại — âm thầm nhặt phụ mấy cây bút gần mình sẽ tinh tế nhất.",
+              options: [
+                { text: "Here, just grabbing the ones that rolled over here.", correct: true },
+                { text: "Whoa, so clumsy! Move, let me do it.", correct: false, nudge: "Draws more attention to their embarrassment." },
+                { text: "Okay then! (steps over a pen right by your shoe)", correct: false, nudge: "A bit cold when a pen is right at your feet." }
+              ]
+            }
+          ]
+        }
+      }
+    ];
+
+    /* ========================================================================
+       2. CONSTANTS, STORAGE & APPLICATION STATE
+       ======================================================================== */
+    const STORAGE_PACKS = "ps_v2_packs";
+    const STORAGE_SETTINGS = "ps_v2_settings";
+    const STORAGE_THEME = "ps_v2_theme";
+    const STORAGE_DISPLAY = "ps_v2_display";
+
+    const ACTIVITY_META = {
+      match:   { label: "Match & Speak",     guide: "Pair each sentence with the right person (drag or tap), then practice speaking all three aloud." },
+      build:   { label: "Build the Line",    guide: "Tap phrase chunks to compose a natural response, then practice speaking it aloud." },
+      tone:    { label: "Tone Shift",        guide: "Listen to the original line, diagnose how it lands, then upgrade and compare both versions." },
+      subtext: { label: "Between the Lines", guide: "Listen for the hidden hint or subtext, pick the natural reply, and practice speaking it." }
+    };
+
+    const deepClone = (obj) => JSON.parse(JSON.stringify(obj));
+
+    function loadPacks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PACKS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return deepClone(BUILTIN_PACKS);
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SETTINGS);
+        if (raw) return Object.assign(deepClone(DEFAULT_SETTINGS), JSON.parse(raw));
+      } catch (e) {}
+      return deepClone(DEFAULT_SETTINGS);
+    }
+
+    const state = {
+      packs: loadPacks(),
+      settings: loadSettings(),
+      activePackId: null,
+      activeAct: "match",
+      selectedCefr: "All",
+      itemIdx: 0,
+      order: [],
+      viOpen: false,
+      teacherPeek: false,
+      completedKeys: {}, // `${packId}:${act}:${itemId}` -> true
+
+      // Ephemeral per-item state
+      match: { selectedId: null, matched: {}, shuffled: [], nudge: "", activeSpeakIdx: 0, spoken: {} },
+      build: { placed: [], bank: [], solved: false, nudge: "", spoken: false },
+      tone:  { step: 1, pickedDiag: null, pickedOpt: null, shuffledOpts: [], nudge: "", spoken: false },
+      subtext: { pickedOpt: null, shuffledOpts: [], solved: false, showSubtext: false, nudge: "", spoken: false },
+
+      // Drawer UI state
+      drawerTab: "sets",
+      editorAct: "match",
+      editingItemId: null,
+      importMode: "merge",
+      confirmReset: false,
+      voices: []
+    };
+
+    state.activePackId = state.packs[0].id;
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_PACKS, JSON.stringify(state.packs));
+        localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(state.settings));
+      } catch (e) {}
+    }
+
+    function getActivePack() {
+      return state.packs.find(p => p.id === state.activePackId) || state.packs[0];
+    }
+
+    function getEnabledActs() {
+      return Object.keys(ACTIVITY_META).filter(k => state.settings.enabledActivities[k]);
+    }
+
+    function expandCefrRange(raw) {
+      if (!raw) return [];
+      const str = String(raw).toUpperCase().replace(/\s+/g, "");
+      if (str === "MIXED") return [...CEFR_LEVELS];
+      const rangeMatch = str.match(/^(A1|A2|B1|B2)[–\-](A1|A2|B1|B2)$/);
+      if (rangeMatch) {
+        const start = CEFR_LEVELS.indexOf(rangeMatch[1]);
+        const end = CEFR_LEVELS.indexOf(rangeMatch[2]);
+        if (start !== -1 && end !== -1) {
+          const [lo, hi] = start <= end ? [start, end] : [end, start];
+          return CEFR_LEVELS.slice(lo, hi + 1);
+        }
+      }
+      return CEFR_LEVELS.filter(lvl => str.includes(lvl));
+    }
+
+    function getEffectiveCefr(item, pack) {
+      return (item && item.cefr) || (pack && pack.cefr) || "";
+    }
+
+    function matchesCefr(itemCefr, packCefr, selectedLevel) {
+      if (!selectedLevel || selectedLevel === "All") return true;
+      const eff = itemCefr || packCefr || "";
+      if (!eff) return false;
+      return expandCefrRange(eff).includes(selectedLevel);
+    }
+
+    function getRawItems(pack = getActivePack(), act = state.activeAct) {
+      return (pack && pack.activities && Array.isArray(pack.activities[act])) ? pack.activities[act] : [];
+    }
+
+    function getItems(pack = getActivePack(), act = state.activeAct) {
+      return getRawItems(pack, act).filter(it => matchesCefr(it.cefr, pack?.cefr, state.selectedCefr));
+    }
+
+    function countPackItems(pack, level = state.selectedCefr) {
+      return Object.keys(ACTIVITY_META).reduce((sum, k) => {
+        const arr = (pack && pack.activities && Array.isArray(pack.activities[k])) ? pack.activities[k] : [];
+        return sum + arr.filter(it => matchesCefr(it.cefr, pack?.cefr, level)).length;
+      }, 0);
+    }
+
+    function findPackWithCefr(level, act = state.activeAct) {
+      return state.packs.find(p => {
+        const arr = getRawItems(p, act);
+        return arr.some(it => matchesCefr(it.cefr, p.cefr, level));
+      }) || state.packs.find(p => countPackItems(p, level) > 0) || null;
+    }
+
+    function findActWithCefr(level, pack = getActivePack()) {
+      const enabled = getEnabledActs();
+      return enabled.find(k => {
+        const arr = getRawItems(pack, k);
+        return arr.some(it => matchesCefr(it.cefr, pack?.cefr, level));
+      }) || null;
+    }
+
+    function getCurrentItem() {
+      const items = getItems();
+      if (!items.length || !state.order.length) return null;
+      return items[state.order[state.itemIdx]] || null;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    /* ========================================================================
+       3. SPEECH ENGINE (TTS + OPTIONAL SPEECH RECOGNITION)
+       ======================================================================== */
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const all = window.speechSynthesis.getVoices();
+      state.voices = all.filter(v => /^en/i.test(v.lang));
+    }
+
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speak(text, slow = false) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Audio playback is not supported in this browser.");
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = slow ? state.settings.ttsRateSlow : state.settings.ttsRateNormal;
+        if (state.settings.ttsVoiceURI) {
+          const v = state.voices.find(x => x.voiceURI === state.settings.ttsVoiceURI);
+          if (v) u.voice = v;
+        }
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRec = null;
+
+    function runMicCheck(target, btnEl, statusEl, onPass) {
+      if (!SpeechRec) {
+        if (statusEl) statusEl.textContent = "Mic check isn't supported in this browser — say it aloud and tap Mark Spoken.";
+        return;
+      }
+      if (activeRec) {
+        try { activeRec.stop(); } catch (e) {}
+        activeRec = null;
+        return;
+      }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = "en-US";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        activeRec = rec;
+
+        btnEl.classList.add("recording");
+        btnEl.textContent = "Listening…";
+        if (statusEl) statusEl.textContent = "Speak clearly now…";
+
+        rec.onresult = (ev) => {
+          const heard = ev.results[0][0].transcript || "";
+          const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(Boolean);
+          const tWords = norm(target);
+          const hSet = new Set(norm(heard));
+          const hits = tWords.filter(w => hSet.has(w)).length;
+          if (tWords.length && hits / tWords.length >= 0.45) {
+            if (statusEl) statusEl.innerHTML = `Heard: <em>"${esc(heard)}"</em> — nice delivery.`;
+            onPass();
+          } else {
+            if (statusEl) statusEl.innerHTML = `Heard: <em>"${esc(heard)}"</em> — try once more or tap Mark Spoken.`;
+          }
+        };
+        rec.onerror = () => {
+          if (statusEl) statusEl.textContent = "Couldn't catch that clearly — try again or tap Mark Spoken.";
+        };
+        rec.onend = () => {
+          activeRec = null;
+          btnEl.classList.remove("recording");
+          btnEl.textContent = "Mic Practice";
+        };
+        rec.start();
+      } catch (e) {
+        activeRec = null;
+        if (statusEl) statusEl.textContent = "Mic unavailable — tap Mark Spoken after saying it aloud.";
+      }
+    }
+
+    /* ========================================================================
+       4. THEME, DISPLAY MODE & TOP/BOTTOM CHROME
+       ======================================================================== */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_THEME, theme);
+      const btn = document.getElementById("btnTheme");
+      btn.innerHTML = theme === "dark"
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    }
+
+    function applyDisplay(mode) {
+      const resolved = mode === "auto" ? (window.innerWidth < 768 ? "mobile" : "class") : mode;
+      document.documentElement.setAttribute("data-display", resolved);
+      const btn = document.getElementById("btnViewMode");
+      btn.innerHTML = resolved === "mobile"
+        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`
+        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`;
+      btn.title = resolved === "mobile" ? "Switch to Class Display" : "Switch to Mobile Mode";
+    }
+
+    function closeAllPopovers() {
+      ["menuSets", "menuActs", "popoverInfo"].forEach(id => document.getElementById(id).classList.remove("open"));
+      ["btnSetSwitcher", "btnActSwitcher", "btnInfo"].forEach(id => document.getElementById(id).setAttribute("aria-expanded", "false"));
+    }
+
+    function renderChrome() {
+      const pack = getActivePack();
+      const enabled = getEnabledActs();
+      if (!enabled.includes(state.activeAct) && enabled.length) {
+        state.activeAct = enabled[0];
+      }
+
+      document.getElementById("activeSetLabel").textContent = pack ? pack.title : "No Set";
+      document.getElementById("activeActLabel").textContent = ACTIVITY_META[state.activeAct]?.label || "Activity";
+
+      // Render Subtle CEFR Level Selector
+      const cefrEl = document.getElementById("cefrSelector");
+      cefrEl.innerHTML = ["All", ...CEFR_LEVELS].map(lvl => {
+        const cnt = pack ? countPackItems(pack, lvl) : 0;
+        return `<button class="cefr-btn ${state.selectedCefr === lvl ? "active" : ""}" data-cefr="${lvl}" title="${lvl === "All" ? "Show all levels" : `${cnt} matching item(s) in this set`}">${lvl}</button>`;
+      }).join("");
+
+      cefrEl.querySelectorAll("[data-cefr]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedCefr = btn.dataset.cefr;
+          initActivity(state.activeAct);
+        });
+      });
+
+      // Populate Set Switcher Menu
+      const menuSets = document.getElementById("menuSets");
+      menuSets.innerHTML = state.packs.map(p => {
+        const cnt = countPackItems(p, state.selectedCefr);
+        return `
+        <button class="menu-item ${p.id === state.activePackId ? "active" : ""}" data-pick-set="${esc(p.id)}">
+          <span class="menu-item-title">
+            <span>${esc(p.title)}</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;">
+              ${p.cefr ? `<span class="cefr-pill-subtle">${esc(p.cefr)}</span>` : ""}
+              <span style="font-size:0.72rem;color:var(--ink-faint);font-weight:500;">${cnt}</span>
+            </span>
+          </span>
+          <span class="menu-item-sub">${esc(p.subtitle || "")}</span>
+        </button>`;
+      }).join("");
+
+      menuSets.querySelectorAll("[data-pick-set]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activePackId = btn.dataset.pickSet;
+          closeAllPopovers();
+          initActivity(state.activeAct);
+        });
+      });
+
+      // Populate Activity Switcher Menu
+      const menuActs = document.getElementById("menuActs");
+      menuActs.innerHTML = enabled.map(k => {
+        const cnt = getItems(pack, k).length;
+        return `
+        <button class="menu-item ${k === state.activeAct ? "active" : ""}" data-pick-act="${k}">
+          <span class="menu-item-title">
+            <span>${esc(ACTIVITY_META[k].label)}</span>
+            <span style="font-size:0.72rem;color:var(--ink-faint);font-weight:500;">${cnt}</span>
+          </span>
+        </button>`;
+      }).join("");
+
+      menuActs.querySelectorAll("[data-pick-act]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          closeAllPopovers();
+          initActivity(btn.dataset.pickAct);
+        });
+      });
+
+      // Info Popover & VI Toggle
+      const btnInfo = document.getElementById("btnInfo");
+      btnInfo.classList.toggle("has-note", isCurrentItemSolved());
+      renderInfoPopover();
+
+      const viBtn = document.getElementById("btnViToggle");
+      viBtn.classList.toggle("hidden", !state.settings.showViButton);
+      viBtn.classList.toggle("active", state.viOpen);
+
+      // Bottom Progress Dots
+      const items = getItems();
+      const dotNav = document.getElementById("dotNav");
+      dotNav.innerHTML = state.order.map((origIdx, pos) => {
+        const it = items[origIdx];
+        const done = it && state.completedKeys[`${state.activePackId}:${state.activeAct}:${it.id}`];
+        return `<button class="dot-btn ${pos === state.itemIdx ? "active" : ""} ${done ? "done" : ""}" data-dot="${pos}" aria-label="Item ${pos + 1}"></button>`;
+      }).join("");
+
+      dotNav.querySelectorAll("[data-dot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.itemIdx = Number(btn.dataset.dot);
+          resetItemState();
+          renderAll();
+        });
+      });
+
+      const canProceed = !state.settings.requireSpeaking || isCurrentItemSpoken();
+      document.getElementById("btnPrev").disabled = state.itemIdx <= 0;
+      document.getElementById("btnNext").disabled = state.itemIdx >= state.order.length - 1 || !canProceed;
+    }
+
+    function renderInfoPopover() {
+      const pack = getActivePack();
+      const item = getCurrentItem();
+      const solved = isCurrentItemSolved();
+      const noteText = item ? (item.note || item.subtext || "") : "";
+      const showNote = solved || state.teacherPeek;
+      const effCefr = getEffectiveCefr(item, pack);
+
+      document.getElementById("popoverInfo").innerHTML = `
+        <div class="info-section">
+          <div class="info-label">
+            <span>Guide</span>
+            ${effCefr ? `<span class="cefr-pill-subtle">${esc(effCefr)}</span>` : ""}
+          </div>
+          <div class="info-muted">${esc(ACTIVITY_META[state.activeAct]?.guide || "")}</div>
+        </div>
+        ${noteText ? `
+        <div class="info-section">
+          <div class="info-label">
+            <span>Pragmatic Note</span>
+            ${!solved ? `<button class="btn-xs" id="btnTeacherPeek">${state.teacherPeek ? "Hide" : "Teacher Peek"}</button>` : ""}
+          </div>
+          <div class="info-text">${showNote ? esc(noteText) : `<span class="info-muted">Unlocks after solving.</span>`}</div>
+        </div>` : ""}
+        <div class="info-section">
+          <div class="info-label">Class Shortcuts</div>
+          <div class="kbd-grid">
+            <kbd>← / →</kbd><span>Previous / Next item</span>
+            <kbd>Space</kbd><span>Play audio</span>
+            <kbd>H</kbd><span>Toggle VI hint</span>
+            <kbd>I</kbd><span>Toggle this note</span>
+            <kbd>1 – 4</kbd><span>Switch activity</span>
+          </div>
+        </div>`;
+
+      const peekBtn = document.getElementById("btnTeacherPeek");
+      if (peekBtn) {
+        peekBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.teacherPeek = !state.teacherPeek;
+          renderInfoPopover();
+        });
+      }
+    }
+
+    /* ========================================================================
+       5. ACTIVITY LIFECYCLE
+       ======================================================================== */
+    function initActivity(actKey) {
+      state.activeAct = actKey;
+      state.itemIdx = 0;
+      const items = getItems();
+      const idxs = items.map((_, i) => i);
+      state.order = state.settings.shuffleItems ? shuffle(idxs) : idxs;
+      resetItemState();
+      renderAll();
+    }
+
+    function resetItemState() {
+      const item = getCurrentItem();
+      state.teacherPeek = false;
+
+      if (state.activeAct === "match" && item) {
+        state.match = {
+          selectedId: null,
+          matched: {},
+          shuffled: shuffle(item.pairs.map(p => ({ id: p.id, sentence: p.sentence }))),
+          nudge: "",
+          activeSpeakIdx: 0,
+          spoken: {}
+        };
+      }
+      if (state.activeAct === "build" && item) {
+        const allChunks = [...(item.correctChunks || []), ...(item.distractors || [])];
+        state.build = {
+          placed: [],
+          bank: shuffle(allChunks),
+          solved: false,
+          nudge: "",
+          spoken: false
+        };
+      }
+      if (state.activeAct === "tone" && item) {
+        state.tone = {
+          step: 1,
+          pickedDiag: null,
+          pickedOpt: null,
+          shuffledOpts: state.settings.shuffleItems ? shuffle(item.upgrades) : [...item.upgrades],
+          nudge: "",
+          spoken: false
+        };
+      }
+      if (state.activeAct === "subtext" && item) {
+        state.subtext = {
+          pickedOpt: null,
+          shuffledOpts: state.settings.shuffleItems ? shuffle(item.options) : [...item.options],
+          solved: false,
+          showSubtext: false,
+          nudge: "",
+          spoken: false
+        };
+      }
+    }
+
+    function isCurrentItemSolved() {
+      const item = getCurrentItem();
+      if (!item) return false;
+      if (state.activeAct === "match") return item.pairs.every(p => state.match.matched[p.id]);
+      if (state.activeAct === "build") return state.build.solved;
+      if (state.activeAct === "tone") return state.tone.step === 3;
+      if (state.activeAct === "subtext") return state.subtext.solved;
+      return false;
+    }
+
+    function isCurrentItemSpoken() {
+      const item = getCurrentItem();
+      if (!item) return true;
+      if (state.activeAct === "match") return item.pairs.every(p => state.match.spoken[p.id]);
+      if (state.activeAct === "build") return state.build.spoken;
+      if (state.activeAct === "tone") return state.tone.spoken;
+      if (state.activeAct === "subtext") return state.subtext.spoken;
+      return true;
+    }
+
+    function markItemComplete() {
+      const item = getCurrentItem();
+      if (item) state.completedKeys[`${state.activePackId}:${state.activeAct}:${item.id}`] = true;
+    }
+
+    function renderAll() {
+      renderChrome();
+      renderStage();
+    }
+
+    /* ========================================================================
+       6. STAGE RENDERERS (4 ACTIVITIES)
+       ======================================================================== */
+    function renderStage() {
+      const stage = document.getElementById("mainStage");
+      const pack = getActivePack();
+      const item = getCurrentItem();
+
+      if (!item) {
+        const rawCount = getRawItems().length;
+        const altAct = state.selectedCefr !== "All" ? findActWithCefr(state.selectedCefr, pack) : null;
+        const altPack = state.selectedCefr !== "All" ? findPackWithCefr(state.selectedCefr, state.activeAct) : null;
+        if (state.selectedCefr !== "All" && rawCount > 0) {
+          stage.innerHTML = `
+            <div class="stage-inner" style="text-align:center;padding:48px 0;">
+              <div class="eyebrow">${esc(pack?.title || "")} · ${esc(state.selectedCefr)}</div>
+              <p class="prompt-hero" style="margin-bottom:18px;font-size:clamp(1.35rem,2.4vw,2rem);">No ${esc(state.selectedCefr)} items in ${esc(ACTIVITY_META[state.activeAct]?.label || "this activity")}.</p>
+              <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                <button class="pill-btn primary" id="btnShowAllCefr">Show All Levels</button>
+                ${altAct && altAct !== state.activeAct ? `<button class="pill-btn" id="btnJumpAltAct">Try ${esc(ACTIVITY_META[altAct].label)}</button>` : ""}
+                ${altPack && altPack.id !== pack?.id ? `<button class="pill-btn" id="btnJumpAltPack">Switch to ${esc(altPack.title)}</button>` : ""}
+              </div>
+            </div>`;
+          document.getElementById("btnShowAllCefr").addEventListener("click", () => {
+            state.selectedCefr = "All";
+            initActivity(state.activeAct);
+          });
+          const bJumpAct = document.getElementById("btnJumpAltAct");
+          if (bJumpAct && altAct) {
+            bJumpAct.addEventListener("click", () => initActivity(altAct));
+          }
+          const bJump = document.getElementById("btnJumpAltPack");
+          if (bJump && altPack) {
+            bJump.addEventListener("click", () => {
+              state.activePackId = altPack.id;
+              initActivity(state.activeAct);
+            });
+          }
+          return;
+        }
+        stage.innerHTML = `
+          <div class="stage-inner" style="text-align:center;padding:48px 0;">
+            <p class="prompt-hero" style="margin-bottom:14px;">No items in this activity yet.</p>
+            <button class="pill-btn primary" onclick="openDrawer('items')">Add Items in Coach Config</button>
+          </div>`;
+        return;
+      }
+
+      let html = "";
+      const effCefr = getEffectiveCefr(item, pack);
+      const cefrTag = (state.settings.showCefrOnCards && effCefr)
+        ? `<div style="margin-bottom:10px;"><span class="cefr-pill-subtle">${esc(effCefr)}</span></div>`
+        : "";
+      if (state.activeAct === "match") html = renderMatch(item);
+      else if (state.activeAct === "build") html = renderBuild(item);
+      else if (state.activeAct === "tone") html = renderTone(item);
+      else if (state.activeAct === "subtext") html = renderSubtext(item);
+
+      stage.innerHTML = `<div class="stage-inner">${cefrTag}${html}</div>`;
+      bindStageEvents(item);
+    }
+
+    function renderViLine(text) {
+      if (!state.viOpen || !state.settings.showViButton || !text) return "";
+      return `<div class="vi-whisper">${esc(text)}</div>`;
+    }
+
+    function renderSpeakCard({ line, cue, spoken, prefix, topExtra = "" }) {
+      return `
+        <div class="speak-focus">
+          ${topExtra}
+          <div class="speak-line-giant">“${esc(line)}”</div>
+          ${cue ? `<div class="speak-cue">${esc(cue)}</div>` : ""}
+          <div class="speak-actions">
+            <button class="pill-btn" id="${prefix}_listen">Listen</button>
+            <button class="pill-btn" id="${prefix}_slow">Slow</button>
+            <button class="pill-btn" id="${prefix}_mic">Mic Practice</button>
+            <button class="pill-btn ${spoken ? "success" : "primary"}" id="${prefix}_spoken">
+              ${spoken ? "Spoken ✓" : "Mark Spoken ✓"}
+            </button>
+          </div>
+          <div class="mic-feedback" id="${prefix}_micStatus"></div>
+        </div>`;
+    }
+
+    function bindSpeakCard({ line, prefix, onSpoken }) {
+      const bListen = document.getElementById(`${prefix}_listen`);
+      const bSlow = document.getElementById(`${prefix}_slow`);
+      const bMic = document.getElementById(`${prefix}_mic`);
+      const bSpoken = document.getElementById(`${prefix}_spoken`);
+      const status = document.getElementById(`${prefix}_micStatus`);
+
+      if (bListen) bListen.addEventListener("click", () => speak(line, false));
+      if (bSlow) bSlow.addEventListener("click", () => speak(line, true));
+      if (bMic) bMic.addEventListener("click", () => runMicCheck(line, bMic, status, onSpoken));
+      if (bSpoken) bSpoken.addEventListener("click", onSpoken);
+    }
+
+    /* --- ACTIVITY 1: MATCH & SPEAK --- */
+    function renderMatch(item) {
+      const allMatched = item.pairs.every(p => state.match.matched[p.id]);
+      const remaining = state.match.shuffled.filter(s => !state.match.matched[s.id]);
+
+      const targetsHtml = item.pairs.map((p, idx) => {
+        const isMatched = !!state.match.matched[p.id];
+        const isReady = !isMatched && !!state.match.selectedId;
+        const isActiveSpeak = allMatched && idx === state.match.activeSpeakIdx;
+        return `
+          <div class="target-card ${isMatched ? "matched" : ""} ${isReady ? "ready" : ""} ${isActiveSpeak ? "active-speak" : ""}"
+               data-target-id="${esc(p.id)}" data-target-idx="${idx}">
+            <div class="target-head">
+              <div class="monogram">${esc(p.code || p.role.slice(0, 2).toUpperCase())}</div>
+              <div>
+                <div class="target-role">${esc(p.role)}</div>
+                <div class="target-ctx">${esc(p.context || "")}</div>
+              </div>
+            </div>
+            ${isMatched ? `<div class="target-matched-line">“${esc(p.sentence)}”</div>` : ""}
+          </div>`;
+      }).join("");
+
+      if (allMatched) {
+        const activePair = item.pairs[state.match.activeSpeakIdx] || item.pairs[0];
+        const pills = `
+          <div class="speak-pair-nav">
+            ${item.pairs.map((p, i) => `
+              <button class="pair-pill ${i === state.match.activeSpeakIdx ? "active" : ""} ${state.match.spoken[p.id] ? "done" : ""}" data-pair-idx="${i}">
+                ${esc(p.role)}${state.match.spoken[p.id] ? " ✓" : ""}
+              </button>`).join("")}
+          </div>`;
+        return `
+          <div class="eyebrow">${esc(item.title)} · Practice Speaking</div>
+          ${renderSpeakCard({
+            line: activePair.sentence,
+            cue: activePair.toneCue,
+            spoken: !!state.match.spoken[activePair.id],
+            prefix: "mSpeak",
+            topExtra: pills
+          })}
+          ${renderViLine(activePair.viHint || item.viHint)}`;
+      }
+
+      const sentencesHtml = remaining.map(s => `
+        <div class="sentence-tile ${state.match.selectedId === s.id ? "selected" : ""}"
+             draggable="true" data-sent-id="${esc(s.id)}">
+          “${esc(s.sentence)}”
+        </div>`).join("");
+
+      return `
+        <div class="eyebrow">${esc(item.title)}</div>
+        <div class="match-grid">
+          <div class="match-col">${targetsHtml}</div>
+          <div class="match-col">${sentencesHtml}</div>
+        </div>
+        <div class="whisper-nudge">${esc(state.match.nudge)}</div>
+        ${renderViLine(item.viHint)}`;
+    }
+
+    /* --- ACTIVITY 2: BUILD THE LINE --- */
+    function renderBuild(item) {
+      if (state.build.solved) {
+        const builtLine = state.build.placed.map(i => state.build.bank[i]).join(" ");
+        return `
+          <div class="eyebrow">Speak Aloud</div>
+          <div style="font-size:var(--fs-body);color:var(--ink-muted);margin-bottom:8px;">${esc(item.prompt)}</div>
+          ${renderSpeakCard({
+            line: builtLine,
+            cue: "Deliver naturally at your own pace.",
+            spoken: state.build.spoken,
+            prefix: "bSpeak"
+          })}
+          ${renderViLine(item.viHint)}`;
+      }
+
+      const trayHtml = state.build.placed.length
+        ? state.build.placed.map((bankIdx, pos) =>
+            `<button class="chunk-btn placed" data-rm-pos="${pos}">${esc(state.build.bank[bankIdx])}</button>`
+          ).join("")
+        : `<span class="tray-placeholder">Tap phrases below to build your line…</span>`;
+
+      const bankHtml = state.build.bank.map((txt, idx) => `
+        <button class="chunk-btn ${state.build.placed.includes(idx) ? "used" : ""}" data-add-idx="${idx}">
+          ${esc(txt)}
+        </button>`).join("");
+
+      return `
+        <div class="prompt-hero">${esc(item.prompt)}</div>
+        <div class="response-tray ${state.build.placed.length ? "has-chunks" : ""}" id="buildTray">${trayHtml}</div>
+        <div class="chunk-bank">${bankHtml}</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="pill-btn primary" id="btnCheckBuild" ${state.build.placed.length ? "" : "disabled"}>Check Line</button>
+          ${state.build.placed.length ? `<button class="pill-btn" id="btnResetBuild">Reset</button>` : ""}
+        </div>
+        <div class="whisper-nudge">${esc(state.build.nudge)}</div>
+        ${renderViLine(item.viHint)}`;
+    }
+
+    /* --- ACTIVITY 3: TONE SHIFT --- */
+    function renderTone(item) {
+      const playSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+
+      if (state.tone.step === 3) {
+        const best = item.upgrades.find(u => u.correct);
+        const compareHtml = `
+          <div class="compare-strip">
+            <div class="compare-cell">
+              <span class="eyebrow" style="margin-bottom:2px;">Original</span>
+              <div style="font-size:var(--fs-body);color:var(--ink-muted);">“${esc(item.original)}”</div>
+              <div><button class="btn-xs" id="btnPlayOrig">Hear Original</button></div>
+            </div>
+            <div class="compare-cell">
+              <span class="eyebrow" style="margin-bottom:2px;color:var(--success);">Upgraded</span>
+              <div style="font-size:var(--fs-body);font-weight:600;">“${esc(best.text)}”</div>
+            </div>
+          </div>`;
+        return `
+          <div class="eyebrow">${esc(item.context)}</div>
+          ${renderSpeakCard({
+            line: best.text,
+            cue: "Notice how the tone softens while keeping your real message.",
+            spoken: state.tone.spoken,
+            prefix: "tSpeak",
+            topExtra: compareHtml
+          })}
+          ${renderViLine(item.viHint)}`;
+      }
+
+      const diagChips = item.diagnosisOptions.map(d => {
+        let cls = "";
+        if (state.tone.pickedDiag === d) cls = d === item.diagnosis ? "correct" : "wrong";
+        return `<button class="chip-choice ${cls}" data-diag="${esc(d)}" ${state.tone.step > 1 ? "disabled" : ""}>${esc(d)}</button>`;
+      }).join("");
+
+      const upgradeList = state.tone.step >= 2 ? `
+        <div class="eyebrow" style="margin-top:8px;">Upgrade the line</div>
+        <div class="option-stack">
+          ${state.tone.shuffledOpts.map((opt, idx) => {
+            let cls = "";
+            if (state.tone.pickedOpt === idx) cls = opt.correct ? "correct" : "wrong";
+            return `<button class="option-row ${cls}" data-tone-opt="${idx}"><span>“${esc(opt.text)}”</span></button>`;
+          }).join("")}
+        </div>` : "";
+
+      return `
+        <div class="eyebrow">${esc(item.context)}</div>
+        <div class="quote-block">
+          <button class="quote-play-btn" id="btnHearOrig" title="Listen to original">${playSvg}</button>
+          <div class="prompt-hero" style="margin-bottom:0;">“${esc(item.original)}”</div>
+        </div>
+        <div class="eyebrow">How does this land?</div>
+        <div class="inline-chips">${diagChips}</div>
+        ${upgradeList}
+        <div class="whisper-nudge">${esc(state.tone.nudge)}</div>
+        ${renderViLine(item.viHint)}`;
+    }
+
+    /* --- ACTIVITY 4: BETWEEN THE LINES --- */
+    function renderSubtext(item) {
+      const playSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+      const best = item.options.find(o => o.correct);
+
+      const optsHtml = state.subtext.shuffledOpts.map((opt, idx) => {
+        let cls = "";
+        if (state.subtext.pickedOpt === idx) cls = opt.correct ? "correct" : "wrong";
+        else if (state.subtext.solved && opt.correct) cls = "correct";
+        return `<button class="option-row ${cls}" data-sub-opt="${idx}" ${state.subtext.solved ? "disabled" : ""}><span>“${esc(opt.text)}”</span></button>`;
+      }).join("");
+
+      const solvedArea = state.subtext.solved ? `
+        <div style="margin-top:16px;">
+          <button class="btn-xs" id="btnToggleSubtext">${state.subtext.showSubtext ? "Hide Subtext" : "Reveal Subtext"}</button>
+          ${state.subtext.showSubtext ? `<div class="subtext-reveal">${esc(item.subtext)}</div>` : ""}
+        </div>
+        ${renderSpeakCard({
+          line: best.text,
+          cue: "Practice saying your response naturally.",
+          spoken: state.subtext.spoken,
+          prefix: "sSpeak"
+        })}` : "";
+
+      return `
+        <div class="eyebrow">${esc(item.speaker)}</div>
+        <div class="quote-block">
+          <button class="quote-play-btn" id="btnHearQuote" title="Listen to speaker">${playSvg}</button>
+          <div class="prompt-hero" style="margin-bottom:0;">“${esc(item.quote)}”</div>
+        </div>
+        <div class="option-stack">${optsHtml}</div>
+        ${!state.subtext.solved ? `<div class="whisper-nudge">${esc(state.subtext.nudge)}</div>` : ""}
+        ${solvedArea}
+        ${renderViLine(item.viHint)}`;
+    }
+
+    /* ========================================================================
+       7. BIND STAGE INTERACTIONS
+       ======================================================================== */
+    function bindStageEvents(item) {
+      /* --- Match & Speak --- */
+      if (state.activeAct === "match") {
+        document.querySelectorAll("[data-sent-id]").forEach(el => {
+          const sid = el.dataset.sentId;
+          el.addEventListener("click", () => {
+            state.match.selectedId = state.match.selectedId === sid ? null : sid;
+            state.match.nudge = "";
+            renderStage();
+          });
+          el.addEventListener("dragstart", (e) => {
+            el.classList.add("dragging");
+            e.dataTransfer.setData("text/plain", sid);
+          });
+          el.addEventListener("dragend", () => el.classList.remove("dragging"));
+        });
+
+        document.querySelectorAll("[data-target-id]").forEach(slot => {
+          const tid = slot.dataset.targetId;
+          slot.addEventListener("click", () => {
+            if (state.match.selectedId && !state.match.matched[tid]) {
+              handleMatchAttempt(item, tid, state.match.selectedId, slot);
+            }
+          });
+          slot.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (!state.match.matched[tid]) slot.classList.add("drag-over");
+          });
+          slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
+          slot.addEventListener("drop", (e) => {
+            e.preventDefault();
+            slot.classList.remove("drag-over");
+            const sid = e.dataTransfer.getData("text/plain");
+            if (sid && !state.match.matched[tid]) handleMatchAttempt(item, tid, sid, slot);
+          });
+        });
+
+        document.querySelectorAll("[data-pair-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.match.activeSpeakIdx = Number(btn.dataset.pairIdx);
+            renderStage();
+          });
+        });
+
+        const activePair = item.pairs[state.match.activeSpeakIdx] || item.pairs[0];
+        if (activePair && item.pairs.every(p => state.match.matched[p.id])) {
+          bindSpeakCard({
+            line: activePair.sentence,
+            prefix: "mSpeak",
+            onSpoken: () => {
+              state.match.spoken[activePair.id] = true;
+              const nextUnspoken = item.pairs.findIndex(p => !state.match.spoken[p.id]);
+              if (nextUnspoken !== -1) state.match.activeSpeakIdx = nextUnspoken;
+              renderAll();
+            }
+          });
+        }
+      }
+
+      /* --- Build the Line --- */
+      if (state.activeAct === "build") {
+        document.querySelectorAll("[data-add-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.build.placed.push(Number(btn.dataset.addIdx));
+            state.build.nudge = "";
+            renderStage();
+          });
+        });
+        document.querySelectorAll("[data-rm-pos]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.build.placed.splice(Number(btn.dataset.rmPos), 1);
+            state.build.nudge = "";
+            renderStage();
+          });
+        });
+        const bCheck = document.getElementById("btnCheckBuild");
+        const bReset = document.getElementById("btnResetBuild");
+        if (bReset) bReset.addEventListener("click", () => {
+          state.build.placed = [];
+          state.build.nudge = "";
+          renderStage();
+        });
+        if (bCheck) bCheck.addEventListener("click", () => {
+          const built = state.build.placed.map(i => state.build.bank[i]).join(" ").trim().toLowerCase();
+          const validList = [item.correctChunks, ...(item.altOrders || [])];
+          const ok = validList.some(arr => arr.join(" ").trim().toLowerCase() === built);
+          if (ok) {
+            state.build.solved = true;
+            state.build.nudge = "";
+            markItemComplete();
+            renderAll();
+            if (state.settings.autoReadCorrect) speak(item.correctChunks.join(" "), false);
+          } else {
+            state.build.nudge = "Not quite — check the order or watch for a phrase that feels slightly off.";
+            const tray = document.getElementById("buildTray");
+            if (tray) { tray.classList.add("shake"); setTimeout(() => tray.classList.remove("shake"), 280); }
+            renderStage();
+          }
+        });
+
+        if (state.build.solved) {
+          const builtLine = state.build.placed.map(i => state.build.bank[i]).join(" ");
+          bindSpeakCard({
+            line: builtLine,
+            prefix: "bSpeak",
+            onSpoken: () => { state.build.spoken = true; renderAll(); }
+          });
+        }
+      }
+
+      /* --- Tone Shift --- */
+      if (state.activeAct === "tone") {
+        const bHear = document.getElementById("btnHearOrig");
+        if (bHear) bHear.addEventListener("click", () => speak(item.original, false));
+
+        document.querySelectorAll("[data-diag]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const val = btn.dataset.diag;
+            state.tone.pickedDiag = val;
+            if (val === item.diagnosis) {
+              state.tone.step = 2;
+              state.tone.nudge = "";
+            } else {
+              state.tone.nudge = "Listen again — how would the other person feel hearing that?";
+            }
+            renderStage();
+          });
+        });
+
+        document.querySelectorAll("[data-tone-opt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.toneOpt);
+            const opt = state.tone.shuffledOpts[idx];
+            state.tone.pickedOpt = idx;
+            if (opt.correct) {
+              state.tone.step = 3;
+              state.tone.nudge = "";
+              markItemComplete();
+              renderAll();
+              if (state.settings.autoReadCorrect) speak(opt.text, false);
+            } else {
+              state.tone.nudge = opt.nudge || "Close, but the tone is still slightly off.";
+              renderStage();
+            }
+          });
+        });
+
+        if (state.tone.step === 3) {
+          const bOrig = document.getElementById("btnPlayOrig");
+          if (bOrig) bOrig.addEventListener("click", () => speak(item.original, false));
+          const best = item.upgrades.find(u => u.correct);
+          bindSpeakCard({
+            line: best.text,
+            prefix: "tSpeak",
+            onSpoken: () => { state.tone.spoken = true; renderAll(); }
+          });
+        }
+      }
+
+      /* --- Between the Lines --- */
+      if (state.activeAct === "subtext") {
+        const bHear = document.getElementById("btnHearQuote");
+        if (bHear) bHear.addEventListener("click", () => speak(item.quote, false));
+
+        document.querySelectorAll("[data-sub-opt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.subOpt);
+            const opt = state.subtext.shuffledOpts[idx];
+            state.subtext.pickedOpt = idx;
+            if (opt.correct) {
+              state.subtext.solved = true;
+              state.subtext.nudge = "";
+              markItemComplete();
+              renderAll();
+              if (state.settings.autoReadCorrect) speak(opt.text, false);
+            } else {
+              state.subtext.nudge = opt.nudge || "Think about what the speaker is hinting at.";
+              renderStage();
+            }
+          });
+        });
+
+        const bSub = document.getElementById("btnToggleSubtext");
+        if (bSub) bSub.addEventListener("click", () => {
+          state.subtext.showSubtext = !state.subtext.showSubtext;
+          renderStage();
+        });
+
+        if (state.subtext.solved) {
+          const best = item.options.find(o => o.correct);
+          bindSpeakCard({
+            line: best.text,
+            prefix: "sSpeak",
+            onSpoken: () => { state.subtext.spoken = true; renderAll(); }
+          });
+        }
+      }
+    }
+
+    function handleMatchAttempt(item, targetId, sentId, slotEl) {
+      if (targetId === sentId) {
+        state.match.matched[targetId] = true;
+        state.match.selectedId = null;
+        state.match.nudge = "";
+        const allDone = item.pairs.every(p => state.match.matched[p.id]);
+        if (allDone) {
+          markItemComplete();
+          if (state.settings.autoReadCorrect) speak(item.pairs[0].sentence, false);
+        }
+        renderAll();
+      } else {
+        state.match.nudge = "Not quite — check the level of closeness and formality.";
+        slotEl.classList.add("shake");
+        setTimeout(() => {
+          slotEl.classList.remove("shake");
+          renderStage();
+        }, 260);
+      }
+    }
+
+    /* ========================================================================
+       8. COACH CONFIG SLIDE-OVER DRAWER
+       ======================================================================== */
+    function openDrawer(tab = "sets") {
+      closeAllPopovers();
+      state.drawerTab = tab;
+      state.editingItemId = null;
+      state.confirmReset = false;
+      document.getElementById("configDrawer").classList.add("open");
+      renderDrawer();
+    }
+
+    function closeDrawer() {
+      document.getElementById("configDrawer").classList.remove("open");
+    }
+
+    function renderDrawer() {
+      document.querySelectorAll(".drawer-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.tab === state.drawerTab);
+      });
+      const body = document.getElementById("drawerBody");
+      if (state.drawerTab === "sets") renderDrawerSets(body);
+      else if (state.drawerTab === "items") renderDrawerItems(body);
+      else renderDrawerSettings(body);
+    }
+
+    /* --- Drawer Tab 1: Sets & JSON --- */
+    function normalizeImportedPack(p) {
+      const acts = p.activities || {};
+      const rawMatch = acts.match || acts.match_and_speak || [];
+      const rawBuild = acts.build || acts.build_the_line || [];
+      const rawTone = acts.tone || acts.tone_shift || [];
+      const rawSubtext = acts.subtext || acts.between_the_lines || [];
+
+      const diagLabel = (d) => {
+        const map = {
+          too_blunt: "Too blunt",
+          too_stiff: "Too stiff",
+          passive_aggressive: "Passive-aggressive",
+          over_apologetic: "Over-apologetic",
+          too_casual: "Too casual"
+        };
+        return map[d] || d || "A bit off";
+      };
+
+      return {
+        id: p.id || ("imp-" + Date.now() + Math.floor(Math.random() * 999)),
+        title: p.title || p.packName || "Imported Set",
+        subtitle: p.subtitle || "",
+        cefr: p.cefr || p.level || "",
+        activities: {
+          match: rawMatch.map((it, idx) => ({
+            id: it.id || `m-${Date.now()}-${idx}`,
+            cefr: it.cefr || it.level || "",
+            title: it.title || it.prompt || `Round ${idx + 1}`,
+            viHint: it.viHint || "",
+            note: it.note || it.teacherNote || it.context || "",
+            pairs: (it.pairs || []).map((pr, j) => ({
+              id: pr.id || `${it.id || idx}-${j}`,
+              code: pr.code || (pr.role || "P").slice(0, 2).toUpperCase(),
+              role: pr.role || "Speaker",
+              context: pr.context || pr.register || "",
+              sentence: pr.sentence || pr.line || "",
+              toneCue: pr.toneCue || "",
+              viHint: pr.viHint || ""
+            }))
+          })),
+          build: rawBuild.map((it, idx) => ({
+            id: it.id || `b-${Date.now()}-${idx}`,
+            cefr: it.cefr || it.level || "",
+            prompt: it.prompt || it.scenario || "",
+            correctChunks: it.correctChunks || it.correctOrder || it.chunks || [],
+            altOrders: it.altOrders || [],
+            distractors: it.distractors || [],
+            note: it.note || it.pragmaticNote || "",
+            viHint: it.viHint || ""
+          })),
+          tone: rawTone.map((it, idx) => ({
+            id: it.id || `t-${Date.now()}-${idx}`,
+            cefr: it.cefr || it.level || "",
+            context: it.context || "",
+            original: it.original || it.originalLine || "",
+            diagnosis: diagLabel(it.diagnosis),
+            diagnosisOptions: (it.diagnosisOptions || []).map(diagLabel),
+            upgrades: (it.upgrades || it.options || []).map(u => ({
+              text: u.text || "",
+              correct: Boolean(u.correct ?? u.isCorrect),
+              nudge: u.nudge || u.why || ""
+            })),
+            note: it.note || it.pragmaticNote || "",
+            viHint: it.viHint || ""
+          })),
+          subtext: rawSubtext.map((it, idx) => ({
+            id: it.id || `s-${Date.now()}-${idx}`,
+            cefr: it.cefr || it.level || "",
+            speaker: it.deliveryCue ? `${it.speaker} (${it.deliveryCue})` : (it.speaker || ""),
+            quote: it.quote || it.incomingLine || "",
+            subtext: it.subtext || "",
+            viHint: it.viHint || "",
+            options: (it.options || []).map(o => ({
+              text: o.text || "",
+              correct: Boolean(o.correct ?? o.isCorrect),
+              nudge: o.nudge || o.why || ""
+            }))
+          }))
+        }
+      };
+    }
+
+    function renderDrawerSets(el) {
+      el.innerHTML = `
+        <div class="cfg-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span class="cfg-heading" style="margin:0;">Question Sets (${state.packs.length})</span>
+            <button class="btn-xs solid" id="btnNewSet">+ New Set</button>
+          </div>
+          ${state.packs.map(p => {
+            const total = countPackItems(p, "All");
+            return `
+            <div class="list-row ${p.id === state.activePackId ? "active-pack" : ""}" style="flex-direction:column;align-items:stretch;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <div style="min-width:0;flex:1;">
+                  <div class="list-title">${esc(p.title)} <span style="font-weight:400;color:var(--ink-faint);font-size:0.76rem;">(${total})</span></div>
+                  <div class="cfg-sub">${esc(p.subtitle || "")}</div>
+                </div>
+                <div style="display:flex;gap:5px;flex-shrink:0;">
+                  ${p.id !== state.activePackId ? `<button class="btn-xs" data-use-set="${esc(p.id)}">Use</button>` : `<span class="btn-xs solid">Active</span>`}
+                  <button class="btn-xs" data-dup-set="${esc(p.id)}">Copy</button>
+                  ${state.packs.length > 1 ? `<button class="btn-xs danger" data-del-set="${esc(p.id)}">Del</button>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--border);">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:0.74rem;color:var(--ink-muted);font-weight:600;">CEFR:</span>
+                  <select class="select" data-pack-cefr="${esc(p.id)}" style="width:110px;padding:4px 8px;font-size:0.76rem;">
+                    ${PACK_CEFR_OPTIONS.map(opt => `<option value="${esc(opt)}" ${(p.cefr || "") === opt ? "selected" : ""}>${opt || "Unassigned"}</option>`).join("")}
+                  </select>
+                </div>
+                ${p.cefr ? `<button class="btn-xs" data-apply-cefr="${esc(p.id)}" title="Fill empty item CEFR tags with this pack's level">Apply to untagged</button>` : ""}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-heading">Export JSON</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn-xs solid" id="btnExpActive">Export Active Set (.json)</button>
+            <button class="btn-xs" id="btnExpAll">Export All Sets (.json)</button>
+            <button class="btn-xs" id="btnCopyJson">Copy Active JSON</button>
+          </div>
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-heading">Import JSON</div>
+          <div class="field">
+            <label>Import Mode</label>
+            <select class="select" id="selImportMode">
+              <option value="merge" ${state.importMode === "merge" ? "selected" : ""}>Merge / Add Sets (keep existing)</option>
+              <option value="replace" ${state.importMode === "replace" ? "selected" : ""}>Replace All Sets</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Upload .json file</label>
+            <input type="file" id="fileImport" accept=".json,application/json" class="input" />
+          </div>
+          <div class="field">
+            <label>Or paste JSON ({ packs }, { sets }, array, or single set)</label>
+            <textarea class="textarea" id="pasteImport" placeholder='{"packs":[{"id":"my-set","title":"My Set","cefr":"A2–B1","activities":{...}}]}'></textarea>
+          </div>
+          <div id="importMsg" style="font-size:0.78rem;margin-bottom:8px;"></div>
+          <button class="btn-xs solid" id="btnApplyImport">Validate &amp; Import</button>
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-heading">Built-in Sets</div>
+          ${state.confirmReset
+            ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                 <span style="font-size:0.82rem;color:var(--accent);">Restore all 3 built-in sets?</span>
+                 <button class="btn-xs danger" id="btnDoReset">Yes, Reset</button>
+                 <button class="btn-xs" id="btnNoReset">Cancel</button>
+               </div>`
+            : `<button class="btn-xs danger" id="btnAskReset">Reset Built-in Sets</button>`}
+        </div>`;
+
+      document.getElementById("btnNewSet").addEventListener("click", () => {
+        const id = "custom-" + Date.now();
+        state.packs.push({
+          id,
+          title: "Untitled Set",
+          subtitle: "Custom pragmatics pack",
+          cefr: "A2–B1",
+          activities: { match: [], build: [], tone: [], subtext: [] }
+        });
+        state.activePackId = id;
+        saveAll();
+        initActivity(state.activeAct);
+        renderDrawer();
+        showToast("Created new set.");
+      });
+
+      el.querySelectorAll("[data-pack-cefr]").forEach(sel => sel.addEventListener("change", () => {
+        const p = state.packs.find(x => x.id === sel.dataset.packCefr);
+        if (!p) return;
+        p.cefr = sel.value;
+        saveAll();
+        initActivity(state.activeAct);
+        renderDrawer();
+      }));
+
+      el.querySelectorAll("[data-apply-cefr]").forEach(btn => btn.addEventListener("click", () => {
+        const p = state.packs.find(x => x.id === btn.dataset.applyCefr);
+        if (!p || !p.cefr) return;
+        const target = expandCefrRange(p.cefr)[0] || p.cefr;
+        let updated = 0;
+        Object.keys(ACTIVITY_META).forEach(k => {
+          (p.activities[k] || []).forEach(it => {
+            if (!it.cefr) { it.cefr = target; updated++; }
+          });
+        });
+        saveAll();
+        initActivity(state.activeAct);
+        showToast(`Tagged ${updated} untagged item(s) as ${target}.`);
+      }));
+
+      document.getElementById("selImportMode").addEventListener("change", (e) => {
+        state.importMode = e.target.value;
+      });
+
+      el.querySelectorAll("[data-use-set]").forEach(b => b.addEventListener("click", () => {
+        state.activePackId = b.dataset.useSet;
+        initActivity(state.activeAct);
+        renderDrawer();
+      }));
+
+      el.querySelectorAll("[data-dup-set]").forEach(b => b.addEventListener("click", () => {
+        const orig = state.packs.find(p => p.id === b.dataset.dupSet);
+        if (!orig) return;
+        const copy = deepClone(orig);
+        copy.id = "copy-" + Date.now();
+        copy.title = orig.title + " (Copy)";
+        state.packs.push(copy);
+        state.activePackId = copy.id;
+        saveAll();
+        initActivity(state.activeAct);
+        renderDrawer();
+        showToast("Set duplicated.");
+      }));
+
+      el.querySelectorAll("[data-del-set]").forEach(b => b.addEventListener("click", () => {
+        state.packs = state.packs.filter(p => p.id !== b.dataset.delSet);
+        if (state.activePackId === b.dataset.delSet) state.activePackId = state.packs[0].id;
+        saveAll();
+        initActivity(state.activeAct);
+        renderDrawer();
+        showToast("Set deleted.");
+      }));
+
+      document.getElementById("btnExpActive").addEventListener("click", () => {
+        const p = getActivePack();
+        downloadJson(p, `${p.id || "pragmatics-set"}.json`);
+      });
+
+      document.getElementById("btnExpAll").addEventListener("click", () => {
+        downloadJson({ packs: state.packs }, "pragmatics-studio-all-sets.json");
+      });
+
+      document.getElementById("btnCopyJson").addEventListener("click", () => {
+        const ta = document.createElement("textarea");
+        ta.value = JSON.stringify(getActivePack(), null, 2);
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Active set JSON copied.");
+      });
+
+      document.getElementById("fileImport").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => { document.getElementById("pasteImport").value = ev.target.result; };
+        r.readAsText(f);
+      });
+
+      document.getElementById("btnApplyImport").addEventListener("click", () => {
+        const raw = document.getElementById("pasteImport").value.trim();
+        const msg = document.getElementById("importMsg");
+        try {
+          const parsed = JSON.parse(raw);
+          let incoming = [];
+          if (Array.isArray(parsed)) incoming = parsed;
+          else if (parsed && Array.isArray(parsed.packs)) incoming = parsed.packs;
+          else if (parsed && Array.isArray(parsed.sets)) incoming = parsed.sets;
+          else if (parsed && parsed.activities) incoming = [parsed];
+          else throw new Error("Expected { packs: [...] }, { sets: [...] }, an array, or a single set with 'activities'.");
+
+          const normalizedList = incoming.map(p => {
+            if (!p || !p.activities) throw new Error("A set is missing its 'activities' object.");
+            return normalizeImportedPack(p);
+          });
+
+          if (state.importMode === "replace") {
+            state.packs = normalizedList;
+          } else {
+            normalizedList.forEach(normalized => {
+              const existingIdx = state.packs.findIndex(x => x.id === normalized.id);
+              if (existingIdx !== -1) state.packs[existingIdx] = normalized;
+              else state.packs.push(normalized);
+            });
+          }
+
+          if (normalizedList.length) state.activePackId = normalizedList[0].id;
+          const totalQs = normalizedList.reduce((sum, p) => sum + countPackItems(p, "All"), 0);
+
+          saveAll();
+          initActivity(state.activeAct);
+          renderDrawer();
+          showToast(`Imported ${normalizedList.length} set${normalizedList.length === 1 ? "" : "s"} (${totalQs} items).`);
+        } catch (err) {
+          msg.innerHTML = `<span style="color:var(--accent);">${esc(err.message)}</span>`;
+        }
+      });
+
+      const bAsk = document.getElementById("btnAskReset");
+      if (bAsk) bAsk.addEventListener("click", () => { state.confirmReset = true; renderDrawer(); });
+      const bNo = document.getElementById("btnNoReset");
+      if (bNo) bNo.addEventListener("click", () => { state.confirmReset = false; renderDrawer(); });
+      const bDo = document.getElementById("btnDoReset");
+      if (bDo) bDo.addEventListener("click", () => {
+        state.packs = deepClone(BUILTIN_PACKS);
+        state.activePackId = state.packs[0].id;
+        state.confirmReset = false;
+        saveAll();
+        initActivity(state.activeAct);
+        renderDrawer();
+        showToast("Built-in sets restored.");
+      });
+    }
+
+    function downloadJson(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON downloaded.");
+    }
+
+    /* --- Drawer Tab 2: Edit Items --- */
+    function renderDrawerItems(el) {
+      const pack = getActivePack();
+      const act = state.editorAct;
+      const list = pack.activities[act] || [];
+
+      if (state.editingItemId !== null) {
+        const isNew = state.editingItemId === "__NEW__";
+        const item = isNew ? null : list.find(x => x.id === state.editingItemId);
+        el.innerHTML = buildItemForm(act, item, isNew);
+        bindItemForm(act, item, isNew);
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="field">
+          <label>Set Title &amp; Subtitle</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input class="input" id="editSetTitle" value="${esc(pack.title)}" placeholder="Set Title" />
+            <input class="input" id="editSetSub" value="${esc(pack.subtitle || "")}" placeholder="Subtitle" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 12px;">
+          <select class="select" id="selEditorAct" style="width:200px;">
+            ${Object.keys(ACTIVITY_META).map(k => `<option value="${k}" ${k === act ? "selected" : ""}>${ACTIVITY_META[k].label}</option>`).join("")}
+          </select>
+          <button class="btn-xs solid" id="btnAddItem">+ Add Item</button>
+        </div>
+        ${list.length ? list.map((it, idx) => {
+          const title = it.title || it.prompt || it.original || it.quote || `Item ${idx + 1}`;
+          return `
+            <div class="list-row">
+              <span class="list-title" style="flex:1;min-width:0;">${idx + 1}. ${esc(title)}</span>
+              <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                <select class="select" data-item-cefr="${esc(it.id)}" style="width:76px;padding:3px 6px;font-size:0.74rem;" title="Item CEFR level">
+                  <option value="" ${!it.cefr ? "selected" : ""}>Inherit</option>
+                  ${CEFR_LEVELS.map(l => `<option value="${l}" ${it.cefr === l ? "selected" : ""}>${l}</option>`).join("")}
+                </select>
+                <button class="btn-xs" data-ed="${esc(it.id)}">Edit</button>
+                <button class="btn-xs danger" data-rm="${esc(it.id)}">Del</button>
+              </div>
+            </div>`;
+        }).join("") : `<p class="cfg-sub">No items in this activity yet.</p>`}`;
+
+      document.getElementById("editSetTitle").addEventListener("input", (e) => {
+        pack.title = e.target.value;
+        saveAll();
+        renderChrome();
+      });
+      document.getElementById("editSetSub").addEventListener("input", (e) => {
+        pack.subtitle = e.target.value;
+        saveAll();
+      });
+      document.getElementById("selEditorAct").addEventListener("change", (e) => {
+        state.editorAct = e.target.value;
+        renderDrawer();
+      });
+      document.getElementById("btnAddItem").addEventListener("click", () => {
+        state.editingItemId = "__NEW__";
+        renderDrawer();
+      });
+      el.querySelectorAll("[data-ed]").forEach(b => b.addEventListener("click", () => {
+        state.editingItemId = b.dataset.ed;
+        renderDrawer();
+      }));
+      el.querySelectorAll("[data-item-cefr]").forEach(sel => sel.addEventListener("change", () => {
+        const it = list.find(x => x.id === sel.dataset.itemCefr);
+        if (!it) return;
+        it.cefr = sel.value;
+        saveAll();
+        if (state.activeAct === act) initActivity(act);
+      }));
+      el.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => {
+        pack.activities[act] = list.filter(x => x.id !== b.dataset.rm);
+        saveAll();
+        if (state.activeAct === act) initActivity(act);
+        renderDrawer();
+      }));
+    }
+
+    function buildItemForm(act, item, isNew) {
+      let fields = "";
+      if (act === "match") {
+        const lines = item ? item.pairs.map(p => `${p.code} | ${p.role} | ${p.context} | ${p.sentence} | ${p.toneCue}`).join("\n")
+          : "CF | Close friend | Sitting nearby | Hey, got a spare pen? | Casual\nTC | Teacher | During class | Excuse me, could I borrow a pen? | Respectful";
+        fields = `
+          <div class="field"><label>Round Title</label><input class="input" id="fTitle" value="${esc(item?.title || "")}"></div>
+          <div class="field"><label>Pairs (Code | Role | Context | Sentence | Tone Cue)</label><textarea class="textarea" id="fPairs">${esc(lines)}</textarea></div>
+          <div class="field"><label>Pragmatic Note</label><input class="input" id="fNote" value="${esc(item?.note || "")}"></div>
+          <div class="field"><label>VI Hint</label><input class="input" id="fVi" value="${esc(item?.viHint || "")}"></div>`;
+      } else if (act === "build") {
+        fields = `
+          <div class="field"><label>Scenario Prompt</label><input class="input" id="fPrompt" value="${esc(item?.prompt || "")}"></div>
+          <div class="field"><label>Correct Chunks (separated by | )</label><input class="input" id="fCorrect" value="${esc(item?.correctChunks?.join(" | ") || "")}"></div>
+          <div class="field"><label>Distractor Chunks (separated by | )</label><input class="input" id="fDist" value="${esc(item?.distractors?.join(" | ") || "")}"></div>
+          <div class="field"><label>Pragmatic Note</label><input class="input" id="fNote" value="${esc(item?.note || "")}"></div>
+          <div class="field"><label>VI Hint</label><input class="input" id="fVi" value="${esc(item?.viHint || "")}"></div>`;
+      } else if (act === "tone") {
+        const best = item?.upgrades?.find(u => u.correct);
+        const wrongs = item?.upgrades?.filter(u => !u.correct) || [];
+        fields = `
+          <div class="field"><label>Context</label><input class="input" id="fCtx" value="${esc(item?.context || "")}"></div>
+          <div class="field"><label>Original Line</label><input class="input" id="fOrig" value="${esc(item?.original || "")}"></div>
+          <div class="field"><label>Correct Diagnosis</label><input class="input" id="fDiag" value="${esc(item?.diagnosis || "A bit curt")}"></div>
+          <div class="field"><label>All 3 Diagnosis Chips (separated by | )</label><input class="input" id="fDiagOpts" value="${esc(item?.diagnosisOptions?.join(" | ") || "A bit curt | Too stiff | Too vague")}"></div>
+          <div class="field"><label>Best Upgrade (Correct)</label><input class="input" id="fBest" value="${esc(best?.text || "")}"></div>
+          <div class="field"><label>Distractor Upgrade 1</label><input class="input" id="fW1" value="${esc(wrongs[0]?.text || "")}"></div>
+          <div class="field"><label>Distractor Upgrade 2</label><input class="input" id="fW2" value="${esc(wrongs[1]?.text || "")}"></div>
+          <div class="field"><label>Pragmatic Note</label><input class="input" id="fNote" value="${esc(item?.note || "")}"></div>
+          <div class="field"><label>VI Hint</label><input class="input" id="fVi" value="${esc(item?.viHint || "")}"></div>`;
+      } else if (act === "subtext") {
+        const best = item?.options?.find(o => o.correct);
+        const wrongs = item?.options?.filter(o => !o.correct) || [];
+        fields = `
+          <div class="field"><label>Speaker</label><input class="input" id="fSpk" value="${esc(item?.speaker || "")}"></div>
+          <div class="field"><label>Incoming Quote</label><input class="input" id="fQuote" value="${esc(item?.quote || "")}"></div>
+          <div class="field"><label>Hidden Subtext</label><input class="input" id="fSub" value="${esc(item?.subtext || "")}"></div>
+          <div class="field"><label>Best Natural Reply (Correct)</label><input class="input" id="fBest" value="${esc(best?.text || "")}"></div>
+          <div class="field"><label>Distractor Reply 1</label><input class="input" id="fW1" value="${esc(wrongs[0]?.text || "")}"></div>
+          <div class="field"><label>Distractor Reply 2</label><input class="input" id="fW2" value="${esc(wrongs[1]?.text || "")}"></div>
+          <div class="field"><label>VI Hint</label><input class="input" id="fVi" value="${esc(item?.viHint || "")}"></div>`;
+      }
+
+      return `
+        <div class="cfg-heading">${isNew ? "Add" : "Edit"} ${ACTIVITY_META[act].label} Item</div>
+        <div class="field">
+          <label>CEFR Level</label>
+          <select class="select" id="fCefr">
+            <option value="" ${!item?.cefr ? "selected" : ""}>Inherit from Set (${esc(getActivePack()?.cefr || "Unassigned")})</option>
+            ${CEFR_LEVELS.map(l => `<option value="${l}" ${item?.cefr === l ? "selected" : ""}>${l}</option>`).join("")}
+          </select>
+        </div>
+        ${fields}
+        <div style="display:flex;gap:8px;margin-top:16px;">
+          <button class="btn-xs solid" id="btnSaveForm">Save Item</button>
+          <button class="btn-xs" id="btnCancelForm">Cancel</button>
+        </div>`;
+    }
+
+    function bindItemForm(act, existing, isNew) {
+      document.getElementById("btnCancelForm").addEventListener("click", () => {
+        state.editingItemId = null;
+        renderDrawer();
+      });
+
+      document.getElementById("btnSaveForm").addEventListener("click", () => {
+        const pack = getActivePack();
+        const id = isNew ? `${act}-${Date.now()}` : existing.id;
+        const cefr = document.getElementById("fCefr").value;
+        let obj = null;
+
+        if (act === "match") {
+          const pairs = document.getElementById("fPairs").value.split("\n").map(l => l.trim()).filter(Boolean).map((l, i) => {
+            const p = l.split("|").map(x => x.trim());
+            return { id: `${id}-${i}`, code: p[0] || "P" + (i + 1), role: p[1] || "Person", context: p[2] || "", sentence: p[3] || "Hello!", toneCue: p[4] || "" };
+          });
+          obj = { id, cefr, title: document.getElementById("fTitle").value.trim() || "Custom Round", pairs, note: document.getElementById("fNote").value.trim(), viHint: document.getElementById("fVi").value.trim() };
+        } else if (act === "build") {
+          obj = {
+            id,
+            cefr,
+            prompt: document.getElementById("fPrompt").value.trim(),
+            correctChunks: document.getElementById("fCorrect").value.split("|").map(s => s.trim()).filter(Boolean),
+            altOrders: [],
+            distractors: document.getElementById("fDist").value.split("|").map(s => s.trim()).filter(Boolean),
+            note: document.getElementById("fNote").value.trim(),
+            viHint: document.getElementById("fVi").value.trim()
+          };
+        } else if (act === "tone") {
+          obj = {
+            id,
+            cefr,
+            context: document.getElementById("fCtx").value.trim(),
+            original: document.getElementById("fOrig").value.trim(),
+            diagnosis: document.getElementById("fDiag").value.trim(),
+            diagnosisOptions: document.getElementById("fDiagOpts").value.split("|").map(s => s.trim()).filter(Boolean),
+            upgrades: [
+              { text: document.getElementById("fBest").value.trim(), correct: true },
+              { text: document.getElementById("fW1").value.trim() || "Option 2", correct: false, nudge: "Doesn't quite fit the situation." },
+              { text: document.getElementById("fW2").value.trim() || "Option 3", correct: false, nudge: "Still slightly off in tone." }
+            ],
+            note: document.getElementById("fNote").value.trim(),
+            viHint: document.getElementById("fVi").value.trim()
+          };
+        } else if (act === "subtext") {
+          obj = {
+            id,
+            cefr,
+            speaker: document.getElementById("fSpk").value.trim(),
+            quote: document.getElementById("fQuote").value.trim(),
+            subtext: document.getElementById("fSub").value.trim(),
+            viHint: document.getElementById("fVi").value.trim(),
+            options: [
+              { text: document.getElementById("fBest").value.trim(), correct: true },
+              { text: document.getElementById("fW1").value.trim() || "Reply 2", correct: false, nudge: "Misses the speaker's hint." },
+              { text: document.getElementById("fW2").value.trim() || "Reply 3", correct: false, nudge: "Feels a bit blunt." }
+            ]
+          };
+        }
+
+        if (isNew) pack.activities[act].push(obj);
+        else {
+          const i = pack.activities[act].findIndex(x => x.id === existing.id);
+          if (i !== -1) pack.activities[act][i] = obj;
+        }
+        saveAll();
+        state.editingItemId = null;
+        if (state.activeAct === act) initActivity(act);
+        renderDrawer();
+        showToast("Item saved.");
+      });
+    }
+
+    /* --- Drawer Tab 3: Settings --- */
+    function renderDrawerSettings(el) {
+      const s = state.settings;
+      el.innerHTML = `
+        <div class="cfg-group">
+          <div class="cfg-heading">Enabled Activities</div>
+          ${Object.keys(ACTIVITY_META).map(k => `
+            <div class="cfg-row">
+              <span>${ACTIVITY_META[k].label}</span>
+              <label class="switch"><input type="checkbox" data-act-en="${k}" ${s.enabledActivities[k] ? "checked" : ""}><span class="slider"></span></label>
+            </div>`).join("")}
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-heading">Display &amp; Audio</div>
+          <div class="cfg-row">
+            <span>Default Display Mode</span>
+            <select class="select" id="cfgDisplay" style="width:145px;">
+              <option value="auto" ${s.defaultDisplayMode === "auto" ? "selected" : ""}>Auto</option>
+              <option value="class" ${s.defaultDisplayMode === "class" ? "selected" : ""}>Class Display</option>
+              <option value="mobile" ${s.defaultDisplayMode === "mobile" ? "selected" : ""}>Mobile</option>
+            </select>
+          </div>
+          <div class="cfg-row">
+            <span>English TTS Voice</span>
+            <select class="select" id="cfgVoice" style="width:190px;">
+              <option value="">System Default</option>
+              ${state.voices.map(v => `<option value="${esc(v.voiceURI)}" ${v.voiceURI === s.ttsVoiceURI ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}
+            </select>
+          </div>
+          <div class="cfg-row">
+            <span>Normal Speed (<span id="lblNorm">${s.ttsRateNormal}x</span>)</span>
+            <input type="range" id="cfgNorm" min="0.85" max="1.15" step="0.05" value="${s.ttsRateNormal}" style="width:130px;accent-color:var(--ink);">
+          </div>
+          <div class="cfg-row">
+            <span>Slow Speed (<span id="lblSlow">${s.ttsRateSlow}x</span>)</span>
+            <input type="range" id="cfgSlow" min="0.65" max="0.85" step="0.02" value="${s.ttsRateSlow}" style="width:130px;accent-color:var(--ink);">
+          </div>
+        </div>
+
+        <div class="cfg-group">
+          <div class="cfg-heading">Classroom Flow</div>
+          <div class="cfg-row">
+            <div>Show subtle VI hint button<span class="cfg-sub">Keeps the quiet VI toggle available in the bottom bar</span></div>
+            <label class="switch"><input type="checkbox" id="cfgViBtn" ${s.showViButton ? "checked" : ""}><span class="slider"></span></label>
+          </div>
+          <div class="cfg-row">
+            <div>Show subtle CEFR tag on cards<span class="cfg-sub">Off by default; level always remains in the ? popover</span></div>
+            <label class="switch"><input type="checkbox" id="cfgCefrCards" ${s.showCefrOnCards ? "checked" : ""}><span class="slider"></span></label>
+          </div>
+          <div class="cfg-row">
+            <div>Shuffle items &amp; options<span class="cfg-sub">Randomize order when switching sets or activities</span></div>
+            <label class="switch"><input type="checkbox" id="cfgShuffle" ${s.shuffleItems ? "checked" : ""}><span class="slider"></span></label>
+          </div>
+          <div class="cfg-row">
+            <div>Auto-read correct lines<span class="cfg-sub">Play model audio automatically upon solving</span></div>
+            <label class="switch"><input type="checkbox" id="cfgAutoRead" ${s.autoReadCorrect ? "checked" : ""}><span class="slider"></span></label>
+          </div>
+          <div class="cfg-row">
+            <div>Require speaking check<span class="cfg-sub">Students mark or speak the line before advancing</span></div>
+            <label class="switch"><input type="checkbox" id="cfgReqSpeak" ${s.requireSpeaking ? "checked" : ""}><span class="slider"></span></label>
+          </div>
+        </div>`;
+
+      el.querySelectorAll("[data-act-en]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const enabledCount = Object.values(s.enabledActivities).filter(Boolean).length;
+          if (!cb.checked && enabledCount <= 1) {
+            cb.checked = true;
+            showToast("At least one activity must remain enabled.");
+            return;
+          }
+          s.enabledActivities[cb.dataset.actEn] = cb.checked;
+          saveAll();
+          renderAll();
+        });
+      });
+
+      document.getElementById("cfgDisplay").addEventListener("change", (e) => {
+        s.defaultDisplayMode = e.target.value;
+        localStorage.removeItem(STORAGE_DISPLAY);
+        saveAll();
+        applyDisplay(s.defaultDisplayMode);
+      });
+      document.getElementById("cfgVoice").addEventListener("change", (e) => {
+        s.ttsVoiceURI = e.target.value;
+        saveAll();
+      });
+      document.getElementById("cfgNorm").addEventListener("input", (e) => {
+        s.ttsRateNormal = parseFloat(e.target.value);
+        document.getElementById("lblNorm").textContent = s.ttsRateNormal + "x";
+        saveAll();
+      });
+      document.getElementById("cfgSlow").addEventListener("input", (e) => {
+        s.ttsRateSlow = parseFloat(e.target.value);
+        document.getElementById("lblSlow").textContent = s.ttsRateSlow + "x";
+        saveAll();
+      });
+
+      const bindBool = (id, key) => {
+        document.getElementById(id).addEventListener("change", (e) => {
+          s[key] = e.target.checked;
+          saveAll();
+          renderAll();
+        });
+      };
+      bindBool("cfgViBtn", "showViButton");
+      bindBool("cfgCefrCards", "showCefrOnCards");
+      bindBool("cfgShuffle", "shuffleItems");
+      bindBool("cfgAutoRead", "autoReadCorrect");
+      bindBool("cfgReqSpeak", "requireSpeaking");
+    }
+
+    /* ========================================================================
+       9. GLOBAL EVENTS, KEYBOARD SHORTCUTS & BOOT
+       ======================================================================== */
+    function togglePopover(btnId, menuId) {
+      const menu = document.getElementById(menuId);
+      const isOpen = menu.classList.contains("open");
+      closeAllPopovers();
+      if (!isOpen) {
+        menu.classList.add("open");
+        document.getElementById(btnId).setAttribute("aria-expanded", "true");
+      }
+    }
+
+    document.getElementById("btnSetSwitcher").addEventListener("click", (e) => { e.stopPropagation(); togglePopover("btnSetSwitcher", "menuSets"); });
+    document.getElementById("btnActSwitcher").addEventListener("click", (e) => { e.stopPropagation(); togglePopover("btnActSwitcher", "menuActs"); });
+    document.getElementById("btnInfo").addEventListener("click", (e) => { e.stopPropagation(); togglePopover("btnInfo", "popoverInfo"); });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".crumb-wrap")) closeAllPopovers();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-theme");
+      applyTheme(curr === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("btnViewMode").addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-display");
+      const next = curr === "mobile" ? "class" : "mobile";
+      localStorage.setItem(STORAGE_DISPLAY, next);
+      applyDisplay(next);
+    });
+
+    document.getElementById("btnViToggle").addEventListener("click", () => {
+      state.viOpen = !state.viOpen;
+      renderAll();
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (state.itemIdx > 0) {
+        state.itemIdx--;
+        resetItemState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (state.itemIdx < state.order.length - 1) {
+        state.itemIdx++;
+        resetItemState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("btnConfig").addEventListener("click", () => openDrawer("sets"));
+    document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+    document.getElementById("configDrawer").addEventListener("click", (e) => {
+      if (e.target.id === "configDrawer") closeDrawer();
+    });
+    document.querySelectorAll(".drawer-tab").forEach(t => {
+      t.addEventListener("click", () => {
+        state.drawerTab = t.dataset.tab;
+        state.editingItemId = null;
+        renderDrawer();
+      });
+    });
+
+    // Keyboard Shortcuts for Class Display
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("configDrawer").classList.contains("open")) {
+        if (e.key === "Escape") closeDrawer();
+        return;
+      }
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+      if (e.key === "Escape") { closeAllPopovers(); return; }
+      if (e.key === "ArrowRight") {
+        const b = document.getElementById("btnNext");
+        if (b && !b.disabled) b.click();
+      } else if (e.key === "ArrowLeft") {
+        const b = document.getElementById("btnPrev");
+        if (b && !b.disabled) b.click();
+      } else if (e.code === "Space") {
+        const playBtn = document.querySelector("[id$='_listen']") || document.getElementById("btnHearOrig") || document.getElementById("btnHearQuote");
+        if (playBtn) { e.preventDefault(); playBtn.click(); }
+      } else if (e.key.toLowerCase() === "h" && state.settings.showViButton) {
+        state.viOpen = !state.viOpen;
+        renderAll();
+      } else if (e.key.toLowerCase() === "i") {
+        togglePopover("btnInfo", "popoverInfo");
+      } else if (["1", "2", "3", "4"].includes(e.key)) {
+        const enabled = getEnabledActs();
+        const target = enabled[Number(e.key) - 1];
+        if (target) initActivity(target);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (!localStorage.getItem(STORAGE_DISPLAY) && state.settings.defaultDisplayMode === "auto") {
+        applyDisplay("auto");
+      }
+    });
+
+    window.onload = function () {
+      applyTheme(localStorage.getItem(STORAGE_THEME) || "light");
+      applyDisplay(localStorage.getItem(STORAGE_DISPLAY) || state.settings.defaultDisplayMode || "auto");
+      initActivity(getEnabledActs()[0] || "match");
+    };
+  </script>
+</body>
+</html>
