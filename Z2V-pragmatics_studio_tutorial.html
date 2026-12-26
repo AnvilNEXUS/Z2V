@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-scale="large" data-vocab="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pragmatics Studio — Tutorial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — WARM PARCHMENT (LIGHT) & MATTE OBSIDIAN (DARK)
+       ========================================================================== */
+    :root {
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      /* Text Scale Factor: A = 1, A+ (default) = 1.13, A++ = 1.27 */
+      --scale: 1.13;
+
+      /* Light Mode: Warm Parchment */
+      --bg: #F4EBDA;
+      --surface: #FCF8EF;
+      --surface-subtle: #ECE0C9;
+      --surface-hover: #E5D6B8;
+      --border: #DFD3BC;
+      --border-strong: #C9B99B;
+
+      --ink: #1F1C17;
+      --ink-muted: #655B4B;
+      --ink-faint: #8A7E6B;
+
+      --accent: #C8553D;
+      --accent-soft: rgba(200, 85, 61, 0.10);
+      --accent-border: rgba(200, 85, 61, 0.36);
+
+      --success: #2E6F5E;
+      --success-soft: rgba(46, 111, 94, 0.11);
+      --success-border: rgba(46, 111, 94, 0.38);
+
+      --amber: #A66510;
+      --amber-soft: rgba(166, 101, 16, 0.11);
+      --amber-border: rgba(166, 101, 16, 0.36);
+
+      --vocab-underline: rgba(200, 85, 61, 0.45);
+      --vocab-hover-bg: rgba(200, 85, 61, 0.09);
+
+      --shadow-sm: 0 2px 10px rgba(31, 28, 23, 0.05);
+      --shadow-md: 0 10px 26px rgba(31, 28, 23, 0.09);
+      --shadow-float: 0 18px 44px rgba(31, 28, 23, 0.16);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+
+      /* Classroom Display Typography */
+      --stage-max: 1160px;
+      --fs-hero: calc(clamp(1.7rem, 3.1vw, 2.75rem) * var(--scale));
+      --fs-quote: calc(clamp(1.3rem, 2.2vw, 2.05rem) * var(--scale));
+      --fs-body: calc(clamp(1.05rem, 1.55vw, 1.38rem) * var(--scale));
+      --fs-choice: calc(clamp(1.02rem, 1.5vw, 1.32rem) * var(--scale));
+      --fs-small: calc(clamp(0.9rem, 1.15vw, 1.06rem) * var(--scale));
+      --fs-gloss: calc(0.95rem * var(--scale));
+      --fs-micro: 0.8rem;
+      --pad-x: clamp(16px, 3.5vw, 44px);
+    }
+
+    [data-scale="standard"] { --scale: 1; }
+    [data-scale="large"]    { --scale: 1.13; }
+    [data-scale="xl"]       { --scale: 1.27; }
+
+    [data-theme="dark"] {
+      /* Dark Mode: Matte Obsidian */
+      --bg: #111211;
+      --surface: #1A1B19;
+      --surface-subtle: #222421;
+      --surface-hover: #2A2D29;
+      --border: #2D2F2B;
+      --border-strong: #41443F;
+
+      --ink: #F2F0EA;
+      --ink-muted: #949188;
+      --ink-faint: #6D6B64;
+
+      --accent: #E07A5F;
+      --accent-soft: rgba(224, 122, 95, 0.14);
+      --accent-border: rgba(224, 122, 95, 0.42);
+
+      --success: #5CA489;
+      --success-soft: rgba(92, 164, 137, 0.14);
+      --success-border: rgba(92, 164, 137, 0.40);
+
+      --amber: #E2A03F;
+      --amber-soft: rgba(226, 160, 63, 0.13);
+      --amber-border: rgba(226, 160, 63, 0.38);
+
+      --vocab-underline: rgba(224, 122, 95, 0.48);
+      --vocab-hover-bg: rgba(224, 122, 95, 0.14);
+
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.42);
+      --shadow-float: 0 20px 50px rgba(0, 0, 0, 0.62);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE SHELL
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* Subtle Warm Parchment paper gradient & vignette in Light Mode */
+    [data-theme="light"] body {
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 251, 240, 0.7) 0%, transparent 52%),
+        radial-gradient(circle at 84% 88%, rgba(212, 190, 152, 0.30) 0%, transparent 56%);
+      background-attachment: fixed;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--stage-max);
+      padding-left: var(--pad-x);
+      padding-right: var(--pad-x);
+    }
+
+    /* ==========================================================================
+       3. TOP BAR CHROME
+       ========================================================================== */
+    .topbar {
+      width: 100%;
+      padding-top: 14px;
+      padding-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 40;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .tutorial-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .crumb-sep {
+      color: var(--ink-faint);
+      font-size: 0.9rem;
+      user-select: none;
+    }
+
+    .menu-wrap {
+      position: relative;
+    }
+
+    .crumb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .crumb-btn:hover, .crumb-btn[aria-expanded="true"] {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Segmented Controls (CEFR & Text Scale) */
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 5px 13px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover { color: var(--ink); }
+
+    .seg-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn.scale-btn {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .tool-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .tool-btn.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .vocab-dot-sample {
+      border-bottom: 1.5px dotted currentColor;
+      line-height: 1.1;
+    }
+
+    /* Dropdown & Shortcuts Popovers */
+    .float-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 280px;
+      max-width: min(350px, 92vw);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      padding: 6px;
+      display: none;
+      z-index: 60;
+      animation: fadeDown 0.14s ease;
+    }
+
+    .float-menu.right {
+      left: auto;
+      right: 0;
+      padding: 16px;
+    }
+
+    .float-menu.open { display: block; }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      transition: background-color 0.12s ease;
+    }
+
+    .menu-item:hover { background: var(--surface-subtle); }
+    .menu-item.active { background: var(--accent-soft); color: var(--accent); }
+
+    .menu-num {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-faint);
+      min-width: 20px;
+    }
+
+    .menu-item.active .menu-num { color: var(--accent); }
+
+    .pop-section {
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pop-section:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+
+    .pop-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+      margin-bottom: 8px;
+    }
+
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    kbd {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      text-align: center;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .shake { animation: gentleShake 0.26s ease; }
+
+    /* ==========================================================================
+       4. DISCRETE INLINE VOCABULARY TERMS & FLOATING GLOSS POPOVER
+       ========================================================================== */
+    .vocab-term {
+      display: inline;
+      text-decoration: none;
+      border-bottom: 1.5px dotted var(--vocab-underline);
+      border-radius: 3px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+      padding: 0 1px;
+    }
+
+    .vocab-term:hover, .vocab-term:focus-visible, .vocab-term.gloss-active {
+      background-color: var(--vocab-hover-bg);
+      border-bottom-color: var(--accent);
+    }
+
+    /* When Vocab toggle is OFF: plain text appearance */
+    [data-vocab="off"] .vocab-term {
+      border-bottom-color: transparent;
+      cursor: inherit;
+    }
+
+    [data-vocab="off"] .vocab-term:hover {
+      background-color: transparent;
+      border-bottom-color: transparent;
+    }
+
+    /* Floating Gloss Popover */
+    .gloss-popover {
+      position: fixed;
+      z-index: 120;
+      width: min(370px, calc(100vw - 24px));
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      padding: 16px 18px;
+      display: none;
+      animation: fadeDown 0.15s ease;
+    }
+
+    .gloss-popover.open { display: block; }
+
+    .gloss-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .gloss-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .gloss-term {
+      font-size: calc(var(--fs-gloss) * 1.12);
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .gloss-type {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+    }
+
+    .gloss-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .gloss-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .gloss-icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .gloss-en {
+      font-size: var(--fs-gloss);
+      color: var(--ink);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .gloss-ex {
+      font-size: calc(var(--fs-gloss) * 0.92);
+      font-style: italic;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      padding-left: 10px;
+      border-left: 2px solid var(--border-strong);
+    }
+
+    .gloss-vi-wrap {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .gloss-vi-text {
+      font-size: calc(var(--fs-gloss) * 0.92);
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .gloss-vi-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+      margin-right: 6px;
+    }
+
+    .gloss-vi-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      transition: all 0.14s ease;
+    }
+
+    .gloss-vi-chip:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    /* ==========================================================================
+       5. MAIN STAGE & MODULE HEADER
+       ========================================================================== */
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 8px;
+      padding-bottom: 18px;
+    }
+
+    .stage-inner {
+      width: 100%;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .module-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .eyebrow {
+      font-size: var(--fs-micro);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-title {
+      font-size: var(--fs-hero);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .concept-lead {
+      font-size: var(--fs-body);
+      color: var(--ink-muted);
+      line-height: 1.48;
+      margin-bottom: 18px;
+      max-width: 58ch;
+    }
+
+    .vocab-whisper {
+      font-size: 0.85rem;
+      color: var(--ink-faint);
+      margin-top: -10px;
+      margin-bottom: 18px;
+      font-style: italic;
+    }
+
+    .phase-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .phase-tab {
+      padding: 7px 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .phase-tab:hover { color: var(--ink); }
+
+    .phase-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       6. CARDS, BUTTONS, CHOICES & FEEDBACK
+       ========================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 2.4vw, 28px);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s ease;
+    }
+
+    .card.good {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+
+    .card.bad {
+      border-color: var(--accent-border);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .tag.good { background: var(--success-soft); color: var(--success); }
+    .tag.bad  { background: var(--accent-soft); color: var(--accent); }
+    .tag.neutral { background: var(--surface-subtle); color: var(--ink-muted); }
+
+    .quote-text {
+      font-size: var(--fs-quote);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .card-desc {
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: var(--radius-full);
+      font-size: var(--fs-small);
+      font-weight: 600;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: all 0.15s ease;
+      min-height: 42px;
+    }
+
+    .pill-btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--ink-muted);
+    }
+
+    .pill-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .pill-btn.primary:hover:not(:disabled) { opacity: 0.88; }
+
+    .pill-btn.accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .pill-btn.accent:hover:not(:disabled) { opacity: 0.9; }
+
+    .pill-btn.success {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .pill-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .choice-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: clamp(15px, 2vw, 22px);
+      font-size: var(--fs-choice);
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .choice-card:hover:not(:disabled) {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .choice-card.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .choice-card.wrong {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      opacity: 0.78;
+    }
+
+    .choice-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-card.correct .choice-badge { background: var(--success); color: #fff; }
+    .choice-card.wrong .choice-badge { background: var(--accent); color: #fff; }
+
+    .nudge-box {
+      margin-top: 14px;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent);
+      font-size: var(--fs-small);
+      font-weight: 600;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .why-box {
+      margin-top: 16px;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      background: var(--success-soft);
+      border: 1.5px solid var(--success-border);
+      animation: fadeIn 0.18s ease;
+    }
+
+    .why-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--success);
+      margin-bottom: 6px;
+    }
+
+    .why-text {
+      font-size: var(--fs-small);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .vi-whisper {
+      margin-top: 18px;
+      font-size: var(--fs-small);
+      font-style: italic;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      padding-left: 14px;
+      border-left: 3px solid var(--amber-border);
+      animation: fadeIn 0.18s ease;
+    }
+
+    /* ==========================================================================
+       7. MODULE-SPECIFIC INTERACTIVE WIDGETS
+       ========================================================================== */
+    .feel-reveal {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      font-size: var(--fs-small);
+      color: var(--ink);
+      animation: fadeIn 0.18s ease;
+    }
+
+    /* Module 2: Person Cards & Tap-to-Match */
+    .person-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      text-align: left;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .person-card:hover { border-color: var(--ink); }
+
+    .person-card.active, .person-card.ready {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .person-card.matched {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .person-role {
+      font-size: var(--fs-choice);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .person-ctx {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .matched-line {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--success-border);
+      font-size: var(--fs-small);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .match-tile {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      font-size: var(--fs-choice);
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.38;
+      transition: all 0.15s ease;
+    }
+
+    .match-tile:hover { border-color: var(--ink); }
+
+    .match-tile.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Module 3: Softeners & Chunk Builder */
+    .soft-hl {
+      display: inline-block;
+      padding: 0 8px;
+      border-radius: 8px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+      font-weight: 700;
+      margin: 1px 1px;
+    }
+
+    .build-tray {
+      min-height: 78px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 2px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .build-tray.has-items {
+      border-style: solid;
+      border-color: var(--ink);
+    }
+
+    .chip-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .word-chip {
+      padding: 10px 18px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: var(--fs-choice);
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.14s ease;
+    }
+
+    .word-chip:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .word-chip.placed {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .word-chip.used {
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    /* Module 4: 3-Zone Tone Meter */
+    .tone-meter {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .tone-meter { grid-template-columns: 1fr; }
+    }
+
+    .tone-btn {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      font-size: var(--fs-small);
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .tone-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .tone-btn.active.blunt { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .tone-btn.active.right { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .tone-btn.active.stiff { border-color: var(--amber); background: var(--amber-soft); color: var(--amber); }
+
+    /* Module 5: X-Ray Speech Bubble */
+    .xray-box {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--amber-border);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .xray-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+      margin-bottom: 5px;
+    }
+
+    /* Module 6: Golden Rules Poster */
+    .rule-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rule-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    .rule-title {
+      font-size: var(--fs-choice);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .rule-desc {
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+      line-height: 1.48;
+      margin-bottom: 8px;
+    }
+
+    .rule-ex {
+      font-size: calc(var(--fs-small) * 0.94);
+      font-style: italic;
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       8. BOTTOM NAVIGATION BAR
+       ========================================================================== */
+    .bottombar {
+      width: 100%;
+      padding-top: 10px;
+      padding-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .vi-toggle {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+
+    .vi-toggle:hover { border-color: var(--ink); color: var(--ink); }
+
+    .vi-toggle.active {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .step-dot:hover { border-color: var(--ink); color: var(--ink); }
+
+    .step-dot.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+      transform: scale(1.1);
+    }
+
+    .step-dot.done:not(.active) {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .circle-nav {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .circle-nav:hover:not(:disabled) {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .circle-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         TOP BAR
+         ====================================================================== -->
+    <header class="topbar container">
+      <div class="top-left">
+        <span class="brand-title">
+          <span class="brand-dot" aria-hidden="true"></span>
+          Pragmatics Studio
+        </span>
+        <span class="tutorial-pill">Tutorial</span>
+        <span class="crumb-sep">/</span>
+        <div class="menu-wrap">
+          <button class="crumb-btn" id="btnModMenu" aria-expanded="false" aria-haspopup="menu">
+            <span id="activeModLabel">1. What Is Pragmatics?</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="float-menu" id="modDropdown" role="menu"></div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <!-- CEFR Level Toggle -->
+        <div class="seg-group" role="group" aria-label="Select CEFR level">
+          <button class="seg-btn active" id="btnA1" data-level="A1">A1</button>
+          <button class="seg-btn" id="btnA2" data-level="A2">A2</button>
+        </div>
+
+        <!-- Segmented Text Scale Control -->
+        <div class="seg-group" role="group" aria-label="Text size">
+          <button class="seg-btn scale-btn" data-scale="standard" title="Standard text">A</button>
+          <button class="seg-btn scale-btn active" data-scale="large" title="Large class display text">A+</button>
+          <button class="seg-btn scale-btn" data-scale="xl" title="Extra-large back-of-room text">A++</button>
+        </div>
+
+        <!-- Subtle Vocab Underline Toggle -->
+        <button class="tool-btn active" id="btnVocab" title="Toggle discrete vocabulary underlines (V)" aria-pressed="true">
+          <span class="vocab-dot-sample">Vocab</span>
+        </button>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button class="tool-btn" id="btnTheme" title="Switch Light / Dark Theme (T)" aria-label="Toggle theme"></button>
+
+        <!-- Fullscreen Toggle -->
+        <button class="tool-btn" id="btnFullscreen" title="Toggle Fullscreen (F)" aria-label="Toggle fullscreen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+
+        <!-- Shortcuts & Teacher Guide Popover -->
+        <div class="menu-wrap">
+          <button class="tool-btn" id="btnInfo" title="Shortcuts & Teacher Guide (I)" aria-expanded="false">?</button>
+          <div class="float-menu right" id="popoverInfo">
+            <div class="pop-section">
+              <div class="pop-label">Teacher Guide</div>
+              <p style="font-size:0.84rem;color:var(--ink-muted);line-height:1.5;">
+                Switch between <strong>A1</strong> and <strong>A2</strong> anytime. Tap any faintly dotted word to show a simple English definition, example, and optional Vietnamese gloss.
+              </p>
+            </div>
+            <div class="pop-section">
+              <div class="pop-label">Keyboard Shortcuts</div>
+              <div class="kbd-grid">
+                <kbd>← / →</kbd><span>Previous / Next module</span>
+                <kbd>Space</kbd><span>Play main slide audio</span>
+                <kbd>H</kbd><span>Toggle VI hints</span>
+                <kbd>V</kbd><span>Toggle Vocab underlines</span>
+                <kbd>T</kbd><span>Light / Dark theme</span>
+                <kbd>F</kbd><span>Fullscreen</span>
+                <kbd>I</kbd><span>Toggle this guide</span>
+                <kbd>Esc</kbd><span>Close popover</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MAIN STAGE
+         ====================================================================== -->
+    <main class="stage container" id="mainStage"></main>
+
+    <!-- ======================================================================
+         BOTTOM BAR
+         ====================================================================== -->
+    <footer class="bottombar container">
+      <button class="vi-toggle" id="btnVi" title="Toggle Vietnamese hints & glosses (H)" aria-pressed="false">VI</button>
+      <div class="step-dots" id="stepDots" role="navigation" aria-label="Module progress"></div>
+      <div class="nav-arrows">
+        <button class="circle-nav" id="btnPrev" title="Previous Module (←)" aria-label="Previous module">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="circle-nav" id="btnNext" title="Next Module (→)" aria-label="Next module">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       DISCRETE FLOATING VOCABULARY GLOSS POPOVER
+       ======================================================================== -->
+  <div class="gloss-popover" id="glossPopover" role="dialog" aria-label="Vocabulary explanation"></div>
+
+  <script>
+    /* ========================================================================
+       1. CURATED A1 & A2 VOCABULARY GLOSS DICTIONARIES
+       ======================================================================== */
+    const GLOSSARY = {
+      A1: {
+        pragmatics: {
+          term: "pragmatics", type: "idea",
+          en: "Choosing kind and smart words that fit the person and the moment.",
+          example: "Pragmatics helps you talk nicely to both friends and teachers.",
+          vi: "Ngữ dụng học — cách chọn lời nói khéo léo, hợp với người nghe và hoàn cảnh."
+        },
+        polite: {
+          term: "polite", type: "adj.",
+          en: "Kind, respectful, and nice to other people.",
+          example: "Saying 'please' and 'thank you' is polite.",
+          vi: "lịch sự — cư xử và nói năng tử tế, tôn trọng người khác."
+        },
+        casual: {
+          term: "casual", type: "adj.",
+          en: "Relaxed and friendly, like how you talk with close friends.",
+          example: "'Hey Nam!' is a casual hello.",
+          vi: "thân mật, thoải mái — cách nói tự nhiên với bạn thân."
+        },
+        respectful: {
+          term: "respectful", type: "adj.",
+          en: "Showing care and honor for a teacher, parent, or older person.",
+          example: "Using 'Ms. Lan' and 'please' is respectful.",
+          vi: "lễ phép, tôn trọng — đặc biệt khi nói với thầy cô hoặc người lớn."
+        },
+        borrow: {
+          term: "borrow", type: "verb",
+          en: "To use someone's thing for a short time and give it back.",
+          example: "Can I borrow your blue pen for a minute?",
+          vi: "mượn — dùng tạm đồ của ai đó rồi trả lại."
+        },
+        extra: {
+          term: "extra", type: "adj.",
+          en: "One more than you need; a spare one.",
+          example: "Do you have an extra pencil?",
+          vi: "dư, dự phòng — thêm một cái ngoài cái đang dùng."
+        },
+        "excuse me": {
+          term: "excuse me", type: "phrase",
+          en: "A polite way to start talking to a teacher or stranger, or to walk past.",
+          example: "Excuse me, Ms. Lan. Can I ask a question?",
+          vi: "xin lỗi / thưa cô — câu mở đầu lịch sự để xin phép hoặc gây chú ý."
+        },
+        "less ice": {
+          term: "less ice", type: "phrase",
+          en: "Not too much ice in your drink.",
+          example: "Can I have a milk tea with less ice, please?",
+          vi: "ít đá — cách gọi đồ uống rất quen thuộc."
+        },
+        "squeeze past": {
+          term: "squeeze past", type: "phrase",
+          en: "To walk carefully through a small, tight space.",
+          example: "Hey, can I squeeze past your chair?",
+          vi: "lách qua — đi qua một khoảng hẹp."
+        },
+        blunt: {
+          term: "blunt", type: "adj.",
+          en: "Too short and sharp; it can sound a little rude.",
+          example: "'Give me tea' is too blunt.",
+          vi: "cụt lủn, quá thẳng — nghe hơi gắt hoặc thiếu lịch sự."
+        },
+        stiff: {
+          term: "stiff", type: "adj.",
+          en: "Too serious or formal, like a robot.",
+          example: "'Dear friend, I request your eraser' sounds stiff.",
+          vi: "cứng nhắc, quá trang trọng — nghe xa cách như rô-bốt."
+        },
+        command: {
+          term: "command", type: "noun",
+          en: "Telling someone what to do, like a boss.",
+          example: "'Move!' sounds like a command.",
+          vi: "mệnh lệnh — câu ra lệnh cho người khác làm gì."
+        },
+        bossy: {
+          term: "bossy", type: "adj.",
+          en: "Always telling people what to do in an unfriendly way.",
+          example: "Don't be bossy — say 'please'!",
+          vi: "hách dịch, hay ra lệnh."
+        },
+        "a little": {
+          term: "a little", type: "phrase",
+          en: "A small amount; it makes a request sound softer.",
+          example: "Can you speak a little slower, please?",
+          vi: "một chút — từ làm mềm giúp lời nhờ nghe nhẹ nhàng hơn."
+        },
+        full: {
+          term: "full", type: "adj.",
+          en: "You ate enough food and cannot eat more.",
+          example: "Thank you, Auntie! I am very full.",
+          vi: "no rồi — đã ăn đủ no."
+        },
+        delicious: {
+          term: "delicious", type: "adj.",
+          en: "Tastes really, really good!",
+          example: "This soup is delicious, Auntie!",
+          vi: "rất ngon — khen món ăn ngon miệng."
+        },
+        subtext: {
+          term: "subtext", type: "idea",
+          en: "The hidden meaning inside what someone says.",
+          example: "'I'll wait' has the subtext: please stop talking.",
+          vi: "ẩn ý — ý thật nằm sau lời nói bề ngoài."
+        },
+        "hidden meaning": {
+          term: "hidden meaning", type: "phrase",
+          en: "What a person really means, even if they don't say it directly.",
+          example: "Listen closely to catch the hidden meaning!",
+          vi: "ý ẩn, hàm ý — điều người nói thật sự muốn nhắn gửi."
+        },
+        "pack up": {
+          term: "pack up", type: "phrase",
+          en: "To put your books and things back into your bag to leave.",
+          example: "Class is over — let's pack up!",
+          vi: "thu dọn đồ đạc để ra về."
+        },
+        "go ahead": {
+          term: "go ahead", type: "phrase",
+          en: "A friendly way to say 'Yes, please do it!'",
+          example: "Your mom is waiting? Oh, go ahead!",
+          vi: "cứ tự nhiên / bạn đi đi — cách đồng ý rất thân thiện."
+        },
+        "no worries": {
+          term: "no worries", type: "phrase",
+          en: "It's okay! Don't feel bad.",
+          example: "No worries! We can play tomorrow.",
+          vi: "không sao đâu / đừng ngại."
+        },
+        mild: {
+          term: "mild", type: "adj.",
+          en: "Not spicy; gentle taste.",
+          example: "Let's order mild noodles, not level 3!",
+          vi: "không cay / vị nhẹ."
+        },
+        "my bad": {
+          term: "my bad", type: "phrase",
+          en: "A casual way to say 'Oops, my mistake!'",
+          example: "Oh, my bad! Are you okay?",
+          vi: "lỗi của mình — cách xin lỗi nhẹ nhàng, tự nhiên."
+        },
+        "turn down": {
+          term: "turn down", type: "phrase",
+          en: "To make the sound or volume quieter.",
+          example: "Can you turn down the TV a little?",
+          vi: "vặn nhỏ âm lượng xuống."
+        },
+        repeat: {
+          term: "repeat", type: "verb",
+          en: "To say something one more time.",
+          example: "Can you repeat the page number, please?",
+          vi: "nhắc lại, nói lại."
+        },
+        loud: {
+          term: "loud", type: "adj.",
+          en: "Making a lot of noise; high volume.",
+          example: "Your music is a little loud.",
+          vi: "ồn, to tiếng."
+        },
+        gentle: {
+          term: "gentle", type: "adj.",
+          en: "Soft, calm, and kind.",
+          example: "Use a gentle voice when you ask a friend.",
+          vi: "nhẹ nhàng, dịu dàng."
+        },
+        rush: {
+          term: "rush", type: "verb",
+          en: "To go very fast or hurry too much.",
+          example: "No rush — take your time!",
+          vi: "vội vàng, hấp tấp."
+        },
+        hint: {
+          term: "hint", type: "noun",
+          en: "A small clue that helps you guess what someone really wants.",
+          example: "Checking the clock is a polite hint.",
+          vi: "gợi ý khéo, tín hiệu ngầm."
+        },
+        bumped: {
+          term: "bumped", type: "verb",
+          en: "Accidentally hit someone lightly when walking.",
+          example: "I bumped my classmate's shoulder in the hallway.",
+          vi: "va nhẹ, đụng trúng ai đó (vô tình)."
+        },
+        cold: {
+          term: "cold", type: "adj.",
+          en: "Unfriendly or without warmth in a message.",
+          example: "Just texting 'Busy.' can feel cold.",
+          vi: "lạnh lùng, cộc lốc — khiến người đọc thấy xa cách."
+        }
+      },
+
+      A2: {
+        pragmatics: {
+          term: "pragmatics", type: "idea",
+          en: "Knowing how to choose words that fit the person, place, and social situation.",
+          example: "Pragmatics turns textbook English into real, natural communication.",
+          vi: "Ngữ dụng học — kỹ năng chọn cách nói phù hợp với người nghe, bối cảnh và cảm xúc."
+        },
+        "social distance": {
+          term: "social distance", type: "idea",
+          en: "How close or formal your relationship is with someone (close friend vs. teacher).",
+          example: "Social distance changes how polite your request needs to be.",
+          vi: "khoảng cách xã hội — mức độ thân thiết hay trang trọng giữa hai người."
+        },
+        cushion: {
+          term: "cushion", type: "noun",
+          en: "Extra polite words you add before a request so it lands softly.",
+          example: "'Sorry to bother you' is a polite cushion.",
+          vi: "lớp đệm lịch sự — những từ mở đầu giúp câu nói nhẹ nhàng hơn."
+        },
+        softener: {
+          term: "softener", type: "noun",
+          en: "A small word or phrase (like 'just a bit' or 'could you') that makes a request less sharp.",
+          example: "Adding a softener keeps your classmate from feeling bossed around.",
+          vi: "từ làm mềm — từ/cụm từ giúp lời yêu cầu bớt gắt và dễ nghe hơn."
+        },
+        "happen to": {
+          term: "happen to", type: "phrase",
+          en: "A polite way to ask if someone has something, with zero pressure.",
+          example: "Do you happen to have a spare pen?",
+          vi: "tình cờ có — cách hỏi mượn rất lịch sự, không gây áp lực."
+        },
+        spare: {
+          term: "spare", type: "adj.",
+          en: "Extra; not being used right now.",
+          example: "Do you have a spare pen I could borrow?",
+          vi: "dư, dự phòng — đồ đang không dùng đến."
+        },
+        "for a second": {
+          term: "for a second", type: "phrase",
+          en: "For a very short time — shows you won't take long.",
+          example: "Could I borrow a board marker for a second?",
+          vi: "một chút / một giây thôi — cho thấy bạn sẽ trả lại ngay."
+        },
+        "keep it down": {
+          term: "keep it down", type: "phrase",
+          en: "To talk more quietly or lower the noise.",
+          example: "Hey, could you keep it down just a bit?",
+          vi: "nói nhỏ lại / giữ trật tự hơn."
+        },
+        "just a bit": {
+          term: "just a bit", type: "phrase",
+          en: "A tiny amount — a classic softener for requests.",
+          example: "Could you move your chair just a bit?",
+          vi: "một chút xíu thôi — cụm từ làm mềm rất tự nhiên."
+        },
+        curt: {
+          term: "curt", type: "adj.",
+          en: "Too short and abrupt, so it sounds slightly rude or impatient.",
+          example: "'Wait a bit, teacher' sounds a little curt in English.",
+          vi: "cụt lủn, hơi gắt — quá ngắn nên nghe thiếu lễ phép."
+        },
+        blunt: {
+          term: "blunt", type: "adj.",
+          en: "Saying something directly without softening it, which can hurt feelings.",
+          example: "Saying 'It looks messy' is too blunt.",
+          vi: "quá thẳng thừng, thiếu khéo léo — dễ làm người nghe tổn thương."
+        },
+        stiff: {
+          term: "stiff", type: "adj.",
+          en: "Way too formal or robotic for a casual situation.",
+          example: "'Would you be so kind...' sounds stiff with a desk-mate.",
+          vi: "cứng nhắc, quá trịnh trọng — nghe xa cách như văn bản."
+        },
+        defensive: {
+          term: "defensive", type: "adj.",
+          en: "Making excuses or protecting yourself instead of simply saying sorry.",
+          example: "'Traffic was bad, not my fault!' sounds defensive.",
+          vi: "phòng thủ, đổ lỗi — hay bào chữa thay vì nhận lỗi nhẹ nhàng."
+        },
+        sarcastic: {
+          term: "sarcastic", type: "adj.",
+          en: "Saying something super polite or positive when you actually mean the opposite.",
+          example: "Being overly formal with a best friend can sound sarcastic.",
+          vi: "mỉa mai, châm biếm."
+        },
+        subtext: {
+          term: "subtext", type: "idea",
+          en: "The unspoken, real message hidden behind someone's literal words.",
+          example: "Good listeners pick up on subtext quickly.",
+          vi: "ẩn ý, hàm ý — thông điệp thật sự ẩn sau câu chữ."
+        },
+        "don't let me keep you": {
+          term: "don't let me keep you", type: "phrase",
+          en: "A warm, polite way to let someone leave when they are busy.",
+          example: "Oh! Don't let me keep you — I'll text you later.",
+          vi: "để mình không giữ chân bạn nữa — cách tiễn khéo rất tinh tế."
+        },
+        "wrap up": {
+          term: "wrap up", type: "phrase",
+          en: "To finish up a task or conversation soon.",
+          example: "Only five minutes left — let's wrap up our slides!",
+          vi: "hoàn tất, chốt lại cho xong."
+        },
+        "rain check": {
+          term: "rain check", type: "phrase",
+          en: "A friendly promise to say 'not today, let's do it another time!'",
+          example: "I'm wiped out today — rain check for the weekend?",
+          vi: "hẹn dịp khác nhé — cách từ chối khéo mà vẫn giữ tình cảm."
+        },
+        "wiped out": {
+          term: "wiped out", type: "phrase",
+          en: "Completely exhausted; zero energy left.",
+          example: "I'm wiped out after football practice today.",
+          vi: "kiệt sức, mệt nhoài."
+        },
+        "saving face": {
+          term: "saving face", type: "idea",
+          en: "Protecting someone's pride so nobody feels embarrassed or awkward.",
+          example: "Giving a soft hint is a way of saving face.",
+          vi: "giữ thể diện — tránh làm bản thân hoặc người khác bị ngại."
+        },
+        lifesaver: {
+          term: "lifesaver", type: "noun",
+          en: "A warm, fun way to thank someone who really helped you out.",
+          example: "Lifesaver! Thanks so much for sending the notes.",
+          vi: "cứu tinh — lời cảm ơn cực kỳ thân thiện khi ai đó giúp đúng lúc."
+        },
+        "come along": {
+          term: "come along", type: "phrase",
+          en: "To make progress on a project or task.",
+          example: "Hey! How are your slides coming along?",
+          vi: "tiến triển (bài vở, dự án)."
+        },
+        "need a hand": {
+          term: "need a hand", type: "phrase",
+          en: "A friendly way to ask 'Do you need some help?'",
+          example: "Need a hand with the last slide?",
+          vi: "cần phụ một tay không?"
+        },
+        compromise: {
+          term: "compromise", type: "verb",
+          en: "To find a middle solution where everyone gets part of what they want.",
+          example: "Let's compromise: your movie today, mine next weekend.",
+          vi: "thỏa hiệp, dung hòa ý kiến."
+        },
+        "not your vibe": {
+          term: "not your vibe", type: "phrase",
+          en: "Not really your style or taste — said in a relaxed, friendly way.",
+          example: "Haha, not your vibe? You pick the next song!",
+          vi: "không hợp gu bạn lắm."
+        },
+        awkward: {
+          term: "awkward", type: "adj.",
+          en: "Uncomfortable or slightly embarrassing.",
+          example: "A gentle reply keeps the moment from feeling awkward.",
+          vi: "ngượng ngùng, khó xử."
+        },
+        dismiss: {
+          term: "dismiss", type: "verb",
+          en: "To brush off or treat someone's time or compliment as unimportant.",
+          example: "Saying 'Relax, it's only 5 minutes' dismisses their time.",
+          vi: "gạt đi, xem nhẹ."
+        },
+        appreciate: {
+          term: "appreciate", type: "verb",
+          en: "To feel and show genuine thanks for someone's kindness.",
+          example: "Thanking them for waiting shows you appreciate their patience.",
+          vi: "trân trọng, cảm kích."
+        },
+        "take ownership": {
+          term: "take ownership", type: "phrase",
+          en: "To admit a small mistake calmly instead of blaming someone else.",
+          example: "'I missed that last part' takes gentle ownership.",
+          vi: "chủ động nhận phần trách nhiệm về mình thay vì đổ lỗi."
+        },
+        "face-saving": {
+          term: "face-saving", type: "adj.",
+          en: "Designed to protect someone from feeling embarrassed.",
+          example: "A face-saving hint lets everyone stay comfortable.",
+          vi: "giúp giữ thể diện, tránh gây mất mặt."
+        },
+        "gotta hop off": {
+          term: "gotta hop off", type: "phrase",
+          en: "A casual way to say 'I have to leave the call/game now.'",
+          example: "Gotta hop off — good games today!",
+          vi: "phải out / thoát game đây — cách chào rất tự nhiên khi chơi game."
+        },
+        "spent ages": {
+          term: "spent ages", type: "phrase",
+          en: "Spent a really long time working on something.",
+          example: "Whoa, I can tell you spent ages on the details!",
+          vi: "dành rất nhiều thời gian, công sức."
+        }
+      }
+    };
+
+    /* Helper to generate discrete inline vocab span */
+    function g(key, text) {
+      const label = text || key;
+      return `<span class="vocab-term" role="button" tabindex="0" data-gloss="${esc(key)}">${esc(label)}</span>`;
+    }
+
+    /* ========================================================================
+       2. 6 TWO-PHASE INTERACTIVE TUTORIAL MODULES (A1 & A2)
+       ======================================================================== */
+    const MODULE_TITLES = [
+      "What Is Pragmatics?",
+      "Who Are You Talking To?",
+      "Magic Soft Words",
+      "Check Your Tone",
+      "Reading Between the Lines",
+      "Lightning Check & Rules"
+    ];
+
+    const CONTENT = {
+      A1: {
+        m1: {
+          conceptHtml: `Good grammar is not the whole story! ${g("pragmatics", "Pragmatics")} means choosing ${g("polite", "polite")} words that fit <strong>WHO</strong> you talk to, <strong>WHERE</strong> you are, and <strong>HOW</strong> it feels.`,
+          viHint: "Ngữ pháp đúng thôi chưa đủ! Thực dụng (Pragmatics) là chọn lời nói lịch sự, hợp người nghe và hợp hoàn cảnh.",
+          goal: "Goal: Getting milk tea at a shop",
+          samples: [
+            {
+              tag: "Option 1", tagClass: "bad",
+              quoteHtml: `“Give me milk tea.”`,
+              plain: "Give me milk tea.",
+              feelHtml: `Correct grammar — but it sounds like a ${g("bossy", "bossy")} ${g("command", "command")}!`
+            },
+            {
+              tag: "Option 2", tagClass: "good",
+              quoteHtml: `“Hi! Can I have a milk tea with ${g("less ice", "less ice")}, please?”`,
+              plain: "Hi! Can I have a milk tea with less ice, please?",
+              feelHtml: `Warm, friendly, and ${g("polite", "polite")}!`
+            }
+          ],
+          guess: {
+            scenarioHtml: `You accidentally ${g("bumped", "bumped")} an older student's shoulder in the school hallway. What is the best thing to say?`,
+            options: [
+              { html: `“You stood in my way!”`, plain: "You stood in my way!", correct: false, nudge: "Whoa! Blaming them sounds unfriendly and sharp." },
+              { html: `“Oh, ${g("my bad", "my bad")}! Are you okay?”`, plain: "Oh, my bad! Are you okay?", correct: true },
+              { html: `“Please pardon my physical error, sir.”`, plain: "Please pardon my physical error, sir.", correct: false, nudge: `Way too ${g("stiff", "stiff")} — sounds like a robot!` }
+            ],
+            whyHtml: `A quick, warm sorry + checking if they are okay is friendly and natural in a hallway.`
+          }
+        },
+        m2: {
+          conceptHtml: `We change our words for different people: ${g("casual", "casual")} with close friends, and more ${g("respectful", "respectful")} with teachers and adults.`,
+          viHint: "Ta đổi cách nói tùy người nghe: bạn thân thì thoải mái, còn bạn mới và thầy cô cần thêm lời mở đầu lịch sự.",
+          demoGoal: "Same goal: Borrowing a pen",
+          ladder: [
+            {
+              code: "BF", role: "Best Friend", ctx: "Sitting next to you",
+              quoteHtml: `“Hey, can I ${g("borrow", "borrow")} your blue pen?”`,
+              plain: "Hey, can I borrow your blue pen?",
+              cueHtml: `${g("casual", "Casual")} and relaxed`
+            },
+            {
+              code: "NC", role: "New Classmate", ctx: "One desk away",
+              quoteHtml: `“Hi, sorry — do you have an ${g("extra", "extra")} pen?”`,
+              plain: "Hi, sorry — do you have an extra pen?",
+              cueHtml: `${g("polite", "Polite")} and smiling`
+            },
+            {
+              code: "TC", role: "English Teacher", ctx: "During class",
+              quoteHtml: `“${g("excuse me", "Excuse me")}, Ms. Lan. Can I ${g("borrow", "borrow")} a pen, please?”`,
+              plain: "Excuse me, Ms. Lan. Can I borrow a pen, please?",
+              cueHtml: `${g("respectful", "Respectful")} and clear`
+            }
+          ],
+          matchTitle: "Saying 'no' to food — match each person to the right line!",
+          matchPairs: [
+            {
+              id: "a1-p1", role: "Best Friend", ctx: "Sharing super spicy chips",
+              html: `“No thanks! Too spicy for me today!”`,
+              plain: "No thanks! Too spicy for me today!"
+            },
+            {
+              id: "a1-p2", role: "Friend's Mom", ctx: "Offering more rice at dinner",
+              html: `“It is really ${g("delicious", "delicious")}, Auntie! I am very ${g("full", "full")} now.”`,
+              plain: "It is really delicious, Auntie! I am very full now."
+            },
+            {
+              id: "a1-p3", role: "School Canteen Staff", ctx: "Busy lunch line",
+              html: `“Just rice and chicken, please. No soup today.”`,
+              plain: "Just rice and chicken, please. No soup today."
+            }
+          ],
+          matchWhyHtml: `Praising the food (${g("delicious", "delicious")}) keeps Auntie happy, while short + 'please' works best in a busy canteen line!`
+        },
+        m3: {
+          conceptHtml: `Small magic words like ${g("excuse me", "Excuse me")}, <em>sorry</em>, ${g("a little", "a little")}, and <em>please</em> turn sharp orders into ${g("gentle", "gentle")} requests.`,
+          viHint: "Những từ nhỏ như 'Excuse me', 'sorry', 'a little', 'please' biến câu ra lệnh thành lời nhờ nhẹ nhàng.",
+          demos: [
+            {
+              label: "Asking your teacher to slow down",
+              blunt: "Speak slower!",
+              softPlain: "Excuse me, Ms. Mai, can you speak a little slower, please?",
+              softHtml: `<span class="soft-hl">${g("excuse me", "Excuse me")}, Ms. Mai,</span> can you speak <span class="soft-hl">${g("a little", "a little")}</span> slower, <span class="soft-hl">please</span>?`
+            },
+            {
+              label: "Asking your desk-mate to move their book",
+              blunt: "Move your book!",
+              softPlain: "Hey, sorry, can you move your book a little? Thanks!",
+              softHtml: `<span class="soft-hl">Hey, sorry,</span> can you move your book <span class="soft-hl">${g("a little", "a little")}</span>? <span class="soft-hl">Thanks!</span>`
+            }
+          ],
+          build: {
+            promptHtml: `You see an empty chair at a stranger's table in a busy café. Build a ${g("polite", "polite")} question! (Skip the 2 ${g("bossy", "bossy")} traps!)`,
+            correctChunks: ["Excuse me,", "is anyone sitting", "in this chair?", "Can I use it?"],
+            distractors: ["I am taking this.", "Move your bag!"],
+            whyHtml: `Starting with ${g("excuse me", "Excuse me")} and checking first is super polite in any café or restaurant.`
+          }
+        },
+        m4: {
+          conceptHtml: `Watch out for two tone traps: <strong>Too ${g("blunt", "Blunt")}</strong> (too sharp) and <strong>Too ${g("stiff", "Stiff")}</strong> (like a robot). Aim for <strong>Just Right</strong>!`,
+          viHint: "Tránh hai bẫy tông giọng: Quá cụt (blunt) và Quá cứng nhắc như rô-bốt (stiff). Hãy chọn mức Vừa vặn!",
+          demoScenario: "Asking your best friend to pass your eraser",
+          tones: {
+            blunt: {
+              label: "Too Blunt 🌵",
+              quoteHtml: `“Give me my eraser now.”`,
+              plain: "Give me my eraser now.",
+              reasonHtml: `Too ${g("blunt", "blunt")} and ${g("bossy", "bossy")}, even for a best friend.`
+            },
+            right: {
+              label: "Just Right ✓",
+              quoteHtml: `“Hey, can you pass my eraser? Thanks!”`,
+              plain: "Hey, can you pass my eraser? Thanks!",
+              reasonHtml: `${g("casual", "Casual")}, warm, and natural for a classmate.`
+            },
+            stiff: {
+              label: "Too Stiff 🤖",
+              quoteHtml: `“Excuse me, dear friend. May I please request your eraser?”`,
+              plain: "Excuse me, dear friend. May I please request your eraser?",
+              reasonHtml: `Way too ${g("stiff", "stiff")} — sounds like a robot!`
+            }
+          },
+          guess: {
+            scenario: "Your friend texts you to play a game while you are eating family dinner.",
+            original: "Busy. Don't text.",
+            diagnosis: "Too cold",
+            diagOptions: ["Too stiff", "Too cold", "Too loud"],
+            upgrades: [
+              { html: `“Go away.”`, plain: "Go away.", correct: false, nudge: "Even harsher — your friend will feel hurt!" },
+              { html: `“Eating dinner now! I'll text you in 20 minutes!”`, plain: "Eating dinner now! I'll text you in 20 minutes!", correct: true },
+              { html: `“I cannot talk to you at this dinner hour.”`, plain: "I cannot talk to you at this dinner hour.", correct: false, nudge: `Too ${g("stiff", "stiff")} for a friend!` }
+            ],
+            whyHtml: `Very short texts can feel ${g("cold", "cold")}. Giving a quick reason + when you'll reply keeps friendships warm!`
+          }
+        },
+        m5: {
+          conceptHtml: `Sometimes people don't say 'no' or 'hurry up' directly — they give a polite ${g("hint", "hint")} (${g("subtext", "subtext")}) to stay friendly!`,
+          viHint: "Đôi khi người nói không nói thẳng mà đưa ra gợi ý khéo (ẩn ý). Hãy nhìn hoàn cảnh để hiểu ý thật!",
+          xrays: [
+            {
+              speaker: "Friend after class (packing bag & checking clock)",
+              quoteHtml: `“Oh, it's 5:30 already... my mom is waiting at the gate.”`,
+              plain: "Oh, it's 5:30 already... my mom is waiting at the gate.",
+              meaningHtml: `<strong>${g("hidden meaning", "Hidden meaning")}:</strong> They need to go home right now.`,
+              replyHtml: `<strong>Smart reply:</strong> “Oh, ${g("go ahead", "go ahead")}! See you tomorrow!”`
+            },
+            {
+              speaker: "Teacher standing quietly at the front of class",
+              quoteHtml: `“Okay, class... I'll wait until everyone is ready.”`,
+              plain: "Okay, class... I'll wait until everyone is ready.",
+              meaningHtml: `<strong>${g("hidden meaning", "Hidden meaning")}:</strong> Time to stop talking right now!`,
+              replyHtml: `<strong>Smart reply:</strong> Stop chatting and look at the board.`
+            }
+          ],
+          guess: {
+            speaker: "Your friend at a noodle shop (pointing nervously at the chili picture)",
+            quoteHtml: `“Whoa, level 3 spicy... um, I'm not very good with chili.”`,
+            plain: "Whoa, level 3 spicy... um, I'm not very good with chili.",
+            subtextHtml: `They don't want spicy food and hope you pick a ${g("mild", "mild")} option too.`,
+            options: [
+              { html: `“Don't be scared, just eat level 3!”`, plain: "Don't be scared, just eat level 3!", correct: false, nudge: "Pushes them to eat something they dislike." },
+              { html: `“${g("no worries", "No worries")}! Let's get the ${g("mild", "mild")} one, or no chili!”`, plain: "No worries! Let's get the mild one, or no chili!", correct: true },
+              { html: `“Spicy food is the best, I'm ordering level 3 for us.”`, plain: "Spicy food is the best, I'm ordering level 3 for us.", correct: false, nudge: `Ignores their clear ${g("hint", "hint")}!` }
+            ]
+          }
+        },
+        m6: {
+          viHint: "Kiểm tra nhanh 3 câu rồi xem 4 Quy Tắc Vàng trước khi bắt đầu luyện tập trong Pragmatics Studio nhé!",
+          quiz: [
+            {
+              skill: "Skill 1 · WHO",
+              qHtml: `You want to ${g("repeat", "repeat")} a page number from your English teacher. Which line is best?`,
+              options: [
+                { html: `“What? Say again!”`, plain: "What? Say again!", correct: false, nudge: `Too ${g("blunt", "blunt")} for a teacher!` },
+                { html: `“${g("excuse me", "Excuse me")}, Ms. Trang. Can you ${g("repeat", "repeat")} the page number, please?”`, plain: "Excuse me, Ms. Trang. Can you repeat the page number, please?", correct: true },
+                { html: `“Hey teach, what page??”`, plain: "Hey teach, what page??", correct: false, nudge: `Too ${g("casual", "casual")} for a teacher.` }
+              ],
+              whyHtml: `Using ${g("excuse me", "Excuse me")}, the teacher's name, and 'please' is ${g("respectful", "respectful")} and clear.`
+            },
+            {
+              skill: "Skill 2 · TONE",
+              qHtml: `Your little brother's TV is very ${g("loud", "loud")} while you study. Which tone is Just Right?`,
+              options: [
+                { html: `“Shut up and turn it off!”`, plain: "Shut up and turn it off!", correct: false, nudge: `Way too ${g("blunt", "blunt")} and harsh.` },
+                { html: `“Hey, can you ${g("turn down", "turn down")} the TV ${g("a little", "a little")}? I'm doing my homework.”`, plain: "Hey, can you turn down the TV a little? I'm doing my homework.", correct: true },
+                { html: `“Dear brother, I kindly request lower volume.”`, plain: "Dear brother, I kindly request lower volume.", correct: false, nudge: `Too ${g("stiff", "stiff")} for your own brother!` }
+              ],
+              whyHtml: `Using ${g("a little", "a little")} + a short reason makes people happy to help.`
+            },
+            {
+              skill: "Skill 3 · SUBTEXT",
+              qHtml: `At 9:55 PM, a café worker smiles and says: “Hi guys, just letting you know — we close at 10!” What do they mean?`,
+              options: [
+                { html: `“We have 30 more minutes to stay.”`, plain: "We have 30 more minutes to stay.", correct: false, nudge: "It's already 9:55 PM — only 5 minutes left!" },
+                { html: `“It's time to ${g("pack up", "pack up")} and leave politely.”`, plain: "It's time to pack up and leave politely.", correct: true },
+                { html: `“They want to chat with us.”`, plain: "They want to chat with us.", correct: false, nudge: `Look at the time — it's a polite ${g("hint", "hint")}!` }
+              ],
+              whyHtml: `Saying “Thanks for telling us! We'll ${g("pack up", "pack up")} now” is super polite.`
+            }
+          ],
+          rules: [
+            { num: "Rule 1 · Match & Speak", titleHtml: `Check <strong>WHO</strong> you're talking to`, descHtml: `Use ${g("casual", "casual")} words with best friends, and ${g("respectful", "respectful")} words with teachers and adults.`, ex: "“Hey!” (friend) vs. “Excuse me, Ms. Lan...” (teacher)" },
+            { num: "Rule 2 · Build the Line", titleHtml: `Add a <strong>SOFT WORD</strong>`, descHtml: `Magic words like ${g("excuse me", "Excuse me")}, <em>sorry</em>, ${g("a little", "a little")}, and <em>please</em> make requests friendly.`, ex: "“Can I have a milk tea, please?”" },
+            { num: "Rule 3 · Tone Shift", titleHtml: `Match the <strong>TONE</strong>`, descHtml: `Not too ${g("blunt", "blunt")} (sharp) and not too ${g("stiff", "stiff")} (robotic) — aim for warm and Just Right!`, ex: "“Hey, can you pass my eraser? Thanks!”" },
+            { num: "Rule 4 · Between the Lines", titleHtml: `Listen for the <strong>${g("hint", "HINT")}</strong>`, descHtml: `Catch the ${g("hidden meaning", "hidden meaning")} by watching the clock, faces, and situation.`, ex: "“I'll wait...” → Time to get quiet!" }
+          ],
+          readAloud: "Rule 1: Check who you're talking to. Rule 2: Add a soft word like Excuse me, sorry, a little, or please. Rule 3: Match the tone — not too blunt, not too stiff. Rule 4: Listen for the hint and catch the hidden meaning!"
+        }
+      },
+
+      A2: {
+        m1: {
+          conceptHtml: `Two sentences can both have correct grammar — yet land completely differently! ${g("pragmatics", "Pragmatics")} is choosing words that fit <strong>WHO</strong> you talk to, <strong>WHERE</strong> you are, and <strong>HOW</strong> it makes people feel.`,
+          viHint: "Hai câu đều đúng ngữ pháp nhưng tạo cảm giác rất khác nhau. Ngữ dụng học giúp bạn nói tự nhiên và giữ sự tôn trọng.",
+          goal: "Goal: Asking your teacher for 30 more seconds before presenting",
+          samples: [
+            {
+              tag: "Option 1", tagClass: "bad",
+              quoteHtml: `“Wait a bit, teacher.”`,
+              plain: "Wait a bit, teacher.",
+              feelHtml: `Direct translation of <em>'Chờ xíu cô'</em> — sounds ${g("curt", "curt")} in English!`
+            },
+            {
+              tag: "Option 2", tagClass: "good",
+              quoteHtml: `“Could I have just one more minute, please?”`,
+              plain: "Could I have just one more minute, please?",
+              feelHtml: `Respectful, calm, and completely natural!`
+            }
+          ],
+          guess: {
+            scenarioHtml: `A friend asks what you think of a drawing they worked on for hours, but it isn't your style. What is the smartest reply?`,
+            options: [
+              { html: `“It looks kind of messy, honestly.”`, plain: "It looks kind of messy, honestly.", correct: false, nudge: `Too ${g("blunt", "blunt")}! That hurts after they worked so hard.` },
+              { html: `“Whoa, I can tell you ${g("spent ages", "spent ages")} on the details!”`, plain: "Whoa, I can tell you spent ages on the details!", correct: true },
+              { html: `“It is an extraordinary masterpiece of art.”`, plain: "It is an extraordinary masterpiece of art.", correct: false, nudge: `Sounds a little fake or ${g("sarcastic", "sarcastic")}.` }
+            ],
+            whyHtml: `You don't have to lie — praising genuine effort or a real detail is both honest and kind.`
+          }
+        },
+        m2: {
+          conceptHtml: `${g("social distance", "Social distance")} shapes how much ${g("cushion", "cushion")} we add before a request — from zero cushion with close friends to an opener + modal with teachers.`,
+          viHint: "Khoảng cách xã hội quyết định lượng 'đệm' lịch sự ta thêm vào trước lời nhờ hay câu chào.",
+          demoGoal: "Same goal: Borrowing a pen or marker",
+          ladder: [
+            {
+              code: "CF", role: "Close Friend", ctx: "Sitting right next to you",
+              quoteHtml: `“Hey, you using your black pen right now?”`,
+              plain: "Hey, you using your black pen right now?",
+              cueHtml: `Casual &amp; easygoing (zero ${g("cushion", "cushion")})`
+            },
+            {
+              code: "CL", role: "Classmate You Barely Know", ctx: "One row over",
+              quoteHtml: `“Sorry to bother you — do you ${g("happen to", "happen to")} have a ${g("spare", "spare")} pen?”`,
+              plain: "Sorry to bother you — do you happen to have a spare pen?",
+              cueHtml: `Polite with friendly ${g("social distance", "social distance")}`
+            },
+            {
+              code: "MS", role: "Subject Teacher", ctx: "During group work",
+              quoteHtml: `“Excuse me, Ms. Lan — could I borrow a board marker ${g("for a second", "for a second")}?”`,
+              plain: "Excuse me, Ms. Lan — could I borrow a board marker for a second?",
+              cueHtml: `Respectful &amp; brief`
+            }
+          ],
+          matchTitle: "Signing off & saying 'No' gently — match each person to the right line!",
+          matchPairs: [
+            {
+              id: "a2-p1", role: "Gaming Squad", ctx: "Voice chat after a match",
+              html: `“${g("gotta hop off", "Gotta hop off")} — good games today, catch you tomorrow!”`,
+              plain: "Gotta hop off — good games today, catch you tomorrow!"
+            },
+            {
+              id: "a2-p2", role: "Class Zalo Group", ctx: "With your teacher",
+              html: `“Thank you for the reminder, Mr. Nam! Have a nice evening.”`,
+              plain: "Thank you for the reminder, Mr. Nam! Have a nice evening."
+            },
+            {
+              id: "a2-p3", role: "Friend Inviting You Out", ctx: "When you're exhausted",
+              html: `“I'd love to, I'm just ${g("wiped out", "wiped out")} today — ${g("rain check", "rain check")} for the weekend?”`,
+              plain: "I'd love to, I'm just wiped out today — rain check for the weekend?"
+            }
+          ],
+          matchWhyHtml: `Even digital spaces have registers! And offering a ${g("rain check", "rain check")} makes saying 'no' warm and ${g("face-saving", "face-saving")}.`
+        },
+        m3: {
+          conceptHtml: `Adding a ${g("softener", "softener")} (<em>Hey, could you, ${g("just a bit", "just a bit")}</em>) or ${g("take ownership", "taking gentle ownership")} keeps requests friendly and collaborative.`,
+          viHint: "Thêm từ làm mềm ('could you', 'just a bit') hoặc chủ động nhận phần mình giúp cuộc trò chuyện nhẹ nhàng hơn hẳn.",
+          demos: [
+            {
+              label: "Asking a noisy classmate to lower their voice",
+              blunt: "Stop talking!",
+              softPlain: "Hey, could you keep it down just a bit?",
+              softHtml: `<span class="soft-hl">Hey,</span> <span class="soft-hl">could you</span> ${g("keep it down", "keep it down")} <span class="soft-hl">${g("just a bit", "just a bit")}</span>?`
+            },
+            {
+              label: "When you didn't catch what your teacher explained",
+              blunt: "You talk too fast, repeat it.",
+              softPlain: "Sorry, I missed that last part — could you say it one more time?",
+              softHtml: `<span class="soft-hl">Sorry, I missed that last part —</span> <span class="soft-hl">could you</span> say it <span class="soft-hl">one more time</span>?`
+            }
+          ],
+          build: {
+            promptHtml: `Your classmate is chatting loudly during a listening quiz. Build a polite line! (Skip the 2 ${g("blunt", "blunt")} traps!)`,
+            correctChunks: ["Hey,", "could you", "keep it down", "just a bit?"],
+            distractors: ["stop talking", "right now."],
+            whyHtml: `${g("just a bit", "Just a bit")} is a classic ${g("softener", "softener")} so your classmate doesn't feel bossed around.`
+          }
+        },
+        m4: {
+          conceptHtml: `Watch out for two tone traps: <strong>Too ${g("blunt", "Blunt")}</strong> (sharp or ${g("defensive", "defensive")}) and <strong>Too ${g("stiff", "Stiff")}</strong> (so formal with a friend that it sounds ${g("sarcastic", "sarcastic")}).`,
+          viHint: "Quá thẳng nghe khó chịu, còn quá trang trọng với bạn thân đôi khi nghe xa cách hoặc như đang mỉa mai.",
+          demoScenario: "Asking your desk-mate to pass your water bottle",
+          tones: {
+            blunt: {
+              label: "Too Blunt 🌵",
+              quoteHtml: `“Give me my bottle.”`,
+              plain: "Give me my bottle.",
+              reasonHtml: `Sounds a little bossy and ${g("curt", "curt")}, even for a friend.`
+            },
+            right: {
+              label: "Just Right ✓",
+              quoteHtml: `“Hey, could you pass my bottle?”`,
+              plain: "Hey, could you pass my bottle?",
+              reasonHtml: `Warm, brief, and natural with a classmate.`
+            },
+            stiff: {
+              label: "Too Stiff 🤖",
+              quoteHtml: `“Would you be so kind as to hand me my water bottle?”`,
+              plain: "Would you be so kind as to hand me my water bottle?",
+              reasonHtml: `So ${g("stiff", "stiff")} with a close peer that it can sound ${g("sarcastic", "sarcastic")}!`
+            }
+          },
+          guess: {
+            scenario: "You show up 5 minutes late to meet your friend.",
+            original: "Traffic was bad, not my fault.",
+            diagnosis: "Sounds defensive",
+            diagOptions: ["Too stiff", "Sounds defensive", "Too shy"],
+            upgrades: [
+              { html: `“Please accept my sincerest apologies for my tardiness.”`, plain: "Please accept my sincerest apologies for my tardiness.", correct: false, nudge: `Way too ${g("stiff", "stiff")} for a friend.` },
+              { html: `“So sorry I'm late! Thanks for waiting for me.”`, plain: "So sorry I'm late! Thanks for waiting for me.", correct: true },
+              { html: `“Relax, it's only five minutes.”`, plain: "Relax, it's only five minutes.", correct: false, nudge: `That ${g("dismiss", "dismisses")} their time!` }
+            ],
+            whyHtml: `Thanking someone for waiting shows you ${g("appreciate", "appreciate")} them instead of sounding ${g("defensive", "defensive")}.`
+          }
+        },
+        m5: {
+          conceptHtml: `Speakers often use indirect hints (${g("subtext", "subtext")}) for ${g("saving face", "saving face")} so things never get ${g("awkward", "awkward")}.`,
+          viHint: "Người nói thường dùng gợi ý gián tiếp để giữ thể diện cho cả hai bên. Hãy luyện đọc ẩn ý sau câu chữ!",
+          xrays: [
+            {
+              speaker: "Friend after school (packing their bag)",
+              quoteHtml: `“Oh man, my mom's gonna wonder where I am...”`,
+              plain: "Oh man, my mom's gonna wonder where I am...",
+              meaningHtml: `<strong>${g("subtext", "Subtext")}:</strong> Politely signaling they need to head home without cutting you off.`,
+              replyHtml: `<strong>Smart reply:</strong> “Oh! ${g("don't let me keep you", "Don't let me keep you")} — I'll text you later.”`
+            },
+            {
+              speaker: "Group partner glancing at the clock",
+              quoteHtml: `“Wait — do we have five minutes left or ten?”`,
+              plain: "Wait — do we have five minutes left or ten?",
+              meaningHtml: `<strong>${g("subtext", "Subtext")}:</strong> Hinting it's time to ${g("wrap up", "wrap up")} fast!`,
+              replyHtml: `<strong>Smart reply:</strong> “Only five! Let's finish the last slide right now.”`
+            }
+          ],
+          guess: {
+            speaker: "Three friends in group chat (after you suggested 7 AM on Sunday)",
+            quoteHtml: `“Haha wow, 7 AM on Sunday...”`,
+            plain: "Haha wow, 7 AM on Sunday...",
+            subtextHtml: `A lighthearted, ${g("face-saving", "face-saving")} way of saying 7 AM is way too early without rejecting your plan outright.`,
+            options: [
+              { html: `“Glad you like it! See everyone at 7 sharp!”`, plain: "Glad you like it! See everyone at 7 sharp!", correct: false, nudge: "Misses the gentle humor!" },
+              { html: `“Okay fair, too early! How about 9:30 instead?”`, plain: "Okay fair, too early! How about 9:30 instead?", correct: true },
+              { html: `“Why are you all so lazy?”`, plain: "Why are you all so lazy?", correct: false, nudge: `Turns a playful moment ${g("awkward", "awkward")} and tense.` }
+            ]
+          }
+        },
+        m6: {
+          viHint: "Thử sức nhanh với 3 câu tổng hợp rồi xem 4 Quy Tắc Vàng trước khi bước vào Pragmatics Studio nhé!",
+          quiz: [
+            {
+              skill: "Skill 1 · WHO & WARMTH",
+              qHtml: `A friend sends you a super helpful study link. Which thank-you lands best?`,
+              options: [
+                { html: `“Your assistance is deeply appreciated.”`, plain: "Your assistance is deeply appreciated.", correct: false, nudge: `Way too ${g("stiff", "stiff")} for a friend!` },
+                { html: `“${g("lifesaver", "Lifesaver")}! Thanks so much for sending this.”`, plain: "Lifesaver! Thanks so much for sending this.", correct: true },
+                { html: `“Ok.”`, plain: "Ok.", correct: false, nudge: `Too dry when someone helped you out.` }
+              ],
+              whyHtml: `Matching your friend's warmth feels way more genuine than corporate phrasing.`
+            },
+            {
+              skill: "Skill 2 · TONE",
+              qHtml: `You want to check if your group partner finished their slides for tomorrow. Best message?`,
+              options: [
+                { html: `“Did you finish yet? You're taking forever.”`, plain: "Did you finish yet? You're taking forever.", correct: false, nudge: `Too pushy and ${g("blunt", "blunt")}.` },
+                { html: `“Hey! How are your slides ${g("come along", "coming along")}? ${g("need a hand", "Need a hand")}?”`, plain: "Hey! How are your slides coming along? Need a hand?", correct: true },
+                { html: `“I kindly inquire about the status of your slides.”`, plain: "I kindly inquire about the status of your slides.", correct: false, nudge: `Sounds like a robot email!` }
+              ],
+              whyHtml: `Checking in + offering a hand nudges action without putting them on the defensive.`
+            },
+            {
+              skill: "Skill 3 · SUBTEXT",
+              qHtml: `Your friend listens to your favorite song and says: “Interesting beat... definitely different!” Best reply?`,
+              options: [
+                { html: `“Awesome! I'll put the whole album on repeat!”`, plain: "Awesome! I'll put the whole album on repeat!", correct: false, nudge: `Misses the polite ${g("subtext", "subtext")}!` },
+                { html: `“Haha, ${g("not your vibe", "not your vibe")}? No worries, you pick the next one!”`, plain: "Haha, not your vibe? No worries, you pick the next one!", correct: true },
+                { html: `“Just admit you hate it!”`, plain: "Just admit you hate it!", correct: false, nudge: `Puts them in an ${g("awkward", "awkward")} spot.` }
+              ],
+              whyHtml: `Reading the ${g("face-saving", "face-saving")} hint keeps hanging out relaxed and fun.`
+            }
+          ],
+          rules: [
+            { num: "Rule 1 · Match & Speak", titleHtml: `Check <strong>WHO</strong> you're talking to`, descHtml: `Adjust your ${g("social distance", "social distance")} and ${g("cushion", "cushion")} for close peers vs. teachers and elders.`, ex: "“You using your pen?” vs. “Excuse me, Ms. Lan — could I borrow...?”" },
+            { num: "Rule 2 · Build the Line", titleHtml: `Add a <strong>${g("softener", "SOFTENER")}</strong>`, descHtml: `Use <em>could you</em>, ${g("just a bit", "just a bit")}, or ${g("take ownership", "take ownership")} to keep requests collaborative.`, ex: "“Hey, could you keep it down just a bit?”" },
+            { num: "Rule 3 · Tone Shift", titleHtml: `Match the <strong>TONE</strong>`, descHtml: `Avoid sounding ${g("blunt", "blunt")}, ${g("defensive", "defensive")}, or overly ${g("stiff", "stiff")} — match the warmth of the moment.`, ex: "“So sorry I'm late! Thanks for waiting for me.”" },
+            { num: "Rule 4 · Between the Lines", titleHtml: `Listen for the <strong>${g("subtext", "SUBTEXT")}</strong>`, descHtml: `Notice ${g("face-saving", "face-saving")} hints, polite exits, and gentle humor behind the literal words.`, ex: "“My mom's gonna wonder...” → “Don't let me keep you!”" }
+          ],
+          readAloud: "Rule 1: Check who you're talking to and adjust your social cushion. Rule 2: Add a softener like could you or just a bit. Rule 3: Match the tone — not too blunt, not too defensive, not too stiff. Rule 4: Listen for the subtext and face-saving hints!"
+        }
+      }
+    };
+
+    /* ========================================================================
+       3. STATE & STORAGE
+       ======================================================================== */
+    const STORAGE_THEME = "ps_tut_v2_theme";
+    const STORAGE_SCALE = "ps_tut_v2_scale";
+
+    const state = {
+      level: "A1",
+      moduleIdx: 0,
+      phase: 1,
+      vocabOn: true,
+      viOpen: false,
+      scale: "large",
+      completed: {},
+
+      // Active gloss popover state
+      activeGlossEl: null,
+      activeGlossKey: null,
+      glossViManual: false,
+
+      // Per-module interactive state
+      m1: { feels: {}, picked: null },
+      m2: { demoIdx: 0, selectedLineId: null, matched: {}, shuffledLines: [], nudge: "" },
+      m3: { toggled: {}, placed: [], bank: [], solved: false, nudge: "" },
+      m4: { demoTone: "blunt", step: 1, pickedDiag: null, pickedUp: null, nudge: "" },
+      m5: { xrays: {}, picked: null },
+      m6: { qIdx: 0, picked: null, score: 0, answered: {} }
+    };
+
+    function getData() { return CONTENT[state.level]; }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function resetModuleState(idx = state.moduleIdx) {
+      const d = getData();
+      if (idx === 0) state.m1 = { feels: {}, picked: null };
+      if (idx === 1) {
+        state.m2 = {
+          demoIdx: 0,
+          selectedLineId: null,
+          matched: {},
+          shuffledLines: shuffle(d.m2.matchPairs.map(p => ({ id: p.id, html: p.html, plain: p.plain }))),
+          nudge: ""
+        };
+      }
+      if (idx === 2) {
+        state.m3 = {
+          toggled: {},
+          placed: [],
+          bank: shuffle([...d.m3.build.correctChunks, ...d.m3.build.distractors]),
+          solved: false,
+          nudge: ""
+        };
+      }
+      if (idx === 3) state.m4 = { demoTone: "blunt", step: 1, pickedDiag: null, pickedUp: null, nudge: "" };
+      if (idx === 4) state.m5 = { xrays: {}, picked: null };
+      if (idx === 5) state.m6 = { qIdx: 0, picked: null, score: 0, answered: {} };
+    }
+
+    /* ========================================================================
+       4. WEB SPEECH API AUDIO ENGINE
+       ======================================================================== */
+    function speak(text, slow = false) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = slow ? 0.76 : 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    const PLAY_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+
+    function audioBtns(text, id = "") {
+      return `
+        <button class="pill-btn" data-speak="${esc(text)}" data-slow="0" ${id ? `id="${id}"` : ""}>${PLAY_SVG} Listen</button>
+        <button class="pill-btn" data-speak="${esc(text)}" data-slow="1">Slow</button>`;
+    }
+
+    /* ========================================================================
+       5. DISCRETE FLOATING VOCABULARY GLOSS POPOVER
+       ======================================================================== */
+    function lookupGloss(key) {
+      const k = String(key || "").toLowerCase();
+      return GLOSSARY[state.level][k] || GLOSSARY.A1[k] || GLOSSARY.A2[k] || null;
+    }
+
+    function closeGloss() {
+      const pop = document.getElementById("glossPopover");
+      pop.classList.remove("open");
+      if (state.activeGlossEl) {
+        state.activeGlossEl.classList.remove("gloss-active");
+        state.activeGlossEl = null;
+      }
+      state.activeGlossKey = null;
+      state.glossViManual = false;
+    }
+
+    function openGloss(termEl, key) {
+      const entry = lookupGloss(key);
+      if (!entry) return;
+
+      if (state.activeGlossEl === termEl) {
+        closeGloss();
+        return;
+      }
+
+      closeGloss();
+      state.activeGlossEl = termEl;
+      state.activeGlossKey = key;
+      state.glossViManual = false;
+      termEl.classList.add("gloss-active");
+
+      renderGlossContent(entry);
+      positionGloss(termEl);
+    }
+
+    function renderGlossContent(entry) {
+      const pop = document.getElementById("glossPopover");
+      const showVi = state.viOpen || state.glossViManual;
+
+      pop.innerHTML = `
+        <div class="gloss-head">
+          <div class="gloss-title-wrap">
+            <span class="gloss-term">${esc(entry.term)}</span>
+            <span class="gloss-type">${esc(entry.type)}</span>
+          </div>
+          <div class="gloss-actions">
+            <button class="gloss-icon-btn" id="btnGlossSpeak" title="Pronounce" aria-label="Pronounce ${esc(entry.term)}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+            <button class="gloss-icon-btn" id="btnGlossClose" title="Close (Esc)" aria-label="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="gloss-en">${esc(entry.en)}</div>
+        <div class="gloss-ex">“${esc(entry.example)}”</div>
+        <div class="gloss-vi-wrap">
+          ${showVi
+            ? `<div class="gloss-vi-text"><span class="gloss-vi-tag">VI</span>${esc(entry.vi)}</div>`
+            : `<button class="gloss-vi-chip" id="btnGlossVi">VI · Show Vietnamese</button>`}
+        </div>`;
+
+      pop.classList.add("open");
+
+      document.getElementById("btnGlossSpeak").addEventListener("click", (e) => {
+        e.stopPropagation();
+        speak(entry.term, false);
+      });
+      document.getElementById("btnGlossClose").addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeGloss();
+      });
+      const bVi = document.getElementById("btnGlossVi");
+      if (bVi) {
+        bVi.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.glossViManual = true;
+          renderGlossContent(entry);
+          if (state.activeGlossEl) positionGloss(state.activeGlossEl);
+        });
+      }
+    }
+
+    function positionGloss(anchorEl) {
+      const pop = document.getElementById("glossPopover");
+      const rect = anchorEl.getBoundingClientRect();
+      const pad = 12;
+
+      // Measure popover dimensions
+      const popRect = pop.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - popRect.width / 2;
+      left = Math.max(pad, Math.min(left, window.innerWidth - popRect.width - pad));
+
+      let top = rect.bottom + 10;
+      if (top + popRect.height > window.innerHeight - pad) {
+        top = rect.top - popRect.height - 10;
+      }
+      top = Math.max(pad, top);
+
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
+
+    /* ========================================================================
+       6. THEME, SCALE & CHROME RENDERING
+       ======================================================================== */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_THEME, theme);
+      const btn = document.getElementById("btnTheme");
+      btn.innerHTML = theme === "dark"
+        ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+        : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+    }
+
+    function applyScale(scaleKey) {
+      state.scale = scaleKey;
+      document.documentElement.setAttribute("data-scale", scaleKey);
+      localStorage.setItem(STORAGE_SCALE, scaleKey);
+      document.querySelectorAll("[data-scale]").forEach(b => {
+        b.classList.toggle("active", b.dataset.scale === scaleKey);
+      });
+    }
+
+    function closeMenus() {
+      document.getElementById("modDropdown").classList.remove("open");
+      document.getElementById("popoverInfo").classList.remove("open");
+      document.getElementById("btnModMenu").setAttribute("aria-expanded", "false");
+      document.getElementById("btnInfo").setAttribute("aria-expanded", "false");
+    }
+
+    function renderChrome() {
+      document.getElementById("activeModLabel").textContent = `${state.moduleIdx + 1}. ${MODULE_TITLES[state.moduleIdx]}`;
+
+      // Module dropdown
+      const dd = document.getElementById("modDropdown");
+      dd.innerHTML = MODULE_TITLES.map((t, i) => `
+        <button class="menu-item ${i === state.moduleIdx ? "active" : ""}" data-jump-mod="${i}" role="menuitem">
+          <span><span class="menu-num">${i + 1}.</span> ${esc(t)}</span>
+          ${state.completed[i] ? `<span style="color:var(--success);font-size:0.8rem;">✓</span>` : ""}
+        </button>`).join("");
+
+      dd.querySelectorAll("[data-jump-mod]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.moduleIdx = Number(btn.dataset.jumpMod);
+          state.phase = 1;
+          resetModuleState(state.moduleIdx);
+          closeMenus();
+          closeGloss();
+          renderAll();
+        });
+      });
+
+      // CEFR buttons
+      document.getElementById("btnA1").classList.toggle("active", state.level === "A1");
+      document.getElementById("btnA2").classList.toggle("active", state.level === "A2");
+
+      // Vocab toggle
+      const bVocab = document.getElementById("btnVocab");
+      bVocab.classList.toggle("active", state.vocabOn);
+      bVocab.setAttribute("aria-pressed", String(state.vocabOn));
+      document.documentElement.setAttribute("data-vocab", state.vocabOn ? "on" : "off");
+
+      // VI toggle
+      const bVi = document.getElementById("btnVi");
+      bVi.classList.toggle("active", state.viOpen);
+      bVi.setAttribute("aria-pressed", String(state.viOpen));
+
+      // Progress dots
+      const dots = document.getElementById("stepDots");
+      dots.innerHTML = MODULE_TITLES.map((t, i) => `
+        <button class="step-dot ${i === state.moduleIdx ? "active" : ""} ${state.completed[i] ? "done" : ""}"
+                data-dot="${i}" title="${i + 1}. ${esc(t)}" aria-label="Module ${i + 1}: ${esc(t)}">${i + 1}</button>`).join("");
+
+      dots.querySelectorAll("[data-dot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.moduleIdx = Number(btn.dataset.dot);
+          state.phase = 1;
+          resetModuleState(state.moduleIdx);
+          closeGloss();
+          renderAll();
+        });
+      });
+
+      document.getElementById("btnPrev").disabled = state.moduleIdx === 0;
+      document.getElementById("btnNext").disabled = state.moduleIdx === MODULE_TITLES.length - 1;
+    }
+
+    /* ========================================================================
+       7. MODULE STAGE RENDERERS
+       ======================================================================== */
+    function renderHeader(num, title, conceptHtml, p1 = "1. See & Hear", p2 = "2. Class Guess!") {
+      return `
+        <div class="module-header">
+          <div>
+            <div class="eyebrow">Module ${num} of 6 · Level ${state.level}</div>
+            <h1 class="hero-title">${esc(title)}</h1>
+          </div>
+          <div class="phase-tabs" role="tablist">
+            <button class="phase-tab ${state.phase === 1 ? "active" : ""}" data-phase="1" role="tab">${p1}</button>
+            <button class="phase-tab ${state.phase === 2 ? "active" : ""}" data-phase="2" role="tab">${p2}</button>
+          </div>
+        </div>
+        ${conceptHtml ? `<p class="concept-lead">${conceptHtml}</p>` : ""}`;
+    }
+
+    function renderVi(text) {
+      if (!state.viOpen || !text) return "";
+      return `<div class="vi-whisper">${esc(text)}</div>`;
+    }
+
+    /* --- MODULE 1 --- */
+    function renderM1() {
+      const m = getData().m1;
+      const tip = `<div class="vocab-whisper">Tip: Tap any faintly dotted word to check its meaning.</div>`;
+      let body = "";
+
+      if (state.phase === 1) {
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:10px;">${esc(m.goal)}</div>
+          <div class="grid-2">
+            ${m.samples.map((s, i) => `
+              <div class="card ${s.tagClass}">
+                <span class="tag ${s.tagClass}">${esc(s.tag)}</span>
+                <div class="quote-text">${s.quoteHtml}</div>
+                <div class="btn-row">
+                  ${audioBtns(s.plain, i === 1 ? "primaryAudio" : "")}
+                  <button class="pill-btn" data-m1-feel="${i}">${state.m1.feels[i] ? "Hide Reaction" : "How does it feel?"}</button>
+                </div>
+                ${state.m1.feels[i] ? `<div class="feel-reveal">${s.feelHtml}</div>` : ""}
+              </div>`).join("")}
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="pill-btn primary" data-phase="2">Next: Class Guess! →</button>
+          </div>`;
+      } else {
+        const gObj = m.guess;
+        const pickedOpt = state.m1.picked !== null ? gObj.options[state.m1.picked] : null;
+        const solved = pickedOpt && pickedOpt.correct;
+        body = `
+          <div class="card" style="margin-bottom:16px;">
+            <span class="tag neutral">Class Situation</span>
+            <div class="quote-text" style="margin-bottom:0;font-size:var(--fs-body);">${gObj.scenarioHtml}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${gObj.options.map((opt, idx) => {
+              let cls = "";
+              if (state.m1.picked === idx) cls = opt.correct ? "correct" : "wrong";
+              else if (solved && opt.correct) cls = "correct";
+              return `
+                <button class="choice-card ${cls}" data-m1-opt="${idx}">
+                  <span>${opt.html}</span>
+                  <span class="choice-badge">${String.fromCharCode(65 + idx)}</span>
+                </button>`;
+            }).join("")}
+          </div>
+          ${pickedOpt && !pickedOpt.correct ? `<div class="nudge-box">${pickedOpt.nudge}</div>` : ""}
+          ${solved ? `
+            <div class="why-box">
+              <div class="why-title">Why this fits best ✓</div>
+              <div class="why-text">${gObj.whyHtml}</div>
+              <div class="btn-row">${audioBtns(gObj.options.find(o => o.correct).plain, "primaryAudio")}</div>
+            </div>` : ""}`;
+      }
+
+      return renderHeader(1, MODULE_TITLES[0], m.conceptHtml) + tip + body + renderVi(m.viHint);
+    }
+
+    /* --- MODULE 2 --- */
+    function renderM2() {
+      const m = getData().m2;
+      let body = "";
+
+      if (state.phase === 1) {
+        const active = m.ladder[state.m2.demoIdx];
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:10px;">${esc(m.demoGoal)} — Click each person on the ladder</div>
+          <div class="grid-3" style="margin-bottom:16px;">
+            ${m.ladder.map((p, i) => `
+              <button class="person-card ${i === state.m2.demoIdx ? "active" : ""}" data-m2-demo="${i}">
+                <span class="tag neutral" style="margin-bottom:4px;align-self:flex-start;">${esc(p.code)}</span>
+                <span class="person-role">${esc(p.role)}</span>
+                <span class="person-ctx">${esc(p.ctx)}</span>
+              </button>`).join("")}
+          </div>
+          <div class="card good">
+            <span class="tag good">Talking to: ${esc(active.role)}</span>
+            <div class="quote-text">${active.quoteHtml}</div>
+            <p class="card-desc">${active.cueHtml}</p>
+            <div class="btn-row" style="justify-content:space-between;">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">${audioBtns(active.plain, "primaryAudio")}</div>
+              <button class="pill-btn primary" data-phase="2">Next: Class Match! →</button>
+            </div>
+          </div>`;
+      } else {
+        const allMatched = m.matchPairs.every(p => state.m2.matched[p.id]);
+        const remaining = state.m2.shuffledLines.filter(l => !state.m2.matched[l.id]);
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:10px;">${esc(m.matchTitle)}</div>
+          <div class="grid-2">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${m.matchPairs.map(p => {
+                const isM = !!state.m2.matched[p.id];
+                const isReady = !isM && !!state.m2.selectedLineId;
+                return `
+                  <button class="person-card ${isM ? "matched" : ""} ${isReady ? "ready" : ""}" data-m2-slot="${esc(p.id)}">
+                    <span class="person-role">${esc(p.role)}</span>
+                    <span class="person-ctx">${esc(p.ctx)}</span>
+                    ${isM ? `<div class="matched-line">${p.html}</div>` : ""}
+                  </button>`;
+              }).join("")}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${allMatched ? `
+                <div class="why-box" style="margin-top:0;">
+                  <div class="why-title">All 3 matched! Hear them aloud ✓</div>
+                  <div class="why-text" style="margin-bottom:12px;">${m.matchWhyHtml}</div>
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${m.matchPairs.map((p, i) => `
+                      <button class="pill-btn" style="justify-content:flex-start;" data-speak="${esc(p.plain)}" data-slow="0" ${i === 0 ? `id="primaryAudio"` : ""}>
+                        ${PLAY_SVG} <strong>${esc(p.role)}:</strong> “${esc(p.plain)}”
+                      </button>`).join("")}
+                  </div>
+                </div>`
+              : remaining.map(l => `
+                  <button class="match-tile ${state.m2.selectedLineId === l.id ? "selected" : ""}" data-m2-line="${esc(l.id)}">
+                    ${l.html}
+                  </button>`).join("")}
+            </div>
+          </div>
+          ${state.m2.nudge ? `<div class="nudge-box">${esc(state.m2.nudge)}</div>` : ""}`;
+      }
+
+      return renderHeader(2, MODULE_TITLES[1], m.conceptHtml) + body + renderVi(m.viHint);
+    }
+
+    /* --- MODULE 3 --- */
+    function renderM3() {
+      const m = getData().m3;
+      let body = "";
+
+      if (state.phase === 1) {
+        body = `
+          <div class="grid-2">
+            ${m.demos.map((d, i) => {
+              const on = !!state.m3.toggled[i];
+              return `
+                <div class="card ${on ? "good" : "bad"}">
+                  <span class="tag ${on ? "good" : "bad"}">${on ? "✨ Softened" : "🌵 Bare / Sharp"} · ${esc(d.label)}</span>
+                  <div class="quote-text" style="font-size:var(--fs-body);line-height:1.45;">
+                    ${on ? `“${d.softHtml}”` : `“${esc(d.blunt)}”`}
+                  </div>
+                  <div class="btn-row">
+                    <button class="pill-btn ${on ? "" : "accent"}" data-m3-tog="${i}">
+                      ${on ? "Show Sharp" : "Add Softener ✨"}
+                    </button>
+                    ${audioBtns(on ? d.softPlain : d.blunt, i === 0 ? "primaryAudio" : "")}
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="pill-btn primary" data-phase="2">Next: Build the Line! →</button>
+          </div>`;
+      } else {
+        const b = m.build;
+        const trayHtml = state.m3.placed.length
+          ? state.m3.placed.map((bi, pos) => `<button class="word-chip placed" data-m3-rm="${pos}">${esc(state.m3.bank[bi])}</button>`).join("")
+          : `<span style="font-size:var(--fs-small);color:var(--ink-faint);">Tap phrase chunks below in order to build your polite line…</span>`;
+
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:10px;">${b.promptHtml}</div>
+          <div class="build-tray ${state.m3.placed.length ? "has-items" : ""}" id="m3Tray">${trayHtml}</div>
+          ${!state.m3.solved ? `
+            <div class="chip-bank">
+              ${state.m3.bank.map((txt, idx) => `
+                <button class="word-chip ${state.m3.placed.includes(idx) ? "used" : ""}" data-m3-add="${idx}">${esc(txt)}</button>`).join("")}
+            </div>
+            <div class="btn-row">
+              <button class="pill-btn primary" id="btnM3Check" ${state.m3.placed.length ? "" : "disabled"}>Check Line</button>
+              ${state.m3.placed.length ? `<button class="pill-btn" id="btnM3Reset">Reset</button>` : ""}
+            </div>
+            ${state.m3.nudge ? `<div class="nudge-box">${esc(state.m3.nudge)}</div>` : ""}`
+          : `
+            <div class="why-box">
+              <div class="why-title">Polite line built! Practice aloud ✓</div>
+              <div class="why-text">${b.whyHtml}</div>
+              <div class="btn-row">
+                ${audioBtns(b.correctChunks.join(" "), "primaryAudio")}
+                <button class="pill-btn" id="btnM3Reset">Build Again</button>
+              </div>
+            </div>`}`;
+      }
+
+      return renderHeader(3, MODULE_TITLES[2], m.conceptHtml) + body + renderVi(m.viHint);
+    }
+
+    /* --- MODULE 4 --- */
+    function renderM4() {
+      const m = getData().m4;
+      let body = "";
+
+      if (state.phase === 1) {
+        const active = m.tones[state.m4.demoTone];
+        body = `
+          <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:10px;">Situation: ${esc(m.demoScenario)}</div>
+          <div class="tone-meter">
+            ${["blunt", "right", "stiff"].map(k => `
+              <button class="tone-btn ${k} ${state.m4.demoTone === k ? "active" : ""}" data-m4-tone="${k}">
+                ${esc(m.tones[k].label)}
+              </button>`).join("")}
+          </div>
+          <div class="card ${state.m4.demoTone === "right" ? "good" : ""}">
+            <div class="quote-text">${active.quoteHtml}</div>
+            <p class="card-desc">${active.reasonHtml}</p>
+            <div class="btn-row" style="justify-content:space-between;">
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">${audioBtns(active.plain, "primaryAudio")}</div>
+              <button class="pill-btn primary" data-phase="2">Next: Tone Shift! →</button>
+            </div>
+          </div>`;
+      } else {
+        const gObj = m.guess;
+        const best = gObj.upgrades.find(u => u.correct);
+        if (state.m4.step === 3) {
+          body = `
+            <div class="grid-2">
+              <div class="card bad">
+                <span class="tag bad">Original</span>
+                <div class="quote-text" style="font-size:var(--fs-body);">“${esc(gObj.original)}”</div>
+                <div class="btn-row">${audioBtns(gObj.original)}</div>
+              </div>
+              <div class="card good">
+                <span class="tag good">Upgraded · Just Right ✓</span>
+                <div class="quote-text" style="font-size:var(--fs-body);">${best.html}</div>
+                <div class="btn-row">${audioBtns(best.plain, "primaryAudio")}</div>
+              </div>
+            </div>
+            <div class="why-box">
+              <div class="why-title">Great Tone Shift! ✓</div>
+              <div class="why-text">${gObj.whyHtml}</div>
+            </div>`;
+        } else {
+          body = `
+            <div class="card" style="margin-bottom:16px;">
+              <span class="tag neutral">${esc(gObj.scenario)}</span>
+              <div class="quote-text">“${esc(gObj.original)}”</div>
+              <div class="btn-row">${audioBtns(gObj.original, "primaryAudio")}</div>
+            </div>
+            <div class="eyebrow" style="color:var(--ink-muted);margin-bottom:8px;">Step A: How does this line land?</div>
+            <div class="grid-3" style="margin-bottom:14px;">
+              ${gObj.diagOptions.map(opt => {
+                let cls = "";
+                if (state.m4.pickedDiag === opt) cls = opt === gObj.diagnosis ? "correct" : "wrong";
+                return `<button class="choice-card ${cls}" style="justify-content:center;text-align:center;" data-m4-diag="${esc(opt)}" ${state.m4.step > 1 ? "disabled" : ""}>${esc(opt)}</button>`;
+              }).join("")}
+            </div>
+            ${state.m4.step === 2 ? `
+              <div class="eyebrow" style="color:var(--success);margin-bottom:8px;">Step B: Pick the best upgrade!</div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${gObj.upgrades.map((u, i) => {
+                  const cls = state.m4.pickedUp === i ? (u.correct ? "correct" : "wrong") : "";
+                  return `<button class="choice-card ${cls}" data-m4-up="${i}"><span>${u.html}</span><span class="choice-badge">${String.fromCharCode(65 + i)}</span></button>`;
+                }).join("")}
+              </div>` : ""}
+            ${state.m4.nudge ? `<div class="nudge-box">${state.m4.nudge}</div>` : ""}`;
+        }
+      }
+
+      return renderHeader(4, MODULE_TITLES[3], m.conceptHtml) + body + renderVi(m.viHint);
+    }
+
+    /* --- MODULE 5 --- */
+    function renderM5() {
+      const m = getData().m5;
+      let body = "";
+
+      if (state.phase === 1) {
+        body = `
+          <div class="grid-2">
+            ${m.xrays.map((x, i) => `
+              <div class="card">
+                <span class="tag neutral">${esc(x.speaker)}</span>
+                <div class="quote-text" style="font-size:var(--fs-body);">${x.quoteHtml}</div>
+                <div class="btn-row">
+                  ${audioBtns(x.plain, i === 0 ? "primaryAudio" : "")}
+                  <button class="pill-btn accent" data-m5-xray="${i}">
+                    ${state.m5.xrays[i] ? "Hide X-Ray 💭" : "Peek Inside 💭"}
+                  </button>
+                </div>
+                ${state.m5.xrays[i] ? `
+                  <div class="xray-box">
+                    <div class="xray-label">💭 X-Ray Speech Bubble</div>
+                    <p style="font-size:var(--fs-small);margin-bottom:6px;">${x.meaningHtml}</p>
+                    <p style="font-size:var(--fs-small);color:var(--success);">${x.replyHtml}</p>
+                  </div>` : ""}
+              </div>`).join("")}
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="pill-btn primary" data-phase="2">Next: Class Guess! →</button>
+          </div>`;
+      } else {
+        const gObj = m.guess;
+        const pickedOpt = state.m5.picked !== null ? gObj.options[state.m5.picked] : null;
+        const solved = pickedOpt && pickedOpt.correct;
+        body = `
+          <div class="card" style="margin-bottom:16px;">
+            <span class="tag neutral">${esc(gObj.speaker)}</span>
+            <div class="quote-text">${gObj.quoteHtml}</div>
+            <div class="btn-row">${audioBtns(gObj.plain, "primaryAudio")}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${gObj.options.map((o, i) => {
+              let cls = "";
+              if (state.m5.picked === i) cls = o.correct ? "correct" : "wrong";
+              else if (solved && o.correct) cls = "correct";
+              return `<button class="choice-card ${cls}" data-m5-opt="${i}"><span>${o.html}</span><span class="choice-badge">${String.fromCharCode(65 + i)}</span></button>`;
+            }).join("")}
+          </div>
+          ${pickedOpt && !pickedOpt.correct ? `<div class="nudge-box">${pickedOpt.nudge}</div>` : ""}
+          ${solved ? `
+            <div class="why-box">
+              <div class="why-title">Hidden Subtext Unlocked ✓</div>
+              <div class="why-text">${gObj.subtextHtml}</div>
+              <div class="btn-row">${audioBtns(gObj.options.find(o => o.correct).plain)}</div>
+            </div>` : ""}`;
+      }
+
+      return renderHeader(5, MODULE_TITLES[4], m.conceptHtml) + body + renderVi(m.viHint);
+    }
+
+    /* --- MODULE 6 --- */
+    function renderM6() {
+      const m = getData().m6;
+      let body = "";
+
+      if (state.phase === 1) {
+        const q = m.quiz[state.m6.qIdx];
+        const pickedOpt = state.m6.picked !== null ? q.options[state.m6.picked] : null;
+        const solved = pickedOpt && pickedOpt.correct;
+        body = `
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <span class="tag neutral" style="margin-bottom:0;">Question ${state.m6.qIdx + 1} of 3 · ${esc(q.skill)}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="tag good" style="margin-bottom:0;">Class Score: ${state.m6.score} / 3</span>
+                <button class="pill-btn" style="min-height:34px;padding:4px 12px;font-size:0.8rem;" id="btnM6Reset">Reset</button>
+              </div>
+            </div>
+            <div class="quote-text" style="font-size:var(--fs-body);margin-bottom:0;">${q.qHtml}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${q.options.map((o, i) => {
+              let cls = "";
+              if (state.m6.picked === i) cls = o.correct ? "correct" : "wrong";
+              else if (solved && o.correct) cls = "correct";
+              return `<button class="choice-card ${cls}" data-m6-opt="${i}"><span>${o.html}</span><span class="choice-badge">${String.fromCharCode(65 + i)}</span></button>`;
+            }).join("")}
+          </div>
+          ${pickedOpt && !pickedOpt.correct ? `<div class="nudge-box">${pickedOpt.nudge}</div>` : ""}
+          ${solved ? `
+            <div class="why-box">
+              <div class="why-title">Spot on! ✓</div>
+              <div class="why-text">${q.whyHtml}</div>
+              <div class="btn-row">
+                ${audioBtns(q.options.find(o => o.correct).plain, "primaryAudio")}
+                ${state.m6.qIdx < 2
+                  ? `<button class="pill-btn primary" id="btnM6NextQ">Next Question →</button>`
+                  : `<button class="pill-btn success" data-phase="2">See the 4 Golden Rules! ✨</button>`}
+              </div>
+            </div>` : ""}`;
+      } else {
+        const other = state.level === "A1" ? "A2" : "A1";
+        body = `
+          <div class="grid-2" style="margin-bottom:18px;">
+            ${m.rules.map(r => `
+              <div class="rule-card">
+                <div class="rule-num">${esc(r.num)}</div>
+                <div class="rule-title">${r.titleHtml}</div>
+                <div class="rule-desc">${r.descHtml}</div>
+                <div class="rule-ex">${esc(r.ex)}</div>
+              </div>`).join("")}
+          </div>
+          <div class="btn-row" style="justify-content:center;">
+            <button class="pill-btn accent" data-speak="${esc(m.readAloud)}" data-slow="0" id="primaryAudio">${PLAY_SVG} Read Rules Aloud</button>
+            <button class="pill-btn" id="btnRestart">Back to Module 1</button>
+            <button class="pill-btn primary" id="btnSwitchOther">Try ${other} Level →</button>
+          </div>`;
+      }
+
+      return renderHeader(6, MODULE_TITLES[5], "", "1. Lightning Check", "2. 4 Golden Rules") + body + renderVi(m.viHint);
+    }
+
+    /* ========================================================================
+       8. STAGE RENDER & EVENT BINDING
+       ======================================================================== */
+    function renderStage() {
+      const stage = document.getElementById("mainStage");
+      let html = "";
+      if (state.moduleIdx === 0) html = renderM1();
+      else if (state.moduleIdx === 1) html = renderM2();
+      else if (state.moduleIdx === 2) html = renderM3();
+      else if (state.moduleIdx === 3) html = renderM4();
+      else if (state.moduleIdx === 4) html = renderM5();
+      else html = renderM6();
+
+      stage.innerHTML = `<div class="stage-inner">${html}</div>`;
+      bindStageEvents();
+    }
+
+    function bindStageEvents() {
+      // IMPORTANT: Intercept .vocab-term clicks BEFORE parent buttons fire!
+      document.querySelectorAll(".vocab-term").forEach(el => {
+        const handleVocab = (e) => {
+          if (!state.vocabOn) return;
+          e.stopPropagation();
+          e.preventDefault();
+          openGloss(el, el.dataset.gloss);
+        };
+        el.addEventListener("click", handleVocab);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") handleVocab(e);
+        });
+      });
+
+      // Phase switches
+      document.querySelectorAll("[data-phase]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.phase = Number(btn.dataset.phase);
+          closeGloss();
+          renderStage();
+        });
+      });
+
+      // Audio buttons
+      document.querySelectorAll("[data-speak]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          speak(btn.dataset.speak, btn.dataset.slow === "1");
+        });
+      });
+
+      // Module 1
+      document.querySelectorAll("[data-m1-feel]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.m1Feel);
+          state.m1.feels[i] = !state.m1.feels[i];
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m1-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m1.picked = Number(btn.dataset.m1Opt);
+          if (getData().m1.guess.options[state.m1.picked].correct) state.completed[0] = true;
+          renderAll();
+        });
+      });
+
+      // Module 2
+      document.querySelectorAll("[data-m2-demo]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m2.demoIdx = Number(btn.dataset.m2Demo);
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m2-line]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.m2Line;
+          state.m2.selectedLineId = state.m2.selectedLineId === id ? null : id;
+          state.m2.nudge = "";
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m2-slot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = btn.dataset.m2Slot;
+          if (!state.m2.selectedLineId || state.m2.matched[sid]) return;
+          if (state.m2.selectedLineId === sid) {
+            state.m2.matched[sid] = true;
+            state.m2.selectedLineId = null;
+            state.m2.nudge = "";
+            if (getData().m2.matchPairs.every(p => state.m2.matched[p.id])) state.completed[1] = true;
+            renderAll();
+          } else {
+            state.m2.nudge = "Not quite — check how close or formal the relationship is!";
+            btn.classList.add("shake");
+            setTimeout(() => { btn.classList.remove("shake"); renderStage(); }, 260);
+          }
+        });
+      });
+
+      // Module 3
+      document.querySelectorAll("[data-m3-tog]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.m3Tog);
+          state.m3.toggled[i] = !state.m3.toggled[i];
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m3-add]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m3.placed.push(Number(btn.dataset.m3Add));
+          state.m3.nudge = "";
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m3-rm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m3.placed.splice(Number(btn.dataset.m3Rm), 1);
+          state.m3.nudge = "";
+          renderStage();
+        });
+      });
+      const bM3Reset = document.getElementById("btnM3Reset");
+      if (bM3Reset) bM3Reset.addEventListener("click", () => {
+        state.m3.placed = [];
+        state.m3.solved = false;
+        state.m3.nudge = "";
+        renderStage();
+      });
+      const bM3Check = document.getElementById("btnM3Check");
+      if (bM3Check) bM3Check.addEventListener("click", () => {
+        const built = state.m3.placed.map(i => state.m3.bank[i]).join(" ").trim();
+        const target = getData().m3.build.correctChunks.join(" ").trim();
+        if (built === target) {
+          state.m3.solved = true;
+          state.m3.nudge = "";
+          state.completed[2] = true;
+          renderAll();
+        } else {
+          state.m3.nudge = "Almost! Check the order and watch out for the blunt trap chunks.";
+          const tray = document.getElementById("m3Tray");
+          if (tray) { tray.classList.add("shake"); setTimeout(() => tray.classList.remove("shake"), 260); }
+          renderStage();
+        }
+      });
+
+      // Module 4
+      document.querySelectorAll("[data-m4-tone]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m4.demoTone = btn.dataset.m4Tone;
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m4-diag]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.m4Diag;
+          state.m4.pickedDiag = val;
+          if (val === getData().m4.guess.diagnosis) {
+            state.m4.step = 2;
+            state.m4.nudge = "";
+          } else {
+            state.m4.nudge = "Listen again — how would your friend feel hearing that?";
+          }
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m4-up]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.m4Up);
+          const opt = getData().m4.guess.upgrades[idx];
+          state.m4.pickedUp = idx;
+          if (opt.correct) {
+            state.m4.step = 3;
+            state.m4.nudge = "";
+            state.completed[3] = true;
+            renderAll();
+          } else {
+            state.m4.nudge = opt.nudge || "Close, but the tone is still slightly off.";
+            renderStage();
+          }
+        });
+      });
+
+      // Module 5
+      document.querySelectorAll("[data-m5-xray]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.m5Xray);
+          state.m5.xrays[i] = !state.m5.xrays[i];
+          renderStage();
+        });
+      });
+      document.querySelectorAll("[data-m5-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.m5.picked = Number(btn.dataset.m5Opt);
+          if (getData().m5.guess.options[state.m5.picked].correct) state.completed[4] = true;
+          renderAll();
+        });
+      });
+
+      // Module 6
+      document.querySelectorAll("[data-m6-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.m6Opt);
+          const q = getData().m6.quiz[state.m6.qIdx];
+          state.m6.picked = idx;
+          if (q.options[idx].correct && !state.m6.answered[state.m6.qIdx]) {
+            state.m6.answered[state.m6.qIdx] = true;
+            state.m6.score++;
+            if (state.m6.score === 3) state.completed[5] = true;
+          }
+          renderAll();
+        });
+      });
+      const bM6Next = document.getElementById("btnM6NextQ");
+      if (bM6Next) bM6Next.addEventListener("click", () => {
+        state.m6.qIdx++;
+        state.m6.picked = null;
+        renderStage();
+      });
+      const bM6Reset = document.getElementById("btnM6Reset");
+      if (bM6Reset) bM6Reset.addEventListener("click", () => {
+        state.m6 = { qIdx: 0, picked: null, score: 0, answered: {} };
+        renderStage();
+      });
+      const bRestart = document.getElementById("btnRestart");
+      if (bRestart) bRestart.addEventListener("click", () => {
+        state.moduleIdx = 0;
+        state.phase = 1;
+        resetModuleState(0);
+        renderAll();
+      });
+      const bSwitch = document.getElementById("btnSwitchOther");
+      if (bSwitch) bSwitch.addEventListener("click", () => {
+        state.level = state.level === "A1" ? "A2" : "A1";
+        state.moduleIdx = 0;
+        state.phase = 1;
+        resetModuleState(0);
+        renderAll();
+      });
+    }
+
+    function renderAll() {
+      renderChrome();
+      renderStage();
+    }
+
+    /* ========================================================================
+       9. GLOBAL CONTROLS, KEYBOARD SHORTCUTS & BOOT
+       ======================================================================== */
+    document.getElementById("btnModMenu").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const dd = document.getElementById("modDropdown");
+      const open = dd.classList.contains("open");
+      closeMenus();
+      closeGloss();
+      if (!open) {
+        dd.classList.add("open");
+        e.currentTarget.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    document.getElementById("btnInfo").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const pop = document.getElementById("popoverInfo");
+      const open = pop.classList.contains("open");
+      closeMenus();
+      closeGloss();
+      if (!open) {
+        pop.classList.add("open");
+        e.currentTarget.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".menu-wrap")) closeMenus();
+      if (!e.target.closest(".gloss-popover") && !e.target.closest(".vocab-term")) closeGloss();
+    });
+
+    ["btnA1", "btnA2"].forEach(id => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        const next = e.currentTarget.dataset.level;
+        if (state.level === next) return;
+        state.level = next;
+        closeGloss();
+        resetModuleState(state.moduleIdx);
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("[data-scale]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        applyScale(btn.dataset.scale);
+        if (state.activeGlossEl) positionGloss(state.activeGlossEl);
+      });
+    });
+
+    document.getElementById("btnVocab").addEventListener("click", () => {
+      state.vocabOn = !state.vocabOn;
+      if (!state.vocabOn) closeGloss();
+      renderChrome();
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-theme");
+      applyTheme(curr === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    document.getElementById("btnVi").addEventListener("click", () => {
+      state.viOpen = !state.viOpen;
+      if (state.activeGlossKey) {
+        const entry = lookupGloss(state.activeGlossKey);
+        if (entry) renderGlossContent(entry);
+      }
+      renderAll();
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (state.moduleIdx > 0) {
+        state.moduleIdx--;
+        state.phase = 1;
+        closeGloss();
+        resetModuleState(state.moduleIdx);
+        renderAll();
+      }
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (state.moduleIdx < MODULE_TITLES.length - 1) {
+        state.moduleIdx++;
+        state.phase = 1;
+        closeGloss();
+        resetModuleState(state.moduleIdx);
+        renderAll();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+
+      if (e.key === "Escape") { closeGloss(); closeMenus(); return; }
+      if (e.key === "ArrowRight") {
+        const b = document.getElementById("btnNext");
+        if (b && !b.disabled) b.click();
+      } else if (e.key === "ArrowLeft") {
+        const b = document.getElementById("btnPrev");
+        if (b && !b.disabled) b.click();
+      } else if (e.code === "Space") {
+        const primary = document.getElementById("primaryAudio") || document.querySelector("[data-speak]");
+        if (primary) { e.preventDefault(); primary.click(); }
+      } else if (e.key.toLowerCase() === "h") {
+        document.getElementById("btnVi").click();
+      } else if (e.key.toLowerCase() === "v") {
+        document.getElementById("btnVocab").click();
+      } else if (e.key.toLowerCase() === "t") {
+        document.getElementById("btnTheme").click();
+      } else if (e.key.toLowerCase() === "f") {
+        document.getElementById("btnFullscreen").click();
+      } else if (e.key.toLowerCase() === "i") {
+        document.getElementById("btnInfo").click();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.activeGlossEl) positionGloss(state.activeGlossEl);
+    });
+
+    window.onload = function () {
+      applyTheme(localStorage.getItem(STORAGE_THEME) || "light");
+      applyScale(localStorage.getItem(STORAGE_SCALE) || "large");
+      resetModuleState(0);
+      renderAll();
+    };
+  </script>
+</body>
+</html>
