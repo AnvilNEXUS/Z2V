@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadowing Basics — EFL Classroom Studio v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS — WARM PARCHMENT (LIGHT) & COZY ESPRESSO (DARK)
+       ===================================================================== */
+    :root {
+      --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-scale: 1;
+
+      /* Light Mode: Warm Antique Honey-Parchment */
+      --bg-canvas: #F3DFB4;
+      --bg-vignette-in: #FAF0D7;
+      --bg-vignette-out: #E6CB93;
+      --surface-card: #FCF5E5;
+      --surface-elevated: #FFFBF2;
+      --surface-subtle: #F2E3C2;
+      --border-soft: #DFC592;
+      --border-strong: #C6A468;
+      --text-primary: #332316;
+      --text-secondary: #6B533B;
+      --text-muted: #8E755B;
+      --accent: #B85D2B;
+      --accent-hover: #9B4B1F;
+      --accent-soft: rgba(184, 93, 43, 0.12);
+      --accent-glow: rgba(184, 93, 43, 0.30);
+
+      /* Semantic Chunk Role Colors (Light) */
+      --role-starter: #1D5B8C;
+      --role-starter-bg: rgba(29, 91, 140, 0.10);
+      --role-action: #256F4B;
+      --role-action-bg: rgba(37, 111, 75, 0.10);
+      --role-detail: #A85518;
+      --role-detail-bg: rgba(168, 85, 24, 0.10);
+
+      --shadow-card: 0 20px 48px -18px rgba(51, 35, 22, 0.18), 0 4px 14px -4px rgba(51, 35, 22, 0.08);
+      --shadow-float: 0 14px 36px -8px rgba(51, 35, 22, 0.24);
+      --backdrop: rgba(38, 26, 16, 0.48);
+      --radius-lg: 24px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --transition: 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode: Cozy Espresso */
+      --bg-canvas: #1C1510;
+      --bg-vignette-in: #241B15;
+      --bg-vignette-out: #140F0B;
+      --surface-card: #281F18;
+      --surface-elevated: #31271F;
+      --surface-subtle: #221A14;
+      --border-soft: #433428;
+      --border-strong: #5E4A39;
+      --text-primary: #F4E4C4;
+      --text-secondary: #C4AE8B;
+      --text-muted: #8E7B60;
+      --accent: #E59852;
+      --accent-hover: #F0AB6A;
+      --accent-soft: rgba(229, 152, 82, 0.15);
+      --accent-glow: rgba(229, 152, 82, 0.34);
+
+      /* Semantic Chunk Role Colors (Dark) */
+      --role-starter: #72B4E8;
+      --role-starter-bg: rgba(114, 180, 232, 0.14);
+      --role-action: #6ED19C;
+      --role-action-bg: rgba(110, 209, 156, 0.14);
+      --role-detail: #F0A463;
+      --role-detail-bg: rgba(240, 164, 99, 0.14);
+
+      --shadow-card: 0 24px 54px -16px rgba(0, 0, 0, 0.62), 0 4px 16px -4px rgba(0, 0, 0, 0.40);
+      --shadow-float: 0 18px 42px -8px rgba(0, 0, 0, 0.72);
+      --backdrop: rgba(10, 7, 5, 0.70);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background: radial-gradient(circle at 50% 16%, var(--bg-vignette-in) 0%, var(--bg-canvas) 58%, var(--bg-vignette-out) 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    /* Subtle CSS SVG Noise Grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    [data-theme="dark"] body::before { opacity: 0.03; }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* =====================================================================
+       2. TOP MINIMAL NAVIGATION BAR
+       ===================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-soft);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .nav-select {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: color-mix(in srgb, var(--surface-card) 82%, transparent);
+      backdrop-filter: blur(8px);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      max-width: 210px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .nav-select:hover, .nav-select:focus { border-color: var(--accent); }
+
+    /* Center 8-Segment Stepper */
+    .stepper-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: var(--radius-pill);
+      background: color-mix(in srgb, var(--surface-card) 75%, transparent);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+    }
+
+    .seg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all var(--transition);
+    }
+    .seg-pill:hover { color: var(--text-primary); background: var(--accent-soft); }
+    .seg-pill.active {
+      background: var(--accent);
+      color: #FFFBF2;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    [data-theme="dark"] .seg-pill.active { color: #1C1510; }
+    .seg-pill .seg-name { display: none; }
+    .seg-pill.active .seg-name { display: inline; }
+
+    .step-chev {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+    .step-chev:hover { background: var(--accent-soft); color: var(--accent); }
+
+    /* Right Icon Toolbar */
+    .icon-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      background: color-mix(in srgb, var(--surface-card) 62%, transparent);
+      border: 1px solid transparent;
+      opacity: 0.80;
+      transition: all var(--transition);
+    }
+    .icon-btn:hover, .icon-btn.active {
+      opacity: 1;
+      color: var(--text-primary);
+      background: var(--surface-card);
+      border-color: var(--border-soft);
+      transform: translateY(-1px);
+    }
+    .icon-btn.accent-on {
+      opacity: 1;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--border-soft);
+    }
+    .icon-btn svg { width: 17px; height: 17px; stroke-width: 2; }
+
+    /* Tooltips */
+    [data-tooltip] { position: relative; }
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: var(--text-primary);
+      color: var(--surface-card);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms ease, transform 150ms ease;
+      z-index: 95;
+      box-shadow: var(--shadow-float);
+    }
+    .topbar [data-tooltip]::after {
+      bottom: auto;
+      top: calc(100% + 8px);
+      transform: translateX(-50%) translateY(-4px);
+    }
+    [data-tooltip]:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =====================================================================
+       3. MAIN STAGE & PRESENTATION CARD
+       ===================================================================== */
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 48px 110px;
+      position: relative;
+    }
+
+    .stage-subbar {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .subscreen-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: color-mix(in srgb, var(--surface-card) 68%, transparent);
+      border: 1px solid var(--border-soft);
+    }
+    .subtab-btn {
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+    .subtab-btn:hover { color: var(--text-primary); }
+    .subtab-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .pill-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: color-mix(in srgb, var(--surface-card) 75%, transparent);
+      border: 1px solid var(--border-soft);
+      transition: all var(--transition);
+    }
+    .pill-chip:hover { color: var(--text-primary); border-color: var(--border-strong); background: var(--surface-card); }
+    .pill-chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+    .stage-card {
+      width: 100%;
+      max-width: 1040px;
+      min-height: 450px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: clamp(26px, 4vw, 50px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      animation: cardIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-lg {
+      font-family: var(--font-display);
+      font-size: calc(2rem * var(--font-scale));
+      line-height: 1.22;
+      margin-bottom: 14px;
+    }
+
+    /* =====================================================================
+       4. PROSODY, CHUNKS & KARAOKE BEAT TOKENS
+       ===================================================================== */
+    .sentence-block {
+      margin: 12px 0;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-soft);
+      transition: all var(--transition);
+    }
+
+    .prosody-line {
+      font-size: calc(2.55rem * var(--font-scale));
+      line-height: 1.48;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.22em;
+    }
+
+    .token {
+      display: inline-flex;
+      align-items: baseline;
+      position: relative;
+      padding: 2px 6px;
+      border-radius: 10px;
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+    .token.stressed { font-weight: 800; }
+    .prosody-off .token.stressed { font-weight: 600; }
+    .prosody-off .link-arc, .prosody-off .intonation-arrow { display: none; }
+
+    .link-arc {
+      color: var(--accent);
+      font-weight: 800;
+      margin: 0 -0.14em;
+      font-size: 0.88em;
+      opacity: 0.85;
+    }
+    .intonation-arrow {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.84em;
+      margin-left: 4px;
+    }
+
+    /* Active Karaoke Beat Highlight */
+    .token.beat-active {
+      background: var(--accent) !important;
+      color: #FFFBF2 !important;
+      box-shadow: 0 8px 22px var(--accent-glow);
+      transform: translateY(-6px) scale(1.06);
+      z-index: 2;
+    }
+    [data-theme="dark"] .token.beat-active { color: #1C1510 !important; }
+    .token.beat-active::before {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* L1 Vietnamese Scaffolding */
+    .l1-line {
+      margin-top: 8px;
+      font-size: calc(1.18rem * var(--font-scale));
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+    .l1-hidden .l1-line, .l1-hidden .l1-only { display: none !important; }
+
+    /* Tricky Endings Badges */
+    .tricky-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    .tricky-hidden .tricky-row { display: none !important; }
+    .tricky-badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-soft);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .focus-pill {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Semantic Chunk Tiles */
+    .chunks-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 22px 0;
+      justify-content: center;
+    }
+    .chunk-tile {
+      padding: 18px 26px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 2px solid var(--border-soft);
+      text-align: center;
+      transition: all 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .chunk-tile:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .chunk-tile.dimmed { opacity: 0.18; transform: scale(0.95); }
+    .chunk-tile.highlighted { box-shadow: 0 0 0 4px var(--accent-soft); border-color: var(--accent) !important; transform: scale(1.04); }
+    .chunk-text { font-size: calc(2.1rem * var(--font-scale)); font-weight: 800; }
+    .chunk-vi { font-size: calc(0.96rem * var(--font-scale)); color: var(--text-secondary); margin-top: 6px; font-style: italic; }
+
+    .color-roles-on .chunk-tile.role-starter { color: var(--role-starter); background: var(--role-starter-bg); border-color: color-mix(in srgb, var(--role-starter) 35%, transparent); }
+    .color-roles-on .chunk-tile.role-action { color: var(--role-action); background: var(--role-action-bg); border-color: color-mix(in srgb, var(--role-action) 35%, transparent); }
+    .color-roles-on .chunk-tile.role-detail { color: var(--role-detail); background: var(--role-detail-bg); border-color: color-mix(in srgb, var(--role-detail) 35%, transparent); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: all var(--transition);
+    }
+    .btn-primary { background: var(--accent); color: #FFFBF2; box-shadow: 0 6px 16px var(--accent-glow); }
+    [data-theme="dark"] .btn-primary { color: #1C1510; }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface-subtle); color: var(--text-primary); border: 1px solid var(--border-soft); }
+    .btn-secondary:hover { border-color: var(--border-strong); background: var(--surface-elevated); }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+    /* Dialogue Bubbles (Segment 5) */
+    .dialogue-wrap { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
+    .bubble {
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-elevated);
+      max-width: 88%;
+    }
+    .bubble.partner { align-self: flex-end; background: var(--surface-subtle); border-color: var(--border-strong); }
+    .bubble-role { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 4px; }
+
+    /* Grids & Boxes */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .box {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-soft);
+    }
+
+    /* =====================================================================
+       5. FLOATING TEACHER BEAT CONDUCTOR
+       ===================================================================== */
+    .conductor-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: color-mix(in srgb, var(--surface-card) 94%, transparent);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-float);
+      max-width: calc(100vw - 20px);
+    }
+    .conductor-bar.collapsed .cond-body { display: none; }
+    .cond-body { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cond-div { width: 1px; height: 20px; background: var(--border-soft); }
+    .cond-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      transition: all var(--transition);
+    }
+    .cond-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .cond-btn.active { background: var(--accent); color: #FFFBF2; border-color: var(--accent); }
+    [data-theme="dark"] .cond-btn.active { color: #1C1510; }
+
+    .echo-bar-wrap {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .echo-track { flex: 1; height: 8px; border-radius: var(--radius-pill); background: var(--border-soft); overflow: hidden; }
+    .echo-fill { height: 100%; width: 0%; background: var(--accent); transition: width 120ms linear; }
+
+    /* =====================================================================
+       6. COACH CONFIGURATOR DRAWER
+       ===================================================================== */
+    .drawer-hover-zone {
+      position: fixed;
+      top: 70px;
+      right: 0;
+      bottom: 70px;
+      width: 16px;
+      z-index: 44;
+      display: none;
+    }
+    .drawer-hover-zone.enabled { display: block; }
+    .drawer-hover-tab {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 6px;
+      height: 54px;
+      border-radius: 6px 0 0 6px;
+      background: var(--accent);
+      opacity: 0.5;
+      transition: all var(--transition);
+    }
+    .drawer-hover-zone:hover .drawer-hover-tab { opacity: 1; width: 10px; }
+
+    .coach-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(375px, 92vw);
+      background: var(--surface-card);
+      border-left: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-float);
+      z-index: 50;
+      transform: translateX(102%);
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .coach-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .drawer-section:last-child { border-bottom: none; }
+    .drawer-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .switch {
+      width: 40px;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      background: var(--border-soft);
+      position: relative;
+      transition: background var(--transition);
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      transition: transform var(--transition);
+    }
+    .switch.on { background: var(--accent); }
+    .switch.on::after { transform: translateX(18px); }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--surface-elevated);
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .input-field:focus, .select-field:focus, .textarea-field:focus { border-color: var(--accent); }
+
+    /* =====================================================================
+       7. MODALS, TABLES, DROPZONE & PRINT
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(940px, 96vw);
+      max-height: 90vh;
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: cardIn 180ms ease;
+    }
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 22px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      text-align: center;
+      background: var(--surface-elevated);
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .cm-split {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 16px;
+      min-height: 400px;
+    }
+    @media (max-width: 760px) {
+      .cm-split { grid-template-columns: 1fr; }
+      .stage-wrap { padding: 8px 12px 120px; }
+      .prosody-line { font-size: calc(1.75rem * var(--font-scale)); }
+    }
+
+    .hw-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .hw-table th, .hw-table td { border: 1px solid var(--border-soft); padding: 9px 11px; text-align: left; font-size: 0.88rem; vertical-align: top; }
+    .hw-table th { background: var(--surface-subtle); font-weight: 700; }
+
+    .tele-line { padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid transparent; transition: all 180ms ease; }
+    .tele-line.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+
+    .rec-dot { width: 12px; height: 12px; border-radius: 50%; background: #D9483B; display: inline-block; animation: recPulse 1s infinite; }
+    @keyframes recPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+    .toast-wrap { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    .toast { padding: 9px 16px; border-radius: var(--radius-pill); background: var(--text-primary); color: var(--surface-card); font-size: 0.84rem; font-weight: 600; box-shadow: var(--shadow-float); animation: cardIn 160ms ease; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea { position: fixed; inset: 0; background: #fff !important; color: #111 !important; padding: 24px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="color-roles-on">
+  <div class="app-shell">
+    <!-- TOP MINIMAL NAVIGATION BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" data-tooltip="Shadowing Basics Studio v2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="17" height="17"><path d="M12 3v18M8 7v10M16 7v10M4 11v2M20 11v2"/></svg>
+        </div>
+        <select class="nav-select" id="selTopic" aria-label="Select Topic"></select>
+        <select class="nav-select" id="selSet" aria-label="Select Set"></select>
+        <button class="icon-btn" id="btnQuickImport" data-tooltip="Quick Import Curriculum JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </button>
+      </div>
+
+      <!-- 8-Segment Modular Stepper -->
+      <nav class="stepper-wrap" aria-label="Lesson Segments">
+        <button class="step-chev" id="btnPrevSeg" data-tooltip="Previous Segment">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div id="stepperPills" style="display:flex;align-items:center;gap:3px;"></div>
+        <button class="step-chev" id="btnNextSeg" data-tooltip="Next Segment">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </nav>
+
+      <!-- Subtle Right Icon Controls -->
+      <div class="icon-toolbar">
+        <button class="icon-btn" id="btnDeckPicker" data-tooltip="Card Deck Picker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </button>
+        <button class="icon-btn accent-on" id="btnToggleL1" data-tooltip="Toggle Vietnamese L1 (L)">
+          <span style="font-size:0.75rem;font-weight:800;">VN</span>
+        </button>
+        <button class="icon-btn" id="btnTheme" data-tooltip="Light / Dark Mode (D)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnGuide" data-tooltip="Teacher Guide (G)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnContentMgr" data-tooltip="Content Manager & JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </button>
+        <button class="icon-btn" id="btnHwModal" data-tooltip="Homework & 2-Track Scripts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </button>
+        <button class="icon-btn" id="btnDrawer" data-tooltip="Coach Configurator (C)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN TEACHING STAGE -->
+    <main class="stage-wrap" id="stageWrap">
+      <div class="stage-subbar">
+        <div class="subscreen-tabs" id="subscreenTabs">
+          <button class="subtab-btn" data-sub="starter">Starter</button>
+          <button class="subtab-btn" data-sub="explain">Explain</button>
+          <button class="subtab-btn active" data-sub="practice">Practice</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill-chip" id="focusTagChip">Focus</span>
+          <span class="pill-chip" id="cardCounterChip">Card 1 / 3</span>
+        </div>
+      </div>
+
+      <section class="stage-card" id="stageCard" aria-live="polite"></section>
+    </main>
+
+    <!-- FLOATING TEACHER BEAT CONDUCTOR -->
+    <div class="conductor-bar" id="conductorBar">
+      <button class="icon-btn" id="btnMinCond" data-tooltip="Minimize / Expand Conductor" style="width:30px;height:30px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </button>
+      <div class="cond-body">
+        <button class="cond-btn" id="btnPrevCard" data-tooltip="Previous Card (←)">←</button>
+        <button class="cond-btn" id="btnNextCard" data-tooltip="Next Card (→)">→</button>
+        <div class="cond-div"></div>
+        <button class="cond-btn" id="btnPlayBeat" data-tooltip="Auto-Beat Play / Pause">▶ Play Beat</button>
+        <button class="cond-btn" id="btnTapBeat" data-tooltip="Manual Tap-Beat (Space)">Tap Beat</button>
+        <button class="cond-btn" id="btnMetronome" data-tooltip="Warm Woodblock Metronome">Tick: Off</button>
+        <div class="cond-div"></div>
+        <button class="cond-btn" data-spd="0.75">0.75x</button>
+        <button class="cond-btn active" data-spd="1">1.0x</button>
+        <button class="cond-btn" data-spd="1.2">1.2x</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTOHIDE HOVER EDGE -->
+  <div class="drawer-hover-zone" id="drawerHoverZone"><div class="drawer-hover-tab"></div></div>
+
+  <!-- COACH CONFIGURATOR DRAWER -->
+  <aside class="coach-drawer" id="coachDrawer" aria-label="Coach Configurator">
+    <div class="drawer-header">
+      <div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:1.1rem;">Coach Configurator</div>
+        <div style="font-size:0.74rem;color:var(--text-muted);" id="curriculumStats">4 Topics • 8 Sets • 24 Sentences</div>
+      </div>
+      <button class="icon-btn" id="btnCloseDrawer" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <div class="drawer-label">Drawer Behavior</div>
+        <div class="toggle-row">
+          <span>Autohide on Mouse Leave</span>
+          <button class="switch" id="swAutohide" role="switch"></button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">Display & Scaffolding</div>
+        <div class="toggle-row"><span>Vietnamese L1 Scaffolding (L)</span><button class="switch on" id="swL1"></button></div>
+        <div class="toggle-row"><span>Prosody Markings (CAPS / ‿ / ↗)</span><button class="switch on" id="swProsody"></button></div>
+        <div class="toggle-row"><span>Semantic Chunk Colors</span><button class="switch on" id="swColors"></button></div>
+        <div class="toggle-row"><span>Tricky Endings Badges</span><button class="switch on" id="swTricky"></button></div>
+        <div>
+          <div class="toggle-row" style="margin-bottom:5px;"><span>Projector Font Scale</span><span id="fontScaleVal" style="color:var(--accent);">100%</span></div>
+          <input type="range" id="rngFontScale" min="0.85" max="1.35" step="0.05" value="1" style="width:100%;accent-color:var(--accent);" />
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">Quick Curriculum Jump</div>
+        <select class="select-field" id="drSelTopic"></select>
+        <select class="select-field" id="drSelSet"></select>
+        <button class="btn btn-secondary btn-sm" id="btnDrUpload">⬆ Import Curriculum JSON</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">5-Student Roster</div>
+        <div id="rosterInputs" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">Pause & Resume Checkpoint</div>
+        <div id="bookmarkInfo" style="font-size:0.78rem;color:var(--text-secondary);">No saved checkpoint yet.</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btnSaveCp" style="flex:1;">Save Checkpoint</button>
+          <button class="btn btn-secondary btn-sm" id="btnResumeCp" style="flex:1;">Resume Saved</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- REUSABLE MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modalTitle" style="font-family:var(--font-display);font-size:1.25rem;">Modal</h2>
+        <button class="icon-btn" id="btnCloseModal" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-tabs" id="modalTabs" style="display:none;"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    /* =====================================================================
+       1. PRELOADED 4-TOPIC STARTER PACK (EXACT MULTI-TOPIC SCHEMA — 24 SENTENCES)
+       ===================================================================== */
+    const STARTER_PACK = {
+      meta: {
+        title: "Shadowing Basics — Built-In Starter Pack (Topics 1–4)",
+        subtitle: "Modified EFL Shadowing for Almost-Teen Pre-A1/A1 Vietnamese Learners",
+        version: "2.0"
+      },
+      topics: [
+        {
+          id: "topic-01",
+          topicNumber: 1,
+          title: "Checking In & Daily Vibes",
+          titleVi: "Hỏi thăm & tâm trạng hằng ngày",
+          description: "Natural everyday greetings, quick energy checks, and casual reactions.",
+          sets: [
+            {
+              id: "T01-S1", setCode: "T01-S1", title: "Everyday Greetings", titleVi: "Chào hỏi tự nhiên", focusTag: "Linking & Final /s/",
+              sentences: [
+                {
+                  id: "T01-S1-1", english: "Hey, how's it going?", prosody: "HEY, HOW'S‿it GOing? ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Này, dạo này sao rồi?",
+                  chunks: [{ text: "Hey,", role: "starter", vi: "Này," }, { text: "how's it", role: "action", vi: "mọi thứ" }, { text: "going?", role: "detail", vi: "sao rồi?" }],
+                  shadowingFocus: "Link 'how's‿it' smoothly into two quick beats; keep falling pitch on WH-question.",
+                  trickyEndings: ["how's (/z/)", "it (/t/)"],
+                  pairPractice: { role: "Q", partnerLine: "Not bad, thanks!", partnerVi: "Cũng ổn, cảm ơn nhé!" }
+                },
+                {
+                  id: "T01-S1-2", english: "Not bad, thanks.", prosody: "NOT BAD, THANKS. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Cũng ổn, cảm ơn nhé.",
+                  chunks: [{ text: "Not bad,", role: "action", vi: "Cũng ổn," }, { text: "thanks.", role: "detail", vi: "cảm ơn nhé." }],
+                  shadowingFocus: "Release final /d/ in 'bad' gently and keep the crisp /ks/ at the end of 'thanks'.",
+                  trickyEndings: ["not (/t/)", "bad (/d/)", "thanks (/ks/)"],
+                  pairPractice: { role: "A", partnerLine: "Hey, how's it going?", partnerVi: "Này, dạo này sao rồi?" }
+                },
+                {
+                  id: "T01-S1-3", english: "Pretty good, and you?", prosody: "PRETty GOOD, and YOU? ↗", intonation: "rising", intonationArrow: "↗",
+                  vi: "Khá ổn, còn bạn thì sao?",
+                  chunks: [{ text: "Pretty good,", role: "action", vi: "Khá ổn," }, { text: "and you?", role: "detail", vi: "còn bạn thì sao?" }],
+                  shadowingFocus: "Tuck 'and' down soft ('n'); lift your pitch slightly on 'YOU?' to pass the turn.",
+                  trickyEndings: ["good (/d/)"],
+                  pairPractice: { role: "A", partnerLine: "I'm good too!", partnerVi: "Mình cũng ổn!" }
+                }
+              ]
+            },
+            {
+              id: "T01-S2", setCode: "T01-S2", title: "How You Feel Today", titleVi: "Cảm giác hôm nay", focusTag: "Final /t/ & /d/",
+              sentences: [
+                {
+                  id: "T01-S2-1", english: "I'm a bit tired today.", prosody: "I'm‿a BIT TIred toDAY. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Hôm nay mình hơi mệt một chút.",
+                  chunks: [{ text: "I'm a bit", role: "starter", vi: "Mình hơi" }, { text: "tired", role: "action", vi: "mệt" }, { text: "today.", role: "detail", vi: "hôm nay." }],
+                  shadowingFocus: "Blend 'I'm‿a' lightly; don't drop the /t/ in 'bit' or the final /d/ in 'tired'.",
+                  trickyEndings: ["bit (/t/)", "tired (/d/)"],
+                  pairPractice: { role: "A", partnerLine: "Are you okay?", partnerVi: "Bạn ổn không?" },
+                  swap: { target: "tired", options: ["sleepy", "hungry", "bored", "busy"] }
+                },
+                {
+                  id: "T01-S2-2", english: "I'm super excited right now!", prosody: "I'm SUper‿exCIted RIGHT NOW! ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Bây giờ mình đang siêu hào hứng luôn!",
+                  chunks: [{ text: "I'm super", role: "starter", vi: "Mình siêu" }, { text: "excited", role: "action", vi: "hào hứng" }, { text: "right now!", role: "detail", vi: "ngay lúc này!" }],
+                  shadowingFocus: "Punch 'SU-' and '-CI-'; link 'super‿excited' without pausing.",
+                  trickyEndings: ["excited (/d/)", "right (/t/)"],
+                  pairPractice: { role: "A", partnerLine: "Why are you smiling?", partnerVi: "Sao bạn cười tươi thế?" },
+                  swap: { target: "excited", options: ["happy", "ready", "nervous"] }
+                },
+                {
+                  id: "T01-S2-3", english: "Are you feeling better now?", prosody: "Are you FEELing BETter NOW? ↗", intonation: "rising", intonationArrow: "↗",
+                  vi: "Giờ bạn thấy đỡ hơn chưa?",
+                  chunks: [{ text: "Are you", role: "starter", vi: "Bạn có" }, { text: "feeling better", role: "action", vi: "thấy đỡ hơn" }, { text: "now?", role: "detail", vi: "bây giờ không?" }],
+                  shadowingFocus: "Compress 'Are you' into one light beat; rise clearly at the end on 'NOW?'.",
+                  trickyEndings: ["better (/ər/)"],
+                  pairPractice: { role: "Q", partnerLine: "Yeah, much better!", partnerVi: "Ừ, đỡ nhiều rồi!" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "topic-02",
+          topicNumber: 2,
+          title: "Classroom & Learning Survival",
+          titleVi: "Tiếng Anh sinh tồn trong lớp học",
+          description: "High-utility sentences students can use right away with their teacher and classmates.",
+          sets: [
+            {
+              id: "T02-S1", setCode: "T02-S1", title: "Asking to Repeat", titleVi: "Nhờ nhắc lại", focusTag: "Linking & Polite Rise",
+              sentences: [
+                {
+                  id: "T02-S1-1", english: "Wait a second, please.", prosody: "WAIT‿a SEcond, PLEASE. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Đợi một chút nhé.",
+                  chunks: [{ text: "Wait a", role: "starter", vi: "Đợi một" }, { text: "second,", role: "action", vi: "chút nhé," }, { text: "please.", role: "detail", vi: "làm ơn." }],
+                  shadowingFocus: "Link 'Wait‿a' with a quick flap /d/; buzz the final /z/ in 'please'.",
+                  trickyEndings: ["second (/d/)", "please (/z/)"],
+                  pairPractice: { role: "Prompt", partnerLine: "Sure, take your time.", partnerVi: "Được thôi, cứ từ từ." }
+                },
+                {
+                  id: "T02-S1-2", english: "Can you say that again?", prosody: "Can you SAY that‿aGAIN? ↗", intonation: "rising", intonationArrow: "↗",
+                  vi: "Thầy/cô nói lại được không ạ?",
+                  chunks: [{ text: "Can you", role: "starter", vi: "Bạn có thể" }, { text: "say that", role: "action", vi: "nói điều đó" }, { text: "again?", role: "detail", vi: "lại lần nữa không?" }],
+                  shadowingFocus: "Compress 'Can you' → 'C'n-ya'; link 'that‿again' smoothly.",
+                  trickyEndings: ["that (/t/)", "again (/n/)"],
+                  pairPractice: { role: "Q", partnerLine: "Of course! Listen closely.", partnerVi: "Tất nhiên! Nghe kỹ nhé." }
+                },
+                {
+                  id: "T02-S1-3", english: "Could you speak a bit slower?", prosody: "Could you SPEAK‿a BIT SLOWer? ↗", intonation: "rising", intonationArrow: "↗",
+                  vi: "Nói chậm hơn một chút được không ạ?",
+                  chunks: [{ text: "Could you", role: "starter", vi: "Bạn có thể" }, { text: "speak a bit", role: "action", vi: "nói hơi" }, { text: "slower?", role: "detail", vi: "chậm hơn chút không?" }],
+                  shadowingFocus: "Link 'speak‿a' clearly with /k/; don't drop /t/ in 'bit'.",
+                  trickyEndings: ["speak (/k/)", "bit (/t/)"],
+                  pairPractice: { role: "Q", partnerLine: "No problem, let's go slow.", partnerVi: "Không vấn đề, mình đi chậm nhé." }
+                }
+              ]
+            },
+            {
+              id: "T02-S2", setCode: "T02-S2", title: "Understanding New Words", titleVi: "Hỏi nghĩa & cách đọc từ mới", focusTag: "Stress on Content Words",
+              sentences: [
+                {
+                  id: "T02-S2-1", english: "Sorry, I don't get it.", prosody: "SORry, I DON'T GET‿it. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Xin lỗi, mình vẫn chưa hiểu.",
+                  chunks: [{ text: "Sorry,", role: "starter", vi: "Xin lỗi," }, { text: "I don't", role: "action", vi: "mình không" }, { text: "get it.", role: "detail", vi: "hiểu nó." }],
+                  shadowingFocus: "Stress DON'T and GET; link 'get‿it' cleanly.",
+                  trickyEndings: ["don't (/nt/)", "it (/t/)"],
+                  pairPractice: { role: "Prompt", partnerLine: "Let me show you an example.", partnerVi: "Để mình cho một ví dụ nhé." }
+                },
+                {
+                  id: "T02-S2-2", english: "What does this word mean?", prosody: "WHAT does THIS WORD MEAN? ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Từ này có nghĩa là gì ạ?",
+                  chunks: [{ text: "What does", role: "starter", vi: "Có nghĩa là gì" }, { text: "this word", role: "action", vi: "từ này" }, { text: "mean?", role: "detail", vi: "ý nghĩa?" }],
+                  shadowingFocus: "Hit final /s/ in 'this', /d/ in 'word', and close on /n/ in 'mean'.",
+                  trickyEndings: ["this (/s/)", "word (/d/)"],
+                  pairPractice: { role: "Q", partnerLine: "It means 'very tired'.", partnerVi: "Nó có nghĩa là 'rất mệt'." }
+                },
+                {
+                  id: "T02-S2-3", english: "How do you spell that?", prosody: "HOW do you SPELL THAT? ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Từ đó đánh vần thế nào ạ?",
+                  chunks: [{ text: "How do you", role: "starter", vi: "Bạn làm sao" }, { text: "spell", role: "action", vi: "đánh vần" }, { text: "that?", role: "detail", vi: "từ đó?" }],
+                  shadowingFocus: "Compress 'How do you' → 'How-da-ya'; lift tongue for /l/ in 'spell'.",
+                  trickyEndings: ["spell (/l/)", "that (/t/)"],
+                  pairPractice: { role: "Q", partnerLine: "S-C-H-O-O-L.", partnerVi: "S-C-H-O-O-L." }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "topic-03",
+          topicNumber: 3,
+          title: "After School & Free Time",
+          titleVi: "Sau giờ học & thời gian rảnh",
+          description: "What almost-teens actually do after school: gaming, hanging out, and relaxing.",
+          sets: [
+            {
+              id: "T03-S1", setCode: "T03-S1", title: "Right After School", titleVi: "Ngay sau giờ học", focusTag: "Compression & Final /l/",
+              sentences: [
+                {
+                  id: "T03-S1-1", english: "What do you do after school?", prosody: "WHAT do you DO after SCHOOL? ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Sau giờ học bạn thường làm gì?",
+                  chunks: [{ text: "What do you", role: "starter", vi: "Bạn thường" }, { text: "do", role: "action", vi: "làm gì" }, { text: "after school?", role: "detail", vi: "sau giờ học?" }],
+                  shadowingFocus: "Compress 'What do you' → 'Wha-da-ya'; hit /l/ at the end of 'school'.",
+                  trickyEndings: ["school (/l/)"],
+                  pairPractice: { role: "Q", partnerLine: "I usually play games.", partnerVi: "Mình thường chơi game." }
+                },
+                {
+                  id: "T03-S1-2", english: "I usually take a quick nap.", prosody: "I Usual-ly TAKE‿a QUICK NAP. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Mình thường chợp mắt một chút.",
+                  chunks: [{ text: "I usually", role: "starter", vi: "Mình thường" }, { text: "take a", role: "action", vi: "làm một giấc" }, { text: "quick nap.", role: "detail", vi: "ngủ ngắn." }],
+                  shadowingFocus: "Link 'take‿a' cleanly with /k/; close lips tightly on /p/ in 'nap'.",
+                  trickyEndings: ["take (/k/)", "quick (/k/)", "nap (/p/)"],
+                  pairPractice: { role: "A", partnerLine: "Really? For how long?", partnerVi: "Thật á? Ngủ bao lâu?" }
+                },
+                {
+                  id: "T03-S1-3", english: "First I eat, then I study.", prosody: "FIRST‿I EAT, THEN‿I STUdy. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Đầu tiên mình ăn, sau đó mới học bài.",
+                  chunks: [{ text: "First I eat,", role: "starter", vi: "Đầu tiên mình ăn," }, { text: "then I", role: "action", vi: "sau đó mình" }, { text: "study.", role: "detail", vi: "học bài." }],
+                  shadowingFocus: "Link 'first‿I' and 'then‿I'; clear /t/ on 'eat'.",
+                  trickyEndings: ["first (/st/)", "eat (/t/)"],
+                  pairPractice: { role: "A", partnerLine: "Smart! I eat first too.", partnerVi: "Chuẩn! Mình cũng ăn trước." }
+                }
+              ]
+            },
+            {
+              id: "T03-S2", setCode: "T03-S2", title: "Gaming & Hanging Out", titleVi: "Chơi game & đi chơi với bạn", focusTag: "Plural /z/ & Linking",
+              sentences: [
+                {
+                  id: "T03-S2-1", english: "I usually play games at home.", prosody: "I Usual-ly PLAY GAMES‿at HOME. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Mình thường chơi game ở nhà.",
+                  chunks: [{ text: "I usually", role: "starter", vi: "Mình thường" }, { text: "play games", role: "action", vi: "chơi game" }, { text: "at home.", role: "detail", vi: "ở nhà." }],
+                  shadowingFocus: "Keep the voiced /z/ in 'games' and link it into 'at': 'games‿at'.",
+                  trickyEndings: ["games (/mz/)", "home (/m/)"],
+                  pairPractice: { role: "A", partnerLine: "What game do you play?", partnerVi: "Bạn chơi game gì thế?" },
+                  swap: { target: "games", options: ["Roblox", "Minecraft", "football", "chess"] }
+                },
+                {
+                  id: "T03-S2-2", english: "I hang out with my friends.", prosody: "I HANG‿OUT with my FRIENDS. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Mình đi chơi với mấy đứa bạn.",
+                  chunks: [{ text: "I hang out", role: "starter", vi: "Mình đi chơi" }, { text: "with", role: "action", vi: "cùng với" }, { text: "my friends.", role: "detail", vi: "bạn của mình." }],
+                  shadowingFocus: "Link 'hang‿out' smoothly; pronounce the final /dz/ in 'friends'.",
+                  trickyEndings: ["out (/t/)", "friends (/dz/)"],
+                  pairPractice: { role: "A", partnerLine: "Where do you guys go?", partnerVi: "Mấy bạn hay đi đâu?" }
+                },
+                {
+                  id: "T03-S2-3", english: "What's your favorite game right now?", prosody: "WHAT'S your FAvo-rite GAME RIGHT NOW? ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Hiện tại game yêu thích của bạn là gì?",
+                  chunks: [{ text: "What's your", role: "starter", vi: "Cái gì là" }, { text: "favorite game", role: "action", vi: "game yêu thích" }, { text: "right now?", role: "detail", vi: "ngay lúc này?" }],
+                  shadowingFocus: "Keep 'favorite' snappy (FAY-vrit); close lips on /m/ in 'game'.",
+                  trickyEndings: ["what's (/ts/)", "game (/m/)", "right (/t/)"],
+                  pairPractice: { role: "Q", partnerLine: "I really like Minecraft!", partnerVi: "Mình cực thích Minecraft!" },
+                  swap: { target: "game", options: ["song", "movie", "anime", "sport"] }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "topic-04",
+          topicNumber: 4,
+          title: "Food, Drinks & Street Snacks",
+          titleVi: "Đồ ăn, đồ uống & ăn vặt",
+          description: "Likes & dislikes, ordering milk tea, and talking about favorite snacks.",
+          sets: [
+            {
+              id: "T04-S1", setCode: "T04-S1", title: "Likes & Dislikes", titleVi: "Thích & không thích", focusTag: "Rising Q vs. Falling A",
+              sentences: [
+                {
+                  id: "T04-S1-1", english: "Do you like pizza?", prosody: "Do you LIKE PIZza? ↗", intonation: "rising", intonationArrow: "↗",
+                  vi: "Bạn có thích pizza không?",
+                  chunks: [{ text: "Do you", role: "starter", vi: "Bạn có" }, { text: "like", role: "action", vi: "thích" }, { text: "pizza?", role: "detail", vi: "pizza không?" }],
+                  shadowingFocus: "Compress 'Do you' → 'D'ya'; crisp /k/ in 'like'; rise on 'PIZza?'.",
+                  trickyEndings: ["like (/k/)"],
+                  pairPractice: { role: "Q", partnerLine: "Yeah, I love it!", partnerVi: "Có chứ, mình thích lắm!" },
+                  swap: { target: "pizza", options: ["milk tea", "fried chicken", "pho", "noodles"] }
+                },
+                {
+                  id: "T04-S1-2", english: "Yeah, I love it!", prosody: "YEAH, I LOVE‿it! ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Có chứ, mình thích lắm luôn!",
+                  chunks: [{ text: "Yeah,", role: "starter", vi: "Có chứ," }, { text: "I love", role: "action", vi: "mình cực thích" }, { text: "it!", role: "detail", vi: "nó luôn!" }],
+                  shadowingFocus: "Link 'love‿it' cleanly with /v/; punch LOVE.",
+                  trickyEndings: ["love (/v/)", "it (/t/)"],
+                  pairPractice: { role: "A", partnerLine: "Do you like milk tea?", partnerVi: "Bạn có thích trà sữa không?" }
+                },
+                {
+                  id: "T04-S1-3", english: "Not really, it's too spicy.", prosody: "NOT REALly, it's TOO SPIcy. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Không thích lắm, nó cay quá.",
+                  chunks: [{ text: "Not really,", role: "starter", vi: "Không hẳn đâu," }, { text: "it's too", role: "action", vi: "nó quá" }, { text: "spicy.", role: "detail", vi: "cay." }],
+                  shadowingFocus: "Pronounce /ts/ in 'it's' and /sp/ cleanly in 'spicy'.",
+                  trickyEndings: ["not (/t/)", "it's (/ts/)"],
+                  pairPractice: { role: "A", partnerLine: "Oh, I love spicy food!", partnerVi: "Ồ, mình lại mê đồ cay!" },
+                  swap: { target: "spicy", options: ["sweet", "salty", "sour", "hot"] }
+                }
+              ]
+            },
+            {
+              id: "T04-S2", setCode: "T04-S2", title: "Ordering Milk Tea", titleVi: "Gọi trà sữa & đồ uống", focusTag: "Polite Chunk Chaining",
+              sentences: [
+                {
+                  id: "T04-S2-1", english: "Can I get a milk tea, please?", prosody: "Can‿I GET‿a MILK TEA, PLEASE? ↗", intonation: "rising", intonationArrow: "↗",
+                  vi: "Cho em một ly trà sữa nhé ạ.",
+                  chunks: [{ text: "Can I get", role: "starter", vi: "Cho mình gọi" }, { text: "a milk tea,", role: "action", vi: "một ly trà sữa," }, { text: "please?", role: "detail", vi: "làm ơn nhé?" }],
+                  shadowingFocus: "Link 'Can‿I' and 'get‿a'; hit the /lk/ in 'milk' and /z/ in 'please'.",
+                  trickyEndings: ["milk (/lk/)", "please (/z/)"],
+                  pairPractice: { role: "Q", partnerLine: "Sure! Less sugar or normal?", partnerVi: "Được! Ít đường hay bình thường?" },
+                  swap: { target: "milk tea", options: ["peach tea", "lemonade", "cocoa", "smoothie"] }
+                },
+                {
+                  id: "T04-S2-2", english: "Less sugar and less ice, please.", prosody: "LESS SHUgar and LESS ICE, PLEASE. ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Ít đường và ít đá nhé ạ.",
+                  chunks: [{ text: "Less sugar", role: "starter", vi: "Ít đường" }, { text: "and less ice,", role: "action", vi: "và ít đá," }, { text: "please.", role: "detail", vi: "nhé ạ." }],
+                  shadowingFocus: "Keep crisp /s/ in 'less' and 'ice'; buzz /z/ in 'please'.",
+                  trickyEndings: ["less (/s/)", "ice (/s/)", "please (/z/)"],
+                  pairPractice: { role: "A", partnerLine: "Got it! Anything else?", partnerVi: "Rõ rồi! Còn gì nữa không?" }
+                },
+                {
+                  id: "T04-S2-3", english: "With extra bubbles, please!", prosody: "With EXtra BUBbles, PLEASE! ↘", intonation: "falling", intonationArrow: "↘",
+                  vi: "Cho thêm trân châu nhé ạ!",
+                  chunks: [{ text: "With", role: "starter", vi: "Kèm theo" }, { text: "extra bubbles,", role: "action", vi: "thêm trân châu," }, { text: "please!", role: "detail", vi: "nhé ạ!" }],
+                  shadowingFocus: "Hit final /z/ on 'bubbles' and 'please'.",
+                  trickyEndings: ["bubbles (/lz/)", "please (/z/)"],
+                  pairPractice: { role: "A", partnerLine: "Coming right up!", partnerVi: "Có ngay đây!" },
+                  swap: { target: "bubbles", options: ["jelly", "pudding", "cheese foam"] }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const SEGMENTS = [
+      {
+        id: 0, name: "Hook & Grounding",
+        starter: { title: "Mouth Gym Warm-Up", en: "Today is NOT a grammar test — it's gym class for your mouth!", vi: "Hôm nay không phải kiểm tra ngữ pháp — mà là tập thể dục cho miệng!" },
+        explain: { title: "Why Shadowing Works", en: "Vietnamese gives every syllable equal beat. English bounces on STRONG beats!", vi: "Tiếng Việt đọc đều từng tiếng. Tiếng Anh nhấn mạnh vào các nhịp CHÍNH!" },
+        guide: { goal: "Demo Robot vs. Natural English rhythm and introduce the 3-Gear Ramp.", stay: "Kids are laughing and mimicking the robot vs. natural contrast.", move: "Everyone understands Gear 1 (Echo), Gear 2 (Whisper), Gear 3 (Shadow).", vn: "Syllable-timed flat delivery instead of stress-timed bouncing." }
+      },
+      {
+        id: 1, name: "Phrase Chunks",
+        starter: { title: "Lego Blocks First", en: "Lock in 2–3 word rhythm blocks before full sentences.", vi: "Luyện từng cụm 2–3 từ cho thật mượt trước khi ghép cả câu." },
+        explain: { title: "Backchaining Trick", en: "Start from the LAST chunk and build backwards so your tongue stays relaxed.", vi: "Đọc từ cụm CUỐI rồi ghép ngược ra trước để lưỡi không bị vấp." },
+        guide: { goal: "Pre-teach chunks with Vietnamese L1 meaning and lock in final consonants.", stay: "Students still drop final consonants (/k/, /t/, /d/, /s/, /z/).", move: "4 of 5 students hit stressed beats cleanly without staring at L1.", vn: "Dropped final consonants and clipped plural /s/ or /z/." }
+      },
+      {
+        id: 2, name: "Combine & Notebook",
+        starter: { title: "Snap Together!", en: "Watch chunks snap into real English — say it TWICE before writing.", vi: "Xem các cụm ghép thành câu — đọc to 2 lần rồi mới viết vào vở." },
+        explain: { title: "2-Column Notebook", en: "Left: English + underline tricky endings. Right: Vietnamese meaning.", vi: "Cột trái: Tiếng Anh + gạch chân âm cuối. Cột phải: Nghĩa tiếng Việt." },
+        guide: { goal: "Connect chunks into full sentences, try swap words, and copy clean reference notes.", stay: "Students invent their own swap words (milk tea, Roblox, anime).", move: "Everyone has clean 2-column notes for homework.", vn: "Writing silently without vocalizing the tricky endings." }
+      },
+      {
+        id: 3, name: "Choral Shadowing",
+        starter: { title: "Fade L1 & Ride the Beat", en: "Hide Vietnamese, pick a Gear, and match the teacher's voice like a choir.", vi: "Ẩn tiếng Việt, chọn cấp độ và nói đuổi theo nhịp của thầy/cô." },
+        explain: { title: "3-Gear Ramp + Voice Modes", en: "Gear 1 Echo → Gear 2 Whisper Overlap → Gear 3 Full Shadow. Mix Voice Modes for 10+ fun reps!", vi: "Cấp 1 Nhắc lại → Cấp 2 Nói thầm đuổi theo → Cấp 3 Nói đuổi đầy đủ." },
+        guide: { goal: "Build automatic rhythm and muscle memory as a safe synchronized group.", stay: "Energy is high with Voice Modes (Slow-Mo, Sleepy, Super Excited).", move: "The group sounds like one synchronized choir.", vn: "Losing the linking arc (‿) when speeding up." }
+      },
+      {
+        id: 4, name: "Solo Spotlight",
+        starter: { title: "3-Second Quick-Fire", en: "Random order, 1 snappy sentence each — zero stage fright!", vi: "Gọi ngẫu nhiên, mỗi bạn 1 câu ngắn 3 giây — nhanh và vui!" },
+        explain: { title: "Why Random Order?", en: "Short turns keep everyone alert and nobody feels trapped on stage.", vi: "Lượt ngắn giúp cả nhóm tập trung và không ai bị ngại." },
+        guide: { goal: "Check individual pronunciation in low-stress 3–5 second spotlights.", stay: "A shy student nails a sound — give them one more easy win!", move: "Every student completes 3–4 confident solo reps.", vn: "Final consonants disappearing under solo pressure." }
+      },
+      {
+        id: 5, name: "Pair Q&A",
+        starter: { title: "Real Conversations", en: "Practice Q&A from memory, swap A/B roles, and try Mystery Emotions!", vi: "Hỏi đáp tự nhiên, đổi vai A/B và thử Thẻ Cảm Xúc bí mật!" },
+        explain: { title: "5-Student Pairings", en: "Switch between Trio-Coach (with Sound Referee) or 90s Speed-Dating Carousel.", vi: "Chọn Nhóm 3 (có Trọng Tài Âm Thanh) hoặc Đổi Chỗ 90 giây." },
+        guide: { goal: "Move from teacher-led shadowing to interactive peer Q&A.", stay: "Students start riffing with their own custom answers.", move: "Pairs run through 3 exchanges smoothly without pausing to read.", vn: "Flat pitch on Yes/No questions (forgetting the ↗ rise)." }
+      },
+      {
+        id: 6, name: "Audio Recording",
+        starter: { title: "Beat Your Take 1", en: "Record a 30-second clip, listen back once, then try Take 2!", vi: "Thu âm 30 giây, nghe lại 1 lần, rồi thu Lần 2 để vượt qua Lần 1!" },
+        explain: { title: "Comfort & Privacy", en: "Wall-Facing Simultaneous Record OR Quiet Station + Mouth-Read Game.", vi: "Quay mặt vào tường thu cùng lúc HOẶC chơi Đoán Khẩu Hình khi chờ lượt." },
+        guide: { goal: "Build self-monitoring awareness via Take 1 vs. Take 2 recording.", stay: "Students want to redo Take 2 because they caught their own dropped ending.", move: "All 5 students have completed their takes.", vn: "Freezing in dead silence — keep gentle ambient buzz." }
+      },
+      {
+        id: 7, name: "Homework Briefing",
+        starter: { title: "Take It Home", en: "Warm up with Track 1 (Slow) and send your voice clip!", vi: "Luyện với File 1 (Chậm) và gửi đoạn thu âm cho thầy/cô nhé!" },
+        explain: { title: "Choice + 1 Star / 1 Sound", en: "Pick Level 1 (Echo) or Level 2 (Natural Shadow). Teacher replies with 1 Star + 1 Sound.", vi: "Chọn Mức 1 (Đọc đuổi) hoặc Mức 2 (Tự đọc tự nhiên)." },
+        guide: { goal: "Confirm every student has the homework list + your 2-track audio file.", stay: "Verify everyone received the audio on Zalo/Messenger.", move: "Save a Resume Checkpoint if pausing mid-curriculum.", vn: "Flat reading at home if they skip listening to Track 1." }
+      }
+    ];
+
+    const VOICE_MODES = [
+      { id: "normal", label: "Normal", speed: 1.0, icon: "🎙️" },
+      { id: "slow", label: "0.75x Slow-Mo", speed: 0.75, icon: "🐢" },
+      { id: "fast", label: "1.2x Fast", speed: 1.2, icon: "⚡" },
+      { id: "sleepy", label: "Sleepy", speed: 0.8, icon: "😴" },
+      { id: "excited", label: "Super Excited", speed: 1.15, icon: "🤩" },
+      { id: "whisper", label: "Whisper-Shout", speed: 1.0, icon: "🤫" }
+    ];
+
+    const EMOTIONS = [
+      { label: "Exhausted", icon: "😩", vi: "Kiệt sức" },
+      { label: "Super Excited", icon: "🤩", vi: "Siêu hào hứng" },
+      { label: "Whispering a Secret", icon: "🤫", vi: "Nói thầm bí mật" },
+      { label: "Annoyed", icon: "😒", vi: "Hơi khó chịu" },
+      { label: "Like a YouTuber", icon: "🎬", vi: "Như YouTuber" }
+    ];
+
+    /* =====================================================================
+       2. STATE & PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = "shadowing_studio_v2";
+    const state = {
+      curriculum: JSON.parse(JSON.stringify(STARTER_PACK)),
+      topicId: "topic-01",
+      setId: "T01-S1",
+      segment: 0,
+      subscreen: "practice",
+      cardIndex: 0,
+      deckOpen: false,
+
+      // Display & Config
+      theme: "light",
+      showL1: true,
+      showProsody: true,
+      colorRoles: true,
+      showTricky: true,
+      fontScale: 1.0,
+      drawerOpen: false,
+      drawerAutohide: false,
+      roster: ["Minh", "Linh", "Khang", "Vy", "An"],
+      bookmark: null,
+
+      // Beat Conductor
+      bpm: 84,
+      speed: 1.0,
+      metronome: false,
+      beatPlaying: false,
+      beatIdx: -1,
+      beatTimer: null,
+      beatAllMode: false,
+
+      // Segment-specific transient state
+      backchainCount: 0,
+      activeChunkIdx: -1,
+      snapped: false,
+      showNotebookPreview: false,
+      activeSwaps: {},
+      gear: 1,
+      voiceMode: "normal",
+      l1FadeSeg3: false,
+      mysterySwapSeg3: false,
+      spotlightPool: [],
+      currentSpotlight: null,
+      soloReps: {},
+      swapAB: false,
+      pairMode: "trio",
+      carouselOffset: 0,
+      carouselSec: 90,
+      carouselTimer: null,
+      currentEmotion: null,
+      emotionHidden: true,
+      recProgress: {},
+      recSetupTip: "wall",
+      mediaRecorder: null,
+      recChunks: [],
+      recActiveTake: null,
+      takes: { 1: null, 2: null }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.curriculum && s.curriculum.topics && s.curriculum.topics.length) state.curriculum = s.curriculum;
+        if (s.topicId) state.topicId = s.topicId;
+        if (s.setId) state.setId = s.setId;
+        if (s.theme) state.theme = s.theme;
+        if (typeof s.showL1 === "boolean") state.showL1 = s.showL1;
+        if (typeof s.showProsody === "boolean") state.showProsody = s.showProsody;
+        if (typeof s.colorRoles === "boolean") state.colorRoles = s.colorRoles;
+        if (typeof s.showTricky === "boolean") state.showTricky = s.showTricky;
+        if (s.fontScale) state.fontScale = s.fontScale;
+        if (typeof s.drawerAutohide === "boolean") state.drawerAutohide = s.drawerAutohide;
+        if (Array.isArray(s.roster) && s.roster.length === 5) state.roster = s.roster;
+        if (s.bookmark) state.bookmark = s.bookmark;
+      } catch (e) { console.warn("State load error", e); }
+      ensureValidSelection();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          curriculum: state.curriculum,
+          topicId: state.topicId,
+          setId: state.setId,
+          theme: state.theme,
+          showL1: state.showL1,
+          showProsody: state.showProsody,
+          colorRoles: state.colorRoles,
+          showTricky: state.showTricky,
+          fontScale: state.fontScale,
+          drawerAutohide: state.drawerAutohide,
+          roster: state.roster,
+          bookmark: state.bookmark
+        }));
+      } catch (e) { console.warn("State save error", e); }
+    }
+
+    function ensureValidSelection() {
+      const topics = state.curriculum.topics || [];
+      if (!topics.length) state.curriculum = JSON.parse(JSON.stringify(STARTER_PACK));
+      let topic = state.curriculum.topics.find(t => t.id === state.topicId) || state.curriculum.topics[0];
+      state.topicId = topic.id;
+      let set = (topic.sets || []).find(s => s.id === state.setId) || topic.sets[0];
+      if (!set) {
+        topic.sets = [{ id: "S1", setCode: "S1", title: "New Set", titleVi: "", focusTag: "Shadowing", sentences: [] }];
+        set = topic.sets[0];
+      }
+      state.setId = set.id;
+      if (state.cardIndex >= set.sentences.length) state.cardIndex = 0;
+      if (state.cardIndex < 0) state.cardIndex = Math.max(0, set.sentences.length - 1);
+    }
+
+    function getActiveTopic() {
+      return state.curriculum.topics.find(t => t.id === state.topicId) || state.curriculum.topics[0];
+    }
+    function getActiveSet() {
+      const t = getActiveTopic();
+      return (t.sets || []).find(s => s.id === state.setId) || t.sets[0];
+    }
+    function getActiveSentence() {
+      const s = getActiveSet();
+      if (!s || !s.sentences.length) return null;
+      if (state.cardIndex >= s.sentences.length) state.cardIndex = 0;
+      if (state.cardIndex < 0) state.cardIndex = s.sentences.length - 1;
+      return s.sentences[state.cardIndex];
+    }
+    function getCurriculumCounts() {
+      const topics = state.curriculum.topics || [];
+      let sets = 0, sentences = 0;
+      topics.forEach(t => {
+        const ts = t.sets || [];
+        sets += ts.length;
+        ts.forEach(st => { sentences += (st.sentences || []).length; });
+      });
+      return { topics: topics.length, sets, sentences };
+    }
+
+    /* =====================================================================
+       3. PROSODY PARSER, AUDIO METRONOME, TTS & UTILITIES
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getSwappedProsody(sent, mystery = false) {
+      let text = sent.prosody || sent.english || "";
+      if (sent.swap && sent.swap.target) {
+        const chosen = mystery ? "[?]" : (state.activeSwaps[sent.id] || sent.swap.target);
+        const re = new RegExp(sent.swap.target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+        text = text.replace(re, chosen.toUpperCase());
+      }
+      return text;
+    }
+
+    function renderProsodyLine(rawText) {
+      const parts = String(rawText || "").trim().split(/\s+/);
+      let html = `<div class="prosody-line">`;
+      parts.forEach(part => {
+        if (part === "↗" || part === "↘") {
+          html += `<span class="intonation-arrow">${part}</span>`;
+          return;
+        }
+        const linked = part.split("‿");
+        linked.forEach((word, idx) => {
+          const letters = word.replace(/[^A-Za-z]/g, "");
+          const stressed = letters.length >= 2 && /[A-Z]{2,}/.test(letters);
+          html += `<span class="token beat-token ${stressed ? "stressed" : ""}" data-stressed="${stressed ? "1" : "0"}">${escapeHtml(word)}</span>`;
+          if (idx < linked.length - 1) html += `<span class="link-arc">‿</span>`;
+        });
+      });
+      html += `</div>`;
+      return html;
+    }
+
+    let audioCtx = null;
+    function playWoodblock(isFirst = false) {
+      if (!state.metronome) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isFirst ? 820 : 580, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isFirst ? 360 : 280, audioCtx.currentTime + 0.05);
+        gain.gain.setValueAtTime(isFirst ? 0.22 : 0.13, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.065);
+      } catch (e) {}
+    }
+
+    function speakTTS(text, rate = 1.0) {
+      if (!("speechSynthesis" in window)) { showToast("Web Speech TTS not supported in this browser."); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function copyTextSafe(text, label = "Copied!") {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(label); }
+      catch (e) { showToast("Copy failed — select manually."); }
+      document.body.removeChild(ta);
+    }
+
+    /* =====================================================================
+       4. BEAT CONDUCTOR ENGINE
+       ===================================================================== */
+    function getBeatTargets() {
+      const all = Array.from(document.querySelectorAll("#stageCard .beat-token"));
+      if (state.beatAllMode) return all;
+      const stressed = all.filter(el => el.dataset.stressed === "1");
+      return stressed.length ? stressed : all;
+    }
+
+    function stepBeat() {
+      const targets = getBeatTargets();
+      if (!targets.length) return;
+      document.querySelectorAll("#stageCard .beat-token.beat-active").forEach(el => el.classList.remove("beat-active"));
+      state.beatIdx = (state.beatIdx + 1) % targets.length;
+      targets[state.beatIdx].classList.add("beat-active");
+      playWoodblock(state.beatIdx === 0);
+
+      const fill = document.getElementById("echoFill");
+      const lbl = document.getElementById("echoLabel");
+      if (fill && lbl) {
+        const pct = ((state.beatIdx + 1) / targets.length) * 100;
+        fill.style.width = pct + "%";
+        lbl.textContent = state.beatIdx === targets.length - 1 ? "STUDENTS ECHO NOW!" : "TEACHER SPEAKS...";
+      }
+    }
+
+    function stopBeat() {
+      state.beatPlaying = false;
+      if (state.beatTimer) clearInterval(state.beatTimer);
+      state.beatTimer = null;
+      const btn = document.getElementById("btnPlayBeat");
+      if (btn) { btn.classList.remove("active"); btn.textContent = "▶ Play Beat"; }
+    }
+
+    function togglePlayBeat() {
+      if (state.beatPlaying) { stopBeat(); return; }
+      const targets = getBeatTargets();
+      if (!targets.length) { showToast("No beat tokens on this screen."); return; }
+      state.beatPlaying = true;
+      const btn = document.getElementById("btnPlayBeat");
+      btn.classList.add("active");
+      btn.textContent = "⏸ Pause";
+      const ms = Math.round(60000 / (state.bpm * state.speed));
+      stepBeat();
+      state.beatTimer = setInterval(stepBeat, ms);
+    }
+
+    function resetBeat() {
+      stopBeat();
+      state.beatIdx = -1;
+      document.querySelectorAll("#stageCard .beat-token.beat-active").forEach(el => el.classList.remove("beat-active"));
+      const fill = document.getElementById("echoFill");
+      if (fill) fill.style.width = "0%";
+    }
+
+    /* =====================================================================
+       5. RENDERING: TOPBAR, STEPPER & 8 MODULAR SEGMENTS
+       ===================================================================== */
+    function renderSelectors() {
+      const topics = state.curriculum.topics || [];
+      const curTopic = getActiveTopic();
+      const optsTopic = topics.map(t => {
+        const num = String(t.topicNumber || "").padStart(2, "0");
+        const viPart = state.showL1 && t.titleVi ? ` (${t.titleVi})` : "";
+        return `<option value="${escapeHtml(t.id)}" ${t.id === state.topicId ? "selected" : ""}>T${num}: ${escapeHtml(t.title)}${escapeHtml(viPart)}</option>`;
+      }).join("");
+      document.getElementById("selTopic").innerHTML = optsTopic;
+      document.getElementById("drSelTopic").innerHTML = optsTopic;
+
+      const sets = curTopic.sets || [];
+      const optsSet = sets.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === state.setId ? "selected" : ""}>${escapeHtml(s.setCode || s.id)}: ${escapeHtml(s.title)}</option>`).join("");
+      document.getElementById("selSet").innerHTML = optsSet;
+      document.getElementById("drSelSet").innerHTML = optsSet;
+
+      const c = getCurriculumCounts();
+      document.getElementById("curriculumStats").textContent = `${c.topics} Topics • ${c.sets} Sets • ${c.sentences} Sentences`;
+    }
+
+    function renderStepper() {
+      const wrap = document.getElementById("stepperPills");
+      wrap.innerHTML = SEGMENTS.map(seg => `
+        <button class="seg-pill ${state.segment === seg.id ? "active" : ""}" data-seg="${seg.id}" data-tooltip="${seg.id}. ${seg.name}">
+          <span>${seg.id}</span>
+          <span class="seg-name">${seg.name}</span>
+        </button>
+      `).join("");
+      wrap.querySelectorAll(".seg-pill").forEach(b => {
+        b.onclick = () => jumpSegment(Number(b.dataset.seg));
+      });
+    }
+
+    function jumpSegment(segId) {
+      stopBeat();
+      state.segment = Math.max(0, Math.min(7, segId));
+      state.deckOpen = false;
+      state.backchainCount = 0;
+      state.snapped = false;
+      state.beatAllMode = false;
+      renderAll();
+    }
+
+    function renderStage() {
+      resetBeat();
+      const card = document.getElementById("stageCard");
+      const seg = SEGMENTS[state.segment];
+      const activeSet = getActiveSet();
+      const sent = getActiveSentence();
+
+      document.querySelectorAll("#subscreenTabs .subtab-btn").forEach(b => b.classList.toggle("active", b.dataset.sub === state.subscreen));
+      document.getElementById("focusTagChip").textContent = activeSet.focusTag || "Shadowing";
+      document.getElementById("cardCounterChip").textContent = `Card ${state.cardIndex + 1} / ${activeSet.sentences.length}`;
+
+      if (state.deckOpen) {
+        card.innerHTML = `
+          <div class="card-eyebrow">Card Deck — ${escapeHtml(activeSet.setCode)}: ${escapeHtml(activeSet.title)}</div>
+          <div class="grid-3">
+            ${activeSet.sentences.map((it, idx) => `
+              <button class="box" style="text-align:left;border:2px solid ${idx === state.cardIndex ? "var(--accent)" : "var(--border-soft)"};" data-pick-card="${idx}">
+                <div style="font-size:0.74rem;font-weight:800;color:var(--accent);margin-bottom:6px;">Card ${idx + 1}</div>
+                <div style="font-weight:700;font-size:1.05rem;margin-bottom:6px;">${escapeHtml(it.english)}</div>
+                <div class="l1-line" style="font-size:0.84rem;">${escapeHtml(it.vi)}</div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+        card.querySelectorAll("[data-pick-card]").forEach(b => {
+          b.onclick = () => { state.cardIndex = Number(b.dataset.pickCard); state.deckOpen = false; state.subscreen = "practice"; renderStage(); };
+        });
+        return;
+      }
+
+      if (state.subscreen === "starter" || state.subscreen === "explain") {
+        const info = seg[state.subscreen];
+        card.innerHTML = `
+          <div style="text-align:center;max-width:720px;margin:0 auto;">
+            <div class="card-eyebrow" style="justify-content:center;">Segment ${seg.id} • ${state.subscreen.toUpperCase()}</div>
+            <h1 class="card-title-lg">${escapeHtml(info.title)}</h1>
+            <p style="font-size:calc(1.48rem * var(--font-scale));line-height:1.5;font-weight:600;margin-bottom:12px;">${escapeHtml(info.en)}</p>
+            <p class="l1-line" style="font-size:calc(1.16rem * var(--font-scale));">${escapeHtml(info.vi)}</p>
+            <div style="margin-top:26px;"><button class="btn btn-primary" id="btnEnterPractice">Open Practice Card →</button></div>
+          </div>
+        `;
+        document.getElementById("btnEnterPractice").onclick = () => { state.subscreen = "practice"; renderStage(); };
+        return;
+      }
+
+      if (!sent) { card.innerHTML = `<p>No sentences in this set. Add one in Content Manager.</p>`; return; }
+
+      if (state.segment === 0) renderSeg0(card, sent);
+      else if (state.segment === 1) renderSeg1(card, sent);
+      else if (state.segment === 2) renderSeg2(card, sent);
+      else if (state.segment === 3) renderSeg3(card, sent);
+      else if (state.segment === 4) renderSeg4(card, sent);
+      else if (state.segment === 5) renderSeg5(card, sent);
+      else if (state.segment === 6) renderSeg6(card, activeSet);
+      else if (state.segment === 7) renderSeg7(card, activeSet);
+    }
+
+    function renderTrickyBadges(sent) {
+      if (!sent.trickyEndings || !sent.trickyEndings.length) return "";
+      return `<div class="tricky-row"><span style="font-size:0.78rem;font-weight:800;color:var(--text-muted);">Tricky Endings:</span>${sent.trickyEndings.map(t => `<span class="tricky-badge">${escapeHtml(t)}</span>`).join("")}</div>`;
+    }
+
+    /* --- Segment 0: Hook & L1 Grounding --- */
+    function renderSeg0(card, sent) {
+      card.innerHTML = `
+        <div class="card-eyebrow">Segment 0 • Robot vs. Natural Shadowing</div>
+        <h2 class="card-title-lg">Hear & Feel the Bounce</h2>
+        <div class="sentence-block">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="btn btn-secondary btn-sm" id="btnRobotDemo">🤖 Robot Mode (Flat Beats)</button>
+            <button class="btn btn-primary btn-sm" id="btnNaturalDemo">🎵 Natural Shadowing (Stressed)</button>
+            <button class="btn btn-secondary btn-sm" id="btnTtsDemo">🔊 Listen (TTS)</button>
+          </div>
+          ${renderProsodyLine(sent.prosody)}
+          <div class="l1-line">${escapeHtml(sent.vi)}</div>
+        </div>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="box"><div style="font-size:0.75rem;font-weight:800;color:var(--accent);">GEAR 1</div><strong>Echo</strong><div style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;">Teacher speaks → Pause → Class repeats</div></div>
+          <div class="box"><div style="font-size:0.75rem;font-weight:800;color:var(--accent);">GEAR 2</div><strong>Whisper Overlap</strong><div style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;">Shadow 0.5s behind at 30% whisper volume</div></div>
+          <div class="box"><div style="font-size:0.75rem;font-weight:800;color:var(--accent);">GEAR 3</div><strong>Full Shadow</strong><div style="font-size:0.84rem;color:var(--text-secondary);margin-top:4px;">Normal volume matching speed & pitch</div></div>
+        </div>
+      `;
+      document.getElementById("btnRobotDemo").onclick = () => { state.beatAllMode = true; stopBeat(); togglePlayBeat(); };
+      document.getElementById("btnNaturalDemo").onclick = () => { state.beatAllMode = false; stopBeat(); togglePlayBeat(); };
+      document.getElementById("btnTtsDemo").onclick = () => speakTTS(sent.english, state.speed);
+    }
+
+    /* --- Segment 1: Phrase Chunks (Slide 1 + Backchain) --- */
+    function renderSeg1(card, sent) {
+      const chunks = sent.chunks || [];
+      const total = chunks.length;
+      const revealFrom = state.backchainCount === 0 ? 0 : Math.max(0, total - state.backchainCount);
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div class="card-eyebrow" style="margin:0;">Slide 1 • Phrase Chunks & Backchaining</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btnBackchain">⏪ Backchain Build (${state.backchainCount}/${total})</button>
+            <button class="btn btn-secondary btn-sm" id="btnResetChunks">Show All</button>
+          </div>
+        </div>
+        <div class="chunks-grid">
+          ${chunks.map((ch, i) => `
+            <div class="chunk-tile role-${ch.role || "starter"} ${i < revealFrom ? "dimmed" : ""} ${state.activeChunkIdx === i ? "highlighted" : ""}" data-cidx="${i}">
+              <div class="chunk-text">${escapeHtml(ch.text)}</div>
+              <div class="chunk-vi l1-only">${escapeHtml(ch.vi || "")}</div>
+            </div>
+          `).join("")}
+        </div>
+        ${renderTrickyBadges(sent)}
+        <div class="focus-pill">🎯 <strong>Shadowing Focus:</strong> ${escapeHtml(sent.shadowingFocus || "")}</div>
+      `;
+      document.getElementById("btnBackchain").onclick = () => { state.backchainCount = (state.backchainCount % total) + 1; state.activeChunkIdx = -1; renderStage(); };
+      document.getElementById("btnResetChunks").onclick = () => { state.backchainCount = 0; state.activeChunkIdx = -1; renderStage(); };
+      card.querySelectorAll("[data-cidx]").forEach(el => {
+        el.onclick = () => { state.activeChunkIdx = Number(el.dataset.cidx); renderStage(); };
+      });
+    }
+
+    /* --- Segment 2: Combine & Notebook (Slide 2 + Snap + Swaps) --- */
+    function renderSeg2(card, sent) {
+      const prosodyText = getSwappedProsody(sent, false);
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div class="card-eyebrow" style="margin:0;">Slide 2 • Combine & Notebook</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btnSnap">${state.snapped ? "🔓 Split Chunks" : "🧲 Snap Together"}</button>
+            <button class="btn btn-secondary btn-sm" id="btnNbPreview">${state.showNotebookPreview ? "Hide Notebook" : "📓 2-Col Notebook"}</button>
+          </div>
+        </div>
+
+        ${!state.snapped ? `
+          <div class="chunks-grid" style="margin:14px 0;">
+            ${(sent.chunks || []).map(ch => `<div class="chunk-tile role-${ch.role || "starter"}" style="padding:12px 20px;"><div class="chunk-text" style="font-size:calc(1.5rem * var(--font-scale));">${escapeHtml(ch.text)}</div></div>`).join("")}
+          </div>
+        ` : `
+          <div class="sentence-block">
+            ${renderProsodyLine(prosodyText)}
+            <div class="l1-line">${escapeHtml(sent.vi)}</div>
+          </div>
+        `}
+
+        ${sent.swap && sent.swap.options && sent.swap.options.length ? `
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;">
+            <span style="font-size:0.8rem;font-weight:800;color:var(--text-muted);">Live Swap ("${escapeHtml(sent.swap.target)}"):</span>
+            ${[sent.swap.target, ...sent.swap.options].map(opt => `
+              <button class="pill-chip ${(state.activeSwaps[sent.id] || sent.swap.target) === opt ? "active" : ""}" data-swap="${escapeHtml(opt)}">${escapeHtml(opt)}</button>
+            `).join("")}
+          </div>
+        ` : ""}
+
+        ${renderTrickyBadges(sent)}
+
+        ${state.showNotebookPreview ? `
+          <table class="hw-table" style="margin-top:14px;">
+            <thead><tr><th>Left Column: English (Underline tricky endings!)</th><th>Right Column: Vietnamese</th></tr></thead>
+            <tbody><tr><td style="font-weight:700;">${escapeHtml(sent.english)}</td><td>${escapeHtml(sent.vi)}</td></tr></tbody>
+          </table>
+        ` : ""}
+      `;
+      document.getElementById("btnSnap").onclick = () => { state.snapped = !state.snapped; renderStage(); };
+      document.getElementById("btnNbPreview").onclick = () => { state.showNotebookPreview = !state.showNotebookPreview; renderStage(); };
+      card.querySelectorAll("[data-swap]").forEach(b => {
+        b.onclick = () => { state.activeSwaps[sent.id] = b.dataset.swap; state.snapped = true; renderStage(); };
+      });
+    }
+
+    /* --- Segment 3: Choral Shadowing (Slide 3 — L1 Fade + 3 Gears + Voice Modes) --- */
+    function renderSeg3(card, sent) {
+      const prosodyText = getSwappedProsody(sent, state.mysterySwapSeg3);
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div class="card-eyebrow" style="margin:0;">Slide 3 • Choral Shadowing</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${[1,2,3].map(g => `<button class="pill-chip ${state.gear === g ? "active" : ""}" data-gear="${g}">Gear ${g}: ${g===1?"Echo":g===2?"Whisper":"Shadow"}</button>`).join("")}
+            <button class="pill-chip ${state.l1FadeSeg3 ? "active" : ""}" id="btnFadeL1">${state.l1FadeSeg3 ? "L1 Faded" : "Fade L1"}</button>
+            ${sent.swap ? `<button class="pill-chip ${state.mysterySwapSeg3 ? "active" : ""}" id="btnMystSwap">[?] Mystery Noun</button>` : ""}
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          ${renderProsodyLine(prosodyText)}
+          ${!state.l1FadeSeg3 ? `<div class="l1-line">${escapeHtml(sent.vi)}</div>` : ""}
+        </div>
+
+        ${state.gear <= 2 ? `
+          <div class="echo-bar-wrap">
+            <span id="echoLabel" style="font-size:0.78rem;font-weight:800;min-width:145px;color:var(--accent);">ECHO PACER READY</span>
+            <div class="echo-track"><div class="echo-fill" id="echoFill"></div></div>
+          </div>
+        ` : ""}
+
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center;">
+          <span style="font-size:0.76rem;font-weight:800;color:var(--text-muted);margin-right:4px;">Voice Modes:</span>
+          ${VOICE_MODES.map(vm => `<button class="pill-chip ${state.voiceMode === vm.id ? "active" : ""}" data-vm="${vm.id}">${vm.icon} ${vm.label}</button>`).join("")}
+        </div>
+      `;
+      card.querySelectorAll("[data-gear]").forEach(b => { b.onclick = () => { state.gear = Number(b.dataset.gear); renderStage(); }; });
+      document.getElementById("btnFadeL1").onclick = () => { state.l1FadeSeg3 = !state.l1FadeSeg3; renderStage(); };
+      const ms = document.getElementById("btnMystSwap");
+      if (ms) ms.onclick = () => { state.mysterySwapSeg3 = !state.mysterySwapSeg3; renderStage(); };
+      card.querySelectorAll("[data-vm]").forEach(b => {
+        b.onclick = () => {
+          state.voiceMode = b.dataset.vm;
+          const vm = VOICE_MODES.find(x => x.id === state.voiceMode);
+          if (vm) { state.speed = vm.speed; syncSpeedButtons(); }
+          renderStage();
+        };
+      });
+    }
+
+    /* --- Segment 4: Solo Spotlight (5-Student Randomizer + Rep Tracker) --- */
+    function renderSeg4(card, sent) {
+      card.innerHTML = `
+        <div class="card-eyebrow" style="justify-content:center;">Segment 4 • Solo Spotlight (Non-Repeating Randomizer)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px;">
+          ${state.roster.map(name => {
+            const reps = state.soloReps[name] || 0;
+            const active = state.currentSpotlight === name;
+            return `<span class="pill-chip ${active ? "active" : ""}" style="${active ? "transform:scale(1.08);" : ""}">${escapeHtml(name)} ${reps ? "★".repeat(Math.min(reps, 5)) : ""}</span>`;
+          }).join("")}
+        </div>
+        <div style="font-family:var(--font-display);font-size:calc(2.8rem * var(--font-scale));color:var(--accent);text-align:center;margin:6px 0 12px;">
+          ${escapeHtml(state.currentSpotlight || "Click Pick Next Student")}
+        </div>
+        <div class="sentence-block">
+          ${renderProsodyLine(getSwappedProsody(sent, false))}
+          <div class="l1-line">${escapeHtml(sent.vi)}</div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnPickNext">⚡ Pick Next Student</button>
+          <button class="btn btn-secondary" id="btnMarkRep">★ Complete Solo Rep</button>
+        </div>
+      `;
+      document.getElementById("btnPickNext").onclick = () => {
+        if (!state.spotlightPool.length) state.spotlightPool = [...state.roster].sort(() => Math.random() - 0.5);
+        if (state.spotlightPool[0] === state.currentSpotlight && state.spotlightPool.length > 1) state.spotlightPool.push(state.spotlightPool.shift());
+        state.currentSpotlight = state.spotlightPool.shift();
+        renderStage();
+      };
+      document.getElementById("btnMarkRep").onclick = () => {
+        if (!state.currentSpotlight) { showToast("Pick a student first!"); return; }
+        state.soloReps[state.currentSpotlight] = (state.soloReps[state.currentSpotlight] || 0) + 1;
+        showToast(`Nice sound, ${state.currentSpotlight}! (★ ${state.soloReps[state.currentSpotlight]})`);
+        renderStage();
+      };
+    }
+
+    /* --- Segment 5: Student Pairs Q&A + 5-Student Helper + Mystery Emotion --- */
+    function renderSeg5(card, sent) {
+      const pp = sent.pairPractice || { role: "Q", partnerLine: "Sounds great!", partnerVi: "Nghe hay đấy!" };
+      const line1 = state.swapAB ? { role: pp.role === "Q" ? "A" : "Q", en: pp.partnerLine, vi: pp.partnerVi } : { role: pp.role, en: sent.english, vi: sent.vi };
+      const line2 = state.swapAB ? { role: pp.role, en: sent.english, vi: sent.vi } : { role: pp.role === "Q" ? "A" : "Q", en: pp.partnerLine, vi: pp.partnerVi };
+      const r = state.roster;
+      const rot = r.map((_, i) => r[(i + state.carouselOffset) % r.length]);
+
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div class="card-eyebrow" style="margin:0;">Segment 5 • Pair Q&A Dialogue</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="pill-chip" id="btnSwapAB">⇄ Swap A/B Roles</button>
+            <button class="pill-chip" id="btnDealEmo">🎭 Mystery Emotion</button>
+            ${state.currentEmotion ? `<button class="pill-chip active" id="btnRevEmo">${state.emotionHidden ? "👁 Reveal Emotion" : `${state.currentEmotion.icon} ${state.currentEmotion.label}`}</button>` : ""}
+          </div>
+        </div>
+
+        <div class="dialogue-wrap">
+          <div class="bubble">
+            <div class="bubble-role">Student A (${escapeHtml(line1.role)})</div>
+            <div style="font-size:calc(1.55rem * var(--font-scale));font-weight:700;">${escapeHtml(line1.en)}</div>
+            <div class="l1-line" style="font-size:0.95rem;">${escapeHtml(line1.vi)}</div>
+          </div>
+          <div class="bubble partner">
+            <div class="bubble-role">Student B (${escapeHtml(line2.role)})</div>
+            <div style="font-size:calc(1.55rem * var(--font-scale));font-weight:700;">${escapeHtml(line2.en)}</div>
+            <div class="l1-line" style="font-size:0.95rem;">${escapeHtml(line2.vi)}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;">
+          <div style="display:flex;gap:6px;">
+            <button class="pill-chip ${state.pairMode === "trio" ? "active" : ""}" id="btnTrioMode">Trio-Coach Model</button>
+            <button class="pill-chip ${state.pairMode === "carousel" ? "active" : ""}" id="btnCarMode">Speed-Dating Carousel</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${state.pairMode === "carousel" ? `<span style="font-weight:800;color:var(--accent);" id="carTimerTxt">${state.carouselSec}s</span><button class="btn btn-secondary btn-sm" id="btnCarTimer">${state.carouselTimer ? "Pause" : "Start 90s"}</button>` : ""}
+            <button class="btn btn-primary btn-sm" id="btnRotPairs">🔄 Rotate</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:10px;">
+          ${state.pairMode === "trio" ? `
+            <div class="box"><div class="drawer-label">Pair 1</div><strong>${escapeHtml(rot[0])} ↔ ${escapeHtml(rot[1])}</strong></div>
+            <div class="box" style="grid-column:span 2;"><div class="drawer-label">Trio-Coach</div><strong>A:</strong> ${escapeHtml(rot[2])} &nbsp;|&nbsp; <strong>B:</strong> ${escapeHtml(rot[3])} &nbsp;|&nbsp; <strong>C (Sound Referee 🏆):</strong> ${escapeHtml(rot[4])}</div>
+          ` : `
+            <div class="box"><div class="drawer-label">Pair 1</div><strong>${escapeHtml(rot[0])} ↔ ${escapeHtml(rot[1])}</strong></div>
+            <div class="box"><div class="drawer-label">Pair 2</div><strong>${escapeHtml(rot[2])} ↔ ${escapeHtml(rot[3])}</strong></div>
+            <div class="box"><div class="drawer-label">Prep / Recharge Chair</div><strong>${escapeHtml(rot[4])} 💡</strong></div>
+          `}
+        </div>
+      `;
+      document.getElementById("btnSwapAB").onclick = () => { state.swapAB = !state.swapAB; renderStage(); };
+      document.getElementById("btnDealEmo").onclick = () => { state.currentEmotion = EMOTIONS[Math.floor(Math.random() * EMOTIONS.length)]; state.emotionHidden = true; showToast("Mystery Emotion dealt!"); renderStage(); };
+      const rev = document.getElementById("btnRevEmo");
+      if (rev) rev.onclick = () => { state.emotionHidden = !state.emotionHidden; renderStage(); };
+      document.getElementById("btnTrioMode").onclick = () => { state.pairMode = "trio"; renderStage(); };
+      document.getElementById("btnCarMode").onclick = () => { state.pairMode = "carousel"; renderStage(); };
+      document.getElementById("btnRotPairs").onclick = () => { state.carouselOffset = (state.carouselOffset + 1) % r.length; state.carouselSec = 90; renderStage(); };
+      const ct = document.getElementById("btnCarTimer");
+      if (ct) ct.onclick = () => {
+        if (state.carouselTimer) { clearInterval(state.carouselTimer); state.carouselTimer = null; }
+        else {
+          state.carouselTimer = setInterval(() => {
+            state.carouselSec--;
+            const el = document.getElementById("carTimerTxt");
+            if (el) el.textContent = state.carouselSec + "s";
+            if (state.carouselSec <= 0) { clearInterval(state.carouselTimer); state.carouselTimer = null; showToast("90s up — Rotate!"); renderStage(); }
+          }, 1000);
+        }
+        renderStage();
+      };
+    }
+
+    /* --- Segment 6: In-Class Audio Recording --- */
+    function renderSeg6(card, activeSet) {
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div class="card-eyebrow" style="margin:0;">Segment 6 • In-Class Recording (${escapeHtml(activeSet.setCode)})</div>
+          <div style="display:flex;gap:6px;">
+            <button class="pill-chip ${state.recSetupTip === "wall" ? "active" : ""}" id="btnTipWall">Wall-Facing Record</button>
+            <button class="pill-chip ${state.recSetupTip === "mouth" ? "active" : ""}" id="btnTipMouth">Quiet Station + Mouth-Read</button>
+          </div>
+        </div>
+
+        <div class="sentence-block">
+          ${activeSet.sentences.map((s, i) => `
+            <div style="margin-bottom:10px;">
+              <strong style="color:var(--accent);">${i + 1}.</strong>
+              <span style="font-size:calc(1.35rem * var(--font-scale));font-weight:700;">${escapeHtml(s.prosody || s.english)}</span>
+              <div class="l1-line" style="font-size:0.9rem;margin-top:2px;">${escapeHtml(s.vi)}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="box">
+            <div class="drawer-label" style="margin-bottom:8px;">5-Student Take Checklist</div>
+            ${state.roster.map(name => {
+              const p = state.recProgress[name] || { t1: false, listen: false, t2: false };
+              return `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:0.84rem;">
+                <strong>${escapeHtml(name)}</strong>
+                <div style="display:flex;gap:6px;">
+                  <button class="pill-chip ${p.t1 ? "active" : ""}" data-rp="${escapeHtml(name)}:t1">Take 1</button>
+                  <button class="pill-chip ${p.listen ? "active" : ""}" data-rp="${escapeHtml(name)}:listen">Listen</button>
+                  <button class="pill-chip ${p.t2 ? "active" : ""}" data-rp="${escapeHtml(name)}:t2">Take 2</button>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+          <div class="box">
+            <div class="drawer-label" style="margin-bottom:8px;">Built-In Mic Recorder (Take 1 vs. Take 2)</div>
+            ${[1, 2].map(take => `
+              <div style="margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                  <button class="btn btn-primary btn-sm" data-rec="${take}">${state.recActiveTake === take ? "⏹ Stop Take " + take : "🎙️ Record Take " + take}</button>
+                  ${state.recActiveTake === take ? `<span class="rec-dot"></span>` : ""}
+                </div>
+                ${state.takes[take] ? `<audio controls src="${state.takes[take]}" style="width:100%;height:32px;"></audio>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="focus-pill">
+          ${state.recSetupTip === "wall"
+            ? "🧱 <strong>Wall-Facing Simultaneous Record:</strong> Send 5 students to 5 corners facing away from the room. Low room buzz gives instant acoustic privacy!"
+            : "👄 <strong>Quiet Station + Mouth-Read Game:</strong> 1 student records at the teacher desk while the other 4 silently mouth sentences above and guess the number!"}
+        </div>
+      `;
+      document.getElementById("btnTipWall").onclick = () => { state.recSetupTip = "wall"; renderStage(); };
+      document.getElementById("btnTipMouth").onclick = () => { state.recSetupTip = "mouth"; renderStage(); };
+      card.querySelectorAll("[data-rp]").forEach(b => {
+        b.onclick = () => {
+          const [n, k] = b.dataset.rp.split(":");
+          if (!state.recProgress[n]) state.recProgress[n] = { t1: false, listen: false, t2: false };
+          state.recProgress[n][k] = !state.recProgress[n][k];
+          renderStage();
+        };
+      });
+      card.querySelectorAll("[data-rec]").forEach(b => { b.onclick = () => toggleMicRecord(Number(b.dataset.rec)); });
+    }
+
+    async function toggleMicRecord(takeNum) {
+      if (state.recActiveTake === takeNum && state.mediaRecorder) {
+        state.mediaRecorder.stop();
+        state.recActiveTake = null;
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Mic recording unavailable in this browser.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.recChunks = [];
+        state.mediaRecorder = new MediaRecorder(stream);
+        state.recActiveTake = takeNum;
+        state.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) state.recChunks.push(e.data); };
+        state.mediaRecorder.onstop = () => {
+          const blob = new Blob(state.recChunks, { type: "audio/webm" });
+          state.takes[takeNum] = URL.createObjectURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+          showToast(`Take ${takeNum} recorded!`);
+          renderStage();
+        };
+        state.mediaRecorder.start();
+        renderStage();
+      } catch (e) { showToast("Microphone permission denied."); }
+    }
+
+    /* --- Segment 7: Homework Briefing --- */
+    function renderSeg7(card, activeSet) {
+      card.innerHTML = `
+        <div class="card-eyebrow">Segment 7 • Homework Briefing (${escapeHtml(activeSet.setCode)})</div>
+        <h2 class="card-title-lg">Take It Home & Send Your Clip</h2>
+        <div class="grid-2" style="margin:12px 0;">
+          <div class="box"><div class="drawer-label">Level 1 (Easier)</div><strong>Echo with Track 1</strong><p style="font-size:0.86rem;color:var(--text-secondary);margin-top:6px;">Play teacher's slow Track 1 and record yourself repeating during each 3-second pause.</p></div>
+          <div class="box"><div class="drawer-label">Level 2 (Challenge)</div><strong>Natural Shadow with Track 2</strong><p style="font-size:0.86rem;color:var(--text-secondary);margin-top:6px;">Record the full list solo at natural conversational speed and rhythm!</p></div>
+        </div>
+        <div class="focus-pill">⭐ <strong>Teacher Feedback Formula (1 Star + 1 Sound):</strong> Reply with a 15s voice note praising 1 specific win + 1 tiny sound fix.</div>
+        <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btnOpenHwSheet">📄 Open Printable Homework Sheet</button>
+          <button class="btn btn-secondary" id="btnOpenTele">🎙️ Open 2-Track Teacher Teleprompter</button>
+        </div>
+      `;
+      document.getElementById("btnOpenHwSheet").onclick = () => openHomeworkModal("sheet");
+      document.getElementById("btnOpenTele").onclick = () => openHomeworkModal("script");
+    }
+
+    /* =====================================================================
+       6. MODALS: TEACHER GUIDE, CONTENT MANAGER, HOMEWORK & TELEPROMPTER
+       ===================================================================== */
+    let teleTimer = null;
+    function openModal(title, tabsHtml, bodyHtml) {
+      document.getElementById("modalTitle").textContent = title;
+      const t = document.getElementById("modalTabs");
+      if (tabsHtml) { t.style.display = "flex"; t.innerHTML = tabsHtml; } else { t.style.display = "none"; t.innerHTML = ""; }
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      if (teleTimer) { clearInterval(teleTimer); teleTimer = null; }
+    }
+
+    function openTeacherGuide() {
+      const seg = SEGMENTS[state.segment];
+      const g = seg.guide;
+      openModal(`Teacher Guide — Segment ${seg.id}: ${seg.name}`, null, `
+        <div class="box"><strong>🎯 Goal:</strong> ${escapeHtml(g.goal)}</div>
+        <div class="grid-2">
+          <div class="box"><strong>⏳ Stay Longer If...</strong><br><span style="color:var(--text-secondary);">${escapeHtml(g.stay)}</span></div>
+          <div class="box"><strong>➡ Move On When...</strong><br><span style="color:var(--text-secondary);">${escapeHtml(g.move)}</span></div>
+        </div>
+        <div class="box"><strong>🇻🇳 Vietnamese L1 Interference Watchlist:</strong><br><span style="color:var(--text-secondary);">${escapeHtml(g.vn)}</span></div>
+        <div class="box"><strong>⏸ Open-Timing Pause Rule:</strong> Stop cleanly at the end of any segment, click <em>Save Checkpoint</em> in the Coach Drawer, and assign Mini-Homework covering only today's sentences.</div>
+      `);
+    }
+
+    /* --- JSON NORMALIZER (Supports 3 Shapes) --- */
+    function parseAndNormalizeCurriculum(rawJson) {
+      const parsed = typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
+      if (parsed && Array.isArray(parsed.topics) && parsed.topics.length) {
+        return { meta: parsed.meta || { title: "Imported Curriculum", version: "1.0" }, topics: parsed.topics };
+      }
+      if (parsed && Array.isArray(parsed.sets) && parsed.sets.length) {
+        return { meta: { title: parsed.title || "Imported Topic", version: "1.0" }, topics: [{ ...parsed, topicNumber: parsed.topicNumber || 1 }] };
+      }
+      if (Array.isArray(parsed) && parsed.length) {
+        const sets = parsed.map((s, i) => ({
+          id: s.id || `S${i + 1}`,
+          setCode: s.setCode || s.code || `S${i + 1}`,
+          title: s.title || `Set ${i + 1}`,
+          titleVi: s.titleVi || "",
+          focusTag: s.focusTag || "Shadowing",
+          sentences: s.sentences || (s.items || []).map((it, j) => ({
+            id: it.id || `s-${i}-${j}`,
+            english: it.english || it.q || "",
+            prosody: it.prosody || it.q || "",
+            intonation: "falling",
+            intonationArrow: "↘",
+            vi: it.vi || it.l1q || "",
+            chunks: it.chunks || [{ text: it.q || "Phrase", role: "starter", vi: "" }],
+            shadowingFocus: it.shadowingFocus || it.focus || "",
+            trickyEndings: it.trickyEndings || [],
+            pairPractice: it.pairPractice || { role: "Q", partnerLine: it.a || "", partnerVi: it.l1a || "" }
+          }))
+        }));
+        return { meta: { title: "Imported Sets Pack", version: "1.0" }, topics: [{ id: "topic-imported", topicNumber: 1, title: "Imported Sets", titleVi: "Bộ câu đã nhập", description: "", sets }] };
+      }
+      throw new Error("Unrecognized JSON structure. Expected { meta, topics }, { id, sets }, or [ sets ].");
+    }
+
+    /* --- Content Manager Modal --- */
+    let cmSearch = "";
+    function openContentManager(tab = "browse") {
+      const tabs = `
+        <button class="pill-chip ${tab === "browse" ? "active" : ""}" id="cmBrowse">Browse & Edit</button>
+        <button class="pill-chip ${tab === "io" ? "active" : ""}" id="cmIO">Import / Export JSON</button>
+        <button class="pill-chip ${tab === "ai" ? "active" : ""}" id="cmAI">AI Prompt Generator</button>
+      `;
+      let body = "";
+      if (tab === "browse") {
+        const curTopic = getActiveTopic();
+        const curSet = getActiveSet();
+        const q = cmSearch.toLowerCase();
+        body = `
+          <div class="cm-split">
+            <div style="display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--border-soft);padding-right:12px;max-height:480px;overflow-y:auto;">
+              <input class="input-field" id="inpCmSearch" placeholder="Search topics or sets..." value="${escapeHtml(cmSearch)}" />
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-secondary btn-sm" id="btnAddTopic" style="flex:1;">+ Topic</button>
+                <button class="btn btn-secondary btn-sm" id="btnAddSet" style="flex:1;">+ Set</button>
+              </div>
+              ${state.curriculum.topics.map(t => {
+                const matchT = t.title.toLowerCase().includes(q) || (t.sets || []).some(s => s.title.toLowerCase().includes(q));
+                if (q && !matchT) return "";
+                return `
+                  <div style="margin-top:6px;">
+                    <div style="font-size:0.74rem;font-weight:800;color:var(--accent);margin-bottom:4px;">T${String(t.topicNumber || "").padStart(2,"0")}: ${escapeHtml(t.title)}</div>
+                    ${(t.sets || []).map(s => `
+                      <button class="pill-chip ${s.id === curSet.id && t.id === curTopic.id ? "active" : ""}" style="width:100%;justify-content:flex-start;margin-bottom:4px;" data-cm-pick="${escapeHtml(t.id)}|${escapeHtml(s.id)}">
+                        ${escapeHtml(s.setCode || s.id)}: ${escapeHtml(s.title)}
+                      </button>
+                    `).join("")}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;max-height:480px;overflow-y:auto;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <strong>Editing ${escapeHtml(curSet.setCode)}: ${escapeHtml(curSet.title)}</strong>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-primary btn-sm" id="btnAddSent">+ Sentence</button>
+                  <button class="btn btn-secondary btn-sm" id="btnJumpStage">Jump to Stage</button>
+                </div>
+              </div>
+              <div class="grid-3">
+                <input class="input-field" id="edSetTitle" value="${escapeHtml(curSet.title)}" placeholder="Set Title" />
+                <input class="input-field" id="edSetVi" value="${escapeHtml(curSet.titleVi || "")}" placeholder="Vietnamese Title" />
+                <input class="input-field" id="edSetFocus" value="${escapeHtml(curSet.focusTag || "")}" placeholder="Focus Tag" />
+              </div>
+              ${curSet.sentences.map((s, idx) => `
+                <div class="box" style="display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="drawer-label">Sentence ${idx + 1}</span>
+                    <button class="btn btn-secondary btn-sm" data-del-sent="${idx}">Delete</button>
+                  </div>
+                  <input class="input-field" data-sf="english" data-si="${idx}" value="${escapeHtml(s.english)}" placeholder="Clean English" />
+                  <input class="input-field" data-sf="prosody" data-si="${idx}" value="${escapeHtml(s.prosody)}" placeholder="Prosody (CAPS, ‿, ↗/↘)" />
+                  <input class="input-field" data-sf="vi" data-si="${idx}" value="${escapeHtml(s.vi)}" placeholder="Vietnamese L1" />
+                  <input class="input-field" data-sf="shadowingFocus" data-si="${idx}" value="${escapeHtml(s.shadowingFocus || "")}" placeholder="Shadowing Focus Note" />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (tab === "io") {
+        const c = getCurriculumCounts();
+        body = `
+          <div class="dropzone" id="jsonDropzone">
+            <div style="font-weight:700;margin-bottom:6px;">Drop <code>shadowing-basics-12-topics-a1-vn.json</code> or any Topic/Set JSON here</div>
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">Choose .json File<input type="file" id="inpFileJson" accept=".json" style="display:none;" /></label>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:8px;">Currently loaded: ${c.topics} Topics • ${c.sets} Sets • ${c.sentences} Sentences</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" id="btnExpFull">⬇ Export Full Curriculum</button>
+            <button class="btn btn-secondary btn-sm" id="btnExpTopic">⬇ Export Active Topic</button>
+            <button class="btn btn-secondary btn-sm" id="btnExpSet">⬇ Export Active Set</button>
+            <button class="btn btn-secondary btn-sm" id="btnResetStarter">↺ Reset Starter Pack</button>
+          </div>
+          <textarea class="textarea-field" id="txtRawJson" rows="10" style="font-family:monospace;font-size:0.78rem;">${escapeHtml(JSON.stringify(state.curriculum, null, 2))}</textarea>
+          <button class="btn btn-primary" id="btnApplyJson">Import & Apply JSON Above</button>
+        `;
+      } else {
+        body = `
+          <div class="grid-3">
+            <div><label class="drawer-label">Target Group</label><input class="input-field" id="aiGroup" value="5 almost-teen (11-12) learners" /></div>
+            <div><label class="drawer-label">CEFR Level</label><input class="input-field" id="aiLevel" value="Pre-A1 / A1" /></div>
+            <div><label class="drawer-label">L1 Language</label><input class="input-field" id="aiL1" value="Vietnamese (vi)" /></div>
+            <div><label class="drawer-label">Topics x Sets x Sentences</label><input class="input-field" id="aiStruct" value="4 topics, 3 sets each, 3 sentences per set" /></div>
+            <div style="grid-column:span 2;"><label class="drawer-label">Custom Theme / Interests</label><input class="input-field" id="aiTheme" value="Gaming, milk tea, school life, music, hanging out" /></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" id="btnBuildAi">✨ Generate AI Prompt</button>
+            <button class="btn btn-secondary btn-sm" id="btnCopyAi">📋 Copy Prompt</button>
+          </div>
+          <textarea class="textarea-field" id="txtAiOut" rows="11" readonly style="font-family:monospace;font-size:0.78rem;"></textarea>
+        `;
+      }
+
+      openModal("Content Manager", tabs, body);
+      document.getElementById("cmBrowse").onclick = () => openContentManager("browse");
+      document.getElementById("cmIO").onclick = () => openContentManager("io");
+      document.getElementById("cmAI").onclick = () => openContentManager("ai");
+
+      if (tab === "browse") {
+        const curTopic = getActiveTopic();
+        const curSet = getActiveSet();
+        document.getElementById("inpCmSearch").oninput = e => { cmSearch = e.target.value; openContentManager("browse"); };
+        document.querySelectorAll("[data-cm-pick]").forEach(b => {
+          b.onclick = () => { const [tid, sid] = b.dataset.cmPick.split("|"); state.topicId = tid; state.setId = sid; state.cardIndex = 0; saveState(); renderAll(); openContentManager("browse"); };
+        });
+        document.getElementById("btnAddTopic").onclick = () => {
+          const n = state.curriculum.topics.length + 1;
+          const nt = { id: "topic-" + Date.now(), topicNumber: n, title: "New Topic " + n, titleVi: "", description: "", sets: [{ id: "S-" + Date.now(), setCode: `T${String(n).padStart(2,"0")}-S1`, title: "Set 1", titleVi: "", focusTag: "Shadowing", sentences: [{ id: "sent-" + Date.now(), english: "How's it going?", prosody: "HOW'S‿it GOing? ↘", intonation: "falling", intonationArrow: "↘", vi: "Dạo này sao rồi?", chunks: [{ text: "How's it", role: "starter", vi: "Mọi thứ" }, { text: "going?", role: "detail", vi: "sao rồi?" }], shadowingFocus: "Link smoothly.", trickyEndings: [], pairPractice: { role: "Q", partnerLine: "Not bad!", partnerVi: "Cũng ổn!" } }] }] };
+          state.curriculum.topics.push(nt); state.topicId = nt.id; state.setId = nt.sets[0].id; saveState(); renderAll(); openContentManager("browse");
+        };
+        document.getElementById("btnAddSet").onclick = () => {
+          const sn = curTopic.sets.length + 1;
+          const ns = { id: "S-" + Date.now(), setCode: `T${String(curTopic.topicNumber||1).padStart(2,"0")}-S${sn}`, title: "New Set " + sn, titleVi: "", focusTag: "Shadowing", sentences: [{ id: "sent-" + Date.now(), english: "See you tomorrow!", prosody: "SEE you toMORrow! ↘", intonation: "falling", intonationArrow: "↘", vi: "Hẹn gặp ngày mai!", chunks: [{ text: "See you", role: "starter", vi: "Hẹn gặp" }, { text: "tomorrow!", role: "detail", vi: "ngày mai!" }], shadowingFocus: "Friendly bounce.", trickyEndings: [], pairPractice: { role: "Prompt", partnerLine: "Bye!", partnerVi: "Tạm biệt!" } }] };
+          curTopic.sets.push(ns); state.setId = ns.id; state.cardIndex = 0; saveState(); renderAll(); openContentManager("browse");
+        };
+        document.getElementById("btnAddSent").onclick = () => {
+          curSet.sentences.push({ id: "sent-" + Date.now(), english: "New sentence here.", prosody: "NEW SENtence HERE. ↘", intonation: "falling", intonationArrow: "↘", vi: "Câu mới ở đây.", chunks: [{ text: "New sentence", role: "starter", vi: "Câu mới" }, { text: "here.", role: "detail", vi: "ở đây." }], shadowingFocus: "Clear endings.", trickyEndings: [], pairPractice: { role: "Q", partnerLine: "Nice!", partnerVi: "Hay quá!" } });
+          saveState(); renderAll(); openContentManager("browse");
+        };
+        document.getElementById("btnJumpStage").onclick = () => { closeModal(); renderAll(); };
+        document.getElementById("edSetTitle").oninput = e => { curSet.title = e.target.value; saveState(); renderSelectors(); };
+        document.getElementById("edSetVi").oninput = e => { curSet.titleVi = e.target.value; saveState(); };
+        document.getElementById("edSetFocus").oninput = e => { curSet.focusTag = e.target.value; saveState(); renderStage(); };
+        document.querySelectorAll("[data-del-sent]").forEach(b => {
+          b.onclick = () => { if (curSet.sentences.length <= 1) { showToast("Keep at least 1 sentence."); return; } curSet.sentences.splice(Number(b.dataset.delSent), 1); saveState(); renderAll(); openContentManager("browse"); };
+        });
+        document.querySelectorAll("[data-sf]").forEach(inp => {
+          inp.oninput = () => { curSet.sentences[Number(inp.dataset.si)][inp.dataset.sf] = inp.value; saveState(); renderStage(); };
+        });
+      } else if (tab === "io") {
+        const applyText = (txt) => {
+          try {
+            const norm = parseAndNormalizeCurriculum(txt);
+            state.curriculum = norm;
+            state.topicId = norm.topics[0].id;
+            state.setId = norm.topics[0].sets[0].id;
+            state.cardIndex = 0;
+            saveState();
+            renderAll();
+            const c = getCurriculumCounts();
+            showToast(`Loaded ${c.topics} Topics • ${c.sets} Sets • ${c.sentences} Sentences`);
+            closeModal();
+          } catch (err) { showToast("Import Error: " + err.message); }
+        };
+        const dz = document.getElementById("jsonDropzone");
+        dz.ondragover = e => { e.preventDefault(); dz.classList.add("dragover"); };
+        dz.ondragleave = () => dz.classList.remove("dragover");
+        dz.ondrop = e => {
+          e.preventDefault(); dz.classList.remove("dragover");
+          const file = e.dataTransfer.files[0];
+          if (file) { const r = new FileReader(); r.onload = () => applyText(r.result); r.readAsText(file); }
+        };
+        document.getElementById("inpFileJson").onchange = e => {
+          const file = e.target.files[0];
+          if (file) { const r = new FileReader(); r.onload = () => applyText(r.result); r.readAsText(file); }
+        };
+        document.getElementById("btnApplyJson").onclick = () => applyText(document.getElementById("txtRawJson").value);
+        const dlJson = (obj, fname) => {
+          const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+          const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; a.click();
+        };
+        document.getElementById("btnExpFull").onclick = () => dlJson(state.curriculum, "shadowing-curriculum.json");
+        document.getElementById("btnExpTopic").onclick = () => dlJson(getActiveTopic(), `${getActiveTopic().id}.json`);
+        document.getElementById("btnExpSet").onclick = () => dlJson([getActiveSet()], `${getActiveSet().setCode || "set"}.json`);
+        document.getElementById("btnResetStarter").onclick = () => {
+          state.curriculum = JSON.parse(JSON.stringify(STARTER_PACK));
+          state.topicId = "topic-01"; state.setId = "T01-S1"; state.cardIndex = 0;
+          saveState(); renderAll(); showToast("Reset to Built-In Starter Pack."); openContentManager("io");
+        };
+      } else {
+        const buildPrompt = () => {
+          const p = `Generate a valid JSON curriculum pack for EFL Modified Shadowing.
+Target Group: ${document.getElementById("aiGroup").value}
+CEFR Level: ${document.getElementById("aiLevel").value}
+L1 Scaffolding: ${document.getElementById("aiL1").value}
+Structure: ${document.getElementById("aiStruct").value}
+Themes: ${document.getElementById("aiTheme").value}
+
+Return ONLY valid JSON matching this exact schema:
+{
+  "meta": { "title": "Custom Shadowing Pack", "subtitle": "EFL Shadowing", "version": "1.0" },
+  "topics": [
+    {
+      "id": "topic-01",
+      "topicNumber": 1,
+      "title": "Topic Title",
+      "titleVi": "Vietnamese Title",
+      "description": "Short description",
+      "sets": [
+        {
+          "id": "T01-S1",
+          "setCode": "T01-S1",
+          "title": "Set Title",
+          "titleVi": "Vietnamese Set Title",
+          "focusTag": "Linking & Final /s/",
+          "sentences": [
+            {
+              "id": "T01-S1-1",
+              "english": "Hey, how's it going?",
+              "prosody": "HEY, HOW'S‿it GOing? ↘",
+              "intonation": "falling",
+              "intonationArrow": "↘",
+              "vi": "Natural spoken Vietnamese translation",
+              "chunks": [
+                { "text": "Hey,", "role": "starter", "vi": "Này," },
+                { "text": "how's it", "role": "action", "vi": "mọi thứ" },
+                { "text": "going?", "role": "detail", "vi": "sao rồi?" }
+              ],
+              "shadowingFocus": "Specific pronunciation/linking tip for Vietnamese learners.",
+              "trickyEndings": ["how's (/z/)", "it (/t/)"],
+              "pairPractice": { "role": "Q", "partnerLine": "Not bad, thanks!", "partnerVi": "Cũng ổn, cảm ơn!" },
+              "swap": { "target": "optionalWord", "options": ["opt1", "opt2", "opt3"] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}`;
+          document.getElementById("txtAiOut").value = p;
+        };
+        buildPrompt();
+        document.getElementById("btnBuildAi").onclick = buildPrompt;
+        document.getElementById("btnCopyAi").onclick = () => copyTextSafe(document.getElementById("txtAiOut").value, "AI Prompt copied!");
+      }
+    }
+
+    /* --- Homework & 2-Track Audio Scripts Modal --- */
+    let hwScope = "set"; // set | topic
+    function openHomeworkModal(tab = "sheet") {
+      const topic = getActiveTopic();
+      const set = getActiveSet();
+      const targetSets = hwScope === "topic" ? topic.sets : [set];
+      const allSents = targetSets.flatMap(s => s.sentences.map(it => ({ ...it, setCode: s.setCode })));
+
+      const tabs = `
+        <button class="pill-chip ${tab === "sheet" ? "active" : ""}" id="hwSheet">📄 Student Homework Sheet</button>
+        <button class="pill-chip ${tab === "script" ? "active" : ""}" id="hwScript">🎙️ Teacher 2-Track Script & Teleprompter</button>
+      `;
+
+      const scopeBar = `
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;" class="no-print">
+          <span class="drawer-label">Scope:</span>
+          <button class="pill-chip ${hwScope === "set" ? "active" : ""}" id="scSet">Active Set (${set.sentences.length} sentences)</button>
+          <button class="pill-chip ${hwScope === "topic" ? "active" : ""}" id="scTopic">Entire Active Topic (${topic.sets.length} sets)</button>
+        </div>
+      `;
+
+      let body = "";
+      if (tab === "sheet") {
+        body = `
+          ${scopeBar}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-primary btn-sm" id="btnPrintHw">🖨️ Print / Save PDF</button>
+            <button class="btn btn-secondary btn-sm" id="btnCopyZalo">📋 Copy Plain Text (Zalo)</button>
+          </div>
+          <div id="printArea" class="box">
+            <h3 style="font-family:var(--font-display);font-size:1.3rem;margin-bottom:6px;">Shadowing Basics — Homework Practice Sheet</h3>
+            <p style="font-size:0.84rem;color:var(--text-secondary);margin-bottom:10px;">
+              <strong>Level 1 (Echo):</strong> Listen to Track 1 and repeat during each 3s pause. &nbsp;|&nbsp;
+              <strong>Level 2 (Natural):</strong> Record the full list solo at natural speed!
+              ${state.showL1 ? `<br><em>(Nghe File 1 để luyện, sau đó thu âm gửi thầy/cô qua Zalo nhé!)</em>` : ""}
+            </p>
+            <table class="hw-table">
+              <thead><tr><th>English & Prosody</th>${state.showL1 ? "<th>Vietnamese (Nghĩa)</th>" : ""}<th>Tricky Endings</th></tr></thead>
+              <tbody>
+                ${allSents.map(s => `
+                  <tr>
+                    <td><strong>${escapeHtml(s.english)}</strong><br><span style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(s.prosody)}</span></td>
+                    ${state.showL1 ? `<td>${escapeHtml(s.vi)}</td>` : ""}
+                    <td style="font-size:0.8rem;">${escapeHtml((s.trickyEndings || []).join(", "))}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        const lines = [
+          { txt: "🎧 TRACK 1 — SLOW (0.8x) + 3-SECOND ECHO PAUSES", pause: 2 },
+          { txt: "Chào các bạn! Nghe và đọc lại sau mỗi khoảng dừng 3 giây nhé.", pause: 2 },
+          ...allSents.map(s => ({ txt: `${s.english}   [PAUSE 3s]`, pause: 3 })),
+          { txt: "⚡ TRACK 2 — NATURAL SPEED + 1-SECOND GAPS", pause: 2 },
+          { txt: "Giờ mình đọc tốc độ tự nhiên nhé! Ready? Go!", pause: 1 },
+          ...allSents.map(s => ({ txt: `${s.english}   [PAUSE 1s]`, pause: 1 }))
+        ];
+        body = `
+          ${scopeBar}
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btnStartTele">▶ Start Teleprompter</button>
+            <button class="btn btn-secondary btn-sm" id="btnResetTele">↺ Reset</button>
+            <button class="btn btn-secondary btn-sm" id="btnCopyScript">📋 Copy Script</button>
+            <span id="teleCountdown" style="font-weight:800;color:var(--accent);font-size:0.9rem;"></span>
+          </div>
+          <div id="teleBox" style="display:flex;flex-direction:column;gap:5px;max-height:340px;overflow-y:auto;">
+            ${lines.map((l, i) => `<div class="tele-line" data-tl="${i}" data-pause="${l.pause}">${escapeHtml(l.txt)}</div>`).join("")}
+          </div>
+        `;
+      }
+
+      openModal("Homework & 2-Track Audio Scripts", tabs, body);
+      document.getElementById("hwSheet").onclick = () => openHomeworkModal("sheet");
+      document.getElementById("hwScript").onclick = () => openHomeworkModal("script");
+      document.getElementById("scSet").onclick = () => { hwScope = "set"; openHomeworkModal(tab); };
+      document.getElementById("scTopic").onclick = () => { hwScope = "topic"; openHomeworkModal(tab); };
+
+      if (tab === "sheet") {
+        document.getElementById("btnPrintHw").onclick = () => window.print();
+        document.getElementById("btnCopyZalo").onclick = () => {
+          const txt = "SHADOWING HOMEWORK\n" + allSents.map((s, i) => `${i + 1}. ${s.english}` + (state.showL1 ? ` — ${s.vi}` : "")).join("\n");
+          copyTextSafe(txt, "Homework copied for Zalo!");
+        };
+      } else {
+        document.getElementById("btnCopyScript").onclick = () => {
+          const txt = Array.from(document.querySelectorAll("#teleBox .tele-line")).map(e => e.textContent).join("\n");
+          copyTextSafe(txt, "2-Track Script copied!");
+        };
+        let tIdx = 0;
+        const stopTele = () => { if (teleTimer) { clearInterval(teleTimer); teleTimer = null; } document.getElementById("btnStartTele").textContent = "▶ Start Teleprompter"; };
+        document.getElementById("btnResetTele").onclick = () => { stopTele(); tIdx = 0; document.querySelectorAll("#teleBox .tele-line").forEach(e => e.classList.remove("active")); document.getElementById("teleCountdown").textContent = ""; };
+        document.getElementById("btnStartTele").onclick = () => {
+          if (teleTimer) { stopTele(); return; }
+          const els = Array.from(document.querySelectorAll("#teleBox .tele-line"));
+          document.getElementById("btnStartTele").textContent = "⏸ Pause";
+          let secLeft = 0;
+          const advance = () => {
+            if (secLeft > 0) {
+              document.getElementById("teleCountdown").textContent = `PAUSE ${secLeft}s...`;
+              secLeft--;
+              return;
+            }
+            els.forEach(e => e.classList.remove("active"));
+            if (tIdx >= els.length) { stopTele(); document.getElementById("teleCountdown").textContent = "Done!"; return; }
+            els[tIdx].classList.add("active");
+            els[tIdx].scrollIntoView({ behavior: "smooth", block: "center" });
+            document.getElementById("teleCountdown").textContent = `READ LINE ${tIdx + 1} / ${els.length}`;
+            secLeft = Number(els[tIdx].dataset.pause || 2);
+            tIdx++;
+          };
+          advance();
+          teleTimer = setInterval(advance, 1000);
+        };
+      }
+    }
+
+    /* =====================================================================
+       7. SYNC UI, DRAWER & EVENTS
+       ===================================================================== */
+    function applyDisplayFlags() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.documentElement.style.setProperty("--font-scale", state.fontScale);
+      document.body.classList.toggle("l1-hidden", !state.showL1);
+      document.body.classList.toggle("prosody-off", !state.showProsody);
+      document.body.classList.toggle("color-roles-on", state.colorRoles);
+      document.body.classList.toggle("tricky-hidden", !state.showTricky);
+      document.getElementById("btnToggleL1").classList.toggle("accent-on", state.showL1);
+      document.getElementById("drawerHoverZone").classList.toggle("enabled", state.drawerAutohide);
+    }
+
+    function syncSpeedButtons() {
+      document.querySelectorAll("[data-spd]").forEach(b => b.classList.toggle("active", Number(b.dataset.spd) === state.speed));
+    }
+
+    function syncDrawerUI() {
+      document.getElementById("swAutohide").classList.toggle("on", state.drawerAutohide);
+      document.getElementById("swL1").classList.toggle("on", state.showL1);
+      document.getElementById("swProsody").classList.toggle("on", state.showProsody);
+      document.getElementById("swColors").classList.toggle("on", state.colorRoles);
+      document.getElementById("swTricky").classList.toggle("on", state.showTricky);
+      document.getElementById("rngFontScale").value = state.fontScale;
+      document.getElementById("fontScaleVal").textContent = Math.round(state.fontScale * 100) + "%";
+      document.getElementById("btnMetronome").textContent = state.metronome ? "Tick: On" : "Tick: Off";
+      document.getElementById("btnMetronome").classList.toggle("active", state.metronome);
+      syncSpeedButtons();
+
+      const rWrap = document.getElementById("rosterInputs");
+      rWrap.innerHTML = state.roster.map((n, i) => `<input class="input-field" data-ridx="${i}" value="${escapeHtml(n)}" />`).join("");
+      rWrap.querySelectorAll("input").forEach(inp => {
+        inp.onchange = () => { state.roster[Number(inp.dataset.ridx)] = inp.value.trim() || `Student ${Number(inp.dataset.ridx)+1}`; state.spotlightPool = []; saveState(); renderStage(); };
+      });
+
+      document.getElementById("bookmarkInfo").textContent = state.bookmark
+        ? `Saved: ${state.bookmark.setCode} • Seg ${state.bookmark.segment} • Card ${state.bookmark.cardIndex + 1} (${state.bookmark.time})`
+        : "No saved checkpoint yet.";
+    }
+
+    function setDrawerOpen(open) {
+      state.drawerOpen = open;
+      document.getElementById("coachDrawer").classList.toggle("open", open);
+    }
+
+    function renderAll() {
+      ensureValidSelection();
+      applyDisplayFlags();
+      renderSelectors();
+      renderStepper();
+      syncDrawerUI();
+      renderStage();
+    }
+
+    function wireEvents() {
+      const onTopicChange = id => { state.topicId = id; state.setId = getActiveTopic().sets[0].id; state.cardIndex = 0; state.snapped = false; saveState(); renderAll(); };
+      const onSetChange = id => { state.setId = id; state.cardIndex = 0; state.snapped = false; saveState(); renderAll(); };
+
+      document.getElementById("selTopic").onchange = e => onTopicChange(e.target.value);
+      document.getElementById("drSelTopic").onchange = e => onTopicChange(e.target.value);
+      document.getElementById("selSet").onchange = e => onSetChange(e.target.value);
+      document.getElementById("drSelSet").onchange = e => onSetChange(e.target.value);
+
+      document.getElementById("btnPrevSeg").onclick = () => jumpSegment(state.segment - 1);
+      document.getElementById("btnNextSeg").onclick = () => jumpSegment(state.segment + 1);
+      document.getElementById("btnQuickImport").onclick = () => openContentManager("io");
+      document.getElementById("btnDrUpload").onclick = () => { setDrawerOpen(false); openContentManager("io"); };
+      document.getElementById("btnDeckPicker").onclick = () => { state.deckOpen = !state.deckOpen; renderStage(); };
+      document.getElementById("btnToggleL1").onclick = () => { state.showL1 = !state.showL1; saveState(); renderAll(); };
+      document.getElementById("btnTheme").onclick = () => { state.theme = state.theme === "light" ? "dark" : "light"; saveState(); applyDisplayFlags(); };
+      document.getElementById("btnGuide").onclick = openTeacherGuide;
+      document.getElementById("btnContentMgr").onclick = () => openContentManager("browse");
+      document.getElementById("btnHwModal").onclick = () => openHomeworkModal("sheet");
+      document.getElementById("btnDrawer").onclick = () => setDrawerOpen(!state.drawerOpen);
+      document.getElementById("btnCloseDrawer").onclick = () => setDrawerOpen(false);
+
+      // Autohide Drawer
+      let hideDelay = null;
+      document.getElementById("drawerHoverZone").onmouseenter = () => { if (state.drawerAutohide) { clearTimeout(hideDelay); setDrawerOpen(true); } };
+      document.getElementById("coachDrawer").onmouseenter = () => clearTimeout(hideDelay);
+      document.getElementById("coachDrawer").onmouseleave = () => { if (state.drawerAutohide) hideDelay = setTimeout(() => setDrawerOpen(false), 320); };
+      document.getElementById("stageWrap").onclick = () => { if (state.drawerAutohide && state.drawerOpen) setDrawerOpen(false); };
+
+      // Subscreen tabs
+      document.querySelectorAll("#subscreenTabs .subtab-btn").forEach(b => {
+        b.onclick = () => { state.subscreen = b.dataset.sub; state.deckOpen = false; renderStage(); };
+      });
+
+      // Beat Conductor
+      const goPrevCard = () => { state.cardIndex--; state.backchainCount = 0; state.snapped = false; renderStage(); };
+      const goNextCard = () => { state.cardIndex++; state.backchainCount = 0; state.snapped = false; renderStage(); };
+      document.getElementById("btnMinCond").onclick = () => document.getElementById("conductorBar").classList.toggle("collapsed");
+      document.getElementById("btnPrevCard").onclick = goPrevCard;
+      document.getElementById("btnNextCard").onclick = goNextCard;
+      document.getElementById("btnPlayBeat").onclick = togglePlayBeat;
+      document.getElementById("btnTapBeat").onclick = () => { stopBeat(); stepBeat(); };
+      document.getElementById("btnMetronome").onclick = () => { state.metronome = !state.metronome; syncDrawerUI(); };
+      document.querySelectorAll("[data-spd]").forEach(b => {
+        b.onclick = () => { state.speed = Number(b.dataset.spd); syncSpeedButtons(); if (state.beatPlaying) { stopBeat(); togglePlayBeat(); } };
+      });
+
+      // Drawer Switches
+      document.getElementById("swAutohide").onclick = () => { state.drawerAutohide = !state.drawerAutohide; saveState(); applyDisplayFlags(); syncDrawerUI(); };
+      document.getElementById("swL1").onclick = () => { state.showL1 = !state.showL1; saveState(); renderAll(); };
+      document.getElementById("swProsody").onclick = () => { state.showProsody = !state.showProsody; saveState(); applyDisplayFlags(); syncDrawerUI(); };
+      document.getElementById("swColors").onclick = () => { state.colorRoles = !state.colorRoles; saveState(); applyDisplayFlags(); syncDrawerUI(); };
+      document.getElementById("swTricky").onclick = () => { state.showTricky = !state.showTricky; saveState(); applyDisplayFlags(); syncDrawerUI(); };
+      document.getElementById("rngFontScale").oninput = e => { state.fontScale = Number(e.target.value); saveState(); applyDisplayFlags(); syncDrawerUI(); };
+
+      // Bookmark Checkpoint
+      document.getElementById("btnSaveCp").onclick = () => {
+        state.bookmark = { topicId: state.topicId, setId: state.setId, setCode: getActiveSet().setCode, segment: state.segment, subscreen: state.subscreen, cardIndex: state.cardIndex, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+        saveState(); syncDrawerUI(); showToast("Resume Checkpoint saved!");
+      };
+      document.getElementById("btnResumeCp").onclick = () => {
+        if (!state.bookmark) { showToast("No saved checkpoint yet."); return; }
+        state.topicId = state.bookmark.topicId; state.setId = state.bookmark.setId; state.segment = state.bookmark.segment; state.subscreen = state.bookmark.subscreen || "practice"; state.cardIndex = state.bookmark.cardIndex || 0;
+        renderAll(); showToast("Resumed saved checkpoint!");
+      };
+
+      // Modal Close
+      document.getElementById("btnCloseModal").onclick = closeModal;
+      document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeModal(); };
+
+      // Keyboard Shortcuts
+      window.addEventListener("keydown", e => {
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+        if (e.code === "Space") { e.preventDefault(); stopBeat(); stepBeat(); }
+        else if (e.key === "ArrowLeft") goPrevCard();
+        else if (e.key === "ArrowRight") goNextCard();
+        else if (e.key >= "0" && e.key <= "7") jumpSegment(Number(e.key));
+        else if (e.key.toLowerCase() === "l") { state.showL1 = !state.showL1; saveState(); renderAll(); }
+        else if (e.key.toLowerCase() === "d") { state.theme = state.theme === "light" ? "dark" : "light"; saveState(); applyDisplayFlags(); }
+        else if (e.key.toLowerCase() === "c") setDrawerOpen(!state.drawerOpen);
+        else if (e.key.toLowerCase() === "g") openTeacherGuide();
+        else if (e.key === "Escape") { closeModal(); state.deckOpen = false; setDrawerOpen(false); renderStage(); }
+      });
+    }
+
+    window.onload = () => {
+      loadState();
+      wireEvents();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
